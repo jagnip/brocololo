@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: #5a992f;
+      }
+
+      .cls-3 {
+        fill: #72ab4c;
+      }
+
+      .cls-4 {
+        fill: #4a2d2d;
+      }
+
+      .cls-5 {
+        fill: #f7bc3b;
+      }
+
+      .cls-6 {
+        fill: #e2963e;
+      }
+
+      .cls-7 {
+        fill: #e0e5ea;
+      }
+
+      .cls-8 {
+        fill: #f7bc3b;
+      }
+
+      .cls-9 {
+        fill: #72ab4c;
+      }
+
+      .cls-10 {
+        fill: #fff;
+      }
+
+      .cls-11 {
+        fill: #e2963e;
+      }
+    </style>
+  </defs>
+  <g id="COLOR">
+    <g>
+      <rect class="cls-1" width="100" height="100"/>
+      <path class="cls-2" d="M77.6,91.6Q84.1,61 72.4,34Q80.3,61.4 77.6,91.6Z"/>
+      <path class="cls-2" d="M76.6,62Q85.6,52.9 86.6,44Q83.2,51.5 76.6,62Z"/>
+      <path class="cls-2" d="M74.6,46Q68.3,39.1 64.6,38Q66.9,40.9 74.6,46Z"/>
+      <path class="cls-3" d="M77.6,82Q88.7,84.8 89,73.4Q83.1,77.4 77.6,82Z"/>
+      <path class="cls-3" d="M76.6,72Q70.8,68.5 64.6,64.6Q66.4,75.7 76.6,72Z"/>
+      <path class="cls-4" d="M78.6,81.4Q85.4,79.3 87.4,74.6Q84.6,78.3 78.6,81.4Z"/>
+      <ellipse class="cls-5" cx="74.7" cy="30.8" rx="2.1" ry="1.4" transform="rotate(10 74.7 30.8)"/>
+      <ellipse class="cls-5" cx="72.2" cy="32.5" rx="2.1" ry="1.4" transform="rotate(100 72.2 32.5)"/>
+      <ellipse class="cls-5" cx="70.5" cy="30" rx="2.1" ry="1.4" transform="rotate(190 70.5 30)"/>
+      <ellipse class="cls-5" cx="73" cy="28.3" rx="2.1" ry="1.4" transform="rotate(280 73 28.3)"/>
+      <circle class="cls-6" cx="72.6" cy="30.4" r="0.9"/>
+      <ellipse class="cls-5" cx="66.9" cy="36.9" rx="1.9" ry="1.3" transform="rotate(40 66.9 36.9)"/>
+      <ellipse class="cls-5" cx="64.1" cy="37.1" rx="1.9" ry="1.3" transform="rotate(130 64.1 37.1)"/>
+      <ellipse class="cls-5" cx="63.9" cy="34.3" rx="1.9" ry="1.3" transform="rotate(220 63.9 34.3)"/>
+      <ellipse class="cls-5" cx="66.7" cy="34.1" rx="1.9" ry="1.3" transform="rotate(310 66.7 34.1)"/>
+      <circle class="cls-6" cx="65.4" cy="35.6" r="0.9"/>
+      <ellipse class="cls-5" cx="81.4" cy="36.2" rx="1.9" ry="1.3" transform="rotate(25 81.4 36.2)"/>
+      <ellipse class="cls-5" cx="78.8" cy="37.2" rx="1.9" ry="1.3" transform="rotate(115 78.8 37.2)"/>
+      <ellipse class="cls-5" cx="77.8" cy="34.6" rx="1.9" ry="1.3" transform="rotate(205 77.8 34.6)"/>
+      <ellipse class="cls-5" cx="80.4" cy="33.6" rx="1.9" ry="1.3" transform="rotate(295 80.4 33.6)"/>
+      <circle class="cls-6" cx="79.6" cy="35.4" r="0.9"/>
+      <ellipse class="cls-5" cx="88.4" cy="41.8" rx="1.9" ry="1.3" transform="rotate(5 88.4 41.8)"/>
+      <ellipse class="cls-5" cx="86.2" cy="43.6" rx="1.9" ry="1.3" transform="rotate(95 86.2 43.6)"/>
+      <ellipse class="cls-5" cx="84.4" cy="41.4" rx="1.9" ry="1.3" transform="rotate(185 84.4 41.4)"/>
+      <ellipse class="cls-5" cx="86.6" cy="39.6" rx="1.9" ry="1.3" transform="rotate(275 86.6 39.6)"/>
+      <circle class="cls-6" cx="86.4" cy="41.6" r="0.9"/>
+      <ellipse class="cls-5" cx="73.9" cy="40.3" rx="1.7" ry="1.1" transform="rotate(30 73.9 40.3)"/>
+      <ellipse class="cls-5" cx="71.5" cy="40.9" rx="1.7" ry="1.1" transform="rotate(120 71.5 40.9)"/>
+      <ellipse class="cls-5" cx="70.9" cy="38.5" rx="1.7" ry="1.1" transform="rotate(210 70.9 38.5)"/>
+      <ellipse class="cls-5" cx="73.3" cy="37.9" rx="1.7" ry="1.1" transform="rotate(300 73.3 37.9)"/>
+      <circle class="cls-6" cx="72.4" cy="39.4" r="0.9"/>
+      <path class="cls-7" d="M40.9,19C42.6,20.7 40.8,26.7 41.3,29C41.7,31.3 42.5,31.5 43.8,33C45.1,34.5 48,36.3 49.2,38C50.4,39.7 50.7,35 51.1,43C51.6,51 52,78.2 51.8,86C51.6,93.8 50.9,88.9 50.1,90C49.3,91.1 51.1,92.2 46.9,92.6C42.7,93 29,93 24.8,92.6C20.6,92.2 22.4,91.1 21.7,90C20.9,88.9 20.3,93.8 20.2,86C20.1,78.2 20.6,51 21.1,43C21.5,35 21.8,39.7 22.9,38C24.1,36.3 26.8,34.5 28.1,33C29.5,31.5 30.4,31.3 30.9,29C31.4,26.7 29.3,20.7 30.9,19C32.6,17.3 39.2,17.3 40.9,19Z"/>
+      <path class="cls-8" d="M47.2,40.4C51.3,41 48.7,36.4 49.1,44C49.6,51.6 50,78.4 49.8,86C49.6,93.6 48.8,88.8 48.1,89.6C47.4,90.4 49.3,90.8 45.6,91C42,91.2 30,91.2 26.3,91C22.7,90.8 24.5,90.4 23.9,89.6C23.3,88.8 22.6,93.6 22.5,86C22.3,78.4 22.6,51.6 22.9,44C23.3,36.4 20.8,41 24.8,40.4C28.9,39.8 43.2,39.8 47.2,40.4Z"/>
+      <path class="cls-9" d="M41.3,10C43.3,10.3 42.3,10.3 42.6,11.6C42.9,12.9 42.9,16.6 42.8,18C42.8,19.4 44.3,19.8 42.2,20.2C40,20.6 32,20.6 29.8,20.2C27.7,19.8 29.3,19.4 29.2,18C29.1,16.6 29.2,12.9 29.4,11.6C29.6,10.3 28.5,10.3 30.5,10C32.5,9.7 39.3,9.7 41.3,10Z"/>
+      <path class="cls-4" d="M30.4,20Q36,22.4 41.6,20Q36,20.8 30.4,20Z"/>
+      <path class="cls-10" d="M32.8,12.4Q32,14.8 32.8,17.2Q33.6,14.8 32.8,12.4Z"/>
+      <path class="cls-10" d="M25.8,50Q23.5,65 25.5,80Q27.8,65 25.8,50Z"/>
+      <path class="cls-10" d="M46.7,46.4Q45.7,49.2 46.8,52Q47.9,49.2 46.7,46.4Z"/>
+      <path class="cls-11" d="M23.6,46.4Q35.9,49.8 48.6,46.4Q35.9,47.8 23.6,46.4Z"/>
+      <path class="cls-4" d="M31,21Q31.1,26.3 28.7,32Q32.6,26.7 31,21Z"/>
+      <path class="cls-4" d="M41,21Q39.4,26.7 43.3,32Q40.9,26.3 41,21Z"/>
+      <path class="cls-4" d="M21.4,42Q19.1,65 21.1,88Q21.1,65 21.4,42Z"/>
+      <path class="cls-4" d="M50.6,42Q50.9,65 50.9,88Q52.9,65 50.6,42Z"/>
+      <path class="cls-4" d="M31,32.4Q25.5,33.6 22.4,40.8Q26.7,34.8 31,32.4Z"/>
+      <path class="cls-4" d="M41,32.4Q45.3,34.8 49.6,40.8Q46.5,33.6 41,32.4Z"/>
+      <path class="cls-4" d="M25.4,92.6Q36,95.5 46.6,92.6Q36,93.7 25.4,92.6Z"/>
+      <path class="cls-4" d="M43.4,85.4Q45.2,85.4 46.6,84.2Q44.8,84.2 43.4,85.4Z"/>
+      <path class="cls-4" d="M44,87.5Q45.6,87.6 46.8,86.5Q45.2,86.4 44,87.5Z"/>
+    </g>
+  </g>
+</svg>

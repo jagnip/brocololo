@@ -1,6 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <title>Nori sheet</title>
-  <g>
-<path d="m20 29 48-16 13 49-49 18Z" fill="#cfdb9d" /><path d="m17 35 48-15 18 51-50 17-6-4-3-9-5-2Z" fill="#9bb533" /><path d="m21 38 41-13 16 44-43 15Z" fill="#55734b" /><path d="M29 43l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 37l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 34l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 56l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 49l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 47l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 70l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 65l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M69 60l3-1m-1 4 2-1" fill="none" stroke="#9bb533" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 41 34 38" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 51 5 15m14 10 19-6" fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: #2f4a36;
+      }
+
+      .cls-3 {
+        fill: #3b5b40;
+      }
+
+      .cls-4 {
+        fill: #4e7050;
+      }
+
+      .cls-5 {
+        fill: #43644a;
+      }
+
+      .cls-6 {
+        fill: #fff;
+      }
+
+      .cls-7 {
+        fill: #4a2d2d;
+      }
+    </style>
+  </defs>
+  <g id="COLOR">
+    <rect class="cls-1" width="100" height="100"/>
+    <g transform="translate(39.6 41.4) rotate(-13)">
+      <path class="cls-2" d="M-22.2,-22.3Q-14.7,-22.6 -7.2,-22.4Q0.1,-22.7 7.4,-22.1Q14.5,-21.9 21.6,-22Q22,-14.7 21.5,-7.4Q21.5,-0.2 21.6,6.9Q21.9,14.6 21.9,22.3Q14.4,22.6 7,21.7Q-0.1,22.1 -7.2,22.4Q-14.6,22.7 -21.9,21.9Q-21.8,14.4 -21.5,6.9Q-22.1,-0.3 -21.6,-7.5Q-22.4,-14.9 -22.2,-22.3Z"/>
+      <path class="cls-5" d="M-15,-20Q-15.4,0 -14.6,20Q-14.2,0 -15,-20ZM-20,-15Q0,-14.2 20,-14.6Q0,-15.4 -20,-15ZM-9,-20Q-9.4,0 -8.6,20Q-8.2,0 -9,-20ZM-20,-9Q0,-8.2 20,-8.6Q0,-9.4 -20,-9ZM-3,-20Q-3.4,0 -2.6,20Q-2.2,0 -3,-20ZM-20,-3Q0,-2.2 20,-2.6Q0,-3.4 -20,-3ZM3,-20Q2.6,0 3.4,20Q3.8,0 3,-20ZM-20,3Q0,3.8 20,3.4Q0,2.6 -20,3ZM9,-20Q8.6,0 9.4,20Q9.8,0 9,-20ZM-20,9Q0,9.8 20,9.4Q0,8.6 -20,9ZM15,-20Q14.6,0 15.4,20Q15.8,0 15,-20ZM-20,15Q0,15.8 20,15.4Q0,14.6 -20,15Z"/>
+      <path class="cls-6" d="M-19,-19.6Q-10.5,-19 -2,-20.4Q-10.5,-21 -19,-19.6ZM-20.2,-16Q-21.3,-11 -20.6,-6Q-19.5,-11 -20.2,-16Z"/>
+    </g>
+    <g transform="translate(59 58.6) rotate(8)">
+      <g transform="translate(-0.9 -0.9)">
+        <path class="cls-7" d="M-22.4,-22.4Q0,-22.6 22.4,-22.6Q22.7,-0.1 22.6,22.4Q0.1,23 -22.4,22.6Q-21.9,0.1 -22.4,-22.4Z"/>
+      </g>
+      <path class="cls-3" d="M-22.3,-21.5Q-15,-22 -7.7,-21.8Q-0.4,-21.5 6.9,-22.3Q14.7,-22.7 22.5,-22.3Q22.1,-14.8 22.1,-7.4Q22.5,0 22,7.3Q22.1,14.8 21.7,22.3Q14.3,21.4 6.9,21.7Q-0.4,22.1 -7.8,21.8Q-15,21.9 -22.1,22.4Q-22.2,14.7 -22.1,6.9Q-22.2,0.1 -22.2,-6.8Q-22.3,-14.2 -22.3,-21.5Z"/>
+      <path class="cls-4" d="M-15,-20Q-15.4,0 -14.6,20Q-14.2,0 -15,-20ZM-20,-15Q0,-14.2 20,-14.6Q0,-15.4 -20,-15ZM-9,-20Q-9.4,0 -8.6,20Q-8.2,0 -9,-20ZM-20,-9Q0,-8.2 20,-8.6Q0,-9.4 -20,-9ZM-3,-20Q-3.4,0 -2.6,20Q-2.2,0 -3,-20ZM-20,-3Q0,-2.2 20,-2.6Q0,-3.4 -20,-3ZM3,-20Q2.6,0 3.4,20Q3.8,0 3,-20ZM-20,3Q0,3.8 20,3.4Q0,2.6 -20,3ZM9,-20Q8.6,0 9.4,20Q9.8,0 9,-20ZM-20,9Q0,9.8 20,9.4Q0,8.6 -20,9ZM15,-20Q14.6,0 15.4,20Q15.8,0 15,-20ZM-20,15Q0,15.8 20,15.4Q0,14.6 -20,15Z"/>
+      <path class="cls-6" d="M-19,-19.4Q-6,-19.5 6,-20Q-6,-21.7 -19,-19.4ZM10,-19.8Q12,-18.9 14,-19.8Q12,-20.7 10,-19.8ZM-19.6,-15.4Q-20.7,-6.7 -19.8,2Q-18.7,-6.7 -19.6,-15.4ZM-20.2,6a0.6,0.6 0 1,0 1.2,0a0.6,0.6 0 1,0 -1.2,0Z"/>
+    </g>
   </g>
 </svg>
