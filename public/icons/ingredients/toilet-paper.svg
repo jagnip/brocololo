@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Toilet paper</title>
+  <path d="M19 36h48v35c-8 13-40 13-48 0Z" fill="#a1c2de"/>
+  <path d="M24 38h37v32c-8 7-30 7-37 0Z" fill="#fff"/>
+  <path d="M55 38h12v19l18 14v15H55Z" fill="#fff"/>
+  <ellipse cx="43" cy="36" rx="24" ry="13" fill="#fff"/>
+  <ellipse cx="43" cy="36" rx="10" ry="6" fill="#fad688"/>
+  <ellipse cx="43" cy="36" rx="6" ry="3.5" fill="#92644f"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 37c7 14 39 15 47-1M19 36c0-17 48-17 48 0v21l18 14v15H55M55 49v36m3-18h4m4 0h4m4 0h4M29 56v10m7-10v10"/>
+  </g>
+</svg>

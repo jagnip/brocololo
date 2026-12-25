@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Dish soap</title>
+  <path d="M41 24h18v12c0 8 13 12 15 24l-2 21c-9 8-35 8-44 0l-2-21c2-12 15-16 15-24Z" fill="#cfdb9d"/>
+  <path d="M40 17h20v12H40Z" fill="#fad688"/>
+  <path d="M45 11h10v8H45Z" fill="#efb0a3"/>
+  <path d="M32 55q18-5 36 0l-1 21q-17 6-34 0Z" fill="#fff"/>
+  <ellipse cx="49" cy="65" rx="11" ry="8" fill="#fad688" transform="rotate(-25 49 65)"/>
+  <path d="M54 56c0-7 7-9 11-8-1 7-5 10-11 8Z" fill="#9bb533"/>
+  <circle cx="77" cy="43" r="5" fill="#a1c2de"/>
+  <circle cx="83" cy="30" r="3" fill="#a1c2de"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 26h16M42 64q3-4 8-4m-18 20q18 5 36 0"/>
+  </g>
+  <path d="m37 43-5 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
