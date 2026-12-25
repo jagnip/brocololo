@@ -4,6 +4,7 @@ import {
   clearLogEntryAssignment,
   deleteLogById,
   getLogs,
+  moveLogSlot,
   placePlannerPoolItemInEntry,
   removeLogDay,
   replaceMealSlotWithRecipe,
@@ -15,6 +16,7 @@ import {
   appendNextLogDayAction,
   clearLogEntryAssignmentAction,
   deleteLogAction,
+  moveLogSlotAction,
   placePlannerPoolItemAction,
   removeLogDayAction,
   updateLogRecipeIngredientsAction,
@@ -31,6 +33,7 @@ vi.mock("@/lib/db/logs", () => ({
   removeLogDay: vi.fn(),
   deleteLogById: vi.fn(),
   getLogs: vi.fn(),
+  moveLogSlot: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -44,6 +47,16 @@ vi.mock("@/lib/auth/session", () => ({
     email: null,
   }),
 }));
+
+describe("moveLogSlotAction", () => {
+  it("validates calendar dates and delegates authenticated moves", async () => {
+    const input = { sourceEntryId: "source", familyMemberId: "member", date: "2026-03-17", targetMealType: "LUNCH" as const };
+    vi.mocked(moveLogSlot).mockResolvedValueOnce({ logId: "log", targetEntryId: "target" });
+    expect((await moveLogSlotAction({ ...input, date: "2026-02-30" })).type).toBe("error");
+    expect(await moveLogSlotAction(input)).toEqual({ type: "success", logId: "log", targetEntryId: "target" });
+    expect(moveLogSlot).toHaveBeenCalledWith("user-test", input);
+  });
+});
 
 describe("updateLogRecipeIngredientsAction", () => {
   beforeEach(() => {

@@ -37,6 +37,7 @@ type LogRecipeRow = {
   planSlotId?: string | null;
   planSlot?: {
     id: string;
+    planId?: string;
     customName: string | null;
     date?: Date;
     mealType?: PlannerMealType;
@@ -68,6 +69,7 @@ export type LogRecipeCardData = {
   planSlotId?: string | null;
   /** Original plan slot date/meal when placed from the planner pool. */
   plannedPoolDate?: Date;
+  plannedPoolPlanId?: string;
   plannedPoolMealType?: LogMealType;
   sourceRecipeId: string | null;
   /** Custom name from a linked plan slot (idea meal). */
@@ -244,6 +246,7 @@ export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData
         entryRecipeId: recipe.id,
         planSlotId: recipe.planSlotId ?? null,
         plannedPoolDate: recipe.planSlotId ? recipe.planSlot?.date : undefined,
+        plannedPoolPlanId: recipe.planSlotId ? recipe.planSlot?.planId : undefined,
         plannedPoolMealType:
           recipe.planSlotId && recipe.planSlot?.mealType
             ? plannerMealTypeToLogMealType(recipe.planSlot.mealType)

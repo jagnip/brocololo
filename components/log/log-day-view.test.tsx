@@ -61,6 +61,7 @@ const removeLogDayActionMock = vi.fn();
 const upsertLogSlotActionMock = vi.fn();
 const clearLogSlotForDateActionMock = vi.fn();
 const placePlannerPoolItemActionMock = vi.fn();
+const moveLogSlotActionMock = vi.fn();
 const toastErrorMock = vi.hoisted(() => vi.fn());
 
 vi.mock("sonner", () => ({
@@ -73,6 +74,7 @@ vi.mock("@/actions/log-actions", () => ({
   removeLogDayAction: (...args: unknown[]) => removeLogDayActionMock(...args),
   clearLogEntryAssignmentAction: vi.fn(),
   placePlannerPoolItemAction: (...args: unknown[]) => placePlannerPoolItemActionMock(...args),
+  moveLogSlotAction: (...args: unknown[]) => moveLogSlotActionMock(...args),
   upsertLogSlotAction: (...args: unknown[]) => upsertLogSlotActionMock(...args),
   upsertLogSlotForDateAction: vi.fn(),
   clearLogSlotForDateAction: (...args: unknown[]) => clearLogSlotForDateActionMock(...args),
@@ -758,6 +760,80 @@ describe("LogDayView", () => {
       finish({ type: "success" });
     });
     await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).toBeNull());
+  });
+
+  it("returns a displaced planned meal to the pool immediately and rolls back on failure", async () => {
+    let finish: (value: { type: "error"; message: string }) => void = () => {};
+    placePlannerPoolItemActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const date = new Date("2026-03-17T00:00:00Z");
+    const day: LogDayData = {
+      date, dateKey: "2026-03-17",
+      slots: [{
+        mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1",
+        recipes: [{
+          id: "old", entryId: "entry-1", entryRecipeId: "old", planSlotId: "old-slot",
+          plannedPoolDate: date, plannedPoolMealType: LogMealType.BREAKFAST,
+          sourceRecipeId: "old-recipe", mealLabel: "Breakfast", cardKind: "recipe",
+          title: "Old oatmeal", slug: null, imageUrl: null,
+          calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+        }],
+      }],
+    };
+    const item = {
+      id: "plan-new-slot", planSlotId: "new-slot", planId: "plan-1", date,
+      dateKey: day.dateKey, mealType: LogMealType.BREAKFAST, mealLabel: "Breakfast" as const,
+      title: "New pancakes", sourceRecipeId: "new-recipe", imageUrl: null, ingredients: [],
+    };
+    renderLogDayView(<TestLogDayViewWithToolbar days={[day]} logId="log-1" familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey={day.dateKey} planRanges={[{ id: "plan-1", startKey: "2026-03-16", endKey: "2026-03-19" }]} plannerPool={[item]} />);
+
+    act(() => dndState.onDragEnd?.({
+      active: { data: { current: { type: "planner-pool-item", item } } },
+      over: { data: { current: { type: "log-slot", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST, entryId: "entry-1" } } },
+    }));
+
+    const pool = screen.getByText("Planned meals").closest("section") as HTMLElement;
+    expect(within(pool).getByText("Old oatmeal")).toBeInTheDocument();
+    expect(within(pool).queryByText("New pancakes")).not.toBeInTheDocument();
+    expect(screen.getByText("New pancakes")).toBeInTheDocument();
+    expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
+    await act(async () => finish({ type: "error", message: "Could not place meal" }));
+    expect(within(pool).getByText("New pancakes")).toBeInTheDocument();
+    expect(within(pool).queryByText("Old oatmeal")).not.toBeInTheDocument();
+    expect(screen.getByText("Old oatmeal")).toBeInTheDocument();
+    expect(toastErrorMock).toHaveBeenCalledWith("Could not place meal");
+  });
+
+  it("swaps logged slots immediately and restores them if the move fails", async () => {
+    let finish: (value: { type: "error"; message: string }) => void = () => {};
+    moveLogSlotActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const recipe = (id: string, title: string) => ({
+      id, entryRecipeId: id, sourceRecipeId: id, planSlotId: null,
+      mealLabel: "Breakfast" as const, cardKind: "recipe" as const, title,
+      slug: null, imageUrl: null, calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+    });
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17",
+      slots: [
+        { mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1", recipes: [recipe("r1", "Oatmeal")] },
+        { mealType: LogMealType.LUNCH, label: "Lunch", entryId: "entry-2", recipes: [recipe("r2", "Salad")] },
+      ],
+    };
+    renderLogDayView(<TestLogDayViewWithToolbar days={[day]} logId="log-1" familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey="2026-03-17" />);
+    const card = (title: string) => screen.getByText(title).closest('[role="button"]') as HTMLElement;
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
+    act(() => dndState.onDragEnd?.({
+      active: { data: { current: { type: "log-slot-item", entryId: "entry-1", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST } } },
+      over: { data: { current: { type: "log-slot", entryId: "entry-2", dateKey: day.dateKey, mealType: LogMealType.LUNCH } } },
+    }));
+    expect(within(card("Oatmeal")).getByText("Lunch")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Breakfast")).toBeInTheDocument();
+    expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
+    expect(moveLogSlotActionMock).toHaveBeenCalledWith({ sourceEntryId: "entry-1", targetEntryId: "entry-2", date: day.dateKey, targetMealType: LogMealType.LUNCH, familyMemberId: "family-self" });
+    await act(async () => finish({ type: "error", message: "Move failed" }));
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Lunch")).toBeInTheDocument();
+    expect(toastErrorMock).toHaveBeenCalledWith("Move failed");
+    expect(document.querySelector("section[aria-busy='true']")).toBeNull();
   });
 
   it("loads the last seven days and a range picker when switching to Summary", async () => {

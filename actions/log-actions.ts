@@ -6,6 +6,7 @@ import {
   appendNextLogDay,
   deleteLogById,
   getLogs,
+  moveLogSlot,
   removeLogDay,
   replaceMealSlotWithRecipe,
   clearLogEntryAssignment,
@@ -31,6 +32,8 @@ import {
   type ClearLogSlotForDateInput,
   duplicateLogEntrySchema,
   type DuplicateLogEntryInput,
+  moveLogSlotSchema,
+  type MoveLogSlotInput,
   upsertLogSlotSchema,
   type UpsertLogSlotInput,
   upsertLogSlotForDateSchema,
@@ -260,6 +263,25 @@ export async function duplicateLogEntryAction(input: DuplicateLogEntryInput) {
 
   revalidateLog(parsed.data.logId);
   return { type: "success" as const };
+}
+
+export async function moveLogSlotAction(input: MoveLogSlotInput) {
+  const parsed = moveLogSlotSchema.safeParse(input);
+  if (!parsed.success) {
+    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid slot data" };
+  }
+  try {
+    const { id: userId } = await requireUser();
+    const result = await moveLogSlot(userId, parsed.data);
+    revalidateLog(result.logId);
+    revalidatePath(ROUTES.log);
+    revalidatePath(ROUTES.logCurrent);
+    revalidatePath("/");
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error moving log slot", error);
+    return { type: "error" as const, message: "Failed to move log slot" };
+  }
 }
 
 export async function appendNextLogDayAction(input: AppendNextLogDayInput) {

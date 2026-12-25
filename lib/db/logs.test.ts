@@ -8,6 +8,7 @@ import {
   clearLogSlotForDate,
   replaceMealSlotWithRecipe,
   upsertLogSlotForDate,
+  moveLogSlot,
   type LogListEntry,
 } from "./logs";
 
@@ -22,6 +23,63 @@ vi.mock("./index", () => ({
 }));
 
 import { prisma } from "./index";
+
+describe("moveLogSlot", () => {
+  const input = { sourceEntryId: "source", familyMemberId: "member", date: "2026-03-17", targetMealType: LogMealType.LUNCH };
+
+  function setup(planId: string | null = "plan") {
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      logEntry: {
+        findFirst: vi.fn().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId } }).mockResolvedValueOnce({ id: "target" }),
+        create: vi.fn().mockResolvedValue({ id: "new-target" }),
+      },
+      logEntryRecipe: {
+        findMany: vi.fn().mockResolvedValue([{ id: "recipe-a", entryId: "source" }, { id: "recipe-b", entryId: "target" }]),
+        updateMany: vi.fn(),
+      },
+      logIngredient: {
+        findMany: vi.fn().mockResolvedValue([{ id: "ingredient-a", entryId: "source" }, { id: "ingredient-b", entryId: "target" }]),
+        updateMany: vi.fn(),
+      },
+    };
+    vi.mocked(prisma.$transaction).mockImplementationOnce(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)(tx),
+    );
+    return tx;
+  }
+
+  it("swaps all recipe and ingredient rows without changing their links", async () => {
+    const tx = setup();
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "target" })).resolves.toEqual({ logId: "log", targetEntryId: "target" });
+    expect(tx.logEntry.findFirst).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: expect.objectContaining({ date: new Date("2026-03-17"), familyMember: { userId: "user" }, log: { userId: "user" } }) }));
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["recipe-a"] } }, data: { entryId: "target" } });
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(2, { where: { id: { in: ["recipe-b"] } }, data: { entryId: "source" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["ingredient-a"] } }, data: { entryId: "target" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(2, { where: { id: { in: ["ingredient-b"] } }, data: { entryId: "source" } });
+    expect(prisma.$transaction).toHaveBeenLastCalledWith(expect.any(Function), { isolationLevel: "Serializable" });
+  });
+
+  it("creates a missing journal target, but not a missing plan target", async () => {
+    const journal = setup(null);
+    journal.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId: null } }).mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", input)).resolves.toEqual({ logId: "log", targetEntryId: "new-target" });
+    expect(journal.logEntry.create).toHaveBeenCalledOnce();
+    const plan = setup();
+    plan.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId: "plan" } }).mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", input)).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
+    expect(plan.logEntry.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects unauthorized sources and stale targets before changing contents", async () => {
+    const unauthorized = setup();
+    unauthorized.logEntry.findFirst.mockReset().mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", input)).rejects.toThrow("LOG_ENTRY_NOT_FOUND");
+    const stale = setup();
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "other" })).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
+    expect(stale.logIngredient.updateMany).not.toHaveBeenCalled();
+  });
+});
 
 function mockLog(
   id: string,

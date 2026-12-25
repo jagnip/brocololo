@@ -19,6 +19,7 @@ import type {
   ClearLogEntryAssignmentInput,
   ClearLogSlotForDateInput,
   DuplicateLogEntryInput,
+  MoveLogSlotInput,
   UpsertLogSlotInput,
   UpsertLogSlotForDateInput,
   UpdateLogRecipeIngredientsInput,
@@ -165,6 +166,7 @@ export async function getLogById(
               planSlot: {
                 select: {
                   id: true,
+                  planId: true,
                   customName: true,
                   date: true,
                   mealType: true,
@@ -254,7 +256,7 @@ export async function getLogWeek(input: {
           position: true,
           planSlotId: true,
           planSlot: {
-            select: { id: true, customName: true, date: true, mealType: true },
+            select: { id: true, planId: true, customName: true, date: true, mealType: true },
           },
           sourceRecipe: {
             select: {
@@ -1024,6 +1026,67 @@ export async function duplicateLogEntryToDay(
       });
     }
   });
+}
+
+export async function moveLogSlot(userId: string, input: MoveLogSlotInput) {
+  return prisma.$transaction(async (tx) => {
+    // Serialize date-based slot creation with the existing journal write path.
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
+    const date = utcCalendarDateForLogEntry(input.date);
+    const source = await tx.logEntry.findFirst({
+      where: {
+        id: input.sourceEntryId,
+        date,
+        familyMemberId: input.familyMemberId,
+        familyMember: { userId },
+        log: { userId },
+      },
+      select: { id: true, logId: true, mealType: true, log: { select: { planId: true } } },
+    });
+    if (!source) throw new Error("LOG_ENTRY_NOT_FOUND");
+
+    const target = await tx.logEntry.findFirst({
+      where: {
+        logId: source.logId,
+        date,
+        familyMemberId: input.familyMemberId,
+        mealType: input.targetMealType,
+      },
+      select: { id: true },
+    });
+    if (input.targetEntryId && target?.id !== input.targetEntryId) {
+      throw new Error("TARGET_LOG_ENTRY_NOT_FOUND");
+    }
+    if (source.mealType === input.targetMealType) {
+      return { logId: source.logId, targetEntryId: source.id };
+    }
+    if (!target && source.log.planId) throw new Error("TARGET_LOG_ENTRY_NOT_FOUND");
+    const targetId = target?.id ?? (await tx.logEntry.create({
+      data: { logId: source.logId, date, familyMemberId: input.familyMemberId, mealType: input.targetMealType },
+      select: { id: true },
+    })).id;
+
+    // Lock both parents in a stable order, including against new child inserts.
+    const ids = [source.id, targetId].sort();
+    await tx.$queryRaw`SELECT id FROM log_entries WHERE id IN (${ids[0]}, ${ids[1]}) ORDER BY id FOR UPDATE`;
+    const recipes = await tx.logEntryRecipe.findMany({
+      where: { entryId: { in: ids } }, select: { id: true, entryId: true },
+    });
+    const ingredients = await tx.logIngredient.findMany({
+      where: { entryId: { in: ids } }, select: { id: true, entryId: true },
+    });
+    for (const [from, to] of [[source.id, targetId], [targetId, source.id]]) {
+      await tx.logIngredient.updateMany({
+        where: { id: { in: ingredients.filter((row) => row.entryId === from).map((row) => row.id) } },
+        data: { entryId: to },
+      });
+      await tx.logEntryRecipe.updateMany({
+        where: { id: { in: recipes.filter((row) => row.entryId === from).map((row) => row.id) } },
+        data: { entryId: to },
+      });
+    }
+    return { logId: source.logId, targetEntryId: targetId };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }
 
 async function assertIngredientRowsHaveSupportedUnits(

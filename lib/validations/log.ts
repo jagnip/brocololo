@@ -103,6 +103,21 @@ export const duplicateLogEntrySchema = z.object({
 
 export type DuplicateLogEntryInput = z.infer<typeof duplicateLogEntrySchema>;
 
+export const moveLogSlotSchema = z.object({
+  sourceEntryId: z.string().min(1),
+  targetEntryId: z.string().min(1).optional(),
+  familyMemberId: z.string().min(1),
+  date: z.iso.date(),
+  targetMealType: z.enum([
+    LogMealType.BREAKFAST,
+    LogMealType.LUNCH,
+    LogMealType.SNACK,
+    LogMealType.DINNER,
+  ]),
+});
+
+export type MoveLogSlotInput = z.infer<typeof moveLogSlotSchema>;
+
 export const clearLogEntryAssignmentSchema = z.object({
   logId: z.string().min(1),
   familyMemberId: z.string().min(1),

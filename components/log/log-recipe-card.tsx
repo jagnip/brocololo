@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
+import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
 import { Copy, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +12,12 @@ import { cn } from "@/lib/utils";
 import { RecipeImagePlaceholder } from "@/components/recipes/recipe-image-placeholder";
 
 type LogRecipeCardProps = {
+  dragSource?: {
+    entryId: string;
+    dateKey: string;
+    mealType: LogSlotData["mealType"];
+    cardId: string;
+  };
   cardKind?: "recipe" | "custom" | "removed";
   /** Meal column label (Breakfast, Lunch, …) — same micro style as the old “No recipe” line on custom cards. */
   mealSlotLabel: LogSlotData["label"];
@@ -30,6 +38,7 @@ type LogRecipeCardProps = {
 };
 
 export function LogRecipeCard({
+  dragSource,
   cardKind = "recipe",
   mealSlotLabel,
   title,
@@ -45,9 +54,24 @@ export function LogRecipeCard({
   onCopy,
 }: LogRecipeCardProps) {
   const hasActions = onRemove || onCopy;
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: `log-slot-item-${JSON.stringify([dragSource?.dateKey, dragSource?.mealType, dragSource?.entryId, dragSource?.cardId])}`,
+      data: dragSource && {
+        type: "log-slot-item",
+        entryId: dragSource.entryId,
+        dateKey: dragSource.dateKey,
+        mealType: dragSource.mealType,
+      },
+      disabled: !dragSource,
+    });
 
   return (
     <Card
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0.5 : 1 }}
+      {...(dragSource ? attributes : {})}
+      {...(dragSource ? listeners : {})}
       className={cn(
         // Height follows content (text + wrapping macros); image column stretches to match (LogPlannerPoolCard pattern).
         "flex flex-row items-stretch gap-0 overflow-hidden rounded-lg border p-0 py-0 shadow-none transition-colors",
@@ -55,26 +79,28 @@ export function LogRecipeCard({
         "group/row",
         hasActions && "relative",
         isSelected ? "border-primary bg-accent/50" : "border-border bg-card",
-        onClick && !isSelected && "cursor-pointer hover:bg-muted/40",
-        onClick && isSelected && "cursor-pointer",
+        onClick && !isSelected && "hover:bg-muted/40",
+        dragSource ? "cursor-grab active:cursor-grabbing" : onClick && "cursor-pointer",
       )}
       onClick={onClick}
-      role={onClick ? "button" : undefined}
+      role={onClick || dragSource ? "button" : undefined}
       aria-pressed={onClick ? isSelected : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={
-        onClick
-          ? (event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
+      tabIndex={onClick || dragSource ? 0 : undefined}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" && onClick && !isDragging) {
+          event.preventDefault();
+          onClick();
+        } else if (dragSource) {
+          listeners?.onKeyDown?.(event);
+        } else if (event.key === " " && onClick) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
     >
       {hasActions ? (
-        <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
+        <div onPointerDown={(event) => event.stopPropagation()} className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
           {onCopy ? (
             <Button
               type="button"
