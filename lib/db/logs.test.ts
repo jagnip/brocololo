@@ -60,15 +60,13 @@ describe("moveLogSlot", () => {
     expect(prisma.$transaction).toHaveBeenLastCalledWith(expect.any(Function), { isolationLevel: "Serializable" });
   });
 
-  it("creates a missing journal target, but not a missing plan target", async () => {
-    const journal = setup(null);
-    journal.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId: null } }).mockResolvedValueOnce(null);
+  it.each([null, "plan"])("creates a missing target for log plan %s", async (planId) => {
+    const tx = setup(planId);
+    tx.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId } }).mockResolvedValueOnce(null);
     await expect(moveLogSlot("user", input)).resolves.toEqual({ logId: "log", targetEntryId: "new-target" });
-    expect(journal.logEntry.create).toHaveBeenCalledOnce();
-    const plan = setup();
-    plan.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId: "plan" } }).mockResolvedValueOnce(null);
-    await expect(moveLogSlot("user", input)).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
-    expect(plan.logEntry.create).not.toHaveBeenCalled();
+    expect(tx.logEntry.create).toHaveBeenCalledWith({ data: { logId: "log", date: new Date("2026-03-17"), familyMemberId: "member", mealType: LogMealType.LUNCH }, select: { id: true } });
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["recipe-a"] } }, data: { entryId: "new-target" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["ingredient-a"] } }, data: { entryId: "new-target" } });
   });
 
   it("rejects unauthorized sources and stale targets before changing contents", async () => {
@@ -78,6 +76,10 @@ describe("moveLogSlot", () => {
     const stale = setup();
     await expect(moveLogSlot("user", { ...input, targetEntryId: "other" })).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
     expect(stale.logIngredient.updateMany).not.toHaveBeenCalled();
+    const missing = setup();
+    missing.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST }).mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "target" })).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
+    expect(missing.logEntry.create).not.toHaveBeenCalled();
   });
 });
 

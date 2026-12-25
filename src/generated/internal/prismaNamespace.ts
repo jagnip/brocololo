@@ -4732,6 +4732,7 @@ export const LogEntryRecipeScalarFieldEnum = {
   entryId: 'entryId',
   sourceRecipeId: 'sourceRecipeId',
   planSlotId: 'planSlotId',
+  customName: 'customName',
   position: 'position'
 } as const
 

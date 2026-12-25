@@ -39,6 +39,7 @@ export type LogEntryRecipeMinAggregateOutputType = {
   entryId: string | null
   sourceRecipeId: string | null
   planSlotId: string | null
+  customName: string | null
   position: number | null
 }
 
@@ -47,6 +48,7 @@ export type LogEntryRecipeMaxAggregateOutputType = {
   entryId: string | null
   sourceRecipeId: string | null
   planSlotId: string | null
+  customName: string | null
   position: number | null
 }
 
@@ -55,6 +57,7 @@ export type LogEntryRecipeCountAggregateOutputType = {
   entryId: number
   sourceRecipeId: number
   planSlotId: number
+  customName: number
   position: number
   _all: number
 }
@@ -73,6 +76,7 @@ export type LogEntryRecipeMinAggregateInputType = {
   entryId?: true
   sourceRecipeId?: true
   planSlotId?: true
+  customName?: true
   position?: true
 }
 
@@ -81,6 +85,7 @@ export type LogEntryRecipeMaxAggregateInputType = {
   entryId?: true
   sourceRecipeId?: true
   planSlotId?: true
+  customName?: true
   position?: true
 }
 
@@ -89,6 +94,7 @@ export type LogEntryRecipeCountAggregateInputType = {
   entryId?: true
   sourceRecipeId?: true
   planSlotId?: true
+  customName?: true
   position?: true
   _all?: true
 }
@@ -184,6 +190,7 @@ export type LogEntryRecipeGroupByOutputType = {
   entryId: string
   sourceRecipeId: string | null
   planSlotId: string | null
+  customName: string | null
   position: number
   _count: LogEntryRecipeCountAggregateOutputType | null
   _avg: LogEntryRecipeAvgAggregateOutputType | null
@@ -215,6 +222,7 @@ export type LogEntryRecipeWhereInput = {
   entryId?: Prisma.StringFilter<"LogEntryRecipe"> | string
   sourceRecipeId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   planSlotId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
+  customName?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   position?: Prisma.IntFilter<"LogEntryRecipe"> | number
   entry?: Prisma.XOR<Prisma.LogEntryScalarRelationFilter, Prisma.LogEntryWhereInput>
   sourceRecipe?: Prisma.XOR<Prisma.RecipeNullableScalarRelationFilter, Prisma.RecipeWhereInput> | null
@@ -227,6 +235,7 @@ export type LogEntryRecipeOrderByWithRelationInput = {
   entryId?: Prisma.SortOrder
   sourceRecipeId?: Prisma.SortOrderInput | Prisma.SortOrder
   planSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customName?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   entry?: Prisma.LogEntryOrderByWithRelationInput
   sourceRecipe?: Prisma.RecipeOrderByWithRelationInput
@@ -242,6 +251,7 @@ export type LogEntryRecipeWhereUniqueInput = Prisma.AtLeast<{
   entryId?: Prisma.StringFilter<"LogEntryRecipe"> | string
   sourceRecipeId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   planSlotId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
+  customName?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   position?: Prisma.IntFilter<"LogEntryRecipe"> | number
   entry?: Prisma.XOR<Prisma.LogEntryScalarRelationFilter, Prisma.LogEntryWhereInput>
   sourceRecipe?: Prisma.XOR<Prisma.RecipeNullableScalarRelationFilter, Prisma.RecipeWhereInput> | null
@@ -254,6 +264,7 @@ export type LogEntryRecipeOrderByWithAggregationInput = {
   entryId?: Prisma.SortOrder
   sourceRecipeId?: Prisma.SortOrderInput | Prisma.SortOrder
   planSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customName?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   _count?: Prisma.LogEntryRecipeCountOrderByAggregateInput
   _avg?: Prisma.LogEntryRecipeAvgOrderByAggregateInput
@@ -270,11 +281,13 @@ export type LogEntryRecipeScalarWhereWithAggregatesInput = {
   entryId?: Prisma.StringWithAggregatesFilter<"LogEntryRecipe"> | string
   sourceRecipeId?: Prisma.StringNullableWithAggregatesFilter<"LogEntryRecipe"> | string | null
   planSlotId?: Prisma.StringNullableWithAggregatesFilter<"LogEntryRecipe"> | string | null
+  customName?: Prisma.StringNullableWithAggregatesFilter<"LogEntryRecipe"> | string | null
   position?: Prisma.IntWithAggregatesFilter<"LogEntryRecipe"> | number
 }
 
 export type LogEntryRecipeCreateInput = {
   id?: string
+  customName?: string | null
   position?: number
   entry: Prisma.LogEntryCreateNestedOneWithoutRecipesInput
   sourceRecipe?: Prisma.RecipeCreateNestedOneWithoutLogEntryRecipesInput
@@ -287,12 +300,14 @@ export type LogEntryRecipeUncheckedCreateInput = {
   entryId: string
   sourceRecipeId?: string | null
   planSlotId?: string | null
+  customName?: string | null
   position?: number
   ingredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutEntryRecipeInput
 }
 
 export type LogEntryRecipeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutRecipesNestedInput
   sourceRecipe?: Prisma.RecipeUpdateOneWithoutLogEntryRecipesNestedInput
@@ -305,6 +320,7 @@ export type LogEntryRecipeUncheckedUpdateInput = {
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   ingredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutEntryRecipeNestedInput
 }
@@ -314,11 +330,13 @@ export type LogEntryRecipeCreateManyInput = {
   entryId: string
   sourceRecipeId?: string | null
   planSlotId?: string | null
+  customName?: string | null
   position?: number
 }
 
 export type LogEntryRecipeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -327,6 +345,7 @@ export type LogEntryRecipeUncheckedUpdateManyInput = {
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -345,6 +364,7 @@ export type LogEntryRecipeCountOrderByAggregateInput = {
   entryId?: Prisma.SortOrder
   sourceRecipeId?: Prisma.SortOrder
   planSlotId?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
 
@@ -357,6 +377,7 @@ export type LogEntryRecipeMaxOrderByAggregateInput = {
   entryId?: Prisma.SortOrder
   sourceRecipeId?: Prisma.SortOrder
   planSlotId?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
 
@@ -365,6 +386,7 @@ export type LogEntryRecipeMinOrderByAggregateInput = {
   entryId?: Prisma.SortOrder
   sourceRecipeId?: Prisma.SortOrder
   planSlotId?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
 
@@ -521,6 +543,7 @@ export type LogEntryRecipeUpdateOneWithoutIngredientsNestedInput = {
 
 export type LogEntryRecipeCreateWithoutPlanSlotInput = {
   id?: string
+  customName?: string | null
   position?: number
   entry: Prisma.LogEntryCreateNestedOneWithoutRecipesInput
   sourceRecipe?: Prisma.RecipeCreateNestedOneWithoutLogEntryRecipesInput
@@ -531,6 +554,7 @@ export type LogEntryRecipeUncheckedCreateWithoutPlanSlotInput = {
   id?: string
   entryId: string
   sourceRecipeId?: string | null
+  customName?: string | null
   position?: number
   ingredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutEntryRecipeInput
 }
@@ -569,11 +593,13 @@ export type LogEntryRecipeScalarWhereInput = {
   entryId?: Prisma.StringFilter<"LogEntryRecipe"> | string
   sourceRecipeId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   planSlotId?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
+  customName?: Prisma.StringNullableFilter<"LogEntryRecipe"> | string | null
   position?: Prisma.IntFilter<"LogEntryRecipe"> | number
 }
 
 export type LogEntryRecipeCreateWithoutSourceRecipeInput = {
   id?: string
+  customName?: string | null
   position?: number
   entry: Prisma.LogEntryCreateNestedOneWithoutRecipesInput
   planSlot?: Prisma.PlanSlotCreateNestedOneWithoutLogEntryRecipesInput
@@ -584,6 +610,7 @@ export type LogEntryRecipeUncheckedCreateWithoutSourceRecipeInput = {
   id?: string
   entryId: string
   planSlotId?: string | null
+  customName?: string | null
   position?: number
   ingredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutEntryRecipeInput
 }
@@ -616,6 +643,7 @@ export type LogEntryRecipeUpdateManyWithWhereWithoutSourceRecipeInput = {
 
 export type LogEntryRecipeCreateWithoutEntryInput = {
   id?: string
+  customName?: string | null
   position?: number
   sourceRecipe?: Prisma.RecipeCreateNestedOneWithoutLogEntryRecipesInput
   planSlot?: Prisma.PlanSlotCreateNestedOneWithoutLogEntryRecipesInput
@@ -626,6 +654,7 @@ export type LogEntryRecipeUncheckedCreateWithoutEntryInput = {
   id?: string
   sourceRecipeId?: string | null
   planSlotId?: string | null
+  customName?: string | null
   position?: number
   ingredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutEntryRecipeInput
 }
@@ -658,6 +687,7 @@ export type LogEntryRecipeUpdateManyWithWhereWithoutEntryInput = {
 
 export type LogEntryRecipeCreateWithoutIngredientsInput = {
   id?: string
+  customName?: string | null
   position?: number
   entry: Prisma.LogEntryCreateNestedOneWithoutRecipesInput
   sourceRecipe?: Prisma.RecipeCreateNestedOneWithoutLogEntryRecipesInput
@@ -669,6 +699,7 @@ export type LogEntryRecipeUncheckedCreateWithoutIngredientsInput = {
   entryId: string
   sourceRecipeId?: string | null
   planSlotId?: string | null
+  customName?: string | null
   position?: number
 }
 
@@ -690,6 +721,7 @@ export type LogEntryRecipeUpdateToOneWithWhereWithoutIngredientsInput = {
 
 export type LogEntryRecipeUpdateWithoutIngredientsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutRecipesNestedInput
   sourceRecipe?: Prisma.RecipeUpdateOneWithoutLogEntryRecipesNestedInput
@@ -701,6 +733,7 @@ export type LogEntryRecipeUncheckedUpdateWithoutIngredientsInput = {
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -708,11 +741,13 @@ export type LogEntryRecipeCreateManyPlanSlotInput = {
   id?: string
   entryId: string
   sourceRecipeId?: string | null
+  customName?: string | null
   position?: number
 }
 
 export type LogEntryRecipeUpdateWithoutPlanSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutRecipesNestedInput
   sourceRecipe?: Prisma.RecipeUpdateOneWithoutLogEntryRecipesNestedInput
@@ -723,6 +758,7 @@ export type LogEntryRecipeUncheckedUpdateWithoutPlanSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   ingredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutEntryRecipeNestedInput
 }
@@ -731,6 +767,7 @@ export type LogEntryRecipeUncheckedUpdateManyWithoutPlanSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -738,11 +775,13 @@ export type LogEntryRecipeCreateManySourceRecipeInput = {
   id?: string
   entryId: string
   planSlotId?: string | null
+  customName?: string | null
   position?: number
 }
 
 export type LogEntryRecipeUpdateWithoutSourceRecipeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutRecipesNestedInput
   planSlot?: Prisma.PlanSlotUpdateOneWithoutLogEntryRecipesNestedInput
@@ -753,6 +792,7 @@ export type LogEntryRecipeUncheckedUpdateWithoutSourceRecipeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   ingredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutEntryRecipeNestedInput
 }
@@ -761,6 +801,7 @@ export type LogEntryRecipeUncheckedUpdateManyWithoutSourceRecipeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -768,11 +809,13 @@ export type LogEntryRecipeCreateManyEntryInput = {
   id?: string
   sourceRecipeId?: string | null
   planSlotId?: string | null
+  customName?: string | null
   position?: number
 }
 
 export type LogEntryRecipeUpdateWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   sourceRecipe?: Prisma.RecipeUpdateOneWithoutLogEntryRecipesNestedInput
   planSlot?: Prisma.PlanSlotUpdateOneWithoutLogEntryRecipesNestedInput
@@ -783,6 +826,7 @@ export type LogEntryRecipeUncheckedUpdateWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   ingredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutEntryRecipeNestedInput
 }
@@ -791,6 +835,7 @@ export type LogEntryRecipeUncheckedUpdateManyWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -830,6 +875,7 @@ export type LogEntryRecipeSelect<ExtArgs extends runtime.Types.Extensions.Intern
   entryId?: boolean
   sourceRecipeId?: boolean
   planSlotId?: boolean
+  customName?: boolean
   position?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
   sourceRecipe?: boolean | Prisma.LogEntryRecipe$sourceRecipeArgs<ExtArgs>
@@ -843,6 +889,7 @@ export type LogEntryRecipeSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   entryId?: boolean
   sourceRecipeId?: boolean
   planSlotId?: boolean
+  customName?: boolean
   position?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
   sourceRecipe?: boolean | Prisma.LogEntryRecipe$sourceRecipeArgs<ExtArgs>
@@ -854,6 +901,7 @@ export type LogEntryRecipeSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   entryId?: boolean
   sourceRecipeId?: boolean
   planSlotId?: boolean
+  customName?: boolean
   position?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
   sourceRecipe?: boolean | Prisma.LogEntryRecipe$sourceRecipeArgs<ExtArgs>
@@ -865,10 +913,11 @@ export type LogEntryRecipeSelectScalar = {
   entryId?: boolean
   sourceRecipeId?: boolean
   planSlotId?: boolean
+  customName?: boolean
   position?: boolean
 }
 
-export type LogEntryRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "entryId" | "sourceRecipeId" | "planSlotId" | "position", ExtArgs["result"]["logEntryRecipe"]>
+export type LogEntryRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "entryId" | "sourceRecipeId" | "planSlotId" | "customName" | "position", ExtArgs["result"]["logEntryRecipe"]>
 export type LogEntryRecipeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
   sourceRecipe?: boolean | Prisma.LogEntryRecipe$sourceRecipeArgs<ExtArgs>
@@ -900,6 +949,7 @@ export type $LogEntryRecipePayload<ExtArgs extends runtime.Types.Extensions.Inte
     entryId: string
     sourceRecipeId: string | null
     planSlotId: string | null
+    customName: string | null
     position: number
   }, ExtArgs["result"]["logEntryRecipe"]>
   composites: {}
@@ -1332,6 +1382,7 @@ export interface LogEntryRecipeFieldRefs {
   readonly entryId: Prisma.FieldRef<"LogEntryRecipe", 'String'>
   readonly sourceRecipeId: Prisma.FieldRef<"LogEntryRecipe", 'String'>
   readonly planSlotId: Prisma.FieldRef<"LogEntryRecipe", 'String'>
+  readonly customName: Prisma.FieldRef<"LogEntryRecipe", 'String'>
   readonly position: Prisma.FieldRef<"LogEntryRecipe", 'Int'>
 }
     

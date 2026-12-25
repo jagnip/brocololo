@@ -59,6 +59,7 @@ const stableSearchParams = new URLSearchParams("");
 const appendNextLogDayActionMock = vi.fn();
 const removeLogDayActionMock = vi.fn();
 const upsertLogSlotActionMock = vi.fn();
+const upsertLogSlotForDateActionMock = vi.fn();
 const clearLogSlotForDateActionMock = vi.fn();
 const placePlannerPoolItemActionMock = vi.fn();
 const moveLogSlotActionMock = vi.fn();
@@ -76,7 +77,7 @@ vi.mock("@/actions/log-actions", () => ({
   placePlannerPoolItemAction: (...args: unknown[]) => placePlannerPoolItemActionMock(...args),
   moveLogSlotAction: (...args: unknown[]) => moveLogSlotActionMock(...args),
   upsertLogSlotAction: (...args: unknown[]) => upsertLogSlotActionMock(...args),
-  upsertLogSlotForDateAction: vi.fn(),
+  upsertLogSlotForDateAction: (...args: unknown[]) => upsertLogSlotForDateActionMock(...args),
   clearLogSlotForDateAction: (...args: unknown[]) => clearLogSlotForDateActionMock(...args),
 }));
 
@@ -834,6 +835,34 @@ describe("LogDayView", () => {
     expect(within(card("Salad")).getByText("Lunch")).toBeInTheDocument();
     expect(toastErrorMock).toHaveBeenCalledWith("Move failed");
     expect(document.querySelector("section[aria-busy='true']")).toBeNull();
+  });
+
+  it("preserves a planned custom meal name when duplicating in the date-based log", async () => {
+    const user = userEvent.setup();
+    upsertLogSlotForDateActionMock.mockResolvedValue({ type: "success" });
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17",
+      slots: [{
+        mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1",
+        recipes: [{
+          id: "custom-1", entryId: "entry-1", entryRecipeId: "custom-1", sourceRecipeId: null,
+          planIdeaCustomName: "Family pancakes", mealLabel: "Breakfast", cardKind: "custom",
+          title: "Family pancakes", slug: null, imageUrl: null,
+          calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+        }],
+      }],
+    };
+    renderLogDayView(<TestLogDayView days={[day]} familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey={day.dateKey} />);
+
+    await user.click(screen.getByRole("button", { name: "Duplicate to another date" }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: "Lunch" }));
+    await user.click(within(dialog).getByRole("button", { name: "Duplicate entry" }));
+    await waitFor(() => expect(upsertLogSlotForDateActionMock).toHaveBeenCalledWith({
+      familyMemberId: "family-self", dateKey: day.dateKey, mealType: LogMealType.LUNCH,
+      recipeId: null, planIdeaCustomName: "Family pancakes", planSlotId: null, ingredients: [],
+    }));
   });
 
   it("loads the last seven days and a range picker when switching to Summary", async () => {

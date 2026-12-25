@@ -32,6 +32,7 @@ type LogIngredientRow = {
 };
 
 type LogRecipeRow = {
+  customName?: string | null;
   id: string;
   /** Set when this row came from dragging a planner-pool card (reserves a plan slot). */
   planSlotId?: string | null;
@@ -237,8 +238,8 @@ export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData
         (ingredient) => ingredient.entryRecipeId === recipe.id,
       );
       const macros = toRecipeMacros(linkedIngredients);
-      const isPlannedCustom =
-        recipe.sourceRecipe == null && recipe.planSlotId != null;
+      const customName = recipe.customName ?? recipe.planSlot?.customName ?? null;
+      const isPlannedCustom = recipe.sourceRecipe == null && customName != null;
 
       return {
         id: recipe.id,
@@ -253,7 +254,7 @@ export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData
             : undefined,
         sourceRecipeId: recipe.sourceRecipe?.id ?? null,
         planIdeaCustomName: isPlannedCustom
-          ? recipe.planSlot?.customName ?? null
+          ? customName
           : null,
         mealLabel: LOG_MEAL_LABELS[entry.mealType],
         cardKind: recipe.sourceRecipe
@@ -263,7 +264,7 @@ export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData
             : "removed",
         title: recipe.sourceRecipe?.name
           ?? (isPlannedCustom
-            ? recipe.planSlot?.customName ?? "Custom meal"
+            ? customName ?? "Custom meal"
             : "Recipe removed"),
         slug: recipe.sourceRecipe?.slug ?? null,
         // Keep image selection consistent with recipe cards/details.

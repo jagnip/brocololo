@@ -262,6 +262,7 @@ describe("getPlannerPoolItemsForPlan", () => {
           position: 0,
           entryId: "entry-1",
           sourceRecipeId: null,
+          customName: null,
         },
       ])
       .mockResolvedValueOnce([]);

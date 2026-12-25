@@ -204,6 +204,7 @@ type RemoveDayWarningState = {
 type DuplicateRecipeState = {
   sourceEntryId: string;
   sourceRecipeId: string | null;
+  planIdeaCustomName: string | null;
   ingredients: Array<{
     ingredientId: string;
     unitId: string;
@@ -1168,6 +1169,7 @@ export function LogDayViewController({
     setDuplicateSource({
       sourceEntryId: recipe.entryId,
       sourceRecipeId: recipe.sourceRecipeId,
+      planIdeaCustomName: recipe.planIdeaCustomName ?? null,
       ingredients: copyIngredients,
     });
   };
@@ -1215,7 +1217,7 @@ export function LogDayViewController({
             dateKey: payload.targetDay,
             mealType: payload.targetMealType,
             recipeId: duplicateSource.sourceRecipeId,
-            planIdeaCustomName: null,
+            planIdeaCustomName: duplicateSource.planIdeaCustomName,
             planSlotId: null,
             ingredients: duplicateSource.ingredients,
           });

@@ -163,6 +163,7 @@ export async function getLogById(
               id: true,
               position: true,
               planSlotId: true,
+              customName: true,
               planSlot: {
                 select: {
                   id: true,
@@ -255,6 +256,7 @@ export async function getLogWeek(input: {
           id: true,
           position: true,
           planSlotId: true,
+          customName: true,
           planSlot: {
             select: { id: true, planId: true, customName: true, date: true, mealType: true },
           },
@@ -714,6 +716,7 @@ export async function upsertLogSlot(userId: string, input: UpsertLogSlotInput) {
         data: {
           entryId: input.entryId,
           sourceRecipeId: null,
+          customName: input.planIdeaCustomName,
           planSlotId: reservedPlanSlotId ?? undefined,
           position: 0,
         },
@@ -769,6 +772,7 @@ export async function upsertLogSlotForDate(
         data: {
           entryId,
           sourceRecipeId: input.recipeId ?? undefined,
+          customName: input.recipeId ? null : input.planIdeaCustomName,
           planSlotId: planSlotId ?? undefined,
           position: 0,
         },
@@ -841,11 +845,17 @@ export async function placePlannerPoolItemInEntry(
       familyMemberId: input.familyMemberId,
     });
 
+    const planSlot = await tx.planSlot.findFirst({
+      where: { id: input.planSlotId, planId: log.planId },
+      select: { customName: true },
+    });
+
     // Link pool placements via LogEntryRecipe; per-person visibility is derived from planSlotId.
     const entryRecipe = await tx.logEntryRecipe.create({
       data: {
         entryId: input.entryId,
         sourceRecipeId: input.sourceRecipeId,
+        customName: input.sourceRecipeId ? null : planSlot?.customName,
         planSlotId: input.planSlotId,
         position: 0,
       },
@@ -1041,7 +1051,7 @@ export async function moveLogSlot(userId: string, input: MoveLogSlotInput) {
         familyMember: { userId },
         log: { userId },
       },
-      select: { id: true, logId: true, mealType: true, log: { select: { planId: true } } },
+      select: { id: true, logId: true, mealType: true },
     });
     if (!source) throw new Error("LOG_ENTRY_NOT_FOUND");
 
@@ -1060,7 +1070,6 @@ export async function moveLogSlot(userId: string, input: MoveLogSlotInput) {
     if (source.mealType === input.targetMealType) {
       return { logId: source.logId, targetEntryId: source.id };
     }
-    if (!target && source.log.planId) throw new Error("TARGET_LOG_ENTRY_NOT_FOUND");
     const targetId = target?.id ?? (await tx.logEntry.create({
       data: { logId: source.logId, date, familyMemberId: input.familyMemberId, mealType: input.targetMealType },
       select: { id: true },

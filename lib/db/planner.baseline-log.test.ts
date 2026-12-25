@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LogMealType, PlannerMealType } from "@/src/generated/client";
-import { createBaselineLogTx } from "./planner";
+import { createBaselineLogTx, generateBaselineLogForPlan } from "./planner";
 import type { SlotInputType } from "@/types/planner";
+import { prisma } from "./index";
+
+vi.mock("./index", () => ({ prisma: { $transaction: vi.fn(), log: { findUnique: vi.fn() } } }));
 
 describe("createBaselineLogTx snack provisioning", () => {
   const logCreateMock = vi.fn();
@@ -97,5 +100,48 @@ describe("createBaselineLogTx snack provisioning", () => {
         }),
       ]),
     );
+  });
+});
+
+describe("generateBaselineLogForPlan", () => {
+  const date = new Date("2026-03-17T00:00:00.000Z");
+  const lock = vi.fn();
+  const findPlan = vi.fn();
+  const findEntries = vi.fn();
+  const createLog = vi.fn();
+  const tx = {
+    $queryRaw: lock, plan: { findFirst: findPlan }, log: { create: createLog },
+    logEntry: { findMany: findEntries, create: vi.fn(), upsert: vi.fn() },
+    familyMember: { findMany: vi.fn() },
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)(tx));
+    findPlan.mockResolvedValue({ log: null, slots: [{ date, mealType: PlannerMealType.DINNER, audienceMembers: [{ familyMemberId: "fm-1" }] }] });
+    findEntries.mockResolvedValue([]);
+    createLog.mockResolvedValue({ id: "log-1" });
+    tx.familyMember.findMany.mockResolvedValue([{ id: "fm-1" }]);
+  });
+
+  it("rejects dates occupied by any owned log before creating a baseline", async () => {
+    findEntries.mockResolvedValue([{ date }, { date }]);
+    expect(await generateBaselineLogForPlan("user-1", "plan-1")).toEqual({ type: "date_conflict", dates: ["2026-03-17"] });
+    expect(findEntries).toHaveBeenCalledWith({ where: { log: { userId: "user-1" }, date: { in: [date] } }, select: { date: true } });
+    expect(createLog).not.toHaveBeenCalled();
+    expect(lock.mock.invocationCallOrder[0]).toBeLessThan(findPlan.mock.invocationCallOrder[0]!);
+    expect(lock.mock.invocationCallOrder[0]).toBeLessThan(findEntries.mock.invocationCallOrder[0]!);
+  });
+
+  it("returns an existing log before checking collisions", async () => {
+    findPlan.mockResolvedValue({ log: { id: "existing" }, slots: [] });
+    expect(await generateBaselineLogForPlan("user-1", "plan-1")).toEqual({ type: "already_exists", logId: "existing" });
+    expect(findEntries).not.toHaveBeenCalled();
+  });
+
+  it("creates a baseline from the locked plan when dates are free", async () => {
+    expect(await generateBaselineLogForPlan("user-1", "plan-1")).toEqual({ type: "success", logId: "log-1" });
+    expect(tx.logEntry.create).toHaveBeenCalledWith({ data: { logId: "log-1", date, mealType: LogMealType.DINNER, familyMemberId: "fm-1" } });
   });
 });

@@ -871,6 +871,7 @@ model LogEntryRecipe {
   entryId        String  @map("entry_id")
   sourceRecipeId String? @map("source_recipe_id")
   planSlotId     String? @map("plan_slot_id")
+  customName     String? @map("custom_name")
   position       Int     @default(0)
 
   entry        LogEntry        @relation(fields: [entryId], references: [id], onDelete: Cascade)
