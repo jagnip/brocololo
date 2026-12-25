@@ -18,6 +18,14 @@ export const CategoryType = {
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType]
 
 
+export const CategoryApplicability = {
+  INGREDIENT: 'INGREDIENT',
+  SHOPPING_ITEM: 'SHOPPING_ITEM'
+} as const
+
+export type CategoryApplicability = (typeof CategoryApplicability)[keyof typeof CategoryApplicability]
+
+
 export const PlannerMealType = {
   BREAKFAST: 'BREAKFAST',
   LUNCH: 'LUNCH',
@@ -43,6 +51,28 @@ export const RecipeIngredientAdjustmentKind = {
 } as const
 
 export type RecipeIngredientAdjustmentKind = (typeof RecipeIngredientAdjustmentKind)[keyof typeof RecipeIngredientAdjustmentKind]
+
+
+export const RollingMealUnitState = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  CONVERTED: 'CONVERTED',
+  DISCARDED: 'DISCARDED',
+  STOPPED: 'STOPPED'
+} as const
+
+export type RollingMealUnitState = (typeof RollingMealUnitState)[keyof typeof RollingMealUnitState]
+
+
+export const StoredMealEventType = {
+  CREATED: 'CREATED',
+  ADJUSTED: 'ADJUSTED',
+  USED: 'USED',
+  DISCARDED: 'DISCARDED',
+  TRANSFERRED: 'TRANSFERRED'
+} as const
+
+export type StoredMealEventType = (typeof StoredMealEventType)[keyof typeof StoredMealEventType]
 
 
 export const RecipePreference = {

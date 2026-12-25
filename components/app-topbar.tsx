@@ -17,9 +17,12 @@ import {
 /** Routes where the shell expects a page to register top bar breadcrumbs (see TopbarConfig). */
 function pathnameExpectsBreadcrumbs(pathname: string): boolean {
   if (pathname === "/recipes" || pathname.startsWith("/recipes/")) return true;
+  if (pathname === "/catalog" || pathname.startsWith("/catalog/"))
+    return true;
   if (pathname === "/ingredients" || pathname.startsWith("/ingredients/"))
     return true;
   if (pathname.startsWith("/plan")) return true;
+  if (pathname.startsWith("/storage")) return true;
   if (pathname.startsWith("/log")) return true;
   if (pathname.startsWith("/groceries")) return true;
   if (pathname === "/settings" || pathname.startsWith("/settings/")) return true;
@@ -55,7 +58,7 @@ export function AppTopbar() {
   );
   const isPlanCreateRoute = pathname === "/plan/create";
   const isGroceriesPlanDetailRoute =
-    /^\/groceries\/(?!current$)[^/]+$/.test(pathname);
+    /^\/groceries\/(?!current$|lists$)[^/]+$/.test(pathname);
   const isGroceriesPlanEditRoute = /^\/groceries\/[^/]+\/edit$/.test(pathname);
   const shouldShowRecipeTopbarSkeleton = isRecipeDetailRoute && !config;
   const shouldShowRecipesIndexTopbarSkeleton = isRecipesIndexRoute && !config;
@@ -92,7 +95,7 @@ export function AppTopbar() {
     <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-4">
       <SidebarTrigger className="shrink-0 lg:hidden" />
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
           <div className="min-w-0 overflow-hidden">
             {showBreadcrumbSkeleton ? <BreadcrumbRowSkeleton /> : null}
             {!showBreadcrumbSkeleton && hasBreadcrumbs ? (
@@ -101,7 +104,7 @@ export function AppTopbar() {
               </Suspense>
             ) : null}
           </div>
-          {config?.breadcrumbsAccessory ?? null}
+          {config?.leftContent ?? null}
         </div>
         <div className="flex shrink-0 items-center justify-end gap-2">
           {shouldShowRecipeTopbarSkeleton ? (

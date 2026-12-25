@@ -7,8 +7,10 @@ import {
   UtensilsCrossed,
   ShoppingCart,
   Apple,
+  Refrigerator,
   Settings,
   NotebookPen,
+  List,
 } from "lucide-react";
 import { SidebarUserMenu } from "@/components/sidebar-user-menu";
 import {
@@ -34,10 +36,12 @@ export function AppSidebar() {
   };
 
   const isRecipes = pathname.startsWith(ROUTES.recipes);
-  const isIngredients = pathname.startsWith(ROUTES.ingredients);
+  const isCatalog = pathname.startsWith(ROUTES.catalog);
   const isPlan = pathname.startsWith(ROUTES.plan);
+  const isStorage = pathname.startsWith(ROUTES.storage);
   const isLog = pathname.startsWith(ROUTES.log);
   const isGroceries = pathname.startsWith(ROUTES.groceries);
+  const isSavedLists = pathname === ROUTES.savedLists;
   const isSettings = pathname.startsWith(ROUTES.settings);
 
   return (
@@ -81,6 +85,14 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={isStorage} tooltip="Rolling meals">
+                <Link href={ROUTES.storage} onClick={closeMobileSidebar}>
+                  <Refrigerator />
+                  <span>Rolling meals</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isLog} tooltip="Log">
                 <Link href={ROUTES.log} onClick={closeMobileSidebar}>
                   <NotebookPen />
@@ -92,12 +104,12 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={isIngredients}
-                tooltip="Ingredients"
+                isActive={isCatalog}
+                tooltip="Catalog"
               >
-                <Link href={ROUTES.ingredients} onClick={closeMobileSidebar}>
+                <Link href={ROUTES.catalog} onClick={closeMobileSidebar}>
                   <Apple />
-                  <span>Ingredients</span>
+                  <span>Catalog</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -110,6 +122,14 @@ export function AppSidebar() {
                 <Link href={ROUTES.groceriesCurrent} onClick={closeMobileSidebar}>
                   <ShoppingCart />
                   <span>Groceries</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={isSavedLists} tooltip="Saved lists">
+                <Link href={ROUTES.savedLists} onClick={closeMobileSidebar}>
+                  <List />
+                  <span>Saved lists</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

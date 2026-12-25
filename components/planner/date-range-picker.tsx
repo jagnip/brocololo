@@ -14,7 +14,7 @@ import {
 } from "react-aria-components";
 import { RangeCalendar } from "../ui/calendar-rac";
 import { parseDate } from "@internationalized/date";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { RangeValue } from "react-aria-components";
 import type { CalendarDate } from "@internationalized/date";
 
@@ -95,6 +95,9 @@ export function WeekPicker({
   dismissOnOutsideClick = false,
   matchFieldWidth = false,
 }: WeekPickerProps) {
+  const [popoverContainer, setPopoverContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
   //parse the field.value from the form to a RangeValue<CalendarDate>
   const rangeValue: RangeValue<CalendarDate> | undefined =
     value?.start && value?.end
@@ -109,6 +112,7 @@ export function WeekPicker({
 
   return (
     <DateRangePicker
+      ref={setPopoverContainer}
       value={rangeValue}
       isDateUnavailable={(date) => occupiedSet.has(date.toString())}
       onChange={(range) => {
@@ -165,6 +169,8 @@ export function WeekPicker({
         </Button>
       </div>
       <Popover
+        // Keep the calendar inside any enclosing modal's pointer and focus boundary.
+        UNSTABLE_portalContainer={popoverContainer ?? undefined}
         // Keep page scrollbar state stable when opening the picker to avoid layout shifts.
         isNonModal={!dismissOnOutsideClick}
         className={cn(

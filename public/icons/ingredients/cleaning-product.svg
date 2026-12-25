@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Cleaning product</title>
+  <path d="M39 16h30l9 5v10H62l-7 8H39Z" fill="#fad688"/>
+  <path d="M40 33h17v10c0 6 15 12 17 25l-2 15c-9 7-37 7-46 0l-2-15c2-13 16-19 16-25Z" fill="#a1c2de"/>
+  <path d="M56 30h8c0 9-3 16-10 22l-4-4c5-5 7-11 6-18Z" fill="#efb0a3"/>
+  <path d="M31 60q18-5 36 0l-1 18q-17 5-34 0Z" fill="#fff"/>
+  <path d="m49 62 3 6 7 2-7 3-3 6-2-6-7-3 7-2Z" fill="#cfdb9d"/>
+  <path d="M72 20h9v10h-9Z" fill="#efb0a3"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M41 37h14M43 22h16M84 18l4-3m-3 10h6m-7 7 4 3"/>
+  </g>
+  <path d="m35 53-4 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

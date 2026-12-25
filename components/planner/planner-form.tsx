@@ -33,9 +33,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useScrollbarOnScroll } from "@/hooks/use-scrollbar-on-scroll";
 import { PlanBatchInput, PlanInputType, PlanSlotMealPayload, SetPlanMealOptions } from "@/types/planner";
 import { generatePlan, savePlan } from "@/actions/planner-actions";
-import { getPlanSlotKey, placeRecipeOnPlan } from "@/lib/planner/helpers";
+import { ensurePlanPlacementIds, getPlanSlotKey, placeRecipeOnPlan } from "@/lib/planner/helpers";
 import { getCustomMealContentKey } from "@/lib/planner/custom-meal-identity";
 import { rearrangePlanSlots } from "@/lib/planner/rearrange-plan-slots";
+import { applyRollingCookedToggles, type RollingCookedDraftBackup } from "@/lib/planner/apply-rolling-cooked-toggles";
 import {
   detachMealFromBatch,
   ensureBatchAfterPlacement,
@@ -78,6 +79,8 @@ import {
   type TimeLimitGroups,
 } from "@/lib/planner/time-limit-mapping";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
+import type { StoredMealLotRow } from "@/lib/db/storage";
+import { previewStoredMeals } from "@/lib/planner/preview-stored-meals";
 import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
 import { createEmptyPlanSlotsForDateRange } from "@/lib/planner/plan-date-rebase";
 import { rebasePlanWithMealRescue } from "@/lib/planner/plan-range-rescue";
@@ -103,6 +106,7 @@ type PlannerFormProps = {
   previousPlanUnusedMeals: RollingMealType[];
   occupiedDateKeys: string[];
   familyMembers: FamilyMemberRow[];
+  storedMealLots: StoredMealLotRow[];
 };
 
 type TimeLimitsMode = "grouped" | "daily";
@@ -129,6 +133,7 @@ export function PlannerForm({
   previousPlanUnusedMeals,
   occupiedDateKeys,
   familyMembers,
+  storedMealLots,
 }: PlannerFormProps) {
   const defaultFamilyMemberIds = useMemo(
     () => familyMembers.map((member) => member.id),
@@ -145,6 +150,7 @@ export function PlannerForm({
   const planRef = useRef<PlanInputType>(initialPlannerState.plan);
   const [batches, setBatches] = useState<PlanBatchInput[]>([]);
   const batchesRef = useRef<PlanBatchInput[]>([]);
+  const rollingCookedBackupRef = useRef<RollingCookedDraftBackup>({ placements: new Map(), batches: new Map() });
   const [lastGenerationError, setLastGenerationError] = useState<string | null>(
     null,
   );
@@ -172,14 +178,15 @@ export function PlannerForm({
     weekday: { ...WEEKDAY_TIME_LIMIT_DEFAULTS },
     weekend: { ...WEEKEND_TIME_LIMIT_DEFAULTS },
   });
-  const [audienceMode, setAudienceMode] = useState<AudienceMode>("grouped");
+  const soloMealFamilyMemberId = familyMembers.find((member) => member.isSelf)?.id;
+  const [audienceMode, setAudienceMode] = useState<AudienceMode>("daily");
   const [audienceDraft, setAudienceDraft] = useState<DayAudienceByMealType[] | null>(
     null,
   );
   const [groupAudience, setGroupAudience] = useState<AudienceGroups>(() =>
     createDefaultAudienceGroups(
       defaultFamilyMemberIds,
-      familyMembers.find((member) => member.isSelf)?.id,
+      soloMealFamilyMemberId,
     ),
   );
   const previousDateRangeRef = useRef<DateRangeValue>(initialPlannerState.dateRange);
@@ -189,6 +196,8 @@ export function PlannerForm({
     nextPlan: PlanInputType;
     lostMealsCount: number;
     relocatedCount: number;
+    relocatedMealNames: string[];
+    unallocatableMealNames: string[];
   } | null>(null);
   // Clear-all confirmation — only opened when the plan has at least one meal.
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
@@ -244,7 +253,9 @@ export function PlannerForm({
         result.warnings.forEach((w) => toast.warning(w));
       }
 
-      setPlan(result.plan);
+      const generatedPlan = ensurePlanPlacementIds(result.plan);
+      planRef.current = generatedPlan;
+      setPlan(generatedPlan);
       setBatches(result.batches);
       batchesRef.current = result.batches;
       setLastGenerationError(null);
@@ -271,9 +282,10 @@ export function PlannerForm({
 
   /** Clear meals only — keep dates, audience, time limits, rolling, fridge. */
   function clearPlanMeals() {
-    setPlan((prev) =>
-      prev.map((slot) => ({
+    const nextPlan = planRef.current.map((slot) => ({
         ...slot,
+        placementId: null,
+        rollingQueueClaim: null,
         recipe: null,
         isRolledOver: false,
         alreadyCooked: false,
@@ -281,10 +293,12 @@ export function PlannerForm({
         customMeal: null,
         alternatives: [],
         batchGroupId: null,
-      })),
-    );
+      }));
+    planRef.current = nextPlan;
+    setPlan(nextPlan);
     setBatches([]);
     batchesRef.current = [];
+    rollingCookedBackupRef.current = { placements: new Map(), batches: new Map() };
     setLastGenerationError(null);
     toast.success(MESSAGES.planner.cleared);
   }
@@ -319,6 +333,8 @@ export function PlannerForm({
       const [nextRecipe, ...restAlternatives] = slot.alternatives;
       return {
         ...slot,
+        placementId: crypto.randomUUID(),
+        rollingQueueClaim: null,
         recipe: nextRecipe,
         isRolledOver: false,
         alreadyCooked: false,
@@ -343,7 +359,7 @@ export function PlannerForm({
     const nextPlan = currentPlan.map((slot) => {
       const key = `${slot.date.toISOString()}-${slot.mealType}`;
       if (key !== slotKey) return slot;
-      return { ...slot, recipe: null, customMeal: null, alternatives: [], batchGroupId: null, isRolledOver: false, alreadyCooked: false, extraPortions: 0 };
+      return { ...slot, placementId: null, rollingQueueClaim: null, recipe: null, customMeal: null, alternatives: [], batchGroupId: null, isRolledOver: false, alreadyCooked: false, extraPortions: 0 };
     });
     batchesRef.current = nextBatches;
     planRef.current = nextPlan;
@@ -354,10 +370,9 @@ export function PlannerForm({
   // Slot↔slot DnD on the create-plan preview (same semantics as plan editor).
   const handleRearrangeSlots = useCallback(
     (sourceKey: string, targetKey: string) => {
-      setPlan((prev) => {
-        if (!prev) return prev;
-        return rearrangePlanSlots(prev, sourceKey, targetKey);
-      });
+      const nextPlan = rearrangePlanSlots(planRef.current, sourceKey, targetKey);
+      planRef.current = nextPlan;
+      setPlan(nextPlan);
     },
     [],
   );
@@ -424,6 +439,8 @@ export function PlannerForm({
           if (getPlanSlotKey(slot) !== slotKey) return slot;
           return {
             ...slot,
+            placementId: keepsSameRecipe ? (slot.placementId ?? crypto.randomUUID()) : crypto.randomUUID(),
+            rollingQueueClaim: keepsSameRecipe ? slot.rollingQueueClaim : null,
             recipe: payload.recipe,
             extraPortions: payload.extraPortions ?? slot.extraPortions ?? 0,
             isRolledOver: keepsSameRecipe ? (slot.isRolledOver ?? false) : false,
@@ -463,6 +480,8 @@ export function PlannerForm({
             });
           return {
             ...slot,
+            placementId: keepsSameCustom ? (slot.placementId ?? crypto.randomUUID()) : crypto.randomUUID(),
+            rollingQueueClaim: keepsSameCustom ? slot.rollingQueueClaim : null,
             recipe: null,
             isRolledOver: keepsSameCustom ? (slot.isRolledOver ?? false) : false,
             alreadyCooked: false,
@@ -481,6 +500,8 @@ export function PlannerForm({
 
         return {
           ...slot,
+          placementId: null,
+          rollingQueueClaim: null,
           recipe: null,
           isRolledOver: false,
           alreadyCooked: false,
@@ -500,20 +521,22 @@ export function PlannerForm({
   );
 
   const handleAudienceChange = useCallback((slotKey: string, memberIds: string[]) => {
-    setPlan((prev) => {
-      if (!prev) return prev;
-      return prev.map((slot) => {
+    const nextPlan = planRef.current.map((slot) => {
         const key = `${slot.date.toISOString()}-${slot.mealType}`;
         if (key !== slotKey) return slot;
         return { ...slot, cookingFamilyMemberIds: memberIds };
-      });
     });
+    planRef.current = nextPlan;
+    setPlan(nextPlan);
   }, []);
 
   async function handleSavePlan(plan: PlanInputType) {
+    const normalizedPlan = ensurePlanPlacementIds(plan);
+    planRef.current = normalizedPlan;
+    setPlan(normalizedPlan);
     setIsSaving(true);
     try {
-      const result = await savePlan(plan, batches);
+      const result = await savePlan(normalizedPlan, batches);
       if (result.type === "date_conflict") {
         // Hard-block collisions so one plan/log owner exists per date globally.
         toast.error(
@@ -521,10 +544,15 @@ export function PlannerForm({
         );
         return;
       }
+      if (result.type === "rolling_conflict") {
+        toast.error("Rolling meals changed. Reload the planner before saving.");
+        return;
+      }
       if (result.type === "error") {
         toast.error(result.message);
         return;
       }
+      rollingCookedBackupRef.current = { placements: new Map(), batches: new Map() };
       toast.success(MESSAGES.planner.saved);
     } finally {
       setIsSaving(false);
@@ -685,6 +713,8 @@ export function PlannerForm({
         nextPlan: rescueResult.plan,
         lostMealsCount: rescueResult.unallocatableMeals.length,
         relocatedCount: rescueResult.relocatedCount,
+        relocatedMealNames: rescueResult.relocatedMealNames,
+        unallocatableMealNames: rescueResult.unallocatableMeals.map((meal) => meal.mealLabel),
       });
       return;
     }
@@ -751,6 +781,7 @@ export function PlannerForm({
       days,
       previousDaily,
       groupAudience,
+      soloMealFamilyMemberId,
     );
     replaceAudience(mergedDaily);
     setAudienceDraft(mergedDaily);
@@ -761,6 +792,7 @@ export function PlannerForm({
     audienceMode,
     form,
     replaceAudience,
+    soloMealFamilyMemberId,
   ]);
 
   const daysInRange =
@@ -857,13 +889,37 @@ export function PlannerForm({
                 ? formatRangeChangeDialogTitle(pendingRangeRebuild.lostMealsCount)
                 : "Some meals cannot be kept in this range"}
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingRangeRebuild
+            <AlertDialogDescription asChild>
+              <div className="max-h-80 space-y-3 overflow-y-auto text-left">
+              <p>{pendingRangeRebuild
                 ? formatRangeChangeDialogDescription({
                     relocatedCount: pendingRangeRebuild.relocatedCount,
                     unallocatableCount: pendingRangeRebuild.lostMealsCount,
                   })
-                : "Some meals cannot be kept in the selected date range."}
+                : "Some meals cannot be kept in the selected date range."}</p>
+              {pendingRangeRebuild && (
+                <>
+                  {pendingRangeRebuild.relocatedCount > 0 && (
+                    <div className="space-y-1">
+                      <p>Moved meals:</p>
+                      <ul aria-label="Moved meals" className="list-disc space-y-1 pl-5">
+                        {[...new Set(pendingRangeRebuild.relocatedMealNames)].map((name) => (
+                          <li key={name} className="break-words">{name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <p>Meals to remove:</p>
+                    <ul aria-label="Meals to remove" className="list-disc space-y-1 pl-5">
+                      {[...new Set(pendingRangeRebuild.unallocatableMealNames)].map((name) => (
+                        <li key={name} className="break-words">{name}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1074,20 +1130,24 @@ export function PlannerForm({
                             <PlannerRollingRecipesSection
                               control={form.control}
                               selected={selected}
+                              availableRollingMeals={previousPlanUnusedMeals}
                               availableCustomMeals={previousPlanUnusedMeals.filter(
                                 (entry) => entry.kind === "custom",
                               )}
                               onChange={(nextEntries) => {
+                                const next = applyRollingCookedToggles(
+                                  planRef.current,
+                                  batchesRef.current,
+                                  selected,
+                                  nextEntries,
+                                  rollingCookedBackupRef.current,
+                                );
+                                rollingCookedBackupRef.current = next.backup;
                                 field.onChange(nextEntries);
-                                const nextPlan = planRef.current.map((slot) => {
-                                  if (!slot.isRolledOver || !slot.recipe?.isBatchRecipe) return slot;
-                                   const entry = nextEntries.find(
-                                     (item) => item.kind !== "custom" && item.recipeId === slot.recipe!.id,
-                                   );
-                                   return entry && entry.kind !== "custom" ? { ...slot, alreadyCooked: entry.alreadyCooked ?? false } : slot;
-                                });
-                                planRef.current = nextPlan;
-                                setPlan(nextPlan);
+                                planRef.current = next.plan;
+                                batchesRef.current = next.batches;
+                                setPlan(next.plan);
+                                setBatches(next.batches);
                               }}
                               ingredients={ingredients}
                               recipes={recipes}
@@ -1169,7 +1229,7 @@ export function PlannerForm({
             </div>
             <PlannerPlanColumn
               mode={planColumnMode}
-              plan={generatedPlan}
+              plan={generatedPlan ? previewStoredMeals(generatedPlan, storedMealLots) : null}
               batches={batches}
               lastGenerationError={lastGenerationError}
               fridgeIngredientIds={fridgeIngredientIds}

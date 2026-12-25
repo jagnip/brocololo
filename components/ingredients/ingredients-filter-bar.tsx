@@ -17,13 +17,13 @@ type IngredientsFilterBarProps = {
   categories: IngredientCategoryOption[];
   // Currently active category slug from the URL (?category=<slug>).
   selectedSlug?: string;
+  searchPlaceholder?: string;
 };
-
-const INGREDIENTS_ROUTE = "/ingredients";
 
 export function IngredientsFilterBar({
   categories,
   selectedSlug,
+  searchPlaceholder = "Search ingredients",
 }: IngredientsFilterBarProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -85,8 +85,7 @@ export function IngredientsFilterBar({
       />
 
       <SearchInput
-        placeholder="Search ingredients"
-        pathOverride={INGREDIENTS_ROUTE}
+        placeholder={searchPlaceholder}
         queryParam="q"
         resetParamsOnChange={["page"]}
         // On large screens search takes one column in the 4-col layout.

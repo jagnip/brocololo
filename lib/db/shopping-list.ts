@@ -450,6 +450,7 @@ export async function getShoppingListById(shoppingListId: string) {
                   },
                 },
               },
+              shoppingItem: true,
             },
           },
         },
@@ -832,9 +833,9 @@ export async function saveShoppingLayoutPreset(input: {
       })),
     });
 
-    await tx.shoppingList.update({
-      where: { id: list.id },
-      data: { activeLayoutPresetId: preset.id },
+    await tx.user.update({
+      where: { id: input.userId },
+      data: { activeShoppingLayoutPresetId: preset.id },
     });
 
     return { planId: list.planId, presetId: preset.id };
@@ -883,6 +884,7 @@ export async function updateShoppingListItems(input: {
   // sent through here); the server assigns a real id and a per-category position.
   itemsToCreate: Array<{
     ingredientId: string | null;
+    shoppingItemId?: string | null;
     ingredientCategoryId: string;
     displayLabel: string;
     unitId: string | null;
@@ -895,6 +897,7 @@ export async function updateShoppingListItems(input: {
   itemsToUpdate: Array<{
     id: string;
     ingredientId: string | null;
+    shoppingItemId?: string | null;
     ingredientCategoryId: string;
     displayLabel: string;
     unitId: string | null;
@@ -947,6 +950,13 @@ export async function updateShoppingListItems(input: {
             .filter((id): id is string => Boolean(id)),
         ),
       ];
+      const shoppingItemIds = [
+        ...new Set(
+          [...input.itemsToCreate, ...input.itemsToUpdate]
+            .map((row) => row.shoppingItemId)
+            .filter((id): id is string => Boolean(id)),
+        ),
+      ];
       const groceryProfiles = await ensureGroceryIngredientsForIngredientIds(
         tx,
         ingredientIds,
@@ -962,15 +972,34 @@ export async function updateShoppingListItems(input: {
       const categoryIdByIngredientId = new Map(
         ingredients.map((ingredient) => [ingredient.id, ingredient.categoryId] as const),
       );
+      const shoppingItems = await tx.shoppingItem.findMany({
+        where: {
+          id: { in: shoppingItemIds },
+          OR: [{ userId: null }, { userId: input.userId }],
+        },
+        select: { id: true, categoryId: true },
+      });
+      const categoryIdByShoppingItemId = new Map(
+        shoppingItems.map((item) => [item.id, item.categoryId] as const),
+      );
 
       // Resolve final category id for a row: when an ingredient is selected
       // we trust the ingredient's home category over whatever the client sent,
       // matching the existing update path.
       const resolveCategoryId = (row: {
         ingredientId: string | null;
+        shoppingItemId?: string | null;
         ingredientCategoryId: string;
       }): string => {
-        if (!row.ingredientId) return row.ingredientCategoryId;
+        if (row.ingredientId && row.shoppingItemId) {
+          throw new Error("INVALID_ITEM_SOURCE");
+        }
+        if (!row.ingredientId) {
+          if (!row.shoppingItemId) return row.ingredientCategoryId;
+          const fromShoppingItem = categoryIdByShoppingItemId.get(row.shoppingItemId);
+          if (!fromShoppingItem) throw new Error("SHOPPING_ITEM_NOT_FOUND");
+          return fromShoppingItem;
+        }
         const fromIngredient = categoryIdByIngredientId.get(row.ingredientId);
         if (!fromIngredient) {
           throw new Error("INGREDIENT_NOT_FOUND");
@@ -1020,7 +1049,10 @@ export async function updateShoppingListItems(input: {
               groceryIngredientId: row.ingredientId
                 ? (groceryIdByIngredientId.get(row.ingredientId) as string)
                 : null,
-              ingredientCategoryId,
+              shoppingItemId: row.shoppingItemId ?? null,
+              ingredientCategoryId: row.shoppingItemId
+                ? (categoryIdByShoppingItemId.get(row.shoppingItemId) as string)
+                : ingredientCategoryId,
               displayLabel: row.displayLabel,
               unitId: row.unitId,
               amount: row.amount,
@@ -1049,6 +1081,10 @@ export async function updateShoppingListItems(input: {
         ) {
           throw new Error("INGREDIENT_NOT_FOUND");
         }
+        if (row.shoppingItemId && !categoryIdByShoppingItemId.has(row.shoppingItemId)) {
+          throw new Error("SHOPPING_ITEM_NOT_FOUND");
+        }
+        if (row.ingredientId && row.shoppingItemId) throw new Error("INVALID_ITEM_SOURCE");
 
         await tx.shoppingListItem.update({
           where: { id: row.id },
@@ -1056,8 +1092,11 @@ export async function updateShoppingListItems(input: {
             groceryIngredientId: row.ingredientId
               ? (groceryIdByIngredientId.get(row.ingredientId) as string)
               : null,
+            shoppingItemId: row.shoppingItemId,
             ingredientCategoryId: row.ingredientId
               ? (categoryIdByIngredientId.get(row.ingredientId) as string)
+              : row.shoppingItemId
+                ? (categoryIdByShoppingItemId.get(row.shoppingItemId) as string)
               : row.ingredientCategoryId,
             displayLabel: row.displayLabel,
             unitId: row.unitId,

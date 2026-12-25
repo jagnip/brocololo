@@ -13,6 +13,11 @@ enum CategoryType {
   PROTEIN
 }
 
+enum CategoryApplicability {
+  INGREDIENT
+  SHOPPING_ITEM
+}
+
 model Category {
   id      String       @id @default(cuid())
   name    String       @unique
@@ -44,41 +49,50 @@ model User {
   email     String?
   createdAt DateTime @default(now()) @map("created_at")
 
-  familyMembers             FamilyMember[]
-  logs                      Log[]
-  recipes                   Recipe[]
-  plans                     Plan[]
+  familyMembers                FamilyMember[]
+  logs                         Log[]
+  recipes                      Recipe[]
+  plans                        Plan[]
   ingredientLists              IngredientList[]
   ingredients                  Ingredient[]
   ingredientUserCustomizations IngredientUserCustomization[]
   shoppingListSharesCreated    ShoppingListShare[]
+  storedMealLots               StoredMealLot[]
+  storedMealEvents             StoredMealEvent[]
+  rollingMealEntries           RollingMealEntry[]
+  rollingQueueState            RollingQueueState?
+  rollingCapturedPlans         RollingCapturedPlan[]
+  shoppingItems                ShoppingItem[]
+  activeShoppingLayoutPresetId String?                       @map("active_shopping_layout_preset_id")
+  activeShoppingLayoutPreset   ShoppingLayoutPreset?         @relation("user_active_shopping_layout_preset", fields: [activeShoppingLayoutPresetId], references: [id], onDelete: SetNull)
 
   @@map("users")
 }
 
 // Named family members for log/planner portion splits — not Clerk accounts.
 model FamilyMember {
-  id        String  @id @default(cuid())
-  userId    String  @map("user_id")
-  name      String
-  isSelf    Boolean @default(false) @map("is_self")
-  sortOrder Int     @map("sort_order")
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  name              String
+  isSelf            Boolean @default(false) @map("is_self")
+  sortOrder         Int     @map("sort_order")
   /**
    * Household default portion multiplier (1× = one base per-meal share).
    * Intentional permanent behavior — not legacy / not pending removal.
    */
-  portionMultiplier Float @default(1) @map("portion_multiplier")
+  portionMultiplier Float   @default(1) @map("portion_multiplier")
 
-  user                      User                           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  logEntries                LogEntry[]
-  planAudienceMemberships     PlanAudienceMember[]
-  planSlotAudienceMemberships PlanSlotAudienceMember[]
-  planBatchStorageMemberships PlanBatchStorageRowAudienceMember[]
-  recipeAudienceMemberships           RecipeAudienceMember[]
-  recipeMemberPortions                RecipeMemberPortion[]
-  recipePreferences                   RecipeMemberPreference[]
-  recipeIngredientTargets             RecipeIngredientMemberTarget[]
-  recipeIngredientMemberAdjustments   RecipeIngredientMemberAdjustment[]
+  user                              User                                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logEntries                        LogEntry[]
+  planAudienceMemberships           PlanAudienceMember[]
+  planSlotAudienceMemberships       PlanSlotAudienceMember[]
+  planBatchStorageMemberships       PlanBatchStorageRowAudienceMember[]
+  storedMealLotMemberships          StoredMealLotAudienceMember[]
+  recipeAudienceMemberships         RecipeAudienceMember[]
+  recipeMemberPortions              RecipeMemberPortion[]
+  recipePreferences                 RecipeMemberPreference[]
+  recipeIngredientTargets           RecipeIngredientMemberTarget[]
+  recipeIngredientMemberAdjustments RecipeIngredientMemberAdjustment[]
 
   @@index([userId, sortOrder])
   @@map("family_members")
@@ -90,16 +104,20 @@ enum RecipeIngredientAdjustmentKind {
 }
 
 model Plan {
-  id              String               @id @default(cuid())
-  userId          String               @map("user_id")
-  startDate       DateTime             @map("start_date")
-  endDate         DateTime             @map("end_date")
-  createdAt       DateTime             @default(now()) @map("created_at")
-  slots           PlanSlot[]
-  batches         PlanBatch[]
-  audienceMembers PlanAudienceMember[]
-  log             Log?
-  shoppingList    ShoppingList?
+  id                      String                         @id @default(cuid())
+  userId                  String                         @map("user_id")
+  startDate               DateTime                       @map("start_date")
+  endDate                 DateTime                       @map("end_date")
+  createdAt               DateTime                       @default(now()) @map("created_at")
+  version                 Int                            @default(0)
+  slots                   PlanSlot[]
+  batches                 PlanBatch[]
+  resolvedBatchRemainders PlanBatchRemainderResolution[]
+  audienceMembers         PlanAudienceMember[]
+  log                     Log?
+  shoppingList            ShoppingList?
+  sourcedStoredMealLots   StoredMealLot[]                @relation("stored_meal_lot_source_plan")
+  rollingCapture          RollingCapturedPlan?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -139,6 +157,7 @@ model ShoppingLayoutPreset {
 
   categoryOrders     ShoppingLayoutPresetCategory[]
   listsUsingAsActive ShoppingList[]
+  usersUsingAsActive User[]                         @relation("user_active_shopping_layout_preset")
 
   @@map("shopping_layout_presets")
 }
@@ -193,6 +212,7 @@ model ShoppingListItem {
   id                   String  @id @default(cuid())
   shoppingListId       String  @map("shopping_list_id")
   groceryIngredientId  String? @map("grocery_ingredient_id")
+  shoppingItemId       String? @map("shopping_item_id")
   ingredientCategoryId String  @map("ingredient_category_id")
   displayLabel         String  @map("display_label")
   unitId               String? @map("unit_id")
@@ -206,26 +226,29 @@ model ShoppingListItem {
 
   shoppingList      ShoppingList       @relation(fields: [shoppingListId], references: [id], onDelete: Cascade)
   groceryIngredient GroceryIngredient? @relation(fields: [groceryIngredientId], references: [id], onDelete: SetNull)
+  shoppingItem      ShoppingItem?      @relation(fields: [shoppingItemId], references: [id], onDelete: SetNull)
   category          IngredientCategory @relation(fields: [ingredientCategoryId], references: [id], onDelete: Restrict)
   unit              Unit?              @relation(fields: [unitId], references: [id], onDelete: Restrict)
 
   @@index([shoppingListId, ingredientCategoryId, position])
+  @@index([shoppingItemId])
   @@map("shopping_list_items")
 }
 
 model PlanSlot {
-  id           String          @id @default(cuid())
-  planId       String          @map("plan_id")
-  date         DateTime        @db.Date
-  mealType     PlannerMealType @map("meal_type")
-  recipeId     String?         @map("recipe_id")
-  customName   String?         @map("custom_name")
-  used         Boolean         @default(false)
-  isRolledOver Boolean         @default(false) @map("is_rolled_over")
-  alreadyCooked Boolean        @default(false) @map("already_cooked")
-  extraPortions Int            @default(0) @map("extra_portions")
+  id            String          @id @default(cuid())
+  planId        String          @map("plan_id")
+  placementId   String?         @map("placement_id")
+  date          DateTime        @db.Date
+  mealType      PlannerMealType @map("meal_type")
+  recipeId      String?         @map("recipe_id")
+  customName    String?         @map("custom_name")
+  used          Boolean         @default(false)
+  isRolledOver  Boolean         @default(false) @map("is_rolled_over")
+  alreadyCooked Boolean         @default(false) @map("already_cooked")
+  extraPortions Int             @default(0) @map("extra_portions")
   // Links slots that were placed together as one multi-meal placement (batch or repeat).
-  batchGroupId String?         @map("batch_group_id")
+  batchGroupId  String?         @map("batch_group_id")
 
   plan              Plan                       @relation(fields: [planId], references: [id], onDelete: Cascade)
   recipe            Recipe?                    @relation("recipe_plan_slots", fields: [recipeId], references: [id], onDelete: Cascade)
@@ -234,6 +257,7 @@ model PlanSlot {
   audienceMembers   PlanSlotAudienceMember[]
   logEntryRecipes   LogEntryRecipe[]
 
+  @@unique([planId, placementId])
   @@index([planId])
   @@index([recipeId])
   @@index([batchGroupId])
@@ -253,9 +277,9 @@ model PlanSlotAudienceMember {
 }
 
 model PlanBatch {
-  id            String @id
-  planId        String @map("plan_id")
-  recipeId      String @map("recipe_id")
+  id       String @id
+  planId   String @map("plan_id")
+  recipeId String @map("recipe_id")
 
   plan        Plan                  @relation(fields: [planId], references: [id], onDelete: Cascade)
   recipe      Recipe                @relation(fields: [recipeId], references: [id], onDelete: Cascade)
@@ -264,6 +288,17 @@ model PlanBatch {
   @@index([planId])
   @@index([recipeId])
   @@map("plan_batches")
+}
+
+// Survives batch recreation and lot deletion, preventing stale remainder saves.
+model PlanBatchRemainderResolution {
+  planId  String @map("plan_id")
+  batchId String @map("batch_id")
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, batchId])
+  @@map("plan_batch_remainder_resolutions")
 }
 
 model PlanBatchStorageRow {
@@ -283,8 +318,8 @@ model PlanBatchStorageRowAudienceMember {
   storageRowId   String @map("storage_row_id")
   familyMemberId String @map("family_member_id")
 
-  storageRow  PlanBatchStorageRow @relation(fields: [storageRowId], references: [id], onDelete: Cascade)
-  familyMember FamilyMember       @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+  storageRow   PlanBatchStorageRow @relation(fields: [storageRowId], references: [id], onDelete: Cascade)
+  familyMember FamilyMember        @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
 
   @@id([storageRowId, familyMemberId])
   @@index([familyMemberId])
@@ -323,12 +358,12 @@ model PlanSlotAlternative {
 }
 
 model Recipe {
-  id                 String                  @id @default(cuid())
-  userId             String                  @map("user_id")
+  id                 String                   @id @default(cuid())
+  userId             String                   @map("user_id")
   name               String
   slug               String
-  handsOnTime        Int                     @map("hands_on_time")
-  totalTime          Int                     @map("total_time")
+  handsOnTime        Int                      @map("hands_on_time")
+  totalTime          Int                      @map("total_time")
   notes              String[]
   servings           Int
   ingredients        RecipeIngredient[]
@@ -338,25 +373,181 @@ model Recipe {
   audienceMembers    RecipeAudienceMember[]
   memberPortions     RecipeMemberPortion[]
   memberPreferences  RecipeMemberPreference[]
-  lastUsedInPlanner  DateTime?               @map("last_used_in_planner")
-  excludeFromPlanner Boolean                 @default(false) @map("exclude_from_planner")
+  lastUsedInPlanner  DateTime?                @map("last_used_in_planner")
+  excludeFromPlanner Boolean                  @default(false) @map("exclude_from_planner")
+  archivedAt         DateTime?                @map("archived_at")
   // Explicit default of how many meals this recipe should occupy when generated into a plan.
-  plannedMealCount   Int                     @default(1) @map("planned_meal_count")
+  plannedMealCount   Int                      @default(1) @map("planned_meal_count")
   // Cosmetic flag: when true, planner cards show an "N of M" badge for multi-slot placements.
-  isBatchRecipe      Boolean                 @default(false) @map("is_batch_recipe")
+  isBatchRecipe      Boolean                  @default(false) @map("is_batch_recipe")
 
-  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  categories      Category[]            @relation("category_recipes")
-  planSlots       PlanSlot[]            @relation("recipe_plan_slots")
-  planBatches     PlanBatch[]
-  alternatives    PlanSlotAlternative[] @relation("recipe_alternatives")
-  logEntryRecipes LogEntryRecipe[]
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories         Category[]            @relation("category_recipes")
+  planSlots          PlanSlot[]            @relation("recipe_plan_slots")
+  planBatches        PlanBatch[]
+  alternatives       PlanSlotAlternative[] @relation("recipe_alternatives")
+  logEntryRecipes    LogEntryRecipe[]
+  storedMealLots     StoredMealLot[]
+  storedMealEvents   StoredMealEvent[]
+  rollingMealEntries RollingMealEntry[]
 
   @@unique([userId, slug])
   @@unique([userId, name])
   @@index([userId])
+  @@index([userId, archivedAt])
   @@index([slug])
   @@map("recipes")
+}
+
+model RollingQueueState {
+  userId           String @id @map("user_id")
+  lifecycleVersion Int    @default(0) @map("lifecycle_version")
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("rolling_queue_states")
+}
+
+model RollingCapturedPlan {
+  planId String @id @map("plan_id")
+  userId String @map("user_id")
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("rolling_captured_plans")
+}
+
+model RollingMealEntry {
+  id         String            @id @default(cuid())
+  userId     String            @map("user_id")
+  identity   String
+  recipeId   String?           @map("recipe_id")
+  mealType   PlannerMealType?  @map("meal_type")
+  customMeal Json?             @map("custom_meal")
+  count      Int
+  version    Int               @default(1)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe     Recipe?           @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  units      RollingMealUnit[]
+
+  @@unique([userId, identity])
+  @@index([recipeId])
+  @@map("rolling_meal_entries")
+}
+
+enum RollingMealUnitState {
+  PENDING
+  COMPLETED
+  CONVERTED
+  DISCARDED
+  STOPPED
+}
+
+// Plan and placement IDs are snapshots: deleting a plan must not erase lineage.
+model RollingMealUnit {
+  id                String                 @id @default(cuid())
+  entryId           String                 @map("entry_id")
+  state             RollingMealUnitState   @default(PENDING)
+  eligible          Boolean                @default(false)
+  currentPlanId     String?                @map("current_plan_id")
+  placementId       String?                @map("placement_id")
+  batchId           String?                @map("batch_id")
+  sourcePlanId      String?                @map("source_plan_id")
+  sourcePlacementId String?                @map("source_placement_id")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  completedAt       DateTime?              @map("completed_at")
+  entry             RollingMealEntry       @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  placements        RollingMealPlacement[]
+
+  @@unique([currentPlanId, placementId])
+  @@index([entryId, state, eligible])
+  @@index([currentPlanId, batchId])
+  @@map("rolling_meal_units")
+}
+
+model RollingMealPlacement {
+  planId      String          @map("plan_id")
+  placementId String          @map("placement_id")
+  unitId      String          @map("unit_id")
+  batchId     String?         @map("batch_id")
+  unit        RollingMealUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@id([planId, placementId])
+  @@index([unitId])
+  @@map("rolling_meal_placements")
+}
+
+enum StoredMealEventType {
+  CREATED
+  ADJUSTED
+  USED
+  DISCARDED
+  TRANSFERRED
+}
+
+// Cooked food that physically exists. Unlike PlanBatchStorageRow, lots outlive
+// their source plan and are managed independently from plan autosaves.
+model StoredMealLot {
+  id                String   @id @default(cuid())
+  userId            String   @map("user_id")
+  recipeId          String   @map("recipe_id")
+  sourcePlanId      String?  @map("source_plan_id")
+  sourcePlanBatchId String?  @map("source_plan_batch_id")
+  count             Int
+  version           Int      @default(1)
+  cookedAt          DateTime @default(now()) @map("cooked_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user            User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe          Recipe                        @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  sourcePlan      Plan?                         @relation("stored_meal_lot_source_plan", fields: [sourcePlanId], references: [id], onDelete: SetNull)
+  audienceMembers StoredMealLotAudienceMember[]
+  events          StoredMealEvent[]
+
+  @@index([userId, cookedAt])
+  @@index([userId, recipeId])
+  @@index([sourcePlanId])
+  @@map("stored_meal_lots")
+}
+
+model StoredMealLotAudienceMember {
+  lotId          String @map("lot_id")
+  familyMemberId String @map("family_member_id")
+
+  lot          StoredMealLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  familyMember FamilyMember  @relation(fields: [familyMemberId], references: [id], onDelete: Restrict)
+
+  @@id([lotId, familyMemberId])
+  @@index([familyMemberId])
+  @@map("stored_meal_lot_audience_members")
+}
+
+model StoredMealEvent {
+  id                String              @id @default(cuid())
+  userId            String              @map("user_id")
+  lotId             String?             @map("lot_id")
+  recipeId          String              @map("recipe_id")
+  recipeName        String              @map("recipe_name")
+  type              StoredMealEventType
+  quantity          Int
+  previousCount     Int?                @map("previous_count")
+  nextCount         Int?                @map("next_count")
+  // Snapshots survive both lot and destination plan deletion.
+  placementId       String?             @unique @map("placement_id")
+  sourceLotId       String?             @map("source_lot_id")
+  destinationPlanId String?             @map("destination_plan_id")
+  destinationDate   DateTime?           @map("destination_date")
+  destinationMeal   PlannerMealType?    @map("destination_meal")
+  createdAt         DateTime            @default(now()) @map("created_at")
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lot    StoredMealLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  recipe Recipe         @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([lotId])
+  @@map("stored_meal_events")
 }
 
 model RecipeAudienceMember {
@@ -419,17 +610,17 @@ model Ingredient {
   categoryId     String  @map("category_id")
   defaultUnitId  String? @map("default_unit_id")
 
-  user                       User?                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category                   IngredientCategory            @relation(fields: [categoryId], references: [id])
-  defaultUnit                Unit?                         @relation("ingredient_default_unit", fields: [defaultUnitId], references: [id], onDelete: Restrict)
-  recipes                    RecipeIngredient[]
+  user                              User?                              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category                          IngredientCategory                 @relation(fields: [categoryId], references: [id])
+  defaultUnit                       Unit?                              @relation("ingredient_default_unit", fields: [defaultUnitId], references: [id], onDelete: Restrict)
+  recipes                           RecipeIngredient[]
   recipeIngredientMemberAdjustments RecipeIngredientMemberAdjustment[]
-  unitConversions            IngredientUnit[]
-  logIngredients             LogIngredient[]
-  planSlotCustomIngredients  PlanSlotCustomIngredient[]
-  groceryIngredient          GroceryIngredient?
-  ingredientLists            IngredientListItem[]
-  userCustomizations         IngredientUserCustomization[]
+  unitConversions                   IngredientUnit[]
+  logIngredients                    LogIngredient[]
+  planSlotCustomIngredients         PlanSlotCustomIngredient[]
+  groceryIngredient                 GroceryIngredient?
+  ingredientLists                   IngredientListItem[]
+  userCustomizations                IngredientUserCustomization[]
 
   @@index([userId])
   @@index([slug])
@@ -440,9 +631,9 @@ model Ingredient {
 
 // Per-user shopping overrides for global catalog ingredients (userId null on ingredient).
 model IngredientUserCustomization {
-  id             String  @id @default(cuid())
-  userId         String  @map("user_id")
-  ingredientId   String  @map("ingredient_id")
+  id               String  @id @default(cuid())
+  userId           String  @map("user_id")
+  ingredientId     String  @map("ingredient_id")
   supermarketUrl   String? @map("supermarket_url")
   additionalInfo   String? @map("additional_info")
   substitutionNote String? @map("substitution_note")
@@ -461,13 +652,14 @@ model Unit {
   // Optional plural label supports irregular forms (e.g. piece -> pieces).
   namePlural String? @map("name_plural")
 
-  ingredientUnits       IngredientUnit[]
-  defaultForIngredients Ingredient[]       @relation("ingredient_default_unit")
-  recipeIngredients     RecipeIngredient[]
+  ingredientUnits                   IngredientUnit[]
+  defaultForIngredients             Ingredient[]                       @relation("ingredient_default_unit")
+  recipeIngredients                 RecipeIngredient[]
   recipeIngredientMemberAdjustments RecipeIngredientMemberAdjustment[]
-  logIngredients        LogIngredient[]
-  planSlotCustomIngredients PlanSlotCustomIngredient[]
-  shoppingListItems     ShoppingListItem[]
+  logIngredients                    LogIngredient[]
+  planSlotCustomIngredients         PlanSlotCustomIngredient[]
+  shoppingListItems                 ShoppingListItem[]
+  defaultForShoppingItems           ShoppingItem[]                     @relation("shopping_item_default_unit")
 
   @@map("units")
 }
@@ -496,10 +688,10 @@ model RecipeIngredient {
   appliesToEveryone Boolean @default(true) @map("applies_to_everyone")
   additionalInfo    String? @map("additional_info")
 
-  recipe            Recipe                              @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  group             RecipeIngredientGroup?            @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  ingredient        Ingredient                          @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
-  unit              Unit?                               @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  recipe            Recipe                             @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  group             RecipeIngredientGroup?             @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  ingredient        Ingredient                         @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  unit              Unit?                              @relation(fields: [unitId], references: [id], onDelete: Restrict)
   instructionsLinks RecipeInstructionIngredient[]
   memberTargets     RecipeIngredientMemberTarget[]
   memberAdjustments RecipeIngredientMemberAdjustment[]
@@ -586,16 +778,46 @@ model RecipeInstructionIngredient {
 }
 
 model IngredientCategory {
-  id        String @id @default(cuid())
-  name      String @unique
-  slug      String @unique
-  sortOrder Int    @default(0) @map("sort_order")
+  id            String                  @id @default(cuid())
+  name          String                  @unique
+  slug          String                  @unique
+  sortOrder     Int                     @default(0) @map("sort_order")
+  applicability CategoryApplicability[] @default([INGREDIENT])
 
   ingredients                    Ingredient[]
   shoppingLayoutPresetCategories ShoppingLayoutPresetCategory[]
   shoppingListItems              ShoppingListItem[]
+  shoppingItems                  ShoppingItem[]
 
   @@map("ingredient_categories")
+}
+
+// Products that are not recipe ingredients; null userId means public catalog item.
+model ShoppingItem {
+  id               String   @id @default(cuid())
+  userId           String?  @map("user_id")
+  name             String
+  brand            String?
+  descriptor       String?
+  icon             String?
+  supermarketUrl   String?  @map("supermarket_url")
+  categoryId       String   @map("category_id")
+  defaultAmount    Float?   @map("default_amount")
+  defaultUnitId    String?  @map("default_unit_id")
+  additionalInfo   String?  @map("additional_info")
+  substitutionNote String?  @map("substitution_note")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user              User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category          IngredientCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  defaultUnit       Unit?                @relation("shopping_item_default_unit", fields: [defaultUnitId], references: [id], onDelete: Restrict)
+  shoppingListItems ShoppingListItem[]
+  ingredientLists   IngredientListItem[]
+
+  @@index([userId, categoryId])
+  @@index([defaultUnitId])
+  @@map("shopping_items")
 }
 
 model RecipeImage {
@@ -701,16 +923,19 @@ model IngredientList {
 // constraint guarantees each ingredient appears at most once per list,
 // so adding the same ingredient twice is a no-op (idempotent server action).
 model IngredientListItem {
-  id           String   @id @default(cuid())
-  listId       String   @map("list_id")
-  ingredientId String   @map("ingredient_id")
-  position     Int      @default(0)
-  createdAt    DateTime @default(now()) @map("created_at")
+  id             String   @id @default(cuid())
+  listId         String   @map("list_id")
+  ingredientId   String?  @map("ingredient_id")
+  shoppingItemId String?  @map("shopping_item_id")
+  position       Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at")
 
-  list       IngredientList @relation(fields: [listId], references: [id], onDelete: Cascade)
-  ingredient Ingredient     @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  list         IngredientList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient?    @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+  shoppingItem ShoppingItem?  @relation(fields: [shoppingItemId], references: [id], onDelete: Cascade)
 
-  @@unique([listId, ingredientId])
   @@index([listId, position])
+  @@index([ingredientId])
+  @@index([shoppingItemId])
   @@map("ingredient_list_items")
 }

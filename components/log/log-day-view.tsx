@@ -1267,7 +1267,7 @@ export function LogDayViewController({
     setConfig({
       breadcrumbs: [{ label: "Log" }],
       actions: [],
-      breadcrumbsAccessory: viewSwitcher,
+      leftContent: viewSwitcher,
     });
     return () => clearConfig();
   }, [calendarNavigation, clearConfig, setConfig, viewSwitcher]);

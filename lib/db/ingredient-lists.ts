@@ -1,5 +1,6 @@
 import { Prisma } from "@/src/generated/client";
 import { prisma } from "@/lib/db/index";
+import { ingredientVisibilityWhere } from "@/lib/db/ingredient-visibility";
 
 const ingredientListInclude = {
   items: {
@@ -9,6 +10,16 @@ const ingredientListInclude = {
         include: {
           category: {
             select: { id: true, name: true, slug: true, sortOrder: true },
+          },
+        },
+      },
+      shoppingItem: {
+        include: {
+          category: {
+            select: { id: true, name: true, slug: true, sortOrder: true },
+          },
+          defaultUnit: {
+            select: { id: true, name: true, namePlural: true },
           },
         },
       },
@@ -52,6 +63,7 @@ export async function renameIngredientList(input: {
   if (!owned) {
     throw new Error("INGREDIENT_LIST_NOT_FOUND");
   }
+
   return prisma.ingredientList.update({
     where: { id: input.id },
     data: { name: input.name },
@@ -67,6 +79,7 @@ export async function deleteIngredientList(input: { userId: string; id: string }
   if (!owned) {
     throw new Error("INGREDIENT_LIST_NOT_FOUND");
   }
+
   return prisma.ingredientList.delete({
     where: { id: input.id },
     select: { id: true },
@@ -84,6 +97,14 @@ export async function addIngredientToList(input: {
   });
   if (!owned) {
     throw new Error("INGREDIENT_LIST_NOT_FOUND");
+  }
+
+  const ingredient = await prisma.ingredient.findFirst({
+    where: { id: input.ingredientId, ...ingredientVisibilityWhere(input.userId) },
+    select: { id: true },
+  });
+  if (!ingredient) {
+    throw new Error("INGREDIENT_NOT_FOUND");
   }
 
   try {
@@ -107,13 +128,8 @@ export async function addIngredientToList(input: {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return prisma.ingredientListItem.findUniqueOrThrow({
-        where: {
-          listId_ingredientId: {
-            listId: input.listId,
-            ingredientId: input.ingredientId,
-          },
-        },
+      return prisma.ingredientListItem.findFirstOrThrow({
+        where: { listId: input.listId, ingredientId: input.ingredientId },
         include: {
           ingredient: {
             include: {
@@ -123,6 +139,42 @@ export async function addIngredientToList(input: {
             },
           },
         },
+      });
+    }
+    throw error;
+  }
+}
+
+export async function addShoppingItemToList(input: {
+  userId: string;
+  listId: string;
+  shoppingItemId: string;
+}) {
+  const owned = await prisma.ingredientList.findFirst({
+    where: { id: input.listId, userId: input.userId },
+    select: { id: true },
+  });
+  if (!owned) throw new Error("INGREDIENT_LIST_NOT_FOUND");
+
+  const shoppingItem = await prisma.shoppingItem.findFirst({
+    where: { id: input.shoppingItemId, OR: [{ userId: null }, { userId: input.userId }] },
+    select: { id: true },
+  });
+  if (!shoppingItem) throw new Error("SHOPPING_ITEM_NOT_FOUND");
+
+  try {
+    return await prisma.ingredientListItem.create({
+      data: { listId: input.listId, shoppingItemId: input.shoppingItemId },
+      include: ingredientListInclude.items.include,
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return prisma.ingredientListItem.findFirstOrThrow({
+        where: { listId: input.listId, shoppingItemId: input.shoppingItemId },
+        include: ingredientListInclude.items.include,
       });
     }
     throw error;
@@ -144,5 +196,21 @@ export async function removeIngredientFromList(input: {
 
   await prisma.ingredientListItem.deleteMany({
     where: { listId: input.listId, ingredientId: input.ingredientId },
+  });
+}
+
+export async function removeShoppingItemFromList(input: {
+  userId: string;
+  listId: string;
+  shoppingItemId: string;
+}) {
+  const owned = await prisma.ingredientList.findFirst({
+    where: { id: input.listId, userId: input.userId },
+    select: { id: true },
+  });
+  if (!owned) throw new Error("INGREDIENT_LIST_NOT_FOUND");
+
+  await prisma.ingredientListItem.deleteMany({
+    where: { listId: input.listId, shoppingItemId: input.shoppingItemId },
   });
 }

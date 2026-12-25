@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { findIngredientIdentityDuplicate } from "./ingredients";
+import { findIngredientIdentityDuplicate, getGroceryCategories } from "./ingredients";
 
 vi.mock("./index", () => ({
   prisma: {
     ingredient: {
       findFirst: vi.fn(),
+    },
+    ingredientCategory: {
+      findMany: vi.fn(),
     },
   },
 }));
@@ -98,5 +101,16 @@ describe("findIngredientIdentityDuplicate", () => {
         where: expect.objectContaining({ categoryId: "cat-fruits" }),
       }),
     );
+  });
+});
+
+describe("getGroceryCategories", () => {
+  it("includes Shopping-item-only aisles in canonical order", async () => {
+    await getGroceryCategories();
+
+    // No applicability filter: grocery sections span every configured aisle.
+    expect(prisma.ingredientCategory.findMany).toHaveBeenCalledWith({
+      orderBy: { sortOrder: "asc" },
+    });
   });
 });

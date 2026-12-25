@@ -5,22 +5,41 @@ import { ROUTES } from "@/lib/constants";
 import { requireUser } from "@/lib/auth/session";
 import {
   addIngredientToList,
+  addShoppingItemToList,
   createIngredientList,
   deleteIngredientList,
   removeIngredientFromList,
+  removeShoppingItemFromList,
   renameIngredientList,
 } from "@/lib/db/ingredient-lists";
 import {
   addIngredientToListSchema,
+  addShoppingItemToListSchema,
   createIngredientListSchema,
   deleteIngredientListSchema,
   removeIngredientFromListSchema,
+  removeShoppingItemFromListSchema,
   renameIngredientListSchema,
 } from "@/lib/validations/ingredient-list";
 
-function revalidateGroceriesPaths(planId: string) {
-  revalidatePath(ROUTES.groceries);
-  revalidatePath(ROUTES.groceriesEdit(planId));
+function revalidateIngredientLists() {
+  revalidatePath(ROUTES.groceries, "layout");
+}
+
+export async function addShoppingItemToListAction(input: unknown): Promise<
+  { type: "success" } | { type: "error"; message: string }
+> {
+  const parsed = addShoppingItemToListSchema.safeParse(input);
+  if (!parsed.success) return { type: "error", message: "Could not add item to list. Try again." };
+
+  try {
+    const { id: userId } = await requireUser();
+    await addShoppingItemToList({ userId, ...parsed.data });
+    revalidateIngredientLists();
+    return { type: "success" };
+  } catch {
+    return { type: "error", message: "Could not add item to list. Try again." };
+  }
 }
 
 export async function createIngredientListAction(input: unknown): Promise<
@@ -39,7 +58,7 @@ export async function createIngredientListAction(input: unknown): Promise<
   try {
     const { id: userId } = await requireUser();
     const list = await createIngredientList({ userId, name: parsed.data.name });
-    revalidateGroceriesPaths(parsed.data.planId);
+    revalidateIngredientLists();
     return { type: "success", listId: list.id };
   } catch {
     return { type: "error", message: "Could not create list. Try again." };
@@ -65,7 +84,7 @@ export async function renameIngredientListAction(input: unknown): Promise<
       id: parsed.data.listId,
       name: parsed.data.name,
     });
-    revalidateGroceriesPaths(parsed.data.planId);
+    revalidateIngredientLists();
     return { type: "success" };
   } catch {
     return { type: "error", message: "Could not rename list. Try again." };
@@ -86,7 +105,7 @@ export async function deleteIngredientListAction(input: unknown): Promise<
   try {
     const { id: userId } = await requireUser();
     await deleteIngredientList({ userId, id: parsed.data.listId });
-    revalidateGroceriesPaths(parsed.data.planId);
+    revalidateIngredientLists();
     return { type: "success" };
   } catch {
     return { type: "error", message: "Could not delete list. Try again." };
@@ -111,7 +130,7 @@ export async function addIngredientToListAction(input: unknown): Promise<
       listId: parsed.data.listId,
       ingredientId: parsed.data.ingredientId,
     });
-    revalidateGroceriesPaths(parsed.data.planId);
+    revalidateIngredientLists();
     return { type: "success" };
   } catch {
     return {
@@ -139,12 +158,28 @@ export async function removeIngredientFromListAction(input: unknown): Promise<
       listId: parsed.data.listId,
       ingredientId: parsed.data.ingredientId,
     });
-    revalidateGroceriesPaths(parsed.data.planId);
+    revalidateIngredientLists();
     return { type: "success" };
   } catch {
     return {
       type: "error",
       message: "Could not remove ingredient from list. Try again.",
     };
+  }
+}
+
+export async function removeShoppingItemFromListAction(input: unknown): Promise<
+  { type: "success" } | { type: "error"; message: string }
+> {
+  const parsed = removeShoppingItemFromListSchema.safeParse(input);
+  if (!parsed.success) return { type: "error", message: "Could not remove item from list. Try again." };
+
+  try {
+    const { id: userId } = await requireUser();
+    await removeShoppingItemFromList({ userId, ...parsed.data });
+    revalidateIngredientLists();
+    return { type: "success" };
+  } catch {
+    return { type: "error", message: "Could not remove item from list. Try again." };
   }
 }

@@ -25,6 +25,7 @@ vi.mock("./plan-view", () => ({
     onRemove,
     onSetMeal,
     onToggleUsed,
+    onRearrangeSlots,
   }: {
     plan: PlanInputType;
     batches?: PlanBatchInput[];
@@ -32,6 +33,7 @@ vi.mock("./plan-view", () => ({
     onRemove?: (slotKey: string) => void;
     onSetMeal?: (slotKey: string, payload: any) => void;
     onToggleUsed?: (slotKey: string) => void;
+    onRearrangeSlots?: (sourceKey: string, targetKey: string) => void;
   }) => {
     const first = plan[0];
     const slotKey = `${first.date.toISOString()}-${first.mealType}`;
@@ -60,12 +62,16 @@ vi.mock("./plan-view", () => ({
         <div aria-label="batch-groups">{batchGroups}</div>
         <div aria-label="batch-storage">{JSON.stringify(batches)}</div>
         <div aria-label="slot-used">{plan.map((slot) => String(slot.used)).join(",")}</div>
+        <div aria-label="slot-claims">{JSON.stringify(plan.map((slot) => slot.rollingQueueClaim ?? null))}</div>
         <button type="button" onClick={() => onToggleUsed?.(slotKey)}>
           Toggle first cooked
         </button>
         <button type="button" onClick={() => onShuffle?.(slotKey)}>
           Shuffle
         </button>
+        {plan[1] && <button type="button" onClick={() => onRearrangeSlots?.(slotKey, `${plan[1].date.toISOString()}-${plan[1].mealType}`)}>
+          Move first
+        </button>}
         <button type="button" onClick={() => onRemove?.(slotKey)}>
           Remove first
         </button>
@@ -76,6 +82,9 @@ vi.mock("./plan-view", () => ({
           }
         >
           Set batch recipe
+        </button>
+        <button type="button" onClick={() => onSetMeal?.(slotKey, { kind: "custom", name: "Custom", ingredients: [] })}>
+          Set custom meal
         </button>
       </div>
     );
@@ -181,11 +190,108 @@ describe("PlanEditor autosave", () => {
     routerMock.refresh.mockClear();
   });
 
+  it.each(["Shuffle", "Set batch recipe", "Set custom meal", "Remove first"])(
+    "clears a stale claim on %s without serializing it on autosave",
+    async (action) => {
+      vi.useFakeTimers();
+      const initialPlan: PlanInputType = [{
+        date: new Date("2026-03-17T00:00:00.000Z"),
+        mealType: PlannerMealType.DINNER,
+        placementId: "original",
+        recipe: createRecipe("original"),
+        customMeal: null,
+        alternatives: [createRecipe("alternative")],
+        used: false,
+        isRolledOver: true,
+        rollingQueueClaim: { id: "consumed", version: 1 },
+      }];
+      const view = renderPlanEditor({ planId: "plan-1", initialPlan, recipes: [], ingredientOptions: emptyIngredientOptions });
+      try {
+        fireEvent.click(screen.getByRole("button", { name: action }));
+        expect(screen.getByLabelText("slot-claims")).toHaveTextContent("[null]");
+        await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+        const saved = vi.mocked(updateSavedPlan).mock.calls[0][1][0];
+        expect(saved).not.toHaveProperty("rollingQueueClaim");
+        expect(saved.placementId).not.toBe("original");
+      } finally {
+        view.unmount();
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("saves new custom placement IDs and preserves them on same-meal edits", async () => {
+    vi.useFakeTimers();
+    const initialPlan: PlanInputType = [{
+      date: new Date("2026-03-17T00:00:00.000Z"),
+      mealType: PlannerMealType.DINNER,
+      recipe: null,
+      customMeal: null,
+      alternatives: [],
+      used: false,
+    }];
+    const view = renderPlanEditor({ planId: "plan-1", initialPlan, recipes: [], ingredientOptions: emptyIngredientOptions });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Set custom meal" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      const placementId = vi.mocked(updateSavedPlan).mock.calls[0][1][0].placementId;
+      expect(placementId).toMatch(/^[\da-f-]{36}$/i);
+      fireEvent.click(screen.getByRole("button", { name: "Set custom meal" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(vi.mocked(updateSavedPlan).mock.calls[1][1][0].placementId).toBe(placementId);
+      fireEvent.click(screen.getByRole("button", { name: "Remove first" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(vi.mocked(updateSavedPlan).mock.calls[2][1][0].placementId).toBeNull();
+    } finally {
+      view.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("retains an autosaved placement when moved and assigns a new ID to a replacement", async () => {
+    vi.useFakeTimers();
+    const empty = {
+      date: new Date("2026-03-17T00:00:00.000Z"),
+      mealType: PlannerMealType.DINNER,
+      recipe: null,
+      customMeal: null,
+      alternatives: [],
+      used: false,
+    };
+    const view = renderPlanEditor({
+      planId: "plan-1",
+      initialVersion: 0,
+      initialPlan: [empty, { ...empty, date: new Date("2026-03-18T00:00:00.000Z") }],
+      recipes: [],
+      ingredientOptions: emptyIngredientOptions,
+    });
+    vi.mocked(updateSavedPlan).mockResolvedValue({ type: "success", version: 1 });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Set custom meal" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      const id = vi.mocked(updateSavedPlan).mock.calls[0][1][0].placementId;
+      expect(id).toMatch(/^[\da-f-]{36}$/i);
+      fireEvent.click(screen.getByRole("button", { name: "Move first" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(vi.mocked(updateSavedPlan).mock.calls[1][1].map((slot) => slot.placementId)).toEqual([null, id]);
+      fireEvent.click(screen.getByRole("button", { name: "Set batch recipe" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      const replacementId = vi.mocked(updateSavedPlan).mock.calls[2][1][0].placementId;
+      expect(replacementId).toMatch(/^[\da-f-]{36}$/i);
+      expect(replacementId).not.toBe(id);
+      expect(vi.mocked(updateSavedPlan).mock.calls[2][1][1].placementId).toBe(id);
+    } finally {
+      view.unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it("persists rolling flags and clears them when replacing the recipe", async () => {
     vi.useFakeTimers();
     const initialPlan: PlanInputType = [{
       date: new Date("2026-03-17T00:00:00.000Z"),
       mealType: PlannerMealType.DINNER,
+      placementId: "existing-placement",
       recipe: { ...createRecipe("rolled-meal"), isBatchRecipe: true },
       customMeal: null,
       alternatives: [createRecipe("fresh-meal")],
@@ -198,9 +304,12 @@ describe("PlanEditor autosave", () => {
       fireEvent.click(screen.getByRole("button", { name: "Toggle first cooked" }));
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
       expect(vi.mocked(updateSavedPlan).mock.calls[0][1][0]).toMatchObject({ isRolledOver: true, alreadyCooked: true });
+      expect(vi.mocked(updateSavedPlan).mock.calls[0][1][0].placementId).toBe("existing-placement");
       fireEvent.click(screen.getByRole("button", { name: "Shuffle" }));
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
       expect(vi.mocked(updateSavedPlan).mock.calls[1][1][0]).toMatchObject({ recipeId: "fresh-meal", isRolledOver: false, alreadyCooked: false });
+      expect(vi.mocked(updateSavedPlan).mock.calls[1][1][0].placementId).toMatch(/^[\da-f-]{36}$/i);
+      expect(vi.mocked(updateSavedPlan).mock.calls[1][1][0].placementId).not.toBe("existing-placement");
     } finally {
       view.unmount();
       vi.useRealTimers();
@@ -352,7 +461,7 @@ describe("PlanEditor autosave", () => {
   });
 
   it.each([
-    { type: "success" as const },
+    { type: "success" as const, version: 1 },
     { type: "error" as const, message: "Save failed" },
     {
       type: "date_conflict" as const,
@@ -543,6 +652,42 @@ describe("PlanEditor autosave", () => {
     });
   });
 
+  it("does not reopen a cancelled meal-edit sync warning until another edit", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(updateSavedPlan).mockResolvedValue({
+        type: "sync_conflict",
+        impactedDates: ["2026-03-17"],
+        impactedLogMealsCount: 0,
+        impactedPlanMealsCount: 1,
+      });
+      renderPlanEditor({
+        planId: "plan-1",
+        initialPlan: initialPlanForTests(),
+        recipes: [],
+        ingredientOptions: emptyIngredientOptions,
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Shuffle" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      const dialog = screen.getByRole("alertdialog");
+      expect(within(dialog).getByText("Sync will remove existing meals")).toBeInTheDocument();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(updateSavedPlan).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("button", { name: "Generate log" })).toBeDisabled();
+
+      fireEvent.click(screen.getByRole("button", { name: "Shuffle" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(updateSavedPlan).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps editor dirty when save hits date conflict", async () => {
     const user = userEvent.setup();
     const recipeA = createRecipe("recipe-a");
@@ -587,6 +732,80 @@ describe("PlanEditor autosave", () => {
     }, { timeout: 2500 });
   });
 
+  it.each(["Range extend", "Range shrink"])(
+    "syncs an accepted %s without asking for a second confirmation",
+    async (rangeAction) => {
+      vi.useFakeTimers();
+      try {
+        vi.mocked(updateSavedPlan).mockImplementation(async (_id, _data, options) =>
+          options?.forceDestructiveSync
+            ? { type: "success", version: 1 }
+            : {
+                type: "sync_conflict",
+                impactedDates: ["2026-03-17"],
+                impactedLogMealsCount: 0,
+                impactedPlanMealsCount: 2,
+              },
+        );
+        const initialPlan: PlanInputType = [17, 18, 19].map((day) => ({
+          ...initialPlanForTests()[0],
+          date: new Date(`2026-03-${day}T00:00:00.000Z`),
+        }));
+        renderPlanEditor({
+          planId: "plan-1",
+          initialPlan,
+          recipes: [],
+          ingredientOptions: emptyIngredientOptions,
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: rangeAction }));
+        if (rangeAction === "Range shrink") {
+          expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+          await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+          expect(updateSavedPlan).not.toHaveBeenCalled();
+          fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+        }
+        await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+        expect(updateSavedPlan).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(updateSavedPlan).mock.calls[0][2]).toEqual({
+          forceDestructiveSync: true,
+          expectedVersion: undefined,
+        });
+        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Generate log" })).toBeEnabled();
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove first" }));
+        await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+        expect(vi.mocked(updateSavedPlan).mock.calls[1][2]).toEqual({ expectedVersion: 1 });
+        expect(screen.getByText("Sync will remove existing meals")).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("does not sync a date shrink when the user cancels its confirmation", async () => {
+    vi.useFakeTimers();
+    try {
+      renderPlanEditor({
+        planId: "plan-1",
+        initialPlan: [17, 18, 19].map((day) => ({
+          ...initialPlanForTests()[0],
+          date: new Date(`2026-03-${day}T00:00:00.000Z`),
+        })),
+        recipes: [],
+        ingredientOptions: emptyIngredientOptions,
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Range shrink" }));
+      fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      expect(updateSavedPlan).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rebase creates empty slots and marks editor dirty when date range changes", async () => {
     const user = userEvent.setup();
 
@@ -604,12 +823,13 @@ describe("PlanEditor autosave", () => {
     expect(screen.getByRole("button", { name: "Generate log" })).toBeDisabled();
   });
 
-  it("asks confirmation before dropping out-of-range meals on range shrink", async () => {
+  it.each([false, true])("lists meals before dropping them on range shrink (repeated recipe: %s)", async (repeatedRecipe) => {
     const user = userEvent.setup();
 
     const recipe17 = createRecipe("recipe-17");
     const recipe18 = createRecipe("recipe-18");
     const recipe19 = createRecipe("recipe-19");
+    if (repeatedRecipe) recipe19.name = recipe18.name;
 
     const initialPlan3Days: PlanInputType = [
       {
@@ -649,6 +869,13 @@ describe("PlanEditor autosave", () => {
     expect(
       screen.getByText(/a meal cannot be kept in this range|some meals cannot be kept in this range/i),
     ).toBeInTheDocument();
+    expect(screen.getByText(
+      "2 meals do not fit in the new date range and will be removed if you continue.",
+    )).toBeInTheDocument();
+    const removedMeals = screen.getByRole("list", { name: "Meals to remove" });
+    expect(within(removedMeals).getAllByRole("listitem").map((item) => item.textContent)).toEqual(
+      repeatedRecipe ? ["recipe-18"] : ["recipe-18", "recipe-19"],
+    );
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByLabelText("dinner-by-day").textContent).toBe(
       "2026-03-18:recipe-17",

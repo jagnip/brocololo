@@ -16,8 +16,31 @@ export const INGREDIENT_CATEGORY_SEEDS = [
   },
   { name: "Tinned Food & Soups", slug: "tinned-foods-and-soups" },
   { name: "Oils & Vinegars", slug: "oils-and-dressings" },
-  { name: "Household & Cleaning", slug: "kitchen-and-cleaning" },
-  { name: "Personal Care & Health", slug: "personal-care-and-health" },
+  {
+    name: "Kitchen Supplies",
+    slug: "kitchen-and-cleaning",
+    applicability: ["SHOPPING_ITEM"],
+  },
+  {
+    name: "Cleaning Supplies",
+    slug: "cleaning-supplies",
+    applicability: ["SHOPPING_ITEM"],
+  },
+  {
+    name: "Laundry",
+    slug: "laundry",
+    applicability: ["SHOPPING_ITEM"],
+  },
+  {
+    name: "Personal Care",
+    slug: "personal-care-and-health",
+    applicability: ["SHOPPING_ITEM"],
+  },
+  {
+    name: "Health",
+    slug: "health",
+    applicability: ["SHOPPING_ITEM"],
+  },
   { name: "Sauces & Condiments", slug: "sauce-and-condiments" },
   { name: "Drinks", slug: "beverages" },
   { name: "Cereals & Breakfast", slug: "cereal-and-breakfast-foods" },
@@ -34,7 +57,11 @@ export const INGREDIENT_CATEGORY_SEEDS = [
   { name: "Frozen Vegetables", slug: "frozen-vegetables" },
   { name: "Frozen Fish & Seafood", slug: "frozen-fish-and-seafood" },
   { name: "Frozen Desserts", slug: "frozen-desserts" },
-  { name: "Other", slug: "others" },
+  {
+    name: "Other",
+    slug: "others",
+    applicability: ["INGREDIENT", "SHOPPING_ITEM"],
+  },
 ] as const;
 
 export type IngredientCategorySeedName =

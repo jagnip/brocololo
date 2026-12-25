@@ -1,4 +1,5 @@
 import slugify from "slugify";
+import type { CategoryApplicability } from "@/src/generated/client";
 import { prisma } from "./index";
 import type {
   IngredientPayload,
@@ -231,16 +232,32 @@ export async function getIngredientBySlug(userId: string, slug: string) {
   return resolveIngredientForUser(ingredient, customization);
 }
 
-export async function getIngredientCategories() {
+export async function getIngredientCategories(
+  applicability: CategoryApplicability = "INGREDIENT",
+) {
+  return prisma.ingredientCategory.findMany({
+    where: { applicability: { has: applicability } },
+    orderBy: { sortOrder: "asc" },
+  });
+}
+
+/**
+ * Grocery sections and rows span every aisle, including Shopping-item-only
+ * categories; applicability only scopes Catalog filters and forms.
+ */
+export async function getGroceryCategories() {
   return prisma.ingredientCategory.findMany({
     orderBy: { sortOrder: "asc" },
   });
 }
 
 // Tiny accessor so the action layer doesn't need to make inline prisma calls just to get a slug.
-export async function getIngredientCategorySlugById(categoryId: string) {
-  const row = await prisma.ingredientCategory.findUnique({
-    where: { id: categoryId },
+export async function getIngredientCategorySlugById(
+  categoryId: string,
+  applicability: CategoryApplicability = "INGREDIENT",
+) {
+  const row = await prisma.ingredientCategory.findFirst({
+    where: { id: categoryId, applicability: { has: applicability } },
     select: { slug: true },
   });
   return row?.slug ?? null;

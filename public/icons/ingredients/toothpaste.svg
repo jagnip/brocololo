@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Toothpaste</title>
+  <g transform="rotate(18 50 50)">
+    <path d="M30 14h40l-6 57c-.5 5-5 8-14 8s-13.5-3-14-8Z" fill="#a1c2de"/>
+    <path d="m62 16-5 53c-.5 4-4 6-10 7l3 3c9 0 13.5-3 14-8l6-57Z" fill="#cfdb9d"/>
+    <path d="M34 30h32l-3 29H37Z" fill="#fff"/>
+    <path d="M43 39c-5-3-8 2-6 7l4 9c1 2 3 2 4-1l2-5c1-2 2-2 3 0l2 5c1 3 3 3 4 0l4-10c1-5-3-7-7-5-4 2-6 2-10 0Z" fill="#efb0a3"/>
+    <path d="M40 77h20v11c-5 3-15 3-20 0Z" fill="#fad688"/>
+    <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M31 19h38M36 24h28M40 78h20M44 82v5m6-5v6m6-6v5"/>
+    </g>
+    <path d="m36 33-1 11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

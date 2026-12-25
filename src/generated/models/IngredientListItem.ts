@@ -38,6 +38,7 @@ export type IngredientListItemMinAggregateOutputType = {
   id: string | null
   listId: string | null
   ingredientId: string | null
+  shoppingItemId: string | null
   position: number | null
   createdAt: Date | null
 }
@@ -46,6 +47,7 @@ export type IngredientListItemMaxAggregateOutputType = {
   id: string | null
   listId: string | null
   ingredientId: string | null
+  shoppingItemId: string | null
   position: number | null
   createdAt: Date | null
 }
@@ -54,6 +56,7 @@ export type IngredientListItemCountAggregateOutputType = {
   id: number
   listId: number
   ingredientId: number
+  shoppingItemId: number
   position: number
   createdAt: number
   _all: number
@@ -72,6 +75,7 @@ export type IngredientListItemMinAggregateInputType = {
   id?: true
   listId?: true
   ingredientId?: true
+  shoppingItemId?: true
   position?: true
   createdAt?: true
 }
@@ -80,6 +84,7 @@ export type IngredientListItemMaxAggregateInputType = {
   id?: true
   listId?: true
   ingredientId?: true
+  shoppingItemId?: true
   position?: true
   createdAt?: true
 }
@@ -88,6 +93,7 @@ export type IngredientListItemCountAggregateInputType = {
   id?: true
   listId?: true
   ingredientId?: true
+  shoppingItemId?: true
   position?: true
   createdAt?: true
   _all?: true
@@ -182,7 +188,8 @@ export type IngredientListItemGroupByArgs<ExtArgs extends runtime.Types.Extensio
 export type IngredientListItemGroupByOutputType = {
   id: string
   listId: string
-  ingredientId: string
+  ingredientId: string | null
+  shoppingItemId: string | null
   position: number
   createdAt: Date
   _count: IngredientListItemCountAggregateOutputType | null
@@ -213,41 +220,47 @@ export type IngredientListItemWhereInput = {
   NOT?: Prisma.IngredientListItemWhereInput | Prisma.IngredientListItemWhereInput[]
   id?: Prisma.StringFilter<"IngredientListItem"> | string
   listId?: Prisma.StringFilter<"IngredientListItem"> | string
-  ingredientId?: Prisma.StringFilter<"IngredientListItem"> | string
+  ingredientId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
   position?: Prisma.IntFilter<"IngredientListItem"> | number
   createdAt?: Prisma.DateTimeFilter<"IngredientListItem"> | Date | string
   list?: Prisma.XOR<Prisma.IngredientListScalarRelationFilter, Prisma.IngredientListWhereInput>
-  ingredient?: Prisma.XOR<Prisma.IngredientScalarRelationFilter, Prisma.IngredientWhereInput>
+  ingredient?: Prisma.XOR<Prisma.IngredientNullableScalarRelationFilter, Prisma.IngredientWhereInput> | null
+  shoppingItem?: Prisma.XOR<Prisma.ShoppingItemNullableScalarRelationFilter, Prisma.ShoppingItemWhereInput> | null
 }
 
 export type IngredientListItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   listId?: Prisma.SortOrder
-  ingredientId?: Prisma.SortOrder
+  ingredientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   list?: Prisma.IngredientListOrderByWithRelationInput
   ingredient?: Prisma.IngredientOrderByWithRelationInput
+  shoppingItem?: Prisma.ShoppingItemOrderByWithRelationInput
 }
 
 export type IngredientListItemWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  listId_ingredientId?: Prisma.IngredientListItemListIdIngredientIdCompoundUniqueInput
   AND?: Prisma.IngredientListItemWhereInput | Prisma.IngredientListItemWhereInput[]
   OR?: Prisma.IngredientListItemWhereInput[]
   NOT?: Prisma.IngredientListItemWhereInput | Prisma.IngredientListItemWhereInput[]
   listId?: Prisma.StringFilter<"IngredientListItem"> | string
-  ingredientId?: Prisma.StringFilter<"IngredientListItem"> | string
+  ingredientId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
   position?: Prisma.IntFilter<"IngredientListItem"> | number
   createdAt?: Prisma.DateTimeFilter<"IngredientListItem"> | Date | string
   list?: Prisma.XOR<Prisma.IngredientListScalarRelationFilter, Prisma.IngredientListWhereInput>
-  ingredient?: Prisma.XOR<Prisma.IngredientScalarRelationFilter, Prisma.IngredientWhereInput>
-}, "id" | "listId_ingredientId">
+  ingredient?: Prisma.XOR<Prisma.IngredientNullableScalarRelationFilter, Prisma.IngredientWhereInput> | null
+  shoppingItem?: Prisma.XOR<Prisma.ShoppingItemNullableScalarRelationFilter, Prisma.ShoppingItemWhereInput> | null
+}, "id">
 
 export type IngredientListItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   listId?: Prisma.SortOrder
-  ingredientId?: Prisma.SortOrder
+  ingredientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.IngredientListItemCountOrderByAggregateInput
@@ -263,7 +276,8 @@ export type IngredientListItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.IngredientListItemScalarWhereWithAggregatesInput | Prisma.IngredientListItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"IngredientListItem"> | string
   listId?: Prisma.StringWithAggregatesFilter<"IngredientListItem"> | string
-  ingredientId?: Prisma.StringWithAggregatesFilter<"IngredientListItem"> | string
+  ingredientId?: Prisma.StringNullableWithAggregatesFilter<"IngredientListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableWithAggregatesFilter<"IngredientListItem"> | string | null
   position?: Prisma.IntWithAggregatesFilter<"IngredientListItem"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"IngredientListItem"> | Date | string
 }
@@ -273,13 +287,15 @@ export type IngredientListItemCreateInput = {
   position?: number
   createdAt?: Date | string
   list: Prisma.IngredientListCreateNestedOneWithoutItemsInput
-  ingredient: Prisma.IngredientCreateNestedOneWithoutIngredientListsInput
+  ingredient?: Prisma.IngredientCreateNestedOneWithoutIngredientListsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutIngredientListsInput
 }
 
 export type IngredientListItemUncheckedCreateInput = {
   id?: string
   listId: string
-  ingredientId: string
+  ingredientId?: string | null
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -289,13 +305,15 @@ export type IngredientListItemUpdateInput = {
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   list?: Prisma.IngredientListUpdateOneRequiredWithoutItemsNestedInput
-  ingredient?: Prisma.IngredientUpdateOneRequiredWithoutIngredientListsNestedInput
+  ingredient?: Prisma.IngredientUpdateOneWithoutIngredientListsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutIngredientListsNestedInput
 }
 
 export type IngredientListItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listId?: Prisma.StringFieldUpdateOperationsInput | string
-  ingredientId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -303,7 +321,8 @@ export type IngredientListItemUncheckedUpdateInput = {
 export type IngredientListItemCreateManyInput = {
   id?: string
   listId: string
-  ingredientId: string
+  ingredientId?: string | null
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -317,7 +336,8 @@ export type IngredientListItemUpdateManyMutationInput = {
 export type IngredientListItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listId?: Prisma.StringFieldUpdateOperationsInput | string
-  ingredientId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -332,15 +352,11 @@ export type IngredientListItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type IngredientListItemListIdIngredientIdCompoundUniqueInput = {
-  listId: string
-  ingredientId: string
-}
-
 export type IngredientListItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listId?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -353,6 +369,7 @@ export type IngredientListItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listId?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -361,6 +378,7 @@ export type IngredientListItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listId?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -411,6 +429,48 @@ export type IngredientListItemUncheckedUpdateManyWithoutIngredientNestedInput = 
   deleteMany?: Prisma.IngredientListItemScalarWhereInput | Prisma.IngredientListItemScalarWhereInput[]
 }
 
+export type IngredientListItemCreateNestedManyWithoutShoppingItemInput = {
+  create?: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.IngredientListItemCreateWithoutShoppingItemInput[] | Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput | Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput[]
+  createMany?: Prisma.IngredientListItemCreateManyShoppingItemInputEnvelope
+  connect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+}
+
+export type IngredientListItemUncheckedCreateNestedManyWithoutShoppingItemInput = {
+  create?: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.IngredientListItemCreateWithoutShoppingItemInput[] | Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput | Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput[]
+  createMany?: Prisma.IngredientListItemCreateManyShoppingItemInputEnvelope
+  connect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+}
+
+export type IngredientListItemUpdateManyWithoutShoppingItemNestedInput = {
+  create?: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.IngredientListItemCreateWithoutShoppingItemInput[] | Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput | Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput[]
+  upsert?: Prisma.IngredientListItemUpsertWithWhereUniqueWithoutShoppingItemInput | Prisma.IngredientListItemUpsertWithWhereUniqueWithoutShoppingItemInput[]
+  createMany?: Prisma.IngredientListItemCreateManyShoppingItemInputEnvelope
+  set?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  disconnect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  delete?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  connect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  update?: Prisma.IngredientListItemUpdateWithWhereUniqueWithoutShoppingItemInput | Prisma.IngredientListItemUpdateWithWhereUniqueWithoutShoppingItemInput[]
+  updateMany?: Prisma.IngredientListItemUpdateManyWithWhereWithoutShoppingItemInput | Prisma.IngredientListItemUpdateManyWithWhereWithoutShoppingItemInput[]
+  deleteMany?: Prisma.IngredientListItemScalarWhereInput | Prisma.IngredientListItemScalarWhereInput[]
+}
+
+export type IngredientListItemUncheckedUpdateManyWithoutShoppingItemNestedInput = {
+  create?: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.IngredientListItemCreateWithoutShoppingItemInput[] | Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput | Prisma.IngredientListItemCreateOrConnectWithoutShoppingItemInput[]
+  upsert?: Prisma.IngredientListItemUpsertWithWhereUniqueWithoutShoppingItemInput | Prisma.IngredientListItemUpsertWithWhereUniqueWithoutShoppingItemInput[]
+  createMany?: Prisma.IngredientListItemCreateManyShoppingItemInputEnvelope
+  set?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  disconnect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  delete?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  connect?: Prisma.IngredientListItemWhereUniqueInput | Prisma.IngredientListItemWhereUniqueInput[]
+  update?: Prisma.IngredientListItemUpdateWithWhereUniqueWithoutShoppingItemInput | Prisma.IngredientListItemUpdateWithWhereUniqueWithoutShoppingItemInput[]
+  updateMany?: Prisma.IngredientListItemUpdateManyWithWhereWithoutShoppingItemInput | Prisma.IngredientListItemUpdateManyWithWhereWithoutShoppingItemInput[]
+  deleteMany?: Prisma.IngredientListItemScalarWhereInput | Prisma.IngredientListItemScalarWhereInput[]
+}
+
 export type IngredientListItemCreateNestedManyWithoutListInput = {
   create?: Prisma.XOR<Prisma.IngredientListItemCreateWithoutListInput, Prisma.IngredientListItemUncheckedCreateWithoutListInput> | Prisma.IngredientListItemCreateWithoutListInput[] | Prisma.IngredientListItemUncheckedCreateWithoutListInput[]
   connectOrCreate?: Prisma.IngredientListItemCreateOrConnectWithoutListInput | Prisma.IngredientListItemCreateOrConnectWithoutListInput[]
@@ -458,11 +518,13 @@ export type IngredientListItemCreateWithoutIngredientInput = {
   position?: number
   createdAt?: Date | string
   list: Prisma.IngredientListCreateNestedOneWithoutItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutIngredientListsInput
 }
 
 export type IngredientListItemUncheckedCreateWithoutIngredientInput = {
   id?: string
   listId: string
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -499,21 +561,66 @@ export type IngredientListItemScalarWhereInput = {
   NOT?: Prisma.IngredientListItemScalarWhereInput | Prisma.IngredientListItemScalarWhereInput[]
   id?: Prisma.StringFilter<"IngredientListItem"> | string
   listId?: Prisma.StringFilter<"IngredientListItem"> | string
-  ingredientId?: Prisma.StringFilter<"IngredientListItem"> | string
+  ingredientId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"IngredientListItem"> | string | null
   position?: Prisma.IntFilter<"IngredientListItem"> | number
   createdAt?: Prisma.DateTimeFilter<"IngredientListItem"> | Date | string
+}
+
+export type IngredientListItemCreateWithoutShoppingItemInput = {
+  id?: string
+  position?: number
+  createdAt?: Date | string
+  list: Prisma.IngredientListCreateNestedOneWithoutItemsInput
+  ingredient?: Prisma.IngredientCreateNestedOneWithoutIngredientListsInput
+}
+
+export type IngredientListItemUncheckedCreateWithoutShoppingItemInput = {
+  id?: string
+  listId: string
+  ingredientId?: string | null
+  position?: number
+  createdAt?: Date | string
+}
+
+export type IngredientListItemCreateOrConnectWithoutShoppingItemInput = {
+  where: Prisma.IngredientListItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput>
+}
+
+export type IngredientListItemCreateManyShoppingItemInputEnvelope = {
+  data: Prisma.IngredientListItemCreateManyShoppingItemInput | Prisma.IngredientListItemCreateManyShoppingItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type IngredientListItemUpsertWithWhereUniqueWithoutShoppingItemInput = {
+  where: Prisma.IngredientListItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.IngredientListItemUpdateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedUpdateWithoutShoppingItemInput>
+  create: Prisma.XOR<Prisma.IngredientListItemCreateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedCreateWithoutShoppingItemInput>
+}
+
+export type IngredientListItemUpdateWithWhereUniqueWithoutShoppingItemInput = {
+  where: Prisma.IngredientListItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.IngredientListItemUpdateWithoutShoppingItemInput, Prisma.IngredientListItemUncheckedUpdateWithoutShoppingItemInput>
+}
+
+export type IngredientListItemUpdateManyWithWhereWithoutShoppingItemInput = {
+  where: Prisma.IngredientListItemScalarWhereInput
+  data: Prisma.XOR<Prisma.IngredientListItemUpdateManyMutationInput, Prisma.IngredientListItemUncheckedUpdateManyWithoutShoppingItemInput>
 }
 
 export type IngredientListItemCreateWithoutListInput = {
   id?: string
   position?: number
   createdAt?: Date | string
-  ingredient: Prisma.IngredientCreateNestedOneWithoutIngredientListsInput
+  ingredient?: Prisma.IngredientCreateNestedOneWithoutIngredientListsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutIngredientListsInput
 }
 
 export type IngredientListItemUncheckedCreateWithoutListInput = {
   id?: string
-  ingredientId: string
+  ingredientId?: string | null
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -547,6 +654,7 @@ export type IngredientListItemUpdateManyWithWhereWithoutListInput = {
 export type IngredientListItemCreateManyIngredientInput = {
   id?: string
   listId: string
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -556,11 +664,13 @@ export type IngredientListItemUpdateWithoutIngredientInput = {
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   list?: Prisma.IngredientListUpdateOneRequiredWithoutItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutIngredientListsNestedInput
 }
 
 export type IngredientListItemUncheckedUpdateWithoutIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listId?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -568,13 +678,47 @@ export type IngredientListItemUncheckedUpdateWithoutIngredientInput = {
 export type IngredientListItemUncheckedUpdateManyWithoutIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listId?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IngredientListItemCreateManyShoppingItemInput = {
+  id?: string
+  listId: string
+  ingredientId?: string | null
+  position?: number
+  createdAt?: Date | string
+}
+
+export type IngredientListItemUpdateWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  list?: Prisma.IngredientListUpdateOneRequiredWithoutItemsNestedInput
+  ingredient?: Prisma.IngredientUpdateOneWithoutIngredientListsNestedInput
+}
+
+export type IngredientListItemUncheckedUpdateWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  listId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IngredientListItemUncheckedUpdateManyWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  listId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type IngredientListItemCreateManyListInput = {
   id?: string
-  ingredientId: string
+  ingredientId?: string | null
+  shoppingItemId?: string | null
   position?: number
   createdAt?: Date | string
 }
@@ -583,19 +727,22 @@ export type IngredientListItemUpdateWithoutListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredient?: Prisma.IngredientUpdateOneRequiredWithoutIngredientListsNestedInput
+  ingredient?: Prisma.IngredientUpdateOneWithoutIngredientListsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutIngredientListsNestedInput
 }
 
 export type IngredientListItemUncheckedUpdateWithoutListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  ingredientId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type IngredientListItemUncheckedUpdateManyWithoutListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  ingredientId?: Prisma.StringFieldUpdateOperationsInput | string
+  ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -606,64 +753,76 @@ export type IngredientListItemSelect<ExtArgs extends runtime.Types.Extensions.In
   id?: boolean
   listId?: boolean
   ingredientId?: boolean
+  shoppingItemId?: boolean
   position?: boolean
   createdAt?: boolean
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }, ExtArgs["result"]["ingredientListItem"]>
 
 export type IngredientListItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   listId?: boolean
   ingredientId?: boolean
+  shoppingItemId?: boolean
   position?: boolean
   createdAt?: boolean
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }, ExtArgs["result"]["ingredientListItem"]>
 
 export type IngredientListItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   listId?: boolean
   ingredientId?: boolean
+  shoppingItemId?: boolean
   position?: boolean
   createdAt?: boolean
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }, ExtArgs["result"]["ingredientListItem"]>
 
 export type IngredientListItemSelectScalar = {
   id?: boolean
   listId?: boolean
   ingredientId?: boolean
+  shoppingItemId?: boolean
   position?: boolean
   createdAt?: boolean
 }
 
-export type IngredientListItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listId" | "ingredientId" | "position" | "createdAt", ExtArgs["result"]["ingredientListItem"]>
+export type IngredientListItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listId" | "ingredientId" | "shoppingItemId" | "position" | "createdAt", ExtArgs["result"]["ingredientListItem"]>
 export type IngredientListItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }
 export type IngredientListItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }
 export type IngredientListItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   list?: boolean | Prisma.IngredientListDefaultArgs<ExtArgs>
-  ingredient?: boolean | Prisma.IngredientDefaultArgs<ExtArgs>
+  ingredient?: boolean | Prisma.IngredientListItem$ingredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>
 }
 
 export type $IngredientListItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "IngredientListItem"
   objects: {
     list: Prisma.$IngredientListPayload<ExtArgs>
-    ingredient: Prisma.$IngredientPayload<ExtArgs>
+    ingredient: Prisma.$IngredientPayload<ExtArgs> | null
+    shoppingItem: Prisma.$ShoppingItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     listId: string
-    ingredientId: string
+    ingredientId: string | null
+    shoppingItemId: string | null
     position: number
     createdAt: Date
   }, ExtArgs["result"]["ingredientListItem"]>
@@ -1061,7 +1220,8 @@ readonly fields: IngredientListItemFieldRefs;
 export interface Prisma__IngredientListItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   list<T extends Prisma.IngredientListDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientListDefaultArgs<ExtArgs>>): Prisma.Prisma__IngredientListClient<runtime.Types.Result.GetResult<Prisma.$IngredientListPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  ingredient<T extends Prisma.IngredientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientDefaultArgs<ExtArgs>>): Prisma.Prisma__IngredientClient<runtime.Types.Result.GetResult<Prisma.$IngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  ingredient<T extends Prisma.IngredientListItem$ingredientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientListItem$ingredientArgs<ExtArgs>>): Prisma.Prisma__IngredientClient<runtime.Types.Result.GetResult<Prisma.$IngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  shoppingItem<T extends Prisma.IngredientListItem$shoppingItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientListItem$shoppingItemArgs<ExtArgs>>): Prisma.Prisma__ShoppingItemClient<runtime.Types.Result.GetResult<Prisma.$ShoppingItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1094,6 +1254,7 @@ export interface IngredientListItemFieldRefs {
   readonly id: Prisma.FieldRef<"IngredientListItem", 'String'>
   readonly listId: Prisma.FieldRef<"IngredientListItem", 'String'>
   readonly ingredientId: Prisma.FieldRef<"IngredientListItem", 'String'>
+  readonly shoppingItemId: Prisma.FieldRef<"IngredientListItem", 'String'>
   readonly position: Prisma.FieldRef<"IngredientListItem", 'Int'>
   readonly createdAt: Prisma.FieldRef<"IngredientListItem", 'DateTime'>
 }
@@ -1489,6 +1650,44 @@ export type IngredientListItemDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many IngredientListItems to delete.
    */
   limit?: number
+}
+
+/**
+ * IngredientListItem.ingredient
+ */
+export type IngredientListItem$ingredientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Ingredient
+   */
+  select?: Prisma.IngredientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Ingredient
+   */
+  omit?: Prisma.IngredientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IngredientInclude<ExtArgs> | null
+  where?: Prisma.IngredientWhereInput
+}
+
+/**
+ * IngredientListItem.shoppingItem
+ */
+export type IngredientListItem$shoppingItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShoppingItem
+   */
+  select?: Prisma.ShoppingItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShoppingItem
+   */
+  omit?: Prisma.ShoppingItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingItemInclude<ExtArgs> | null
+  where?: Prisma.ShoppingItemWhereInput
 }
 
 /**

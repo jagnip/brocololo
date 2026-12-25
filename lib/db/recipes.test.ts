@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createRecipe, updateRecipe } from "./recipes";
+import { createRecipe, deleteRecipe, getRecipes, updateRecipe } from "./recipes";
 import type { CreateRecipePayload } from "../validations/recipe";
 
 vi.mock("./index", () => ({
@@ -12,6 +12,7 @@ vi.mock("./index", () => ({
     },
     recipe: {
       findUniqueOrThrow: vi.fn(),
+      findMany: vi.fn(),
     },
     $transaction: vi.fn(),
   },
@@ -67,13 +68,31 @@ function baseCreateRecipeInput() {
 
 const TEST_USER_ID = "user-test";
 
+describe("recipe inventory references", () => {
+  it.each(["rollingMealEntries", "storedMealLots"])("blocks deletion with %s instead of cascading into durable history", async (relation) => {
+    const remove = vi.fn();
+    const findFirst = vi.fn().mockResolvedValue({ id: "recipe-id", archivedAt: new Date(), _count: { [relation]: 1 } });
+    vi.mocked(prisma.$transaction).mockImplementationOnce(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)({ recipe: { findFirst, delete: remove } }),
+    );
+    await expect(deleteRecipe(TEST_USER_ID, "recipe-id")).rejects.toThrow("RECIPE_IN_USE");
+    expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      select: expect.objectContaining({ _count: { select: expect.objectContaining({ [relation]: true }) } }),
+    }));
+    expect(remove).not.toHaveBeenCalled();
+  });
+});
+
 describe("createRecipe category type rules", () => {
   const recipeCreate = vi.fn();
   const recipeUpdate = vi.fn();
   const mockedPrisma = prisma as unknown as {
     category: { findMany: ReturnType<typeof vi.fn> };
     familyMember: { findMany: ReturnType<typeof vi.fn> };
-    recipe: { findUniqueOrThrow: ReturnType<typeof vi.fn> };
+    recipe: {
+      findUniqueOrThrow: ReturnType<typeof vi.fn>;
+      findMany: ReturnType<typeof vi.fn>;
+    };
     $transaction: ReturnType<typeof vi.fn>;
   };
 
@@ -152,6 +171,22 @@ describe("createRecipe category type rules", () => {
     await expect(createRecipe(TEST_USER_ID, baseCreateRecipeInput())).resolves.toMatchObject({
       id: "recipe-id",
     });
+  });
+
+  it("aborts batch demotion when an affected plan has changed", async () => {
+    mockedPrisma.category.findMany.mockResolvedValue([
+      { id: "meal-breakfast-id", slug: "breakfast", type: "MEAL_OCCASION" },
+    ]);
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 });
+    mockedPrisma.$transaction.mockImplementationOnce(async (callback: (tx: unknown) => Promise<unknown>) =>
+      callback({
+        recipe: { findFirst: vi.fn().mockResolvedValue({ id: "recipe-id", isBatchRecipe: true }), update: recipeUpdate },
+        plan: { findMany: vi.fn().mockResolvedValue([{ id: "plan", version: 7 }]), updateMany },
+      }),
+    );
+    await expect(updateRecipe(TEST_USER_ID, "recipe-id", baseCreateRecipeInput())).rejects.toThrow("PLAN_VERSION_CONFLICT");
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: "plan", userId: TEST_USER_ID, version: 7 }, data: { version: { increment: 1 } } });
+    expect(recipeUpdate).not.toHaveBeenCalled();
   });
 
   it("allows breakfast recipes with protein category", async () => {
@@ -284,5 +319,32 @@ describe("createRecipe category type rules", () => {
       }
       expect(mockedPrisma.$transaction).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("getRecipes archive filtering", () => {
+  const mockedPrisma = prisma as unknown as {
+    recipe: { findMany: ReturnType<typeof vi.fn> };
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedPrisma.recipe.findMany.mockResolvedValue([]);
+  });
+
+  it("loads active recipes by default", async () => {
+    await getRecipes(TEST_USER_ID);
+
+    expect(mockedPrisma.recipe.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ archivedAt: null }),
+    }));
+  });
+
+  it("loads only archived recipes when requested", async () => {
+    await getRecipes(TEST_USER_ID, undefined, undefined, undefined, { archived: true });
+
+    expect(mockedPrisma.recipe.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ archivedAt: { not: null } }),
+    }));
   });
 });

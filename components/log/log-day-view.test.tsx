@@ -555,7 +555,7 @@ describe("LogDayView", () => {
 
     const config = setTopbarConfigMock.mock.calls.at(-1)?.[0];
     expect(config.breadcrumbs).toEqual([{ label: "Log" }]);
-    expect(config.breadcrumbsAccessory).toBeTruthy();
+    expect(config.leftContent).toBeTruthy();
     // The lower toolbar no longer repeats the switcher.
     expect(screen.queryByRole("tab", { name: "Summary" })).not.toBeInTheDocument();
   });

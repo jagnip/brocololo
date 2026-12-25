@@ -65,11 +65,20 @@ export const ModelName = {
   PlanSlot: 'PlanSlot',
   PlanSlotAudienceMember: 'PlanSlotAudienceMember',
   PlanBatch: 'PlanBatch',
+  PlanBatchRemainderResolution: 'PlanBatchRemainderResolution',
   PlanBatchStorageRow: 'PlanBatchStorageRow',
   PlanBatchStorageRowAudienceMember: 'PlanBatchStorageRowAudienceMember',
   PlanSlotCustomIngredient: 'PlanSlotCustomIngredient',
   PlanSlotAlternative: 'PlanSlotAlternative',
   Recipe: 'Recipe',
+  RollingQueueState: 'RollingQueueState',
+  RollingCapturedPlan: 'RollingCapturedPlan',
+  RollingMealEntry: 'RollingMealEntry',
+  RollingMealUnit: 'RollingMealUnit',
+  RollingMealPlacement: 'RollingMealPlacement',
+  StoredMealLot: 'StoredMealLot',
+  StoredMealLotAudienceMember: 'StoredMealLotAudienceMember',
+  StoredMealEvent: 'StoredMealEvent',
   RecipeAudienceMember: 'RecipeAudienceMember',
   RecipeMemberPreference: 'RecipeMemberPreference',
   RecipeMemberPortion: 'RecipeMemberPortion',
@@ -84,6 +93,7 @@ export const ModelName = {
   RecipeInstruction: 'RecipeInstruction',
   RecipeInstructionIngredient: 'RecipeInstructionIngredient',
   IngredientCategory: 'IngredientCategory',
+  ShoppingItem: 'ShoppingItem',
   RecipeImage: 'RecipeImage',
   Log: 'Log',
   LogEntry: 'LogEntry',
@@ -123,7 +133,8 @@ export const UserScalarFieldEnum = {
   id: 'id',
   clerkId: 'clerkId',
   email: 'email',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  activeShoppingLayoutPresetId: 'activeShoppingLayoutPresetId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -146,7 +157,8 @@ export const PlanScalarFieldEnum = {
   userId: 'userId',
   startDate: 'startDate',
   endDate: 'endDate',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  version: 'version'
 } as const
 
 export type PlanScalarFieldEnum = (typeof PlanScalarFieldEnum)[keyof typeof PlanScalarFieldEnum]
@@ -217,6 +229,7 @@ export const ShoppingListItemScalarFieldEnum = {
   id: 'id',
   shoppingListId: 'shoppingListId',
   groceryIngredientId: 'groceryIngredientId',
+  shoppingItemId: 'shoppingItemId',
   ingredientCategoryId: 'ingredientCategoryId',
   displayLabel: 'displayLabel',
   unitId: 'unitId',
@@ -235,6 +248,7 @@ export type ShoppingListItemScalarFieldEnum = (typeof ShoppingListItemScalarFiel
 export const PlanSlotScalarFieldEnum = {
   id: 'id',
   planId: 'planId',
+  placementId: 'placementId',
   date: 'date',
   mealType: 'mealType',
   recipeId: 'recipeId',
@@ -264,6 +278,14 @@ export const PlanBatchScalarFieldEnum = {
 } as const
 
 export type PlanBatchScalarFieldEnum = (typeof PlanBatchScalarFieldEnum)[keyof typeof PlanBatchScalarFieldEnum]
+
+
+export const PlanBatchRemainderResolutionScalarFieldEnum = {
+  planId: 'planId',
+  batchId: 'batchId'
+} as const
+
+export type PlanBatchRemainderResolutionScalarFieldEnum = (typeof PlanBatchRemainderResolutionScalarFieldEnum)[keyof typeof PlanBatchRemainderResolutionScalarFieldEnum]
 
 
 export const PlanBatchStorageRowScalarFieldEnum = {
@@ -317,11 +339,114 @@ export const RecipeScalarFieldEnum = {
   servings: 'servings',
   lastUsedInPlanner: 'lastUsedInPlanner',
   excludeFromPlanner: 'excludeFromPlanner',
+  archivedAt: 'archivedAt',
   plannedMealCount: 'plannedMealCount',
   isBatchRecipe: 'isBatchRecipe'
 } as const
 
 export type RecipeScalarFieldEnum = (typeof RecipeScalarFieldEnum)[keyof typeof RecipeScalarFieldEnum]
+
+
+export const RollingQueueStateScalarFieldEnum = {
+  userId: 'userId',
+  lifecycleVersion: 'lifecycleVersion'
+} as const
+
+export type RollingQueueStateScalarFieldEnum = (typeof RollingQueueStateScalarFieldEnum)[keyof typeof RollingQueueStateScalarFieldEnum]
+
+
+export const RollingCapturedPlanScalarFieldEnum = {
+  planId: 'planId',
+  userId: 'userId'
+} as const
+
+export type RollingCapturedPlanScalarFieldEnum = (typeof RollingCapturedPlanScalarFieldEnum)[keyof typeof RollingCapturedPlanScalarFieldEnum]
+
+
+export const RollingMealEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  identity: 'identity',
+  recipeId: 'recipeId',
+  mealType: 'mealType',
+  customMeal: 'customMeal',
+  count: 'count',
+  version: 'version'
+} as const
+
+export type RollingMealEntryScalarFieldEnum = (typeof RollingMealEntryScalarFieldEnum)[keyof typeof RollingMealEntryScalarFieldEnum]
+
+
+export const RollingMealUnitScalarFieldEnum = {
+  id: 'id',
+  entryId: 'entryId',
+  state: 'state',
+  eligible: 'eligible',
+  currentPlanId: 'currentPlanId',
+  placementId: 'placementId',
+  batchId: 'batchId',
+  sourcePlanId: 'sourcePlanId',
+  sourcePlacementId: 'sourcePlacementId',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type RollingMealUnitScalarFieldEnum = (typeof RollingMealUnitScalarFieldEnum)[keyof typeof RollingMealUnitScalarFieldEnum]
+
+
+export const RollingMealPlacementScalarFieldEnum = {
+  planId: 'planId',
+  placementId: 'placementId',
+  unitId: 'unitId',
+  batchId: 'batchId'
+} as const
+
+export type RollingMealPlacementScalarFieldEnum = (typeof RollingMealPlacementScalarFieldEnum)[keyof typeof RollingMealPlacementScalarFieldEnum]
+
+
+export const StoredMealLotScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  recipeId: 'recipeId',
+  sourcePlanId: 'sourcePlanId',
+  sourcePlanBatchId: 'sourcePlanBatchId',
+  count: 'count',
+  version: 'version',
+  cookedAt: 'cookedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoredMealLotScalarFieldEnum = (typeof StoredMealLotScalarFieldEnum)[keyof typeof StoredMealLotScalarFieldEnum]
+
+
+export const StoredMealLotAudienceMemberScalarFieldEnum = {
+  lotId: 'lotId',
+  familyMemberId: 'familyMemberId'
+} as const
+
+export type StoredMealLotAudienceMemberScalarFieldEnum = (typeof StoredMealLotAudienceMemberScalarFieldEnum)[keyof typeof StoredMealLotAudienceMemberScalarFieldEnum]
+
+
+export const StoredMealEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  lotId: 'lotId',
+  recipeId: 'recipeId',
+  recipeName: 'recipeName',
+  type: 'type',
+  quantity: 'quantity',
+  previousCount: 'previousCount',
+  nextCount: 'nextCount',
+  placementId: 'placementId',
+  sourceLotId: 'sourceLotId',
+  destinationPlanId: 'destinationPlanId',
+  destinationDate: 'destinationDate',
+  destinationMeal: 'destinationMeal',
+  createdAt: 'createdAt'
+} as const
+
+export type StoredMealEventScalarFieldEnum = (typeof StoredMealEventScalarFieldEnum)[keyof typeof StoredMealEventScalarFieldEnum]
 
 
 export const RecipeAudienceMemberScalarFieldEnum = {
@@ -469,10 +594,31 @@ export const IngredientCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  applicability: 'applicability'
 } as const
 
 export type IngredientCategoryScalarFieldEnum = (typeof IngredientCategoryScalarFieldEnum)[keyof typeof IngredientCategoryScalarFieldEnum]
+
+
+export const ShoppingItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  brand: 'brand',
+  descriptor: 'descriptor',
+  icon: 'icon',
+  supermarketUrl: 'supermarketUrl',
+  categoryId: 'categoryId',
+  defaultAmount: 'defaultAmount',
+  defaultUnitId: 'defaultUnitId',
+  additionalInfo: 'additionalInfo',
+  substitutionNote: 'substitutionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShoppingItemScalarFieldEnum = (typeof ShoppingItemScalarFieldEnum)[keyof typeof ShoppingItemScalarFieldEnum]
 
 
 export const RecipeImageScalarFieldEnum = {
@@ -546,6 +692,7 @@ export const IngredientListItemScalarFieldEnum = {
   id: 'id',
   listId: 'listId',
   ingredientId: 'ingredientId',
+  shoppingItemId: 'shoppingItemId',
   position: 'position',
   createdAt: 'createdAt'
 } as const
@@ -559,6 +706,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: 'DbNull',
+  JsonNull: 'JsonNull'
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -575,4 +730,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: 'DbNull',
+  JsonNull: 'JsonNull',
+  AnyNull: 'AnyNull'
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

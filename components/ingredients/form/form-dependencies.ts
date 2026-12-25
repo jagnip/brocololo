@@ -8,7 +8,7 @@ import {
 import { getUnits } from "@/lib/db/units";
 import { requireUser } from "@/lib/auth/session";
 
-async function getIngredientIconOptions() {
+export async function getIngredientIconOptions() {
   const iconDirectory = path.join(process.cwd(), "public", "icons", "ingredients");
   const files = await readdir(iconDirectory);
 
