@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Mouthwash</title>
+  <path d="M37 27h26v9c0 8 13 10 13 22v23c-8 8-44 8-52 0V58c0-12 13-14 13-22Z" fill="#a1c2de"/>
+  <path d="M28 60c15 4 29-4 44-1v20c-10 5-34 5-44 0Z" fill="#cfdb9d"/>
+  <path d="M35 13q15-4 30 0l-2 16H37Z" fill="#fad688"/>
+  <path d="M33 49h34v24H33Z" fill="#fff"/>
+  <path d="M50 66c-14 0-14-15 0-12 14-3 14 12 0 12Z" fill="#efb0a3"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 25h24M41 15v6m6-6v6m6-6v6m6-6v6M42 58q8 5 16 0"/>
+  </g>
+  <path d="M31 46q-4 4-4 10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

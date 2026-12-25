@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Kitchen paper</title>
+  <path d="M25 23h42v56c-10 10-33 10-42 0Z" fill="#a1c2de"/>
+  <path d="M29 24h32v54c-8 5-24 5-32 0Z" fill="#fff"/>
+  <path d="M57 25h10v33l16 23c-8 6-17 8-27 6Z" fill="#fff"/>
+  <ellipse cx="46" cy="23" rx="21" ry="10" fill="#fff"/>
+  <ellipse cx="46" cy="23" rx="8" ry="4" fill="#92644f"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 24c4 11 35 12 41-1M25 23c0-13 42-13 42 0v35l16 23c-8 6-17 8-27 6M57 35l-1 51m2-25 5-1m0 8 5-1m0 8 5-1M34 44l3 3m9-6 3 3M34 57l3 3m9-6 3 3M34 70l3 3m9-6 3 3"/>
+  </g>
+</svg>
