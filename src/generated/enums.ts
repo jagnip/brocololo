@@ -18,6 +18,14 @@ export const CategoryType = {
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType]
 
 
+export const CategoryApplicability = {
+  INGREDIENT: 'INGREDIENT',
+  SHOPPING_ITEM: 'SHOPPING_ITEM'
+} as const
+
+export type CategoryApplicability = (typeof CategoryApplicability)[keyof typeof CategoryApplicability]
+
+
 export const PlannerMealType = {
   BREAKFAST: 'BREAKFAST',
   LUNCH: 'LUNCH',

@@ -194,6 +194,7 @@ export type UserWhereInput = {
   rollingMealEntries?: Prisma.RollingMealEntryListRelationFilter
   rollingQueueState?: Prisma.XOR<Prisma.RollingQueueStateNullableScalarRelationFilter, Prisma.RollingQueueStateWhereInput> | null
   rollingCapturedPlans?: Prisma.RollingCapturedPlanListRelationFilter
+  shoppingItems?: Prisma.ShoppingItemListRelationFilter
   activeShoppingLayoutPreset?: Prisma.XOR<Prisma.ShoppingLayoutPresetNullableScalarRelationFilter, Prisma.ShoppingLayoutPresetWhereInput> | null
 }
 
@@ -215,6 +216,7 @@ export type UserOrderByWithRelationInput = {
   rollingMealEntries?: Prisma.RollingMealEntryOrderByRelationAggregateInput
   rollingQueueState?: Prisma.RollingQueueStateOrderByWithRelationInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanOrderByRelationAggregateInput
+  shoppingItems?: Prisma.ShoppingItemOrderByRelationAggregateInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetOrderByWithRelationInput
 }
 
@@ -239,6 +241,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   rollingMealEntries?: Prisma.RollingMealEntryListRelationFilter
   rollingQueueState?: Prisma.XOR<Prisma.RollingQueueStateNullableScalarRelationFilter, Prisma.RollingQueueStateWhereInput> | null
   rollingCapturedPlans?: Prisma.RollingCapturedPlanListRelationFilter
+  shoppingItems?: Prisma.ShoppingItemListRelationFilter
   activeShoppingLayoutPreset?: Prisma.XOR<Prisma.ShoppingLayoutPresetNullableScalarRelationFilter, Prisma.ShoppingLayoutPresetWhereInput> | null
 }, "id" | "clerkId">
 
@@ -281,6 +284,7 @@ export type UserCreateInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -302,6 +306,7 @@ export type UserUncheckedCreateInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -321,6 +326,7 @@ export type UserUpdateInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -342,6 +348,7 @@ export type UserUncheckedUpdateInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -617,6 +624,22 @@ export type UserUpdateOneRequiredWithoutIngredientUserCustomizationsNestedInput 
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIngredientUserCustomizationsInput, Prisma.UserUpdateWithoutIngredientUserCustomizationsInput>, Prisma.UserUncheckedUpdateWithoutIngredientUserCustomizationsInput>
 }
 
+export type UserCreateNestedOneWithoutShoppingItemsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShoppingItemsInput, Prisma.UserUncheckedCreateWithoutShoppingItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShoppingItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutShoppingItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShoppingItemsInput, Prisma.UserUncheckedCreateWithoutShoppingItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShoppingItemsInput
+  upsert?: Prisma.UserUpsertWithoutShoppingItemsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutShoppingItemsInput, Prisma.UserUpdateWithoutShoppingItemsInput>, Prisma.UserUncheckedUpdateWithoutShoppingItemsInput>
+}
+
 export type UserCreateNestedOneWithoutIngredientListsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutIngredientListsInput, Prisma.UserUncheckedCreateWithoutIngredientListsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutIngredientListsInput
@@ -647,6 +670,7 @@ export type UserCreateWithoutFamilyMembersInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -667,6 +691,7 @@ export type UserUncheckedCreateWithoutFamilyMembersInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFamilyMembersInput = {
@@ -701,6 +726,7 @@ export type UserUpdateWithoutFamilyMembersInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -721,6 +747,7 @@ export type UserUncheckedUpdateWithoutFamilyMembersInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPlansInput = {
@@ -739,6 +766,7 @@ export type UserCreateWithoutPlansInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -759,6 +787,7 @@ export type UserUncheckedCreateWithoutPlansInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPlansInput = {
@@ -793,6 +822,7 @@ export type UserUpdateWithoutPlansInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -813,6 +843,7 @@ export type UserUncheckedUpdateWithoutPlansInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutActiveShoppingLayoutPresetInput = {
@@ -832,6 +863,7 @@ export type UserCreateWithoutActiveShoppingLayoutPresetInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutActiveShoppingLayoutPresetInput = {
@@ -851,6 +883,7 @@ export type UserUncheckedCreateWithoutActiveShoppingLayoutPresetInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutActiveShoppingLayoutPresetInput = {
@@ -906,6 +939,7 @@ export type UserCreateWithoutShoppingListSharesCreatedInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -926,6 +960,7 @@ export type UserUncheckedCreateWithoutShoppingListSharesCreatedInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShoppingListSharesCreatedInput = {
@@ -960,6 +995,7 @@ export type UserUpdateWithoutShoppingListSharesCreatedInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -980,6 +1016,7 @@ export type UserUncheckedUpdateWithoutShoppingListSharesCreatedInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecipesInput = {
@@ -998,6 +1035,7 @@ export type UserCreateWithoutRecipesInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1018,6 +1056,7 @@ export type UserUncheckedCreateWithoutRecipesInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecipesInput = {
@@ -1052,6 +1091,7 @@ export type UserUpdateWithoutRecipesInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1072,6 +1112,7 @@ export type UserUncheckedUpdateWithoutRecipesInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRollingQueueStateInput = {
@@ -1090,6 +1131,7 @@ export type UserCreateWithoutRollingQueueStateInput = {
   storedMealEvents?: Prisma.StoredMealEventCreateNestedManyWithoutUserInput
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1110,6 +1152,7 @@ export type UserUncheckedCreateWithoutRollingQueueStateInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedCreateNestedManyWithoutUserInput
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRollingQueueStateInput = {
@@ -1144,6 +1187,7 @@ export type UserUpdateWithoutRollingQueueStateInput = {
   storedMealEvents?: Prisma.StoredMealEventUpdateManyWithoutUserNestedInput
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1164,6 +1208,7 @@ export type UserUncheckedUpdateWithoutRollingQueueStateInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRollingCapturedPlansInput = {
@@ -1182,6 +1227,7 @@ export type UserCreateWithoutRollingCapturedPlansInput = {
   storedMealEvents?: Prisma.StoredMealEventCreateNestedManyWithoutUserInput
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1202,6 +1248,7 @@ export type UserUncheckedCreateWithoutRollingCapturedPlansInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedCreateNestedManyWithoutUserInput
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRollingCapturedPlansInput = {
@@ -1236,6 +1283,7 @@ export type UserUpdateWithoutRollingCapturedPlansInput = {
   storedMealEvents?: Prisma.StoredMealEventUpdateManyWithoutUserNestedInput
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1256,6 +1304,7 @@ export type UserUncheckedUpdateWithoutRollingCapturedPlansInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRollingMealEntriesInput = {
@@ -1274,6 +1323,7 @@ export type UserCreateWithoutRollingMealEntriesInput = {
   storedMealEvents?: Prisma.StoredMealEventCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1294,6 +1344,7 @@ export type UserUncheckedCreateWithoutRollingMealEntriesInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRollingMealEntriesInput = {
@@ -1328,6 +1379,7 @@ export type UserUpdateWithoutRollingMealEntriesInput = {
   storedMealEvents?: Prisma.StoredMealEventUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1348,6 +1400,7 @@ export type UserUncheckedUpdateWithoutRollingMealEntriesInput = {
   storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStoredMealLotsInput = {
@@ -1366,6 +1419,7 @@ export type UserCreateWithoutStoredMealLotsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1386,6 +1440,7 @@ export type UserUncheckedCreateWithoutStoredMealLotsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStoredMealLotsInput = {
@@ -1420,6 +1475,7 @@ export type UserUpdateWithoutStoredMealLotsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1440,6 +1496,7 @@ export type UserUncheckedUpdateWithoutStoredMealLotsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStoredMealEventsInput = {
@@ -1458,6 +1515,7 @@ export type UserCreateWithoutStoredMealEventsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1478,6 +1536,7 @@ export type UserUncheckedCreateWithoutStoredMealEventsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStoredMealEventsInput = {
@@ -1512,6 +1571,7 @@ export type UserUpdateWithoutStoredMealEventsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1532,6 +1592,7 @@ export type UserUncheckedUpdateWithoutStoredMealEventsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIngredientsInput = {
@@ -1550,6 +1611,7 @@ export type UserCreateWithoutIngredientsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1570,6 +1632,7 @@ export type UserUncheckedCreateWithoutIngredientsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIngredientsInput = {
@@ -1604,6 +1667,7 @@ export type UserUpdateWithoutIngredientsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1624,6 +1688,7 @@ export type UserUncheckedUpdateWithoutIngredientsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIngredientUserCustomizationsInput = {
@@ -1642,6 +1707,7 @@ export type UserCreateWithoutIngredientUserCustomizationsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1662,6 +1728,7 @@ export type UserUncheckedCreateWithoutIngredientUserCustomizationsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIngredientUserCustomizationsInput = {
@@ -1696,6 +1763,7 @@ export type UserUpdateWithoutIngredientUserCustomizationsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1710,6 +1778,103 @@ export type UserUncheckedUpdateWithoutIngredientUserCustomizationsInput = {
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  storedMealLots?: Prisma.StoredMealLotUncheckedUpdateManyWithoutUserNestedInput
+  storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
+  rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
+  rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutShoppingItemsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  createdAt?: Date | string
+  familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
+  plans?: Prisma.PlanCreateNestedManyWithoutUserInput
+  ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
+  ingredients?: Prisma.IngredientCreateNestedManyWithoutUserInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationCreateNestedManyWithoutUserInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareCreateNestedManyWithoutCreatedByInput
+  storedMealLots?: Prisma.StoredMealLotCreateNestedManyWithoutUserInput
+  storedMealEvents?: Prisma.StoredMealEventCreateNestedManyWithoutUserInput
+  rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
+  rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
+}
+
+export type UserUncheckedCreateWithoutShoppingItemsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  createdAt?: Date | string
+  activeShoppingLayoutPresetId?: string | null
+  familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
+  plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
+  ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
+  ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutUserInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUncheckedCreateNestedManyWithoutUserInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUncheckedCreateNestedManyWithoutCreatedByInput
+  storedMealLots?: Prisma.StoredMealLotUncheckedCreateNestedManyWithoutUserInput
+  storedMealEvents?: Prisma.StoredMealEventUncheckedCreateNestedManyWithoutUserInput
+  rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
+  rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutShoppingItemsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutShoppingItemsInput, Prisma.UserUncheckedCreateWithoutShoppingItemsInput>
+}
+
+export type UserUpsertWithoutShoppingItemsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutShoppingItemsInput, Prisma.UserUncheckedUpdateWithoutShoppingItemsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutShoppingItemsInput, Prisma.UserUncheckedCreateWithoutShoppingItemsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutShoppingItemsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutShoppingItemsInput, Prisma.UserUncheckedUpdateWithoutShoppingItemsInput>
+}
+
+export type UserUpdateWithoutShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
+  plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
+  ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
+  ingredients?: Prisma.IngredientUpdateManyWithoutUserNestedInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUpdateManyWithoutUserNestedInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUpdateManyWithoutCreatedByNestedInput
+  storedMealLots?: Prisma.StoredMealLotUpdateManyWithoutUserNestedInput
+  storedMealEvents?: Prisma.StoredMealEventUpdateManyWithoutUserNestedInput
+  rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
+  rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
+}
+
+export type UserUncheckedUpdateWithoutShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
+  plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
+  ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
+  ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUncheckedUpdateManyWithoutUserNestedInput
   shoppingListSharesCreated?: Prisma.ShoppingListShareUncheckedUpdateManyWithoutCreatedByNestedInput
   storedMealLots?: Prisma.StoredMealLotUncheckedUpdateManyWithoutUserNestedInput
   storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
@@ -1734,6 +1899,7 @@ export type UserCreateWithoutIngredientListsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
 }
 
@@ -1754,6 +1920,7 @@ export type UserUncheckedCreateWithoutIngredientListsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIngredientListsInput = {
@@ -1788,6 +1955,7 @@ export type UserUpdateWithoutIngredientListsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
   activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
 }
 
@@ -1808,6 +1976,7 @@ export type UserUncheckedUpdateWithoutIngredientListsInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyActiveShoppingLayoutPresetInput = {
@@ -1834,6 +2003,7 @@ export type UserUpdateWithoutActiveShoppingLayoutPresetInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActiveShoppingLayoutPresetInput = {
@@ -1853,6 +2023,7 @@ export type UserUncheckedUpdateWithoutActiveShoppingLayoutPresetInput = {
   rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
   rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetInput = {
@@ -1879,6 +2050,7 @@ export type UserCountOutputType = {
   storedMealEvents: number
   rollingMealEntries: number
   rollingCapturedPlans: number
+  shoppingItems: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1893,6 +2065,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   storedMealEvents?: boolean | UserCountOutputTypeCountStoredMealEventsArgs
   rollingMealEntries?: boolean | UserCountOutputTypeCountRollingMealEntriesArgs
   rollingCapturedPlans?: boolean | UserCountOutputTypeCountRollingCapturedPlansArgs
+  shoppingItems?: boolean | UserCountOutputTypeCountShoppingItemsArgs
 }
 
 /**
@@ -1982,6 +2155,13 @@ export type UserCountOutputTypeCountRollingCapturedPlansArgs<ExtArgs extends run
   where?: Prisma.RollingCapturedPlanWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountShoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShoppingItemWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2001,6 +2181,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   rollingMealEntries?: boolean | Prisma.User$rollingMealEntriesArgs<ExtArgs>
   rollingQueueState?: boolean | Prisma.User$rollingQueueStateArgs<ExtArgs>
   rollingCapturedPlans?: boolean | Prisma.User$rollingCapturedPlansArgs<ExtArgs>
+  shoppingItems?: boolean | Prisma.User$shoppingItemsArgs<ExtArgs>
   activeShoppingLayoutPreset?: boolean | Prisma.User$activeShoppingLayoutPresetArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -2045,6 +2226,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   rollingMealEntries?: boolean | Prisma.User$rollingMealEntriesArgs<ExtArgs>
   rollingQueueState?: boolean | Prisma.User$rollingQueueStateArgs<ExtArgs>
   rollingCapturedPlans?: boolean | Prisma.User$rollingCapturedPlansArgs<ExtArgs>
+  shoppingItems?: boolean | Prisma.User$shoppingItemsArgs<ExtArgs>
   activeShoppingLayoutPreset?: boolean | Prisma.User$activeShoppingLayoutPresetArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2070,6 +2252,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     rollingMealEntries: Prisma.$RollingMealEntryPayload<ExtArgs>[]
     rollingQueueState: Prisma.$RollingQueueStatePayload<ExtArgs> | null
     rollingCapturedPlans: Prisma.$RollingCapturedPlanPayload<ExtArgs>[]
+    shoppingItems: Prisma.$ShoppingItemPayload<ExtArgs>[]
     activeShoppingLayoutPreset: Prisma.$ShoppingLayoutPresetPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2484,6 +2667,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   rollingMealEntries<T extends Prisma.User$rollingMealEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rollingMealEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RollingMealEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   rollingQueueState<T extends Prisma.User$rollingQueueStateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rollingQueueStateArgs<ExtArgs>>): Prisma.Prisma__RollingQueueStateClient<runtime.Types.Result.GetResult<Prisma.$RollingQueueStatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   rollingCapturedPlans<T extends Prisma.User$rollingCapturedPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rollingCapturedPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RollingCapturedPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shoppingItems<T extends Prisma.User$shoppingItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shoppingItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activeShoppingLayoutPreset<T extends Prisma.User$activeShoppingLayoutPresetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activeShoppingLayoutPresetArgs<ExtArgs>>): Prisma.Prisma__ShoppingLayoutPresetClient<runtime.Types.Result.GetResult<Prisma.$ShoppingLayoutPresetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3195,6 +3379,30 @@ export type User$rollingCapturedPlansArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.RollingCapturedPlanScalarFieldEnum | Prisma.RollingCapturedPlanScalarFieldEnum[]
+}
+
+/**
+ * User.shoppingItems
+ */
+export type User$shoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShoppingItem
+   */
+  select?: Prisma.ShoppingItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShoppingItem
+   */
+  omit?: Prisma.ShoppingItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingItemInclude<ExtArgs> | null
+  where?: Prisma.ShoppingItemWhereInput
+  orderBy?: Prisma.ShoppingItemOrderByWithRelationInput | Prisma.ShoppingItemOrderByWithRelationInput[]
+  cursor?: Prisma.ShoppingItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShoppingItemScalarFieldEnum | Prisma.ShoppingItemScalarFieldEnum[]
 }
 
 /**

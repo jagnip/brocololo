@@ -34,6 +34,7 @@ export function getQuickAddDraftForIngredient(
   const patch = getGroceryRowPatchForLinkedIngredient(ingredient);
   return {
     ingredientId: patch.ingredientId,
+    shoppingItemId: null,
     displayLabel: patch.displayLabel,
     ingredientCategoryId: patch.ingredientCategoryId,
     amount: patch.amount,

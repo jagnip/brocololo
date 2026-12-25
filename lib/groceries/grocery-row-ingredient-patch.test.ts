@@ -67,6 +67,7 @@ describe("getQuickAddDraftForIngredient", () => {
 
     expect(getQuickAddDraftForIngredient(ingredient)).toEqual({
       ingredientId: "ingredient-1",
+      shoppingItemId: null,
       displayLabel: "Tomato",
       ingredientCategoryId: "category-produce",
       amount: null,
@@ -81,6 +82,7 @@ describe("getQuickAddDraftForIngredient", () => {
 
     expect(getQuickAddDraftForIngredient(ingredient)).toEqual({
       ingredientId: "ingredient-1",
+      shoppingItemId: null,
       displayLabel: "Tomato",
       ingredientCategoryId: "category-produce",
       amount: null,
@@ -103,6 +105,7 @@ describe("getQuickAddDraftForIngredient", () => {
 
     expect(draft).toEqual({
       ingredientId: patch.ingredientId,
+      shoppingItemId: null,
       displayLabel: patch.displayLabel,
       ingredientCategoryId: patch.ingredientCategoryId,
       amount: patch.amount,

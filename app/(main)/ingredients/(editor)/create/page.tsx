@@ -1,10 +1,6 @@
-import IngredientFormContainer from "@/components/ingredients/form/form-container";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/constants";
 
-export default async function CreateIngredientPage() {
-  return (
-    <div className="page-container">
-      {/* Use the shared container without slug for create mode. */}
-      <IngredientFormContainer />
-    </div>
-  );
+export default function CreateIngredientPage() {
+  redirect(ROUTES.ingredientCreate);
 }

@@ -5,21 +5,41 @@ import { ROUTES } from "@/lib/constants";
 import { requireUser } from "@/lib/auth/session";
 import {
   addIngredientToList,
+  addShoppingItemToList,
   createIngredientList,
   deleteIngredientList,
   removeIngredientFromList,
+  removeShoppingItemFromList,
   renameIngredientList,
 } from "@/lib/db/ingredient-lists";
 import {
   addIngredientToListSchema,
+  addShoppingItemToListSchema,
   createIngredientListSchema,
   deleteIngredientListSchema,
   removeIngredientFromListSchema,
+  removeShoppingItemFromListSchema,
   renameIngredientListSchema,
 } from "@/lib/validations/ingredient-list";
 
 function revalidateIngredientLists() {
   revalidatePath(ROUTES.groceries, "layout");
+}
+
+export async function addShoppingItemToListAction(input: unknown): Promise<
+  { type: "success" } | { type: "error"; message: string }
+> {
+  const parsed = addShoppingItemToListSchema.safeParse(input);
+  if (!parsed.success) return { type: "error", message: "Could not add item to list. Try again." };
+
+  try {
+    const { id: userId } = await requireUser();
+    await addShoppingItemToList({ userId, ...parsed.data });
+    revalidateIngredientLists();
+    return { type: "success" };
+  } catch {
+    return { type: "error", message: "Could not add item to list. Try again." };
+  }
 }
 
 export async function createIngredientListAction(input: unknown): Promise<
@@ -145,5 +165,21 @@ export async function removeIngredientFromListAction(input: unknown): Promise<
       type: "error",
       message: "Could not remove ingredient from list. Try again.",
     };
+  }
+}
+
+export async function removeShoppingItemFromListAction(input: unknown): Promise<
+  { type: "success" } | { type: "error"; message: string }
+> {
+  const parsed = removeShoppingItemFromListSchema.safeParse(input);
+  if (!parsed.success) return { type: "error", message: "Could not remove item from list. Try again." };
+
+  try {
+    const { id: userId } = await requireUser();
+    await removeShoppingItemFromList({ userId, ...parsed.data });
+    revalidateIngredientLists();
+    return { type: "success" };
+  } catch {
+    return { type: "error", message: "Could not remove item from list. Try again." };
   }
 }

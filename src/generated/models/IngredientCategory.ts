@@ -53,6 +53,7 @@ export type IngredientCategoryCountAggregateOutputType = {
   name: number
   slug: number
   sortOrder: number
+  applicability: number
   _all: number
 }
 
@@ -84,6 +85,7 @@ export type IngredientCategoryCountAggregateInputType = {
   name?: true
   slug?: true
   sortOrder?: true
+  applicability?: true
   _all?: true
 }
 
@@ -178,6 +180,7 @@ export type IngredientCategoryGroupByOutputType = {
   name: string
   slug: string
   sortOrder: number
+  applicability: $Enums.CategoryApplicability[]
   _count: IngredientCategoryCountAggregateOutputType | null
   _avg: IngredientCategoryAvgAggregateOutputType | null
   _sum: IngredientCategorySumAggregateOutputType | null
@@ -208,9 +211,11 @@ export type IngredientCategoryWhereInput = {
   name?: Prisma.StringFilter<"IngredientCategory"> | string
   slug?: Prisma.StringFilter<"IngredientCategory"> | string
   sortOrder?: Prisma.IntFilter<"IngredientCategory"> | number
+  applicability?: Prisma.EnumCategoryApplicabilityNullableListFilter<"IngredientCategory">
   ingredients?: Prisma.IngredientListRelationFilter
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryListRelationFilter
   shoppingListItems?: Prisma.ShoppingListItemListRelationFilter
+  shoppingItems?: Prisma.ShoppingItemListRelationFilter
 }
 
 export type IngredientCategoryOrderByWithRelationInput = {
@@ -218,9 +223,11 @@ export type IngredientCategoryOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  applicability?: Prisma.SortOrder
   ingredients?: Prisma.IngredientOrderByRelationAggregateInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryOrderByRelationAggregateInput
   shoppingListItems?: Prisma.ShoppingListItemOrderByRelationAggregateInput
+  shoppingItems?: Prisma.ShoppingItemOrderByRelationAggregateInput
 }
 
 export type IngredientCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -231,9 +238,11 @@ export type IngredientCategoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.IngredientCategoryWhereInput[]
   NOT?: Prisma.IngredientCategoryWhereInput | Prisma.IngredientCategoryWhereInput[]
   sortOrder?: Prisma.IntFilter<"IngredientCategory"> | number
+  applicability?: Prisma.EnumCategoryApplicabilityNullableListFilter<"IngredientCategory">
   ingredients?: Prisma.IngredientListRelationFilter
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryListRelationFilter
   shoppingListItems?: Prisma.ShoppingListItemListRelationFilter
+  shoppingItems?: Prisma.ShoppingItemListRelationFilter
 }, "id" | "name" | "slug">
 
 export type IngredientCategoryOrderByWithAggregationInput = {
@@ -241,6 +250,7 @@ export type IngredientCategoryOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  applicability?: Prisma.SortOrder
   _count?: Prisma.IngredientCategoryCountOrderByAggregateInput
   _avg?: Prisma.IngredientCategoryAvgOrderByAggregateInput
   _max?: Prisma.IngredientCategoryMaxOrderByAggregateInput
@@ -256,6 +266,7 @@ export type IngredientCategoryScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"IngredientCategory"> | string
   slug?: Prisma.StringWithAggregatesFilter<"IngredientCategory"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"IngredientCategory"> | number
+  applicability?: Prisma.EnumCategoryApplicabilityNullableListFilter<"IngredientCategory">
 }
 
 export type IngredientCategoryCreateInput = {
@@ -263,9 +274,11 @@ export type IngredientCategoryCreateInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientCreateNestedManyWithoutCategoryInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutIngredientCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryUncheckedCreateInput = {
@@ -273,9 +286,11 @@ export type IngredientCategoryUncheckedCreateInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutCategoryInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutIngredientCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryUpdateInput = {
@@ -283,9 +298,11 @@ export type IngredientCategoryUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUpdateManyWithoutCategoryNestedInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutIngredientCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryUncheckedUpdateInput = {
@@ -293,9 +310,11 @@ export type IngredientCategoryUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutCategoryNestedInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutIngredientCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryCreateManyInput = {
@@ -303,6 +322,7 @@ export type IngredientCategoryCreateManyInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
 }
 
 export type IngredientCategoryUpdateManyMutationInput = {
@@ -310,6 +330,7 @@ export type IngredientCategoryUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
 }
 
 export type IngredientCategoryUncheckedUpdateManyInput = {
@@ -317,6 +338,7 @@ export type IngredientCategoryUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
 }
 
 export type IngredientCategoryScalarRelationFilter = {
@@ -324,11 +346,20 @@ export type IngredientCategoryScalarRelationFilter = {
   isNot?: Prisma.IngredientCategoryWhereInput
 }
 
+export type EnumCategoryApplicabilityNullableListFilter<$PrismaModel = never> = {
+  equals?: $Enums.CategoryApplicability[] | Prisma.ListEnumCategoryApplicabilityFieldRefInput<$PrismaModel> | null
+  has?: $Enums.CategoryApplicability | Prisma.EnumCategoryApplicabilityFieldRefInput<$PrismaModel> | null
+  hasEvery?: $Enums.CategoryApplicability[] | Prisma.ListEnumCategoryApplicabilityFieldRefInput<$PrismaModel>
+  hasSome?: $Enums.CategoryApplicability[] | Prisma.ListEnumCategoryApplicabilityFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type IngredientCategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  applicability?: Prisma.SortOrder
 }
 
 export type IngredientCategoryAvgOrderByAggregateInput = {
@@ -395,13 +426,38 @@ export type IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.IngredientCategoryUpdateToOneWithWhereWithoutIngredientsInput, Prisma.IngredientCategoryUpdateWithoutIngredientsInput>, Prisma.IngredientCategoryUncheckedUpdateWithoutIngredientsInput>
 }
 
+export type IngredientCategoryCreateapplicabilityInput = {
+  set: $Enums.CategoryApplicability[]
+}
+
+export type IngredientCategoryUpdateapplicabilityInput = {
+  set?: $Enums.CategoryApplicability[]
+  push?: $Enums.CategoryApplicability | $Enums.CategoryApplicability[]
+}
+
+export type IngredientCategoryCreateNestedOneWithoutShoppingItemsInput = {
+  create?: Prisma.XOR<Prisma.IngredientCategoryCreateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedCreateWithoutShoppingItemsInput>
+  connectOrCreate?: Prisma.IngredientCategoryCreateOrConnectWithoutShoppingItemsInput
+  connect?: Prisma.IngredientCategoryWhereUniqueInput
+}
+
+export type IngredientCategoryUpdateOneRequiredWithoutShoppingItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.IngredientCategoryCreateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedCreateWithoutShoppingItemsInput>
+  connectOrCreate?: Prisma.IngredientCategoryCreateOrConnectWithoutShoppingItemsInput
+  upsert?: Prisma.IngredientCategoryUpsertWithoutShoppingItemsInput
+  connect?: Prisma.IngredientCategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.IngredientCategoryUpdateToOneWithWhereWithoutShoppingItemsInput, Prisma.IngredientCategoryUpdateWithoutShoppingItemsInput>, Prisma.IngredientCategoryUncheckedUpdateWithoutShoppingItemsInput>
+}
+
 export type IngredientCategoryCreateWithoutShoppingLayoutPresetCategoriesInput = {
   id?: string
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientCreateNestedManyWithoutCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryUncheckedCreateWithoutShoppingLayoutPresetCategoriesInput = {
@@ -409,8 +465,10 @@ export type IngredientCategoryUncheckedCreateWithoutShoppingLayoutPresetCategori
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryCreateOrConnectWithoutShoppingLayoutPresetCategoriesInput = {
@@ -434,8 +492,10 @@ export type IngredientCategoryUpdateWithoutShoppingLayoutPresetCategoriesInput =
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUpdateManyWithoutCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryUncheckedUpdateWithoutShoppingLayoutPresetCategoriesInput = {
@@ -443,8 +503,10 @@ export type IngredientCategoryUncheckedUpdateWithoutShoppingLayoutPresetCategori
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryCreateWithoutShoppingListItemsInput = {
@@ -452,8 +514,10 @@ export type IngredientCategoryCreateWithoutShoppingListItemsInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientCreateNestedManyWithoutCategoryInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutIngredientCategoryInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryUncheckedCreateWithoutShoppingListItemsInput = {
@@ -461,8 +525,10 @@ export type IngredientCategoryUncheckedCreateWithoutShoppingListItemsInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutCategoryInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutIngredientCategoryInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryCreateOrConnectWithoutShoppingListItemsInput = {
@@ -486,8 +552,10 @@ export type IngredientCategoryUpdateWithoutShoppingListItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUpdateManyWithoutCategoryNestedInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutIngredientCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryUncheckedUpdateWithoutShoppingListItemsInput = {
@@ -495,8 +563,10 @@ export type IngredientCategoryUncheckedUpdateWithoutShoppingListItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutCategoryNestedInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutIngredientCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryCreateWithoutIngredientsInput = {
@@ -504,8 +574,10 @@ export type IngredientCategoryCreateWithoutIngredientsInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutIngredientCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryUncheckedCreateWithoutIngredientsInput = {
@@ -513,8 +585,10 @@ export type IngredientCategoryUncheckedCreateWithoutIngredientsInput = {
   name: string
   slug: string
   sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutIngredientCategoryInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutCategoryInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type IngredientCategoryCreateOrConnectWithoutIngredientsInput = {
@@ -538,8 +612,10 @@ export type IngredientCategoryUpdateWithoutIngredientsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutIngredientCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type IngredientCategoryUncheckedUpdateWithoutIngredientsInput = {
@@ -547,6 +623,68 @@ export type IngredientCategoryUncheckedUpdateWithoutIngredientsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
+  shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutIngredientCategoryNestedInput
+  shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutCategoryNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type IngredientCategoryCreateWithoutShoppingItemsInput = {
+  id?: string
+  name: string
+  slug: string
+  sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
+  ingredients?: Prisma.IngredientCreateNestedManyWithoutCategoryInput
+  shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutIngredientCategoryInput
+  shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutCategoryInput
+}
+
+export type IngredientCategoryUncheckedCreateWithoutShoppingItemsInput = {
+  id?: string
+  name: string
+  slug: string
+  sortOrder?: number
+  applicability?: Prisma.IngredientCategoryCreateapplicabilityInput | $Enums.CategoryApplicability[]
+  ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutCategoryInput
+  shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutIngredientCategoryInput
+  shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type IngredientCategoryCreateOrConnectWithoutShoppingItemsInput = {
+  where: Prisma.IngredientCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.IngredientCategoryCreateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedCreateWithoutShoppingItemsInput>
+}
+
+export type IngredientCategoryUpsertWithoutShoppingItemsInput = {
+  update: Prisma.XOR<Prisma.IngredientCategoryUpdateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedUpdateWithoutShoppingItemsInput>
+  create: Prisma.XOR<Prisma.IngredientCategoryCreateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedCreateWithoutShoppingItemsInput>
+  where?: Prisma.IngredientCategoryWhereInput
+}
+
+export type IngredientCategoryUpdateToOneWithWhereWithoutShoppingItemsInput = {
+  where?: Prisma.IngredientCategoryWhereInput
+  data: Prisma.XOR<Prisma.IngredientCategoryUpdateWithoutShoppingItemsInput, Prisma.IngredientCategoryUncheckedUpdateWithoutShoppingItemsInput>
+}
+
+export type IngredientCategoryUpdateWithoutShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
+  ingredients?: Prisma.IngredientUpdateManyWithoutCategoryNestedInput
+  shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutIngredientCategoryNestedInput
+  shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutCategoryNestedInput
+}
+
+export type IngredientCategoryUncheckedUpdateWithoutShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  applicability?: Prisma.IngredientCategoryUpdateapplicabilityInput | $Enums.CategoryApplicability[]
+  ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutCategoryNestedInput
   shoppingLayoutPresetCategories?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutIngredientCategoryNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
@@ -560,12 +698,14 @@ export type IngredientCategoryCountOutputType = {
   ingredients: number
   shoppingLayoutPresetCategories: number
   shoppingListItems: number
+  shoppingItems: number
 }
 
 export type IngredientCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ingredients?: boolean | IngredientCategoryCountOutputTypeCountIngredientsArgs
   shoppingLayoutPresetCategories?: boolean | IngredientCategoryCountOutputTypeCountShoppingLayoutPresetCategoriesArgs
   shoppingListItems?: boolean | IngredientCategoryCountOutputTypeCountShoppingListItemsArgs
+  shoppingItems?: boolean | IngredientCategoryCountOutputTypeCountShoppingItemsArgs
 }
 
 /**
@@ -599,15 +739,24 @@ export type IngredientCategoryCountOutputTypeCountShoppingListItemsArgs<ExtArgs 
   where?: Prisma.ShoppingListItemWhereInput
 }
 
+/**
+ * IngredientCategoryCountOutputType without action
+ */
+export type IngredientCategoryCountOutputTypeCountShoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShoppingItemWhereInput
+}
+
 
 export type IngredientCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
   sortOrder?: boolean
+  applicability?: boolean
   ingredients?: boolean | Prisma.IngredientCategory$ingredientsArgs<ExtArgs>
   shoppingLayoutPresetCategories?: boolean | Prisma.IngredientCategory$shoppingLayoutPresetCategoriesArgs<ExtArgs>
   shoppingListItems?: boolean | Prisma.IngredientCategory$shoppingListItemsArgs<ExtArgs>
+  shoppingItems?: boolean | Prisma.IngredientCategory$shoppingItemsArgs<ExtArgs>
   _count?: boolean | Prisma.IngredientCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ingredientCategory"]>
 
@@ -616,6 +765,7 @@ export type IngredientCategorySelectCreateManyAndReturn<ExtArgs extends runtime.
   name?: boolean
   slug?: boolean
   sortOrder?: boolean
+  applicability?: boolean
 }, ExtArgs["result"]["ingredientCategory"]>
 
 export type IngredientCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -623,6 +773,7 @@ export type IngredientCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.
   name?: boolean
   slug?: boolean
   sortOrder?: boolean
+  applicability?: boolean
 }, ExtArgs["result"]["ingredientCategory"]>
 
 export type IngredientCategorySelectScalar = {
@@ -630,13 +781,15 @@ export type IngredientCategorySelectScalar = {
   name?: boolean
   slug?: boolean
   sortOrder?: boolean
+  applicability?: boolean
 }
 
-export type IngredientCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "sortOrder", ExtArgs["result"]["ingredientCategory"]>
+export type IngredientCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "sortOrder" | "applicability", ExtArgs["result"]["ingredientCategory"]>
 export type IngredientCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ingredients?: boolean | Prisma.IngredientCategory$ingredientsArgs<ExtArgs>
   shoppingLayoutPresetCategories?: boolean | Prisma.IngredientCategory$shoppingLayoutPresetCategoriesArgs<ExtArgs>
   shoppingListItems?: boolean | Prisma.IngredientCategory$shoppingListItemsArgs<ExtArgs>
+  shoppingItems?: boolean | Prisma.IngredientCategory$shoppingItemsArgs<ExtArgs>
   _count?: boolean | Prisma.IngredientCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type IngredientCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -648,12 +801,14 @@ export type $IngredientCategoryPayload<ExtArgs extends runtime.Types.Extensions.
     ingredients: Prisma.$IngredientPayload<ExtArgs>[]
     shoppingLayoutPresetCategories: Prisma.$ShoppingLayoutPresetCategoryPayload<ExtArgs>[]
     shoppingListItems: Prisma.$ShoppingListItemPayload<ExtArgs>[]
+    shoppingItems: Prisma.$ShoppingItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     slug: string
     sortOrder: number
+    applicability: $Enums.CategoryApplicability[]
   }, ExtArgs["result"]["ingredientCategory"]>
   composites: {}
 }
@@ -1051,6 +1206,7 @@ export interface Prisma__IngredientCategoryClient<T, Null = never, ExtArgs exten
   ingredients<T extends Prisma.IngredientCategory$ingredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategory$ingredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shoppingLayoutPresetCategories<T extends Prisma.IngredientCategory$shoppingLayoutPresetCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategory$shoppingLayoutPresetCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingLayoutPresetCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shoppingListItems<T extends Prisma.IngredientCategory$shoppingListItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategory$shoppingListItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingListItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shoppingItems<T extends Prisma.IngredientCategory$shoppingItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategory$shoppingItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1084,6 +1240,7 @@ export interface IngredientCategoryFieldRefs {
   readonly name: Prisma.FieldRef<"IngredientCategory", 'String'>
   readonly slug: Prisma.FieldRef<"IngredientCategory", 'String'>
   readonly sortOrder: Prisma.FieldRef<"IngredientCategory", 'Int'>
+  readonly applicability: Prisma.FieldRef<"IngredientCategory", 'CategoryApplicability[]'>
 }
     
 
@@ -1541,6 +1698,30 @@ export type IngredientCategory$shoppingListItemsArgs<ExtArgs extends runtime.Typ
   take?: number
   skip?: number
   distinct?: Prisma.ShoppingListItemScalarFieldEnum | Prisma.ShoppingListItemScalarFieldEnum[]
+}
+
+/**
+ * IngredientCategory.shoppingItems
+ */
+export type IngredientCategory$shoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShoppingItem
+   */
+  select?: Prisma.ShoppingItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShoppingItem
+   */
+  omit?: Prisma.ShoppingItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingItemInclude<ExtArgs> | null
+  where?: Prisma.ShoppingItemWhereInput
+  orderBy?: Prisma.ShoppingItemOrderByWithRelationInput | Prisma.ShoppingItemOrderByWithRelationInput[]
+  cursor?: Prisma.ShoppingItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShoppingItemScalarFieldEnum | Prisma.ShoppingItemScalarFieldEnum[]
 }
 
 /**

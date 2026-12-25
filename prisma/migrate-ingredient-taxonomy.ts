@@ -227,9 +227,16 @@ async function main() {
     async (tx) => {
       const categoryIdByName = new Map<IngredientCategorySeedName, string>();
       for (const [sortOrder, seed] of INGREDIENT_CATEGORY_SEEDS.entries()) {
+        const applicability =
+          "applicability" in seed ? seed.applicability : undefined;
         const category = await tx.ingredientCategory.upsert({
           where: { slug: seed.slug },
-          create: { ...seed, sortOrder },
+          create: {
+            name: seed.name,
+            slug: seed.slug,
+            ...(applicability ? { applicability: [...applicability] } : {}),
+            sortOrder,
+          },
           update: { name: seed.name, sortOrder },
         });
         categoryIdByName.set(seed.name, category.id);

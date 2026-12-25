@@ -116,6 +116,7 @@ type IngredientFormProps = {
   initialCategoryId?: string;
   onSubmitted?: (ingredient: IngredientType) => void;
   onCancel?: () => void;
+  listRoute?: string;
 };
 
 export default function IngredientForm({
@@ -130,6 +131,7 @@ export default function IngredientForm({
   initialCategoryId,
   onSubmitted,
   onCancel,
+  listRoute = ROUTES.catalogIngredients,
 }: IngredientFormProps) {
   // Keep a local unit list so inline unit creation is immediately selectable.
   const [availableUnits, setAvailableUnits] = useState(units);
@@ -320,12 +322,12 @@ export default function IngredientForm({
     () => ({
       breadcrumbs: isPageCreateMode
         ? [
-            { label: "Ingredients", href: ROUTES.ingredients },
+            { label: "Catalog", href: listRoute },
             { label: "Create ingredient" },
           ]
         : isPageEditMode
           ? [
-              { label: "Ingredients", href: ROUTES.ingredients },
+              { label: "Catalog", href: listRoute },
               { label: `Edit ${toSentenceCaseIngredientName(ingredient?.name ?? "ingredient")}` },
             ]
           : [],
@@ -335,7 +337,7 @@ export default function IngredientForm({
               {
                 id: "cancel-ingredient",
                 label: "Cancel",
-                href: ROUTES.ingredients,
+                href: listRoute,
                 variant: "outline" as const,
                 size: "default" as const,
                 ariaLabel: "Cancel and go back to ingredients",
@@ -356,7 +358,7 @@ export default function IngredientForm({
               {
                 id: "cancel-ingredient",
                 label: "Cancel",
-                href: ROUTES.ingredients,
+                href: listRoute,
                 variant: "outline" as const,
                 size: "default" as const,
                 ariaLabel: "Cancel and go back to ingredients",
@@ -381,6 +383,7 @@ export default function IngredientForm({
       isPageCreateMode,
       isPageEditMode,
       isSubmitting,
+      listRoute,
     ],
   );
 

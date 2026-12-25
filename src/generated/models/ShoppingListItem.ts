@@ -40,6 +40,7 @@ export type ShoppingListItemMinAggregateOutputType = {
   id: string | null
   shoppingListId: string | null
   groceryIngredientId: string | null
+  shoppingItemId: string | null
   ingredientCategoryId: string | null
   displayLabel: string | null
   unitId: string | null
@@ -56,6 +57,7 @@ export type ShoppingListItemMaxAggregateOutputType = {
   id: string | null
   shoppingListId: string | null
   groceryIngredientId: string | null
+  shoppingItemId: string | null
   ingredientCategoryId: string | null
   displayLabel: string | null
   unitId: string | null
@@ -72,6 +74,7 @@ export type ShoppingListItemCountAggregateOutputType = {
   id: number
   shoppingListId: number
   groceryIngredientId: number
+  shoppingItemId: number
   ingredientCategoryId: number
   displayLabel: number
   unitId: number
@@ -100,6 +103,7 @@ export type ShoppingListItemMinAggregateInputType = {
   id?: true
   shoppingListId?: true
   groceryIngredientId?: true
+  shoppingItemId?: true
   ingredientCategoryId?: true
   displayLabel?: true
   unitId?: true
@@ -116,6 +120,7 @@ export type ShoppingListItemMaxAggregateInputType = {
   id?: true
   shoppingListId?: true
   groceryIngredientId?: true
+  shoppingItemId?: true
   ingredientCategoryId?: true
   displayLabel?: true
   unitId?: true
@@ -132,6 +137,7 @@ export type ShoppingListItemCountAggregateInputType = {
   id?: true
   shoppingListId?: true
   groceryIngredientId?: true
+  shoppingItemId?: true
   ingredientCategoryId?: true
   displayLabel?: true
   unitId?: true
@@ -235,6 +241,7 @@ export type ShoppingListItemGroupByOutputType = {
   id: string
   shoppingListId: string
   groceryIngredientId: string | null
+  shoppingItemId: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId: string | null
@@ -274,6 +281,7 @@ export type ShoppingListItemWhereInput = {
   id?: Prisma.StringFilter<"ShoppingListItem"> | string
   shoppingListId?: Prisma.StringFilter<"ShoppingListItem"> | string
   groceryIngredientId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
   ingredientCategoryId?: Prisma.StringFilter<"ShoppingListItem"> | string
   displayLabel?: Prisma.StringFilter<"ShoppingListItem"> | string
   unitId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
@@ -286,6 +294,7 @@ export type ShoppingListItemWhereInput = {
   position?: Prisma.IntFilter<"ShoppingListItem"> | number
   shoppingList?: Prisma.XOR<Prisma.ShoppingListScalarRelationFilter, Prisma.ShoppingListWhereInput>
   groceryIngredient?: Prisma.XOR<Prisma.GroceryIngredientNullableScalarRelationFilter, Prisma.GroceryIngredientWhereInput> | null
+  shoppingItem?: Prisma.XOR<Prisma.ShoppingItemNullableScalarRelationFilter, Prisma.ShoppingItemWhereInput> | null
   category?: Prisma.XOR<Prisma.IngredientCategoryScalarRelationFilter, Prisma.IngredientCategoryWhereInput>
   unit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
 }
@@ -294,6 +303,7 @@ export type ShoppingListItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   shoppingListId?: Prisma.SortOrder
   groceryIngredientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   ingredientCategoryId?: Prisma.SortOrder
   displayLabel?: Prisma.SortOrder
   unitId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -306,6 +316,7 @@ export type ShoppingListItemOrderByWithRelationInput = {
   position?: Prisma.SortOrder
   shoppingList?: Prisma.ShoppingListOrderByWithRelationInput
   groceryIngredient?: Prisma.GroceryIngredientOrderByWithRelationInput
+  shoppingItem?: Prisma.ShoppingItemOrderByWithRelationInput
   category?: Prisma.IngredientCategoryOrderByWithRelationInput
   unit?: Prisma.UnitOrderByWithRelationInput
 }
@@ -317,6 +328,7 @@ export type ShoppingListItemWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ShoppingListItemWhereInput | Prisma.ShoppingListItemWhereInput[]
   shoppingListId?: Prisma.StringFilter<"ShoppingListItem"> | string
   groceryIngredientId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
   ingredientCategoryId?: Prisma.StringFilter<"ShoppingListItem"> | string
   displayLabel?: Prisma.StringFilter<"ShoppingListItem"> | string
   unitId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
@@ -329,6 +341,7 @@ export type ShoppingListItemWhereUniqueInput = Prisma.AtLeast<{
   position?: Prisma.IntFilter<"ShoppingListItem"> | number
   shoppingList?: Prisma.XOR<Prisma.ShoppingListScalarRelationFilter, Prisma.ShoppingListWhereInput>
   groceryIngredient?: Prisma.XOR<Prisma.GroceryIngredientNullableScalarRelationFilter, Prisma.GroceryIngredientWhereInput> | null
+  shoppingItem?: Prisma.XOR<Prisma.ShoppingItemNullableScalarRelationFilter, Prisma.ShoppingItemWhereInput> | null
   category?: Prisma.XOR<Prisma.IngredientCategoryScalarRelationFilter, Prisma.IngredientCategoryWhereInput>
   unit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
 }, "id">
@@ -337,6 +350,7 @@ export type ShoppingListItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   shoppingListId?: Prisma.SortOrder
   groceryIngredientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   ingredientCategoryId?: Prisma.SortOrder
   displayLabel?: Prisma.SortOrder
   unitId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -361,6 +375,7 @@ export type ShoppingListItemScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ShoppingListItem"> | string
   shoppingListId?: Prisma.StringWithAggregatesFilter<"ShoppingListItem"> | string
   groceryIngredientId?: Prisma.StringNullableWithAggregatesFilter<"ShoppingListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableWithAggregatesFilter<"ShoppingListItem"> | string | null
   ingredientCategoryId?: Prisma.StringWithAggregatesFilter<"ShoppingListItem"> | string
   displayLabel?: Prisma.StringWithAggregatesFilter<"ShoppingListItem"> | string
   unitId?: Prisma.StringNullableWithAggregatesFilter<"ShoppingListItem"> | string | null
@@ -385,6 +400,7 @@ export type ShoppingListItemCreateInput = {
   position?: number
   shoppingList: Prisma.ShoppingListCreateNestedOneWithoutItemsInput
   groceryIngredient?: Prisma.GroceryIngredientCreateNestedOneWithoutShoppingListItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutShoppingListItemsInput
   category: Prisma.IngredientCategoryCreateNestedOneWithoutShoppingListItemsInput
   unit?: Prisma.UnitCreateNestedOneWithoutShoppingListItemsInput
 }
@@ -393,6 +409,7 @@ export type ShoppingListItemUncheckedCreateInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -417,6 +434,7 @@ export type ShoppingListItemUpdateInput = {
   position?: Prisma.IntFieldUpdateOperationsInput | number
   shoppingList?: Prisma.ShoppingListUpdateOneRequiredWithoutItemsNestedInput
   groceryIngredient?: Prisma.GroceryIngredientUpdateOneWithoutShoppingListItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutShoppingListItemsNestedInput
   category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutShoppingListItemsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutShoppingListItemsNestedInput
 }
@@ -425,6 +443,7 @@ export type ShoppingListItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -441,6 +460,7 @@ export type ShoppingListItemCreateManyInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -469,6 +489,7 @@ export type ShoppingListItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -495,6 +516,7 @@ export type ShoppingListItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   shoppingListId?: Prisma.SortOrder
   groceryIngredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   ingredientCategoryId?: Prisma.SortOrder
   displayLabel?: Prisma.SortOrder
   unitId?: Prisma.SortOrder
@@ -516,6 +538,7 @@ export type ShoppingListItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   shoppingListId?: Prisma.SortOrder
   groceryIngredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   ingredientCategoryId?: Prisma.SortOrder
   displayLabel?: Prisma.SortOrder
   unitId?: Prisma.SortOrder
@@ -532,6 +555,7 @@ export type ShoppingListItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   shoppingListId?: Prisma.SortOrder
   groceryIngredientId?: Prisma.SortOrder
+  shoppingItemId?: Prisma.SortOrder
   ingredientCategoryId?: Prisma.SortOrder
   displayLabel?: Prisma.SortOrder
   unitId?: Prisma.SortOrder
@@ -725,6 +749,48 @@ export type ShoppingListItemUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.ShoppingListItemScalarWhereInput | Prisma.ShoppingListItemScalarWhereInput[]
 }
 
+export type ShoppingListItemCreateNestedManyWithoutShoppingItemInput = {
+  create?: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.ShoppingListItemCreateWithoutShoppingItemInput[] | Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput | Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput[]
+  createMany?: Prisma.ShoppingListItemCreateManyShoppingItemInputEnvelope
+  connect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+}
+
+export type ShoppingListItemUncheckedCreateNestedManyWithoutShoppingItemInput = {
+  create?: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.ShoppingListItemCreateWithoutShoppingItemInput[] | Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput | Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput[]
+  createMany?: Prisma.ShoppingListItemCreateManyShoppingItemInputEnvelope
+  connect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+}
+
+export type ShoppingListItemUpdateManyWithoutShoppingItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.ShoppingListItemCreateWithoutShoppingItemInput[] | Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput | Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput[]
+  upsert?: Prisma.ShoppingListItemUpsertWithWhereUniqueWithoutShoppingItemInput | Prisma.ShoppingListItemUpsertWithWhereUniqueWithoutShoppingItemInput[]
+  createMany?: Prisma.ShoppingListItemCreateManyShoppingItemInputEnvelope
+  set?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  disconnect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  delete?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  connect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  update?: Prisma.ShoppingListItemUpdateWithWhereUniqueWithoutShoppingItemInput | Prisma.ShoppingListItemUpdateWithWhereUniqueWithoutShoppingItemInput[]
+  updateMany?: Prisma.ShoppingListItemUpdateManyWithWhereWithoutShoppingItemInput | Prisma.ShoppingListItemUpdateManyWithWhereWithoutShoppingItemInput[]
+  deleteMany?: Prisma.ShoppingListItemScalarWhereInput | Prisma.ShoppingListItemScalarWhereInput[]
+}
+
+export type ShoppingListItemUncheckedUpdateManyWithoutShoppingItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput> | Prisma.ShoppingListItemCreateWithoutShoppingItemInput[] | Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput[]
+  connectOrCreate?: Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput | Prisma.ShoppingListItemCreateOrConnectWithoutShoppingItemInput[]
+  upsert?: Prisma.ShoppingListItemUpsertWithWhereUniqueWithoutShoppingItemInput | Prisma.ShoppingListItemUpsertWithWhereUniqueWithoutShoppingItemInput[]
+  createMany?: Prisma.ShoppingListItemCreateManyShoppingItemInputEnvelope
+  set?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  disconnect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  delete?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  connect?: Prisma.ShoppingListItemWhereUniqueInput | Prisma.ShoppingListItemWhereUniqueInput[]
+  update?: Prisma.ShoppingListItemUpdateWithWhereUniqueWithoutShoppingItemInput | Prisma.ShoppingListItemUpdateWithWhereUniqueWithoutShoppingItemInput[]
+  updateMany?: Prisma.ShoppingListItemUpdateManyWithWhereWithoutShoppingItemInput | Prisma.ShoppingListItemUpdateManyWithWhereWithoutShoppingItemInput[]
+  deleteMany?: Prisma.ShoppingListItemScalarWhereInput | Prisma.ShoppingListItemScalarWhereInput[]
+}
+
 export type ShoppingListItemCreateWithoutGroceryIngredientInput = {
   id?: string
   displayLabel: string
@@ -736,6 +802,7 @@ export type ShoppingListItemCreateWithoutGroceryIngredientInput = {
   recipeAttribution?: string | null
   position?: number
   shoppingList: Prisma.ShoppingListCreateNestedOneWithoutItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutShoppingListItemsInput
   category: Prisma.IngredientCategoryCreateNestedOneWithoutShoppingListItemsInput
   unit?: Prisma.UnitCreateNestedOneWithoutShoppingListItemsInput
 }
@@ -743,6 +810,7 @@ export type ShoppingListItemCreateWithoutGroceryIngredientInput = {
 export type ShoppingListItemUncheckedCreateWithoutGroceryIngredientInput = {
   id?: string
   shoppingListId: string
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -788,6 +856,7 @@ export type ShoppingListItemScalarWhereInput = {
   id?: Prisma.StringFilter<"ShoppingListItem"> | string
   shoppingListId?: Prisma.StringFilter<"ShoppingListItem"> | string
   groceryIngredientId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
+  shoppingItemId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
   ingredientCategoryId?: Prisma.StringFilter<"ShoppingListItem"> | string
   displayLabel?: Prisma.StringFilter<"ShoppingListItem"> | string
   unitId?: Prisma.StringNullableFilter<"ShoppingListItem"> | string | null
@@ -811,6 +880,7 @@ export type ShoppingListItemCreateWithoutShoppingListInput = {
   recipeAttribution?: string | null
   position?: number
   groceryIngredient?: Prisma.GroceryIngredientCreateNestedOneWithoutShoppingListItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutShoppingListItemsInput
   category: Prisma.IngredientCategoryCreateNestedOneWithoutShoppingListItemsInput
   unit?: Prisma.UnitCreateNestedOneWithoutShoppingListItemsInput
 }
@@ -818,6 +888,7 @@ export type ShoppingListItemCreateWithoutShoppingListInput = {
 export type ShoppingListItemUncheckedCreateWithoutShoppingListInput = {
   id?: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -868,6 +939,7 @@ export type ShoppingListItemCreateWithoutUnitInput = {
   position?: number
   shoppingList: Prisma.ShoppingListCreateNestedOneWithoutItemsInput
   groceryIngredient?: Prisma.GroceryIngredientCreateNestedOneWithoutShoppingListItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutShoppingListItemsInput
   category: Prisma.IngredientCategoryCreateNestedOneWithoutShoppingListItemsInput
 }
 
@@ -875,6 +947,7 @@ export type ShoppingListItemUncheckedCreateWithoutUnitInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   amount?: number | null
@@ -924,6 +997,7 @@ export type ShoppingListItemCreateWithoutCategoryInput = {
   position?: number
   shoppingList: Prisma.ShoppingListCreateNestedOneWithoutItemsInput
   groceryIngredient?: Prisma.GroceryIngredientCreateNestedOneWithoutShoppingListItemsInput
+  shoppingItem?: Prisma.ShoppingItemCreateNestedOneWithoutShoppingListItemsInput
   unit?: Prisma.UnitCreateNestedOneWithoutShoppingListItemsInput
 }
 
@@ -931,6 +1005,7 @@ export type ShoppingListItemUncheckedCreateWithoutCategoryInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   displayLabel: string
   unitId?: string | null
   amount?: number | null
@@ -968,9 +1043,68 @@ export type ShoppingListItemUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.ShoppingListItemUpdateManyMutationInput, Prisma.ShoppingListItemUncheckedUpdateManyWithoutCategoryInput>
 }
 
+export type ShoppingListItemCreateWithoutShoppingItemInput = {
+  id?: string
+  displayLabel: string
+  amount?: number | null
+  additionalInfo?: string | null
+  substitutionsAllowed?: boolean
+  substitutionNote?: string | null
+  purchased?: boolean
+  recipeAttribution?: string | null
+  position?: number
+  shoppingList: Prisma.ShoppingListCreateNestedOneWithoutItemsInput
+  groceryIngredient?: Prisma.GroceryIngredientCreateNestedOneWithoutShoppingListItemsInput
+  category: Prisma.IngredientCategoryCreateNestedOneWithoutShoppingListItemsInput
+  unit?: Prisma.UnitCreateNestedOneWithoutShoppingListItemsInput
+}
+
+export type ShoppingListItemUncheckedCreateWithoutShoppingItemInput = {
+  id?: string
+  shoppingListId: string
+  groceryIngredientId?: string | null
+  ingredientCategoryId: string
+  displayLabel: string
+  unitId?: string | null
+  amount?: number | null
+  additionalInfo?: string | null
+  substitutionsAllowed?: boolean
+  substitutionNote?: string | null
+  purchased?: boolean
+  recipeAttribution?: string | null
+  position?: number
+}
+
+export type ShoppingListItemCreateOrConnectWithoutShoppingItemInput = {
+  where: Prisma.ShoppingListItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput>
+}
+
+export type ShoppingListItemCreateManyShoppingItemInputEnvelope = {
+  data: Prisma.ShoppingListItemCreateManyShoppingItemInput | Prisma.ShoppingListItemCreateManyShoppingItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type ShoppingListItemUpsertWithWhereUniqueWithoutShoppingItemInput = {
+  where: Prisma.ShoppingListItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ShoppingListItemUpdateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedUpdateWithoutShoppingItemInput>
+  create: Prisma.XOR<Prisma.ShoppingListItemCreateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedCreateWithoutShoppingItemInput>
+}
+
+export type ShoppingListItemUpdateWithWhereUniqueWithoutShoppingItemInput = {
+  where: Prisma.ShoppingListItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ShoppingListItemUpdateWithoutShoppingItemInput, Prisma.ShoppingListItemUncheckedUpdateWithoutShoppingItemInput>
+}
+
+export type ShoppingListItemUpdateManyWithWhereWithoutShoppingItemInput = {
+  where: Prisma.ShoppingListItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ShoppingListItemUpdateManyMutationInput, Prisma.ShoppingListItemUncheckedUpdateManyWithoutShoppingItemInput>
+}
+
 export type ShoppingListItemCreateManyGroceryIngredientInput = {
   id?: string
   shoppingListId: string
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -994,6 +1128,7 @@ export type ShoppingListItemUpdateWithoutGroceryIngredientInput = {
   recipeAttribution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   shoppingList?: Prisma.ShoppingListUpdateOneRequiredWithoutItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutShoppingListItemsNestedInput
   category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutShoppingListItemsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutShoppingListItemsNestedInput
 }
@@ -1001,6 +1136,7 @@ export type ShoppingListItemUpdateWithoutGroceryIngredientInput = {
 export type ShoppingListItemUncheckedUpdateWithoutGroceryIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1016,6 +1152,7 @@ export type ShoppingListItemUncheckedUpdateWithoutGroceryIngredientInput = {
 export type ShoppingListItemUncheckedUpdateManyWithoutGroceryIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1031,6 +1168,7 @@ export type ShoppingListItemUncheckedUpdateManyWithoutGroceryIngredientInput = {
 export type ShoppingListItemCreateManyShoppingListInput = {
   id?: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   unitId?: string | null
@@ -1054,6 +1192,7 @@ export type ShoppingListItemUpdateWithoutShoppingListInput = {
   recipeAttribution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   groceryIngredient?: Prisma.GroceryIngredientUpdateOneWithoutShoppingListItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutShoppingListItemsNestedInput
   category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutShoppingListItemsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutShoppingListItemsNestedInput
 }
@@ -1061,6 +1200,7 @@ export type ShoppingListItemUpdateWithoutShoppingListInput = {
 export type ShoppingListItemUncheckedUpdateWithoutShoppingListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1076,6 +1216,7 @@ export type ShoppingListItemUncheckedUpdateWithoutShoppingListInput = {
 export type ShoppingListItemUncheckedUpdateManyWithoutShoppingListInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1092,6 +1233,7 @@ export type ShoppingListItemCreateManyUnitInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   ingredientCategoryId: string
   displayLabel: string
   amount?: number | null
@@ -1115,6 +1257,7 @@ export type ShoppingListItemUpdateWithoutUnitInput = {
   position?: Prisma.IntFieldUpdateOperationsInput | number
   shoppingList?: Prisma.ShoppingListUpdateOneRequiredWithoutItemsNestedInput
   groceryIngredient?: Prisma.GroceryIngredientUpdateOneWithoutShoppingListItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutShoppingListItemsNestedInput
   category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutShoppingListItemsNestedInput
 }
 
@@ -1122,6 +1265,7 @@ export type ShoppingListItemUncheckedUpdateWithoutUnitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1137,6 +1281,7 @@ export type ShoppingListItemUncheckedUpdateManyWithoutUnitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1152,6 +1297,7 @@ export type ShoppingListItemCreateManyCategoryInput = {
   id?: string
   shoppingListId: string
   groceryIngredientId?: string | null
+  shoppingItemId?: string | null
   displayLabel: string
   unitId?: string | null
   amount?: number | null
@@ -1175,6 +1321,7 @@ export type ShoppingListItemUpdateWithoutCategoryInput = {
   position?: Prisma.IntFieldUpdateOperationsInput | number
   shoppingList?: Prisma.ShoppingListUpdateOneRequiredWithoutItemsNestedInput
   groceryIngredient?: Prisma.GroceryIngredientUpdateOneWithoutShoppingListItemsNestedInput
+  shoppingItem?: Prisma.ShoppingItemUpdateOneWithoutShoppingListItemsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutShoppingListItemsNestedInput
 }
 
@@ -1182,6 +1329,7 @@ export type ShoppingListItemUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1197,6 +1345,71 @@ export type ShoppingListItemUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
   groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shoppingItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  additionalInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  substitutionsAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  substitutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recipeAttribution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type ShoppingListItemCreateManyShoppingItemInput = {
+  id?: string
+  shoppingListId: string
+  groceryIngredientId?: string | null
+  ingredientCategoryId: string
+  displayLabel: string
+  unitId?: string | null
+  amount?: number | null
+  additionalInfo?: string | null
+  substitutionsAllowed?: boolean
+  substitutionNote?: string | null
+  purchased?: boolean
+  recipeAttribution?: string | null
+  position?: number
+}
+
+export type ShoppingListItemUpdateWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  additionalInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  substitutionsAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  substitutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recipeAttribution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  shoppingList?: Prisma.ShoppingListUpdateOneRequiredWithoutItemsNestedInput
+  groceryIngredient?: Prisma.GroceryIngredientUpdateOneWithoutShoppingListItemsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutShoppingListItemsNestedInput
+  unit?: Prisma.UnitUpdateOneWithoutShoppingListItemsNestedInput
+}
+
+export type ShoppingListItemUncheckedUpdateWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
+  groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  additionalInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  substitutionsAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  substitutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recipeAttribution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type ShoppingListItemUncheckedUpdateManyWithoutShoppingItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  shoppingListId?: Prisma.StringFieldUpdateOperationsInput | string
+  groceryIngredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
   displayLabel?: Prisma.StringFieldUpdateOperationsInput | string
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1214,6 +1427,7 @@ export type ShoppingListItemSelect<ExtArgs extends runtime.Types.Extensions.Inte
   id?: boolean
   shoppingListId?: boolean
   groceryIngredientId?: boolean
+  shoppingItemId?: boolean
   ingredientCategoryId?: boolean
   displayLabel?: boolean
   unitId?: boolean
@@ -1226,6 +1440,7 @@ export type ShoppingListItemSelect<ExtArgs extends runtime.Types.Extensions.Inte
   position?: boolean
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }, ExtArgs["result"]["shoppingListItem"]>
@@ -1234,6 +1449,7 @@ export type ShoppingListItemSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   shoppingListId?: boolean
   groceryIngredientId?: boolean
+  shoppingItemId?: boolean
   ingredientCategoryId?: boolean
   displayLabel?: boolean
   unitId?: boolean
@@ -1246,6 +1462,7 @@ export type ShoppingListItemSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   position?: boolean
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }, ExtArgs["result"]["shoppingListItem"]>
@@ -1254,6 +1471,7 @@ export type ShoppingListItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   shoppingListId?: boolean
   groceryIngredientId?: boolean
+  shoppingItemId?: boolean
   ingredientCategoryId?: boolean
   displayLabel?: boolean
   unitId?: boolean
@@ -1266,6 +1484,7 @@ export type ShoppingListItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   position?: boolean
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }, ExtArgs["result"]["shoppingListItem"]>
@@ -1274,6 +1493,7 @@ export type ShoppingListItemSelectScalar = {
   id?: boolean
   shoppingListId?: boolean
   groceryIngredientId?: boolean
+  shoppingItemId?: boolean
   ingredientCategoryId?: boolean
   displayLabel?: boolean
   unitId?: boolean
@@ -1286,22 +1506,25 @@ export type ShoppingListItemSelectScalar = {
   position?: boolean
 }
 
-export type ShoppingListItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "shoppingListId" | "groceryIngredientId" | "ingredientCategoryId" | "displayLabel" | "unitId" | "amount" | "additionalInfo" | "substitutionsAllowed" | "substitutionNote" | "purchased" | "recipeAttribution" | "position", ExtArgs["result"]["shoppingListItem"]>
+export type ShoppingListItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "shoppingListId" | "groceryIngredientId" | "shoppingItemId" | "ingredientCategoryId" | "displayLabel" | "unitId" | "amount" | "additionalInfo" | "substitutionsAllowed" | "substitutionNote" | "purchased" | "recipeAttribution" | "position", ExtArgs["result"]["shoppingListItem"]>
 export type ShoppingListItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }
 export type ShoppingListItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }
 export type ShoppingListItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shoppingList?: boolean | Prisma.ShoppingListDefaultArgs<ExtArgs>
   groceryIngredient?: boolean | Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>
+  shoppingItem?: boolean | Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>
   category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
   unit?: boolean | Prisma.ShoppingListItem$unitArgs<ExtArgs>
 }
@@ -1311,6 +1534,7 @@ export type $ShoppingListItemPayload<ExtArgs extends runtime.Types.Extensions.In
   objects: {
     shoppingList: Prisma.$ShoppingListPayload<ExtArgs>
     groceryIngredient: Prisma.$GroceryIngredientPayload<ExtArgs> | null
+    shoppingItem: Prisma.$ShoppingItemPayload<ExtArgs> | null
     category: Prisma.$IngredientCategoryPayload<ExtArgs>
     unit: Prisma.$UnitPayload<ExtArgs> | null
   }
@@ -1318,6 +1542,7 @@ export type $ShoppingListItemPayload<ExtArgs extends runtime.Types.Extensions.In
     id: string
     shoppingListId: string
     groceryIngredientId: string | null
+    shoppingItemId: string | null
     ingredientCategoryId: string
     displayLabel: string
     unitId: string | null
@@ -1724,6 +1949,7 @@ export interface Prisma__ShoppingListItemClient<T, Null = never, ExtArgs extends
   readonly [Symbol.toStringTag]: "PrismaPromise"
   shoppingList<T extends Prisma.ShoppingListDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingListDefaultArgs<ExtArgs>>): Prisma.Prisma__ShoppingListClient<runtime.Types.Result.GetResult<Prisma.$ShoppingListPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   groceryIngredient<T extends Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingListItem$groceryIngredientArgs<ExtArgs>>): Prisma.Prisma__GroceryIngredientClient<runtime.Types.Result.GetResult<Prisma.$GroceryIngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  shoppingItem<T extends Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingListItem$shoppingItemArgs<ExtArgs>>): Prisma.Prisma__ShoppingItemClient<runtime.Types.Result.GetResult<Prisma.$ShoppingItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   category<T extends Prisma.IngredientCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__IngredientCategoryClient<runtime.Types.Result.GetResult<Prisma.$IngredientCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   unit<T extends Prisma.ShoppingListItem$unitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingListItem$unitArgs<ExtArgs>>): Prisma.Prisma__UnitClient<runtime.Types.Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1758,6 +1984,7 @@ export interface ShoppingListItemFieldRefs {
   readonly id: Prisma.FieldRef<"ShoppingListItem", 'String'>
   readonly shoppingListId: Prisma.FieldRef<"ShoppingListItem", 'String'>
   readonly groceryIngredientId: Prisma.FieldRef<"ShoppingListItem", 'String'>
+  readonly shoppingItemId: Prisma.FieldRef<"ShoppingListItem", 'String'>
   readonly ingredientCategoryId: Prisma.FieldRef<"ShoppingListItem", 'String'>
   readonly displayLabel: Prisma.FieldRef<"ShoppingListItem", 'String'>
   readonly unitId: Prisma.FieldRef<"ShoppingListItem", 'String'>
@@ -2180,6 +2407,25 @@ export type ShoppingListItem$groceryIngredientArgs<ExtArgs extends runtime.Types
    */
   include?: Prisma.GroceryIngredientInclude<ExtArgs> | null
   where?: Prisma.GroceryIngredientWhereInput
+}
+
+/**
+ * ShoppingListItem.shoppingItem
+ */
+export type ShoppingListItem$shoppingItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShoppingItem
+   */
+  select?: Prisma.ShoppingItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShoppingItem
+   */
+  omit?: Prisma.ShoppingItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingItemInclude<ExtArgs> | null
+  where?: Prisma.ShoppingItemWhereInput
 }
 
 /**

@@ -36,6 +36,16 @@ export const removeIngredientFromListSchema = z.object({
   ingredientId: cuid,
 });
 
+export const addShoppingItemToListSchema = z.object({
+  listId: cuid,
+  shoppingItemId: cuid,
+});
+
+export const removeShoppingItemFromListSchema = z.object({
+  listId: cuid,
+  shoppingItemId: cuid,
+});
+
 export type CreateIngredientListPayload = z.infer<
   typeof createIngredientListSchema
 >;

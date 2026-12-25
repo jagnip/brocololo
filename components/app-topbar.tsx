@@ -17,6 +17,8 @@ import {
 /** Routes where the shell expects a page to register top bar breadcrumbs (see TopbarConfig). */
 function pathnameExpectsBreadcrumbs(pathname: string): boolean {
   if (pathname === "/recipes" || pathname.startsWith("/recipes/")) return true;
+  if (pathname === "/catalog" || pathname.startsWith("/catalog/"))
+    return true;
   if (pathname === "/ingredients" || pathname.startsWith("/ingredients/"))
     return true;
   if (pathname.startsWith("/plan")) return true;

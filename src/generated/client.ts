@@ -240,6 +240,11 @@ export type RecipeInstructionIngredient = Prisma.RecipeInstructionIngredientMode
  */
 export type IngredientCategory = Prisma.IngredientCategoryModel
 /**
+ * Model ShoppingItem
+ * 
+ */
+export type ShoppingItem = Prisma.ShoppingItemModel
+/**
  * Model RecipeImage
  * 
  */

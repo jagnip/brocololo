@@ -8,6 +8,7 @@ import { deriveSubstitutionsAllowed } from "@/lib/groceries/substitutions";
 
 export type QuickAddDraft = {
   ingredientId: string | null;
+  shoppingItemId: string | null;
   displayLabel: string;
   ingredientCategoryId: string | null;
   amount: number | null;
@@ -23,6 +24,7 @@ export type QuickAddRowDraft = Pick<
 
 export const EMPTY_QUICK_ADD_DRAFT: QuickAddDraft = {
   ingredientId: null,
+  shoppingItemId: null,
   displayLabel: "",
   ingredientCategoryId: null,
   amount: null,
