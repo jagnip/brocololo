@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Baking paper</title>
+  <path d="m23 30 48-12c8-2 16 20 10 24L37 55Z" fill="#fad688"/>
+  <path d="m37 45 43-12 4 41-13 7-10-2-17 7Z" fill="#fad688"/>
+  <path d="m43 48 30-9 5 36-8 4-10-2-12 5Z" fill="#fff"/>
+  <ellipse cx="27" cy="39" rx="11" ry="18" fill="#fad688" transform="rotate(-19 27 39)"/>
+  <ellipse cx="27" cy="39" rx="5" ry="9" fill="#92644f" transform="rotate(-19 27 39)"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m38 46 39-11M21 29c-2 5 0 13 3 17m29 7 2 16m13-20 2 20m-23 9 12-4"/>
+  </g>
+  <path d="m38 28 27-7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

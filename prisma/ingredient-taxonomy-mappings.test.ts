@@ -7,14 +7,14 @@ import {
 
 describe("ingredient taxonomy", () => {
   it("defines a unique canonical category order", () => {
-    expect(INGREDIENT_CATEGORY_SEEDS).toHaveLength(26);
+    expect(INGREDIENT_CATEGORY_SEEDS).toHaveLength(29);
     expect(new Set(INGREDIENT_CATEGORY_SEEDS.map(({ name }) => name)).size).toBe(
-      26,
+      29,
     );
     expect(new Set(INGREDIENT_CATEGORY_SEEDS.map(({ slug }) => slug)).size).toBe(
-      26,
+      29,
     );
-    expect(INGREDIENT_CATEGORY_SEEDS.slice(21, 25).map(({ name }) => name)).toEqual([
+    expect(INGREDIENT_CATEGORY_SEEDS.slice(24, 28).map(({ name }) => name)).toEqual([
       "Frozen Fruit",
       "Frozen Vegetables",
       "Frozen Fish & Seafood",

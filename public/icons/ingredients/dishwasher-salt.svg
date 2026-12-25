@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Dishwasher salt</title>
+  <path d="m27 18 40-5 12 13v56l-48 6-10-13V29Z" fill="#a1c2de"/>
+  <path d="m27 18 10 12 42-4-12-13Z" fill="#cfdb9d"/>
+  <path d="m21 29 16 1-6 58-10-13Z" fill="#cfdb9d"/>
+  <path d="m39 40 32-3v32l-35 4Z" fill="#fff"/>
+  <path d="m47 57 6-9 7 6-2 11-10 1Z" fill="#a1c2de"/>
+  <path d="m60 62 5-5 6 5-2 7-7 1Z" fill="#fad688"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m28 19 9 11 35-4M36 34l-4 47m16-24 5 3 7-6m-7 6-1 6m12-22v6m-3-3h6"/>
+  </g>
+  <path d="m42 35 19-2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Deodorant</title>
+  <g transform="rotate(9 50 50)">
+    <path d="M33 40h34v37c0 13-34 13-34 0Z" fill="#a1c2de"/>
+    <path d="M33 32c0-27 34-27 34 0v13H33Z" fill="#fad688"/>
+    <path d="M36 51h28v22H36Z" fill="#fff"/>
+    <path d="M47 55c-2 4-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7-6-11Z" fill="#cfdb9d"/>
+    <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M34 43h32M36 78q14 5 28 0m-8-22 5 5m0-5-5 5"/>
+    </g>
+    <path d="M39 26q1-8 8-10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

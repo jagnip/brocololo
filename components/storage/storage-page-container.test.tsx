@@ -1,22 +1,38 @@
-import { describe, expect, it, vi } from "vitest";
-import { ensureRollingQueueInitialized, listRollingMealQueue } from "@/lib/db/rolling-meals";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { listPlannedStorageMeals } from "@/lib/db/rolling-meals";
 import { StoragePageContainer } from "./storage-page-container";
 
 vi.mock("@/lib/auth/session", () => ({ requireUser: vi.fn().mockResolvedValue({ id: "user" }) }));
 vi.mock("@/lib/db/family-members", () => ({ ensureSelfFamilyMember: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/lib/db/storage", () => ({ listStoredMealLots: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/lib/db/rolling-meals", () => ({
-  ensureRollingQueueInitialized: vi.fn().mockResolvedValue(undefined),
-  listRollingMealQueue: vi.fn().mockResolvedValue([]),
+  listPlannedStorageMeals: vi.fn().mockResolvedValue({ latestPlan: null, latest: [], earlier: [], unscheduled: [] }),
 }));
 vi.mock("./storage-list", () => ({ StorageList: () => null }));
 vi.mock("./rolling-meals-section", () => ({ RollingMealsSection: () => null }));
 
 describe("StoragePageContainer", () => {
-  it("initializes the queue before reading rolling meals", async () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(listPlannedStorageMeals).mockResolvedValue({ latestPlan: null, latest: [], earlier: [], unscheduled: [] });
+  });
+
+  it("reads all pending meals without initializing or capturing the queue", async () => {
     await StoragePageContainer();
-    expect(ensureRollingQueueInitialized).toHaveBeenCalledWith("user");
-    expect(listRollingMealQueue).toHaveBeenCalledWith("user");
-    expect(vi.mocked(ensureRollingQueueInitialized).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(listRollingMealQueue).mock.invocationCallOrder[0]!);
+    expect(listPlannedStorageMeals).toHaveBeenCalledExactlyOnceWith("user");
+  });
+
+  it("renders an actionable migration message instead of an empty queue", async () => {
+    vi.mocked(listPlannedStorageMeals).mockRejectedValueOnce(Object.assign(new Error("Migration needed"), { code: "ROLLING_MIGRATION_REQUIRED" }));
+    render(await StoragePageContainer());
+    expect(screen.getByRole("alert")).toHaveTextContent("Rolling meals need migration");
+    expect(screen.getByRole("alert")).toHaveTextContent("Contact support, then reload this page.");
+    expect(listPlannedStorageMeals).toHaveBeenCalledExactlyOnceWith("user");
+  });
+
+  it("does not hide unrelated repository failures", async () => {
+    vi.mocked(listPlannedStorageMeals).mockRejectedValueOnce(new Error("Database unavailable"));
+    await expect(StoragePageContainer()).rejects.toThrow("Database unavailable");
   });
 });

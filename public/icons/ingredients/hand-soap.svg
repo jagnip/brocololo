@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Hand soap</title>
+  <path d="M43 22h12v17H43Z" fill="#fad688"/>
+  <path d="M43 14h28c4 0 6 3 6 6v5h-8v-4H43Z" fill="#fad688"/>
+  <path d="M35 36c7-4 23-4 30 0l8 13v31c-8 9-39 9-47 0V49Z" fill="#efb0a3"/>
+  <path d="M34 51h31v23H34Z" fill="#fff"/>
+  <path d="M48 56c-2 4-7 7-7 11a7 7 0 0 0 14 0c0-4-5-7-7-11Z" fill="#a1c2de"/>
+  <circle cx="70" cy="34" r="4" fill="#a1c2de"/>
+  <circle cx="80" cy="43" r="3" fill="#cfdb9d"/>
+  <g fill="none" stroke="#4a2d2d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 32h18M43 22h12M32 78q17 6 35 0"/>
+  </g>
+  <path d="M33 42q-4 4-4 10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
