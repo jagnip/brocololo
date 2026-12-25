@@ -362,6 +362,33 @@ export async function getPlans(userId: string) {
   });
 }
 
+/** Plans overlapping an inclusive UTC date range, oldest first. */
+export async function getPlansInPeriod(userId: string, start: Date, end: Date) {
+  const endExclusive = new Date(end);
+  endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+  return prisma.plan.findMany({
+    where: { userId, startDate: { lt: endExclusive }, endDate: { gte: start } },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    select: { id: true, startDate: true, endDate: true },
+  });
+}
+
+/** Plan whose date range contains an entry date; plans never overlap. */
+export async function findPlanIdForDateTx(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  date: Date,
+): Promise<string | null> {
+  const nextDay = new Date(date);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  const plan = await tx.plan.findFirst({
+    where: { userId, startDate: { lt: nextDay }, endDate: { gte: date } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  });
+  return plan?.id ?? null;
+}
+
 /** Dedupes within a single RSC request (e.g. layout + page both need the plan list). */
 export const getPlansCached = cache(getPlans);
 
@@ -420,6 +447,16 @@ export async function deletePlanById(userId: string, planId: string) {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     const owned = await tx.plan.findFirst({ where: { id: planId, userId }, select: { id: true } });
     if (!owned) throw new Error("PLAN_NOT_FOUND");
+    const customSlots = await tx.planSlot.findMany({
+      where: { planId, customName: { not: null } },
+      select: { id: true, customName: true },
+    });
+    for (const slot of customSlots) {
+      await tx.logEntryRecipe.updateMany({
+        where: { planSlotId: slot.id, sourceRecipeId: null, customName: null },
+        data: { customName: slot.customName },
+      });
+    }
     await deleteRollingPlanTx(tx, userId, planId);
     await tx.plan.delete({ where: { id: planId } });
   }, { timeout: 30000 });
@@ -751,8 +788,7 @@ export type DateCollisionResult = {
 };
 
 /**
- * Global single-owner date collision check.
- * Excludes the currently edited owner so updating the same plan/log pair is allowed.
+ * Check saved plan dates as well as legacy plan-backed log dates.
  */
 export async function findDateCollisionsTx(params: {
   tx: Prisma.TransactionClient;
@@ -769,36 +805,43 @@ export async function findDateCollisionsTx(params: {
     };
   }
 
-  const entries = await params.tx.logEntry.findMany({
-    where: {
-      date: {
-        in: params.dateKeys.map((dateKey) => new Date(`${dateKey}T00:00:00.000Z`)),
-      },
-      log: {
+  const dates = params.dateKeys.map((key) => new Date(`${key}T00:00:00.000Z`));
+  const [slots, entries] = await Promise.all([
+    params.tx.planSlot.findMany({
+      where: {
+        date: { in: dates },
         plan: { userId: params.userId },
-        ...(params.excludePlanId
-          ? { planId: { not: params.excludePlanId } }
-          : {}),
+        ...(params.excludePlanId ? { planId: { not: params.excludePlanId } } : {}),
       },
-      ...(params.excludeLogId
-        ? { NOT: { logId: params.excludeLogId } }
-        : {}),
-    },
-    select: {
-      date: true,
-      logId: true,
-      log: {
-        select: {
-          planId: true,
+      distinct: ["date", "planId"],
+      select: { date: true, planId: true },
+    }),
+    params.tx.logEntry.findMany({
+      where: {
+        date: { in: dates },
+        log: {
+          plan: { userId: params.userId },
+          ...(params.excludePlanId
+            ? { planId: { not: params.excludePlanId } }
+            : {}),
         },
+        ...(params.excludeLogId ? { NOT: { logId: params.excludeLogId } } : {}),
       },
-    },
-  });
+      select: {
+        date: true,
+        logId: true,
+        log: { select: { planId: true } },
+      },
+    }),
+  ]);
 
   return {
-    dates: [...new Set(entries.map((entry) => entry.date.toISOString().slice(0, 10)))].sort(),
+    dates: [...new Set([...slots, ...entries].map((entry) => toDateKey(entry.date)))].sort(),
     conflictingLogIds: [...new Set(entries.map((entry) => entry.logId))].sort(),
-    conflictingPlanIds: [...new Set(entries.map((entry) => entry.log.planId))].sort(),
+    conflictingPlanIds: [...new Set([
+      ...slots.map((slot) => slot.planId),
+      ...entries.flatMap((entry) => entry.log.planId ? [entry.log.planId] : []),
+    ])].sort(),
   };
 }
 
@@ -1084,7 +1127,7 @@ export async function createBaselineLogTx(
   slots: SlotInputType[],
 ) {
   const log = await tx.log.create({
-    data: { planId },
+    data: { userId, planId },
     select: { id: true },
   });
 
@@ -1154,11 +1197,10 @@ export async function getPlanSlotIdsLinkedToMember(params: {
   const client = params.tx ?? prisma;
   const rows = await client.logEntryRecipe.findMany({
     where: {
-      planSlotId: { not: null },
-      entry: {
-        log: { planId: params.planId },
-        familyMemberId: params.familyMemberId,
-      },
+      // Match by the slot's plan, not the entry's log: global logs store plan-day
+      // entries in the primary journal, which has no plan.
+      planSlot: { planId: params.planId },
+      entry: { familyMemberId: params.familyMemberId },
     },
     select: { planSlotId: true },
   });
@@ -1190,10 +1232,7 @@ export async function assertPlanSlotAvailableForMemberTx(params: {
   const alreadyLinked = await params.tx.logEntryRecipe.findFirst({
     where: {
       planSlotId: params.planSlotId,
-      entry: {
-        log: { planId: params.planId },
-        familyMemberId: params.familyMemberId,
-      },
+      entry: { familyMemberId: params.familyMemberId },
     },
     select: { id: true },
   });
@@ -1495,19 +1534,7 @@ export async function updatePlan(
         (slot.recipeId != null || slot.customName != null),
     ).length;
 
-    let impactedLogMealsCount = 0;
-    if (existingPlan.log && removedDateKeys.length > 0) {
-      // Count non-empty log entries only on removed days.
-      const impactedEntries = await tx.logEntry.findMany({
-        where: {
-          logId: existingPlan.log.id,
-          date: { in: removedDateKeys.map((dateKey) => new Date(`${dateKey}T00:00:00.000Z`)) },
-          OR: [{ recipes: { some: {} } }, { ingredients: { some: {} } }],
-        },
-        select: { id: true },
-      });
-      impactedLogMealsCount = impactedEntries.length;
-    }
+    const impactedLogMealsCount = 0;
 
     if ((impactedPlanMealsCount > 0 || impactedLogMealsCount > 0) && !forceDestructiveSync) {
       await tx.plan.update({ where: { id: planId }, data: { version: expectedVersion } });
@@ -1610,6 +1637,17 @@ export async function updatePlan(
     );
     const preservedBatchIds = preservedBatches.map((batch) => batch.id);
     const batchesToCreate = batchesForSave.filter((batch) => !preservedBatchIds.includes(batch.id));
+    const linkedRecipes = await tx.logEntryRecipe.findMany({
+      where: { planSlot: { planId } },
+      select: { id: true, planSlotId: true },
+    });
+    for (const slot of existingPlan.slots) {
+      if (!slot.customName) continue;
+      await tx.logEntryRecipe.updateMany({
+        where: { planSlotId: slot.id, sourceRecipeId: null, customName: null },
+        data: { customName: slot.customName },
+      });
+    }
     await tx.planSlotAlternative.deleteMany({ where: { planSlot: { planId } } });
     await tx.planSlot.deleteMany({ where: { planId } });
     await tx.planBatch.deleteMany({
@@ -1632,7 +1670,7 @@ export async function updatePlan(
 
     await tx.planAudienceMember.deleteMany({ where: { planId } });
 
-    await tx.plan.update({
+    const savedPlan = await tx.plan.update({
       where: { id: planId },
       data: {
         startDate,
@@ -1650,22 +1688,43 @@ export async function updatePlan(
       include: { slots: true },
     });
 
+    for (const link of linkedRecipes) {
+      const oldSlot = existingPlan.slots.find((slot) => slot.id === link.planSlotId);
+      if (!oldSlot) continue;
+      const matchesLegacy = (slot: Pick<typeof oldSlot, "date" | "mealType" | "recipeId" | "customName">) =>
+        toDateKey(slot.date) === toDateKey(oldSlot.date) && slot.mealType === oldSlot.mealType &&
+        (oldSlot.recipeId ? slot.recipeId === oldSlot.recipeId : !!oldSlot.customName && slot.customName === oldSlot.customName);
+      const legacyMatches = oldSlot.placementId ? [] : savedPlan.slots.filter(matchesLegacy);
+      const priorMatches = oldSlot.placementId ? [] : existingPlan.slots.filter((slot) =>
+        !slot.placementId && matchesLegacy(slot));
+      const incomingMatches = oldSlot.placementId ? [] : slots.filter((slot) =>
+        !slot.placementId && toDateKey(slot.date) === toDateKey(oldSlot.date) && slot.mealType === oldSlot.mealType &&
+        (oldSlot.recipeId ? slot.recipeId === oldSlot.recipeId && !slot.customMeal :
+          !!oldSlot.customName && !slot.recipeId && slot.customMeal?.name === oldSlot.customName));
+      const replacement = oldSlot.placementId
+        ? savedPlan.slots.find((slot) => slot.placementId === oldSlot.placementId)
+        : legacyMatches.length === 1 && priorMatches.length === 1 && incomingMatches.length === 1 ? legacyMatches[0] : undefined;
+      if (replacement) {
+        await tx.logEntryRecipe.update({ where: { id: link.id }, data: { planSlotId: replacement.id } });
+      }
+    }
+
     if (existingPlan.log) {
       const logId = existingPlan.log.id;
 
-      // Keep log days aligned with plan dates.
-      for (const dateKey of removedDateKeys) {
-        await tx.logEntry.deleteMany({
-          where: {
-            logId,
-            date: new Date(`${dateKey}T00:00:00.000Z`),
-          },
-        });
-      }
+      const journalEntries = addedDateKeys.length === 0 ? [] : await tx.logEntry.findMany({
+        where: {
+          date: { in: addedDateKeys.map((dateKey) => new Date(`${dateKey}T00:00:00.000Z`)) },
+          log: { userId, planId: null },
+        },
+        select: { date: true },
+      });
+      const journalDateKeys = new Set(journalEntries.map((entry) => toDateKey(entry.date)));
 
       // New dates: only create LogEntry rows for members assigned as eaters on each slot
       // (matches createBaselineLogTx). SNACK only for members assigned to ≥1 meal that day.
       for (const dateKey of addedDateKeys) {
+        if (journalDateKeys.has(dateKey)) continue;
         const date = new Date(`${dateKey}T00:00:00.000Z`);
         const daySlots = slots.filter((slot) => toDateKey(slot.date) === dateKey);
         const snackMemberIds = new Set<string>();
@@ -1742,53 +1801,33 @@ export async function generateBaselineLogForPlan(
   | { type: "date_conflict"; dates: string[] }
   | { type: "already_exists"; logId: string }
 > {
-  const slots = await getPlanById(userId, planId);
-  if (!slots) {
-    throw new Error("PLAN_NOT_FOUND");
-  }
-
-  const planDateKeys = [...new Set(slots.map((slot) => slot.date.toISOString().slice(0, 10)))].sort();
-  const minDate = new Date(`${planDateKeys[0]}T00:00:00.000Z`);
-  const maxDate = new Date(`${planDateKeys[planDateKeys.length - 1]}T23:59:59.999Z`);
-  const planDateKeySet = new Set(planDateKeys);
-
-  const existingEntries = await prisma.logEntry.findMany({
-    where: {
-      log: { plan: { userId } },
-      date: {
-        gte: minDate,
-        lte: maxDate,
-      },
-    },
-    select: { date: true },
-  });
-
-  const conflictDates = [...new Set(
-    existingEntries
-      .map((entry) => entry.date.toISOString().slice(0, 10))
-      .filter((dateKey) => planDateKeySet.has(dateKey)),
-  )].sort();
-
-  if (conflictDates.length > 0) {
-    return { type: "date_conflict", dates: conflictDates };
-  }
-
-  const existingLog = await prisma.log.findUnique({
-    where: { planId },
-    select: { id: true },
-  });
-
-  if (existingLog) {
-    return { type: "already_exists", logId: existingLog.id };
-  }
-
   try {
-    const logId = await prisma.$transaction(
-      (tx) => createBaselineLogTx(tx, userId, planId, slots),
-      { timeout: 30000 },
-    );
+    return await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+      const plan = await tx.plan.findFirst({
+        where: { id: planId, userId },
+        select: { log: { select: { id: true } }, slots: { select: {
+          date: true, mealType: true, audienceMembers: { select: { familyMemberId: true } },
+        } } },
+      });
+      if (!plan) throw new Error("PLAN_NOT_FOUND");
+      if (plan.log) return { type: "already_exists" as const, logId: plan.log.id };
 
-    return { type: "success", logId };
+      const slots: SlotInputType[] = plan.slots.map((slot) => ({
+        date: slot.date, mealType: slot.mealType, recipe: null, customMeal: null,
+        alternatives: [], used: false,
+        cookingFamilyMemberIds: slot.audienceMembers.map((member) => member.familyMemberId),
+      }));
+      const dates = [...new Set(slots.map((slot) => toDateKey(slot.date)))];
+      const existingEntries = await tx.logEntry.findMany({
+        where: { log: { userId }, date: { in: dates.map((date) => new Date(`${date}T00:00:00.000Z`)) } },
+        select: { date: true },
+      });
+      const conflictDates = [...new Set(existingEntries.map((entry) => toDateKey(entry.date)))].sort();
+      if (conflictDates.length > 0) return { type: "date_conflict" as const, dates: conflictDates };
+      const logId = await createBaselineLogTx(tx, userId, planId, slots);
+      return { type: "success" as const, logId };
+    }, { timeout: 30000 });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

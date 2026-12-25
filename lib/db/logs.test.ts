@@ -5,6 +5,10 @@ import {
   appendNextLogDay,
   removeLogDay,
   findLogContainingDate,
+  clearLogSlotForDate,
+  replaceMealSlotWithRecipe,
+  upsertLogSlotForDate,
+  moveLogSlot,
   type LogListEntry,
 } from "./logs";
 
@@ -19,6 +23,65 @@ vi.mock("./index", () => ({
 }));
 
 import { prisma } from "./index";
+
+describe("moveLogSlot", () => {
+  const input = { sourceEntryId: "source", familyMemberId: "member", date: "2026-03-17", targetMealType: LogMealType.LUNCH };
+
+  function setup(planId: string | null = "plan") {
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      logEntry: {
+        findFirst: vi.fn().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId } }).mockResolvedValueOnce({ id: "target" }),
+        create: vi.fn().mockResolvedValue({ id: "new-target" }),
+      },
+      logEntryRecipe: {
+        findMany: vi.fn().mockResolvedValue([{ id: "recipe-a", entryId: "source" }, { id: "recipe-b", entryId: "target" }]),
+        updateMany: vi.fn(),
+      },
+      logIngredient: {
+        findMany: vi.fn().mockResolvedValue([{ id: "ingredient-a", entryId: "source" }, { id: "ingredient-b", entryId: "target" }]),
+        updateMany: vi.fn(),
+      },
+    };
+    vi.mocked(prisma.$transaction).mockImplementationOnce(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)(tx),
+    );
+    return tx;
+  }
+
+  it("swaps all recipe and ingredient rows without changing their links", async () => {
+    const tx = setup();
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "target" })).resolves.toEqual({ logId: "log", targetEntryId: "target" });
+    expect(tx.logEntry.findFirst).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: expect.objectContaining({ date: new Date("2026-03-17"), familyMember: { userId: "user" }, log: { userId: "user" } }) }));
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["recipe-a"] } }, data: { entryId: "target" } });
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(2, { where: { id: { in: ["recipe-b"] } }, data: { entryId: "source" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["ingredient-a"] } }, data: { entryId: "target" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(2, { where: { id: { in: ["ingredient-b"] } }, data: { entryId: "source" } });
+    expect(prisma.$transaction).toHaveBeenLastCalledWith(expect.any(Function), { isolationLevel: "Serializable" });
+  });
+
+  it.each([null, "plan"])("creates a missing target for log plan %s", async (planId) => {
+    const tx = setup(planId);
+    tx.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST, log: { planId } }).mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", input)).resolves.toEqual({ logId: "log", targetEntryId: "new-target" });
+    expect(tx.logEntry.create).toHaveBeenCalledWith({ data: { logId: "log", date: new Date("2026-03-17"), familyMemberId: "member", mealType: LogMealType.LUNCH }, select: { id: true } });
+    expect(tx.logEntryRecipe.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["recipe-a"] } }, data: { entryId: "new-target" } });
+    expect(tx.logIngredient.updateMany).toHaveBeenNthCalledWith(1, { where: { id: { in: ["ingredient-a"] } }, data: { entryId: "new-target" } });
+  });
+
+  it("rejects unauthorized sources and stale targets before changing contents", async () => {
+    const unauthorized = setup();
+    unauthorized.logEntry.findFirst.mockReset().mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", input)).rejects.toThrow("LOG_ENTRY_NOT_FOUND");
+    const stale = setup();
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "other" })).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
+    expect(stale.logIngredient.updateMany).not.toHaveBeenCalled();
+    const missing = setup();
+    missing.logEntry.findFirst.mockReset().mockResolvedValueOnce({ id: "source", logId: "log", mealType: LogMealType.BREAKFAST }).mockResolvedValueOnce(null);
+    await expect(moveLogSlot("user", { ...input, targetEntryId: "target" })).rejects.toThrow("TARGET_LOG_ENTRY_NOT_FOUND");
+    expect(missing.logEntry.create).not.toHaveBeenCalled();
+  });
+});
 
 function mockLog(
   id: string,
@@ -77,7 +140,7 @@ describe("log day plan versions", () => {
       log: { findFirst: vi.fn().mockResolvedValue({ id: "log", plan: { id: "plan", endDate: new Date("2026-03-17"), version: 2 } }) },
       logEntry: { findFirst: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]) },
       plan: { updateMany, update: vi.fn() },
-      planSlot: { createMany },
+      planSlot: { createMany, findMany: vi.fn().mockResolvedValue([]) },
       familyMember: { findMany: vi.fn().mockResolvedValue([]) },
     };
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
@@ -157,6 +220,152 @@ describe("ensureSnackLogEntriesForMember", () => {
           },
         },
       }),
+    );
+  });
+});
+
+describe("upsertLogSlotForDate plan tracking", () => {
+  function createTx() {
+    return {
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      familyMember: { findFirst: vi.fn().mockResolvedValue({ id: "fm-1" }) },
+      ingredient: { findMany: vi.fn().mockResolvedValue([]) },
+      logEntry: {
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn().mockResolvedValue({ id: "entry-1" }),
+        upsert: vi.fn().mockResolvedValue({ id: "entry-1" }),
+      },
+      log: {
+        findFirst: vi.fn().mockResolvedValue({ id: "journal-1" }),
+        create: vi.fn(),
+      },
+      logIngredient: { deleteMany: vi.fn(), createMany: vi.fn() },
+      logEntryRecipe: {
+        deleteMany: vi.fn(),
+        create: vi.fn().mockResolvedValue({ id: "entry-recipe-1" }),
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn().mockResolvedValue(null),
+      },
+      plan: { findFirst: vi.fn().mockResolvedValue({ id: "plan-1" }) },
+      planSlot: { findFirst: vi.fn() },
+    };
+  }
+
+  function useTx(tx: ReturnType<typeof createTx>) {
+    vi.mocked(prisma.$transaction).mockImplementation(
+      ((write: (client: unknown) => unknown) => write(tx)) as never,
+    );
+  }
+
+  const baseInput = {
+    familyMemberId: "fm-1",
+    dateKey: "2026-03-17",
+    mealType: LogMealType.LUNCH,
+    planIdeaCustomName: null,
+    planSlotId: null,
+    ingredients: [],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("consumes the oldest unused matching meal from the plan covering the date", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst.mockResolvedValue({ id: "slot-oldest" });
+    useTx(tx);
+
+    await upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1" });
+
+    expect(tx.planSlot.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ planId: "plan-1", recipeId: "recipe-1", used: false }),
+      }),
+    );
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1" }),
+      }),
+    );
+  });
+
+  it("rejects a pool meal this person already logged", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst
+      .mockResolvedValueOnce({ id: "slot-1", planId: "plan-1" })
+      .mockResolvedValueOnce({ id: "slot-1", used: false });
+    tx.logEntryRecipe.findFirst.mockResolvedValue({ id: "existing-link" });
+    useTx(tx);
+
+    await expect(
+      upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1", planSlotId: "slot-1" }),
+    ).rejects.toThrow("NO_UNUSED_PLAN_SLOT");
+    expect(tx.logEntryRecipe.create).not.toHaveBeenCalled();
+  });
+
+  it("recipe-page logging also consumes the oldest unused planned meal", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst.mockResolvedValue({ id: "slot-oldest" });
+    useTx(tx);
+
+    await replaceMealSlotWithRecipe("user-1", {
+      recipeId: "recipe-1",
+      familyMemberId: "fm-1",
+      date: new Date("2026-03-17T00:00:00.000Z"),
+      mealType: LogMealType.LUNCH,
+      ingredients: [],
+    } as never);
+
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1" }),
+      }),
+    );
+  });
+
+  it("clearing a slot by date removes its recipe links so the planned meal returns to the pool", async () => {
+    const tx = createTx();
+    useTx(tx);
+
+    await clearLogSlotForDate("user-1", {
+      familyMemberId: "fm-1",
+      dateKey: "2026-03-17",
+      mealType: LogMealType.LUNCH,
+    });
+
+    expect(tx.logEntry.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ familyMemberId: "fm-1", mealType: LogMealType.LUNCH, log: { userId: "user-1" } }),
+      }),
+    );
+    expect(tx.logEntryRecipe.deleteMany).toHaveBeenCalledWith({ where: { entryId: "entry-1" } });
+    expect(tx.logIngredient.deleteMany).toHaveBeenCalledWith({ where: { entryId: "entry-1" } });
+  });
+
+  it("clearing a slot with no entry does nothing", async () => {
+    const tx = createTx();
+    tx.logEntry.findFirst.mockResolvedValue(null);
+    useTx(tx);
+
+    await clearLogSlotForDate("user-1", {
+      familyMemberId: "fm-1",
+      dateKey: "2026-03-17",
+      mealType: LogMealType.LUNCH,
+    });
+
+    expect(tx.logEntryRecipe.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("does not link meals when no plan covers the date", async () => {
+    const tx = createTx();
+    tx.plan.findFirst.mockResolvedValue(null);
+    useTx(tx);
+
+    await upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1" });
+
+    expect(tx.planSlot.findFirst).not.toHaveBeenCalled();
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ planSlotId: undefined }) }),
     );
   });
 });

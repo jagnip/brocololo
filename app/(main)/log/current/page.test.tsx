@@ -28,21 +28,18 @@ describe("Log current route", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("opens the current household plan in Log with the requested person and day", async () => {
+  it("opens global Log with the requested person and day", async () => {
     await expect(LogCurrentPage({ searchParams: Promise.resolve({ memberId: "member-2", day: "2026-10-11" }) }))
-      .rejects.toThrow("REDIRECT:/log/plan/plan-1?day=2026-10-11&memberId=member-2");
-    expect(getPlans).toHaveBeenCalledWith("user-1");
+      .rejects.toThrow("REDIRECT:/log?day=2026-10-11&memberId=member-2");
   });
 
-  it("defaults to today inside the active plan", async () => {
+  it("opens global Log when no day is supplied", async () => {
     await expect(LogCurrentPage({ searchParams: Promise.resolve({}) }))
-      .rejects.toThrow("REDIRECT:/log/plan/plan-1?day=2026-10-10");
+      .rejects.toThrow("REDIRECT:/log");
   });
 
-  it("renders a Log-specific empty state without redirecting when no plans exist", async () => {
-    getPlans.mockResolvedValue([]);
-    const result = await LogCurrentPage({ searchParams: Promise.resolve({}) });
-    expect(result.props.emptyBreadcrumbContext).toBe("log");
-    expect(redirect).not.toHaveBeenCalled();
+  it("redirects globally when no plans exist", async () => {
+    await expect(LogCurrentPage({ searchParams: Promise.resolve({}) }))
+      .rejects.toThrow("REDIRECT:/log");
   });
 });

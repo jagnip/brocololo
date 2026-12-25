@@ -56,6 +56,7 @@ describe("updatePlan added-date log entries respect slot audience", () => {
           deleteMany: logEntryDeleteMany,
           upsert: logEntryUpsert,
         },
+        logEntryRecipe: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() },
         planSlotAlternative: { deleteMany: planSlotAlternativeDeleteMany },
         planSlot: {
           deleteMany: planSlotDeleteMany,
@@ -111,6 +112,28 @@ describe("updatePlan added-date log entries respect slot audience", () => {
       used: false,
     };
   }
+
+  it("extends the plan without creating legacy entries on a planless journal date", async () => {
+    const first = makeSlot({ date: "2026-03-17", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] });
+    const occupied = makeSlot({ date: "2026-03-18", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] });
+    const free = makeSlot({ date: "2026-03-19", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] });
+    planFindFirst.mockResolvedValue({ id: "plan-1", log: { id: "log-1" }, batches: [], slots: [first] });
+    logEntryFindMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ date: occupied.date }]);
+
+    expect(await updatePlan("user-1", "plan-1", [first, occupied, free], { expectedVersion: 0 })).toEqual({ type: "success", version: 1 });
+    expect(logEntryFindMany.mock.calls[0]![0].where.log).toEqual({ plan: { userId: "user-1" }, planId: { not: "plan-1" } });
+    expect(logEntryFindMany.mock.calls[1]![0].where.log).toEqual({ userId: "user-1", planId: null });
+    expect(logEntryUpsert.mock.calls.map(([args]) => args.create.date)).toEqual([free.date, free.date]);
+  });
+
+  it.each([false, true])("preserves log entries when shrinking with force %s", async (force) => {
+    const first = makeSlot({ date: "2026-03-17", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] });
+    const removed = { ...makeSlot({ date: "2026-03-18", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] }), recipeId: null };
+    planFindFirst.mockResolvedValue({ id: "plan-1", log: { id: "log-1" }, batches: [], slots: [first, removed] });
+    expect(await updatePlan("user-1", "plan-1", [first], { expectedVersion: 0, forceDestructiveSync: force })).toEqual({ type: "success", version: 1 });
+    expect(logEntryDeleteMany).not.toHaveBeenCalled();
+    expect(logEntryFindMany).not.toHaveBeenCalled();
+  });
 
   it("persists placement identity across slot recreation without consuming storage", async () => {
     const slot = { ...makeSlot({ date: "2026-03-17", mealType: PlannerMealType.DINNER, cookingFamilyMemberIds: ["fm-a"] }), placementId: "placement-1" };

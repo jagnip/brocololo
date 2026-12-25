@@ -26,19 +26,25 @@ export type AggregateLog = {
 
 export type LogMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   planId: string | null
+  isPrimaryJournal: boolean | null
   createdAt: Date | null
 }
 
 export type LogMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   planId: string | null
+  isPrimaryJournal: boolean | null
   createdAt: Date | null
 }
 
 export type LogCountAggregateOutputType = {
   id: number
+  userId: number
   planId: number
+  isPrimaryJournal: number
   createdAt: number
   _all: number
 }
@@ -46,19 +52,25 @@ export type LogCountAggregateOutputType = {
 
 export type LogMinAggregateInputType = {
   id?: true
+  userId?: true
   planId?: true
+  isPrimaryJournal?: true
   createdAt?: true
 }
 
 export type LogMaxAggregateInputType = {
   id?: true
+  userId?: true
   planId?: true
+  isPrimaryJournal?: true
   createdAt?: true
 }
 
 export type LogCountAggregateInputType = {
   id?: true
+  userId?: true
   planId?: true
+  isPrimaryJournal?: true
   createdAt?: true
   _all?: true
 }
@@ -137,7 +149,9 @@ export type LogGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type LogGroupByOutputType = {
   id: string
-  planId: string
+  userId: string
+  planId: string | null
+  isPrimaryJournal: boolean
   createdAt: Date
   _count: LogCountAggregateOutputType | null
   _min: LogMinAggregateOutputType | null
@@ -164,16 +178,22 @@ export type LogWhereInput = {
   OR?: Prisma.LogWhereInput[]
   NOT?: Prisma.LogWhereInput | Prisma.LogWhereInput[]
   id?: Prisma.StringFilter<"Log"> | string
-  planId?: Prisma.StringFilter<"Log"> | string
+  userId?: Prisma.StringFilter<"Log"> | string
+  planId?: Prisma.StringNullableFilter<"Log"> | string | null
+  isPrimaryJournal?: Prisma.BoolFilter<"Log"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Log"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  plan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   entries?: Prisma.LogEntryListRelationFilter
 }
 
 export type LogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  planId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  planId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPrimaryJournal?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
   entries?: Prisma.LogEntryOrderByRelationAggregateInput
 }
@@ -184,14 +204,19 @@ export type LogWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.LogWhereInput | Prisma.LogWhereInput[]
   OR?: Prisma.LogWhereInput[]
   NOT?: Prisma.LogWhereInput | Prisma.LogWhereInput[]
+  userId?: Prisma.StringFilter<"Log"> | string
+  isPrimaryJournal?: Prisma.BoolFilter<"Log"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Log"> | Date | string
-  plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  plan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   entries?: Prisma.LogEntryListRelationFilter
 }, "id" | "planId">
 
 export type LogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  planId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
+  planId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPrimaryJournal?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LogCountOrderByAggregateInput
   _max?: Prisma.LogMaxOrderByAggregateInput
@@ -203,53 +228,78 @@ export type LogScalarWhereWithAggregatesInput = {
   OR?: Prisma.LogScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LogScalarWhereWithAggregatesInput | Prisma.LogScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Log"> | string
-  planId?: Prisma.StringWithAggregatesFilter<"Log"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Log"> | string
+  planId?: Prisma.StringNullableWithAggregatesFilter<"Log"> | string | null
+  isPrimaryJournal?: Prisma.BoolWithAggregatesFilter<"Log"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Log"> | Date | string
 }
 
 export type LogCreateInput = {
   id?: string
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
-  plan: Prisma.PlanCreateNestedOneWithoutLogInput
+  user: Prisma.UserCreateNestedOneWithoutLogsInput
+  plan?: Prisma.PlanCreateNestedOneWithoutLogInput
   entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateInput = {
   id?: string
-  planId: string
+  userId: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
   entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type LogUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlanUpdateOneRequiredWithoutLogNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
   entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogCreateManyInput = {
   id?: string
-  planId: string
+  userId: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
 }
 
 export type LogUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LogUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LogListRelationFilter = {
+  every?: Prisma.LogWhereInput
+  some?: Prisma.LogWhereInput
+  none?: Prisma.LogWhereInput
+}
+
+export type LogOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type LogNullableScalarRelationFilter = {
@@ -259,25 +309,73 @@ export type LogNullableScalarRelationFilter = {
 
 export type LogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
+  isPrimaryJournal?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
+  isPrimaryJournal?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
+  isPrimaryJournal?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LogScalarRelationFilter = {
   is?: Prisma.LogWhereInput
   isNot?: Prisma.LogWhereInput
+}
+
+export type LogCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput> | Prisma.LogCreateWithoutUserInput[] | Prisma.LogUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutUserInput | Prisma.LogCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LogCreateManyUserInputEnvelope
+  connect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+}
+
+export type LogUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput> | Prisma.LogCreateWithoutUserInput[] | Prisma.LogUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutUserInput | Prisma.LogCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LogCreateManyUserInputEnvelope
+  connect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+}
+
+export type LogUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput> | Prisma.LogCreateWithoutUserInput[] | Prisma.LogUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutUserInput | Prisma.LogCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LogUpsertWithWhereUniqueWithoutUserInput | Prisma.LogUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LogCreateManyUserInputEnvelope
+  set?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  disconnect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  delete?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  connect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  update?: Prisma.LogUpdateWithWhereUniqueWithoutUserInput | Prisma.LogUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LogUpdateManyWithWhereWithoutUserInput | Prisma.LogUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.LogScalarWhereInput | Prisma.LogScalarWhereInput[]
+}
+
+export type LogUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput> | Prisma.LogCreateWithoutUserInput[] | Prisma.LogUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutUserInput | Prisma.LogCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LogUpsertWithWhereUniqueWithoutUserInput | Prisma.LogUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LogCreateManyUserInputEnvelope
+  set?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  disconnect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  delete?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  connect?: Prisma.LogWhereUniqueInput | Prisma.LogWhereUniqueInput[]
+  update?: Prisma.LogUpdateWithWhereUniqueWithoutUserInput | Prisma.LogUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LogUpdateManyWithWhereWithoutUserInput | Prisma.LogUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.LogScalarWhereInput | Prisma.LogScalarWhereInput[]
 }
 
 export type LogCreateNestedOneWithoutPlanInput = {
@@ -326,14 +424,71 @@ export type LogUpdateOneRequiredWithoutEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LogUpdateToOneWithWhereWithoutEntriesInput, Prisma.LogUpdateWithoutEntriesInput>, Prisma.LogUncheckedUpdateWithoutEntriesInput>
 }
 
+export type LogCreateWithoutUserInput = {
+  id?: string
+  isPrimaryJournal?: boolean
+  createdAt?: Date | string
+  plan?: Prisma.PlanCreateNestedOneWithoutLogInput
+  entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
+}
+
+export type LogUncheckedCreateWithoutUserInput = {
+  id?: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
+  createdAt?: Date | string
+  entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
+}
+
+export type LogCreateOrConnectWithoutUserInput = {
+  where: Prisma.LogWhereUniqueInput
+  create: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput>
+}
+
+export type LogCreateManyUserInputEnvelope = {
+  data: Prisma.LogCreateManyUserInput | Prisma.LogCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type LogUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.LogWhereUniqueInput
+  update: Prisma.XOR<Prisma.LogUpdateWithoutUserInput, Prisma.LogUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.LogCreateWithoutUserInput, Prisma.LogUncheckedCreateWithoutUserInput>
+}
+
+export type LogUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.LogWhereUniqueInput
+  data: Prisma.XOR<Prisma.LogUpdateWithoutUserInput, Prisma.LogUncheckedUpdateWithoutUserInput>
+}
+
+export type LogUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.LogScalarWhereInput
+  data: Prisma.XOR<Prisma.LogUpdateManyMutationInput, Prisma.LogUncheckedUpdateManyWithoutUserInput>
+}
+
+export type LogScalarWhereInput = {
+  AND?: Prisma.LogScalarWhereInput | Prisma.LogScalarWhereInput[]
+  OR?: Prisma.LogScalarWhereInput[]
+  NOT?: Prisma.LogScalarWhereInput | Prisma.LogScalarWhereInput[]
+  id?: Prisma.StringFilter<"Log"> | string
+  userId?: Prisma.StringFilter<"Log"> | string
+  planId?: Prisma.StringNullableFilter<"Log"> | string | null
+  isPrimaryJournal?: Prisma.BoolFilter<"Log"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"Log"> | Date | string
+}
+
 export type LogCreateWithoutPlanInput = {
   id?: string
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLogsInput
   entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateWithoutPlanInput = {
   id?: string
+  userId: string
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
   entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
 }
@@ -356,25 +511,33 @@ export type LogUpdateToOneWithWhereWithoutPlanInput = {
 
 export type LogUpdateWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
   entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogCreateWithoutEntriesInput = {
   id?: string
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
-  plan: Prisma.PlanCreateNestedOneWithoutLogInput
+  user: Prisma.UserCreateNestedOneWithoutLogsInput
+  plan?: Prisma.PlanCreateNestedOneWithoutLogInput
 }
 
 export type LogUncheckedCreateWithoutEntriesInput = {
   id?: string
-  planId: string
+  userId: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
   createdAt?: Date | string
 }
 
@@ -396,13 +559,47 @@ export type LogUpdateToOneWithWhereWithoutEntriesInput = {
 
 export type LogUpdateWithoutEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  plan?: Prisma.PlanUpdateOneRequiredWithoutLogNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateWithoutEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LogCreateManyUserInput = {
+  id?: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
+  createdAt?: Date | string
+}
+
+export type LogUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
+  entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
+}
+
+export type LogUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
+}
+
+export type LogUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -439,55 +636,72 @@ export type LogCountOutputTypeCountEntriesArgs<ExtArgs extends runtime.Types.Ext
 
 export type LogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   planId?: boolean
+  isPrimaryJournal?: boolean
   createdAt?: boolean
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
   entries?: boolean | Prisma.Log$entriesArgs<ExtArgs>
   _count?: boolean | Prisma.LogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["log"]>
 
 export type LogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   planId?: boolean
+  isPrimaryJournal?: boolean
   createdAt?: boolean
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
 }, ExtArgs["result"]["log"]>
 
 export type LogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   planId?: boolean
+  isPrimaryJournal?: boolean
   createdAt?: boolean
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
 }, ExtArgs["result"]["log"]>
 
 export type LogSelectScalar = {
   id?: boolean
+  userId?: boolean
   planId?: boolean
+  isPrimaryJournal?: boolean
   createdAt?: boolean
 }
 
-export type LogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "createdAt", ExtArgs["result"]["log"]>
+export type LogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "planId" | "isPrimaryJournal" | "createdAt", ExtArgs["result"]["log"]>
 export type LogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
   entries?: boolean | Prisma.Log$entriesArgs<ExtArgs>
   _count?: boolean | Prisma.LogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
 }
 export type LogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  plan?: boolean | Prisma.Log$planArgs<ExtArgs>
 }
 
 export type $LogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Log"
   objects: {
-    plan: Prisma.$PlanPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
+    plan: Prisma.$PlanPayload<ExtArgs> | null
     entries: Prisma.$LogEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    planId: string
+    userId: string
+    planId: string | null
+    isPrimaryJournal: boolean
     createdAt: Date
   }, ExtArgs["result"]["log"]>
   composites: {}
@@ -883,7 +1097,8 @@ readonly fields: LogFieldRefs;
  */
 export interface Prisma__LogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  plan<T extends Prisma.PlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlanDefaultArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  plan<T extends Prisma.Log$planArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Log$planArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   entries<T extends Prisma.Log$entriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Log$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -915,7 +1130,9 @@ export interface Prisma__LogClient<T, Null = never, ExtArgs extends runtime.Type
  */
 export interface LogFieldRefs {
   readonly id: Prisma.FieldRef<"Log", 'String'>
+  readonly userId: Prisma.FieldRef<"Log", 'String'>
   readonly planId: Prisma.FieldRef<"Log", 'String'>
+  readonly isPrimaryJournal: Prisma.FieldRef<"Log", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Log", 'DateTime'>
 }
     
@@ -1310,6 +1527,25 @@ export type LogDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Limit how many Logs to delete.
    */
   limit?: number
+}
+
+/**
+ * Log.plan
+ */
+export type Log$planArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Plan
+   */
+  select?: Prisma.PlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Plan
+   */
+  omit?: Prisma.PlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlanInclude<ExtArgs> | null
+  where?: Prisma.PlanWhereInput
 }
 
 /**

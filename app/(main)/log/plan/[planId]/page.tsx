@@ -1,4 +1,5 @@
-import { PlannerLogCombinedPage } from "@/components/planner/planner-log-combined-page";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/constants";
 
 export default async function LogPlanPage({
   params,
@@ -7,12 +8,10 @@ export default async function LogPlanPage({
   params: Promise<{ planId: string }>;
   searchParams: Promise<{ memberId?: string; day?: string }>;
 }) {
-  const { planId } = await params;
+  await params;
   const { memberId, day } = await searchParams;
-
-  return (
-    <div className="page-container">
-      <PlannerLogCombinedPage planId={planId} tab="log" memberId={memberId} day={day} />
-    </div>
-  );
+  const query = new URLSearchParams();
+  if (memberId) query.set("memberId", memberId);
+  if (day) query.set("day", day);
+  redirect(`${ROUTES.log}${query.size ? `?${query}` : ""}`);
 }

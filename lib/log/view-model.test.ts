@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LogMealType } from "@/src/generated/enums";
 import {
   buildGroupedPlannerPoolCards,
+  buildLogDays,
   type PlannerPoolCardData,
 } from "@/lib/log/view-model";
 import {
@@ -74,5 +75,18 @@ describe("buildGroupedPlannerPoolCards", () => {
 
     expect(grouped).toHaveLength(2);
     expect(grouped.map((item) => item.count)).toEqual([1, 1]);
+  });
+});
+
+describe("logged custom names", () => {
+  it("keeps a custom meal visible after its plan slot is deleted", () => {
+    const days = buildLogDays([{
+      id: "entry", date: new Date("2026-03-17T00:00:00.000Z"), mealType: LogMealType.DINNER,
+      recipes: [{ id: "recipe", planSlotId: null, planSlot: null, sourceRecipe: null, customName: "Family curry" }],
+      ingredients: [],
+    }]);
+    expect(days[0]?.slots.find((slot) => slot.mealType === LogMealType.DINNER)?.recipes[0]).toMatchObject({
+      title: "Family curry", cardKind: "custom", planIdeaCustomName: "Family curry", planSlotId: null,
+    });
   });
 });

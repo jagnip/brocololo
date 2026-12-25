@@ -1,28 +1,40 @@
 import { notFound } from "next/navigation";
-import { getLogById } from "@/lib/db/logs";
-import { getPlanById, getPlannerPoolItemsForPlan } from "@/lib/db/planner";
+import { getLogWeek } from "@/lib/db/logs";
+import { getPlanById, getPlannerPoolItemsForPlan, getPlansInPeriod } from "@/lib/db/planner";
 import { getIngredients } from "@/lib/db/ingredients";
 import { getRecipes } from "@/lib/db/recipes";
 import { buildLogMealSelectorOptions } from "@/lib/log/meal-selector-options";
+import { buildLogDays, buildVisiblePlannerPoolCards } from "@/lib/log/view-model";
 import {
-  buildLogDays,
-  buildVisiblePlannerPoolCards,
-} from "@/lib/log/view-model";
+  getLogRangeDates,
+  getLogWeekDates,
+  parseLogDateKey,
+  resolveLogSummaryRange,
+  toLogDateKey,
+} from "@/lib/log/week";
 import { LogDayViewController } from "@/components/log/log-day-view";
 import { getIngredientFormDependencies } from "@/components/ingredients/form/form-dependencies";
 import { requireUser } from "@/lib/auth/session";
 import { ensureSelfFamilyMember } from "@/lib/db/family-members";
-type LogDetailPageContainerProps = {
-  logId: string;
+import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
+
+const MEAL_LABELS = {
+  BREAKFAST: "Breakfast",
+  LUNCH: "Lunch",
+  SNACK: "Snack",
+  DINNER: "Dinner",
+} as const;
+
+type LogPageProps = {
   memberId?: string;
   day?: string;
+  view?: "day" | "summary";
+  /** Summary range (inclusive date keys); defaults to the last seven days. */
+  from?: string;
+  to?: string;
 };
 
-export async function LogPage({
-  logId,
-  memberId: rawMemberId,
-  day,
-}: LogDetailPageContainerProps) {
+export async function LogPage({ memberId: rawMemberId, day, view, from, to }: LogPageProps) {
   const { id: userId } = await requireUser();
   const familyMembers = await ensureSelfFamilyMember(userId);
   const selectedFamilyMember =
@@ -31,76 +43,78 @@ export async function LogPage({
     familyMembers[0];
   if (!selectedFamilyMember) notFound();
 
-  const [log, ingredients, recipes, ingredientFormDependencies] =
-    await Promise.all([
-      getLogById(userId, logId, selectedFamilyMember.id),
-      getIngredients(userId),
-      getRecipes(userId),
-      getIngredientFormDependencies(),
-    ]);
-  if (!log) notFound();
+  const anchor = parseLogDateKey(day) ?? new Date();
+  // Day view loads the anchor's Monday–Sunday week; Summary loads its own range.
+  const summaryRange =
+    view === "summary" ? resolveLogSummaryRange(from, to, new Date()) : null;
+  const weekDates = summaryRange ? getLogRangeDates(summaryRange) : getLogWeekDates(anchor);
+  const weekStart = weekDates[0]!;
+  const weekEnd = weekDates[weekDates.length - 1]!;
+  const [entries, ingredients, recipes, ingredientFormDependencies, plans] = await Promise.all([
+    getLogWeek({
+      userId,
+      familyMemberId: selectedFamilyMember.id,
+      startDate: weekStart,
+      endDate: weekEnd,
+    }),
+    getIngredients(userId),
+    getRecipes(userId),
+    getIngredientFormDependencies(),
+    getPlansInPeriod(userId, weekStart, weekEnd),
+  ]);
 
-  const planSlots = (await getPlanById(userId, log.plan.id)) ?? [];
-
-  const days = buildLogDays(log.entries);
-  const poolItemsRaw = await getPlannerPoolItemsForPlan({
-    userId,
-    planId: log.plan.id,
-    familyMemberId: selectedFamilyMember.id,
-  });
+  // Plans overlapping the week supply the pool: each plan's unused meals for this
+  // person across the whole plan, as plan-owned logs tracked them. The client shows
+  // only the selected day's plan; planless days get an empty, free-form log.
+  const [planSlotLists, poolItemLists] = await Promise.all([
+    Promise.all(plans.map((plan) => getPlanById(userId, plan.id))),
+    Promise.all(
+      plans.map(async (plan) => {
+        const items = await getPlannerPoolItemsForPlan({
+          userId,
+          planId: plan.id,
+          familyMemberId: selectedFamilyMember.id,
+        });
+        return items.map((item) => ({ ...item, planId: plan.id }));
+      }),
+    ),
+  ]);
   const plannerPool = buildVisiblePlannerPoolCards({
-    items: poolItemsRaw.map((item) => ({
+    items: poolItemLists.flat().map((item) => ({
       ...item,
-      dateKey: item.date.toISOString().slice(0, 10),
-      mealLabel:
-        item.mealType === "BREAKFAST"
-          ? "Breakfast"
-          : item.mealType === "LUNCH"
-            ? "Lunch"
-            : item.mealType === "SNACK"
-              ? "Snack"
-              : "Dinner",
+      dateKey: toLogDateKey(item.date),
+      mealLabel: MEAL_LABELS[item.mealType],
     })),
-    entries: log.entries,
+    entries,
   });
-
-  const recipeOptions = buildLogMealSelectorOptions({
-    recipes,
-    planSlots,
-    familyMemberId: selectedFamilyMember.id,
-    familyMembers,
-  });
-
-  const ingredientOptions = ingredients.map((ingredient) => ({
-    id: ingredient.id,
-    name: ingredient.name,
-    brand: ingredient.brand,
-    descriptor: ingredient.descriptor,
-    category: { name: ingredient.category.name },
-    defaultUnitId: ingredient.defaultUnitId,
-    calories: ingredient.calories,
-    proteins: ingredient.proteins,
-    fats: ingredient.fats,
-    carbs: ingredient.carbs,
-    unitConversions: ingredient.unitConversions.map((conversion) => ({
-      unitId: conversion.unitId,
-      gramsPerUnit: conversion.gramsPerUnit,
-      unitName: conversion.unit.name,
-      unitNamePlural: conversion.unit.namePlural ?? null,
-    })),
-  }));
 
   return (
-    <LogDayViewController
-      days={days}
-      familyMembers={familyMembers}
-      plannerPool={plannerPool}
-      initialSelectedDayKey={day}
-      logId={logId}
-      familyMemberId={selectedFamilyMember.id}
-      recipeOptions={recipeOptions}
-      ingredientOptions={ingredientOptions}
-      ingredientFormDependencies={ingredientFormDependencies}
-    />
+    <>
+      <LogDayViewController
+        days={buildLogDays(entries, weekDates)}
+        familyMembers={familyMembers}
+        plannerPool={plannerPool}
+        planRanges={plans.map((plan) => ({
+          id: plan.id,
+          startKey: toLogDateKey(plan.startDate),
+          endKey: toLogDateKey(plan.endDate),
+        }))}
+        initialSelectedDayKey={toLogDateKey(anchor)}
+        initialViewMode={view}
+        summaryRange={summaryRange ?? undefined}
+        calendarNavigation
+        familyMemberId={selectedFamilyMember.id}
+        allowDayManagement={false}
+        recipeOptions={buildLogMealSelectorOptions({
+          recipes,
+          planSlots: planSlotLists.flatMap((slots) => slots ?? []),
+          familyMemberId: selectedFamilyMember.id,
+          familyMembers,
+        })}
+        ingredientOptions={ingredientsToLogIngredientOptions(ingredients)}
+        ingredientFormDependencies={ingredientFormDependencies}
+        hideDayPersonInHeader
+      />
+    </>
   );
 }

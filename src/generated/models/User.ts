@@ -183,6 +183,7 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   activeShoppingLayoutPresetId?: Prisma.StringNullableFilter<"User"> | string | null
   familyMembers?: Prisma.FamilyMemberListRelationFilter
+  logs?: Prisma.LogListRelationFilter
   recipes?: Prisma.RecipeListRelationFilter
   plans?: Prisma.PlanListRelationFilter
   ingredientLists?: Prisma.IngredientListListRelationFilter
@@ -205,6 +206,7 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   activeShoppingLayoutPresetId?: Prisma.SortOrderInput | Prisma.SortOrder
   familyMembers?: Prisma.FamilyMemberOrderByRelationAggregateInput
+  logs?: Prisma.LogOrderByRelationAggregateInput
   recipes?: Prisma.RecipeOrderByRelationAggregateInput
   plans?: Prisma.PlanOrderByRelationAggregateInput
   ingredientLists?: Prisma.IngredientListOrderByRelationAggregateInput
@@ -230,6 +232,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   activeShoppingLayoutPresetId?: Prisma.StringNullableFilter<"User"> | string | null
   familyMembers?: Prisma.FamilyMemberListRelationFilter
+  logs?: Prisma.LogListRelationFilter
   recipes?: Prisma.RecipeListRelationFilter
   plans?: Prisma.PlanListRelationFilter
   ingredientLists?: Prisma.IngredientListListRelationFilter
@@ -273,6 +276,7 @@ export type UserCreateInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -295,6 +299,7 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -315,6 +320,7 @@ export type UserUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -337,6 +343,7 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -640,6 +647,20 @@ export type UserUpdateOneWithoutShoppingItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutShoppingItemsInput, Prisma.UserUpdateWithoutShoppingItemsInput>, Prisma.UserUncheckedUpdateWithoutShoppingItemsInput>
 }
 
+export type UserCreateNestedOneWithoutLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLogsInput, Prisma.UserUncheckedCreateWithoutLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLogsInput, Prisma.UserUncheckedCreateWithoutLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLogsInput
+  upsert?: Prisma.UserUpsertWithoutLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLogsInput, Prisma.UserUpdateWithoutLogsInput>, Prisma.UserUncheckedUpdateWithoutLogsInput>
+}
+
 export type UserCreateNestedOneWithoutIngredientListsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutIngredientListsInput, Prisma.UserUncheckedCreateWithoutIngredientListsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutIngredientListsInput
@@ -659,6 +680,7 @@ export type UserCreateWithoutFamilyMembersInput = {
   clerkId: string
   email?: string | null
   createdAt?: Date | string
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -680,6 +702,7 @@ export type UserUncheckedCreateWithoutFamilyMembersInput = {
   email?: string | null
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -715,6 +738,7 @@ export type UserUpdateWithoutFamilyMembersInput = {
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -736,6 +760,7 @@ export type UserUncheckedUpdateWithoutFamilyMembersInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -756,6 +781,7 @@ export type UserCreateWithoutPlansInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientCreateNestedManyWithoutUserInput
@@ -777,6 +803,7 @@ export type UserUncheckedCreateWithoutPlansInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutUserInput
@@ -812,6 +839,7 @@ export type UserUpdateWithoutPlansInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUpdateManyWithoutUserNestedInput
@@ -833,6 +861,7 @@ export type UserUncheckedUpdateWithoutPlansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
@@ -852,6 +881,7 @@ export type UserCreateWithoutActiveShoppingLayoutPresetInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -872,6 +902,7 @@ export type UserUncheckedCreateWithoutActiveShoppingLayoutPresetInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -929,6 +960,7 @@ export type UserCreateWithoutShoppingListSharesCreatedInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -950,6 +982,7 @@ export type UserUncheckedCreateWithoutShoppingListSharesCreatedInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -985,6 +1018,7 @@ export type UserUpdateWithoutShoppingListSharesCreatedInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1006,6 +1040,7 @@ export type UserUncheckedUpdateWithoutShoppingListSharesCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1025,6 +1060,7 @@ export type UserCreateWithoutRecipesInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientCreateNestedManyWithoutUserInput
@@ -1046,6 +1082,7 @@ export type UserUncheckedCreateWithoutRecipesInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutUserInput
@@ -1081,6 +1118,7 @@ export type UserUpdateWithoutRecipesInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUpdateManyWithoutUserNestedInput
@@ -1102,6 +1140,7 @@ export type UserUncheckedUpdateWithoutRecipesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
@@ -1121,6 +1160,7 @@ export type UserCreateWithoutRollingQueueStateInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1142,6 +1182,7 @@ export type UserUncheckedCreateWithoutRollingQueueStateInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1177,6 +1218,7 @@ export type UserUpdateWithoutRollingQueueStateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1198,6 +1240,7 @@ export type UserUncheckedUpdateWithoutRollingQueueStateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1217,6 +1260,7 @@ export type UserCreateWithoutRollingCapturedPlansInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1238,6 +1282,7 @@ export type UserUncheckedCreateWithoutRollingCapturedPlansInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1273,6 +1318,7 @@ export type UserUpdateWithoutRollingCapturedPlansInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1294,6 +1340,7 @@ export type UserUncheckedUpdateWithoutRollingCapturedPlansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1313,6 +1360,7 @@ export type UserCreateWithoutRollingMealEntriesInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1334,6 +1382,7 @@ export type UserUncheckedCreateWithoutRollingMealEntriesInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1369,6 +1418,7 @@ export type UserUpdateWithoutRollingMealEntriesInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1390,6 +1440,7 @@ export type UserUncheckedUpdateWithoutRollingMealEntriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1409,6 +1460,7 @@ export type UserCreateWithoutStoredMealLotsInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1430,6 +1482,7 @@ export type UserUncheckedCreateWithoutStoredMealLotsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1465,6 +1518,7 @@ export type UserUpdateWithoutStoredMealLotsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1486,6 +1540,7 @@ export type UserUncheckedUpdateWithoutStoredMealLotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1505,6 +1560,7 @@ export type UserCreateWithoutStoredMealEventsInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1526,6 +1582,7 @@ export type UserUncheckedCreateWithoutStoredMealEventsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1561,6 +1618,7 @@ export type UserUpdateWithoutStoredMealEventsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1582,6 +1640,7 @@ export type UserUncheckedUpdateWithoutStoredMealEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1601,6 +1660,7 @@ export type UserCreateWithoutIngredientsInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1622,6 +1682,7 @@ export type UserUncheckedCreateWithoutIngredientsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1657,6 +1718,7 @@ export type UserUpdateWithoutIngredientsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1678,6 +1740,7 @@ export type UserUncheckedUpdateWithoutIngredientsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1697,6 +1760,7 @@ export type UserCreateWithoutIngredientUserCustomizationsInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1718,6 +1782,7 @@ export type UserUncheckedCreateWithoutIngredientUserCustomizationsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1753,6 +1818,7 @@ export type UserUpdateWithoutIngredientUserCustomizationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1774,6 +1840,7 @@ export type UserUncheckedUpdateWithoutIngredientUserCustomizationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1793,6 +1860,7 @@ export type UserCreateWithoutShoppingItemsInput = {
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
@@ -1814,6 +1882,7 @@ export type UserUncheckedCreateWithoutShoppingItemsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
@@ -1849,6 +1918,7 @@ export type UserUpdateWithoutShoppingItemsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -1870,6 +1940,7 @@ export type UserUncheckedUpdateWithoutShoppingItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -1883,12 +1954,113 @@ export type UserUncheckedUpdateWithoutShoppingItemsInput = {
   rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
 }
 
+export type UserCreateWithoutLogsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  createdAt?: Date | string
+  familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
+  plans?: Prisma.PlanCreateNestedManyWithoutUserInput
+  ingredientLists?: Prisma.IngredientListCreateNestedManyWithoutUserInput
+  ingredients?: Prisma.IngredientCreateNestedManyWithoutUserInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationCreateNestedManyWithoutUserInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareCreateNestedManyWithoutCreatedByInput
+  storedMealLots?: Prisma.StoredMealLotCreateNestedManyWithoutUserInput
+  storedMealEvents?: Prisma.StoredMealEventCreateNestedManyWithoutUserInput
+  rollingMealEntries?: Prisma.RollingMealEntryCreateNestedManyWithoutUserInput
+  rollingQueueState?: Prisma.RollingQueueStateCreateNestedOneWithoutUserInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutUserInput
+  activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput
+}
+
+export type UserUncheckedCreateWithoutLogsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  createdAt?: Date | string
+  activeShoppingLayoutPresetId?: string | null
+  familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
+  plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
+  ingredientLists?: Prisma.IngredientListUncheckedCreateNestedManyWithoutUserInput
+  ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutUserInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUncheckedCreateNestedManyWithoutUserInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUncheckedCreateNestedManyWithoutCreatedByInput
+  storedMealLots?: Prisma.StoredMealLotUncheckedCreateNestedManyWithoutUserInput
+  storedMealEvents?: Prisma.StoredMealEventUncheckedCreateNestedManyWithoutUserInput
+  rollingMealEntries?: Prisma.RollingMealEntryUncheckedCreateNestedManyWithoutUserInput
+  rollingQueueState?: Prisma.RollingQueueStateUncheckedCreateNestedOneWithoutUserInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedCreateNestedManyWithoutUserInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLogsInput, Prisma.UserUncheckedCreateWithoutLogsInput>
+}
+
+export type UserUpsertWithoutLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLogsInput, Prisma.UserUncheckedUpdateWithoutLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLogsInput, Prisma.UserUncheckedCreateWithoutLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLogsInput, Prisma.UserUncheckedUpdateWithoutLogsInput>
+}
+
+export type UserUpdateWithoutLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
+  plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
+  ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
+  ingredients?: Prisma.IngredientUpdateManyWithoutUserNestedInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUpdateManyWithoutUserNestedInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUpdateManyWithoutCreatedByNestedInput
+  storedMealLots?: Prisma.StoredMealLotUpdateManyWithoutUserNestedInput
+  storedMealEvents?: Prisma.StoredMealEventUpdateManyWithoutUserNestedInput
+  rollingMealEntries?: Prisma.RollingMealEntryUpdateManyWithoutUserNestedInput
+  rollingQueueState?: Prisma.RollingQueueStateUpdateOneWithoutUserNestedInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutUserNestedInput
+  activeShoppingLayoutPreset?: Prisma.ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
+  plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
+  ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
+  ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
+  ingredientUserCustomizations?: Prisma.IngredientUserCustomizationUncheckedUpdateManyWithoutUserNestedInput
+  shoppingListSharesCreated?: Prisma.ShoppingListShareUncheckedUpdateManyWithoutCreatedByNestedInput
+  storedMealLots?: Prisma.StoredMealLotUncheckedUpdateManyWithoutUserNestedInput
+  storedMealEvents?: Prisma.StoredMealEventUncheckedUpdateManyWithoutUserNestedInput
+  rollingMealEntries?: Prisma.RollingMealEntryUncheckedUpdateManyWithoutUserNestedInput
+  rollingQueueState?: Prisma.RollingQueueStateUncheckedUpdateOneWithoutUserNestedInput
+  rollingCapturedPlans?: Prisma.RollingCapturedPlanUncheckedUpdateManyWithoutUserNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutIngredientListsInput = {
   id?: string
   clerkId: string
   email?: string | null
   createdAt?: Date | string
   familyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientCreateNestedManyWithoutUserInput
@@ -1910,6 +2082,7 @@ export type UserUncheckedCreateWithoutIngredientListsInput = {
   createdAt?: Date | string
   activeShoppingLayoutPresetId?: string | null
   familyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutUserInput
+  logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
   recipes?: Prisma.RecipeUncheckedCreateNestedManyWithoutUserInput
   plans?: Prisma.PlanUncheckedCreateNestedManyWithoutUserInput
   ingredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutUserInput
@@ -1945,6 +2118,7 @@ export type UserUpdateWithoutIngredientListsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUpdateManyWithoutUserNestedInput
@@ -1966,6 +2140,7 @@ export type UserUncheckedUpdateWithoutIngredientListsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activeShoppingLayoutPresetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredients?: Prisma.IngredientUncheckedUpdateManyWithoutUserNestedInput
@@ -1992,6 +2167,7 @@ export type UserUpdateWithoutActiveShoppingLayoutPresetInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUpdateManyWithoutUserNestedInput
@@ -2012,6 +2188,7 @@ export type UserUncheckedUpdateWithoutActiveShoppingLayoutPresetInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   familyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutUserNestedInput
+  logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
   recipes?: Prisma.RecipeUncheckedUpdateManyWithoutUserNestedInput
   plans?: Prisma.PlanUncheckedUpdateManyWithoutUserNestedInput
   ingredientLists?: Prisma.IngredientListUncheckedUpdateManyWithoutUserNestedInput
@@ -2040,6 +2217,7 @@ export type UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetInput = {
 
 export type UserCountOutputType = {
   familyMembers: number
+  logs: number
   recipes: number
   plans: number
   ingredientLists: number
@@ -2055,6 +2233,7 @@ export type UserCountOutputType = {
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   familyMembers?: boolean | UserCountOutputTypeCountFamilyMembersArgs
+  logs?: boolean | UserCountOutputTypeCountLogsArgs
   recipes?: boolean | UserCountOutputTypeCountRecipesArgs
   plans?: boolean | UserCountOutputTypeCountPlansArgs
   ingredientLists?: boolean | UserCountOutputTypeCountIngredientListsArgs
@@ -2083,6 +2262,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type UserCountOutputTypeCountFamilyMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.FamilyMemberWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LogWhereInput
 }
 
 /**
@@ -2170,6 +2356,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   activeShoppingLayoutPresetId?: boolean
   familyMembers?: boolean | Prisma.User$familyMembersArgs<ExtArgs>
+  logs?: boolean | Prisma.User$logsArgs<ExtArgs>
   recipes?: boolean | Prisma.User$recipesArgs<ExtArgs>
   plans?: boolean | Prisma.User$plansArgs<ExtArgs>
   ingredientLists?: boolean | Prisma.User$ingredientListsArgs<ExtArgs>
@@ -2215,6 +2402,7 @@ export type UserSelectScalar = {
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "email" | "createdAt" | "activeShoppingLayoutPresetId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   familyMembers?: boolean | Prisma.User$familyMembersArgs<ExtArgs>
+  logs?: boolean | Prisma.User$logsArgs<ExtArgs>
   recipes?: boolean | Prisma.User$recipesArgs<ExtArgs>
   plans?: boolean | Prisma.User$plansArgs<ExtArgs>
   ingredientLists?: boolean | Prisma.User$ingredientListsArgs<ExtArgs>
@@ -2241,6 +2429,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     familyMembers: Prisma.$FamilyMemberPayload<ExtArgs>[]
+    logs: Prisma.$LogPayload<ExtArgs>[]
     recipes: Prisma.$RecipePayload<ExtArgs>[]
     plans: Prisma.$PlanPayload<ExtArgs>[]
     ingredientLists: Prisma.$IngredientListPayload<ExtArgs>[]
@@ -2656,6 +2845,7 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   familyMembers<T extends Prisma.User$familyMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$familyMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  logs<T extends Prisma.User$logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipes<T extends Prisma.User$recipesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recipesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   plans<T extends Prisma.User$plansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$plansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingredientLists<T extends Prisma.User$ingredientListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ingredientListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngredientListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3120,6 +3310,30 @@ export type User$familyMembersArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.FamilyMemberScalarFieldEnum | Prisma.FamilyMemberScalarFieldEnum[]
+}
+
+/**
+ * User.logs
+ */
+export type User$logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Log
+   */
+  select?: Prisma.LogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Log
+   */
+  omit?: Prisma.LogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LogInclude<ExtArgs> | null
+  where?: Prisma.LogWhereInput
+  orderBy?: Prisma.LogOrderByWithRelationInput | Prisma.LogOrderByWithRelationInput[]
+  cursor?: Prisma.LogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LogScalarFieldEnum | Prisma.LogScalarFieldEnum[]
 }
 
 /**

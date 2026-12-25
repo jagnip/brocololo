@@ -477,14 +477,6 @@ export async function savePlan(
       return created;
     }
     planId = created.plan.id;
-    // Create paired baseline log immediately so Planner/Log shared view stays in sync.
-    const baselineLogResult = await generateBaselineLogForPlan(userId, planId);
-    if (baselineLogResult.type === "date_conflict") {
-      console.error("Unexpected baseline log date conflict after plan creation", {
-        planId,
-        dates: baselineLogResult.dates,
-      });
-    }
   } catch (error) {
     if (error instanceof Error && ["ROLLING_MEAL_CONFLICT", "ROLLING_QUEUE_CONFLICT", "STORED_MEAL_CONFLICT"].includes(error.message)) {
       return { type: "rolling_conflict" };

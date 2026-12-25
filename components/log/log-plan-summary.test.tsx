@@ -59,7 +59,9 @@ describe("LogPlanSummary", () => {
     render(<TestSummary days={days} />);
 
     expect(screen.getAllByText("450 kcal")).toHaveLength(2);
-    expect(screen.getByText("No entries")).toBeInTheDocument();
+    // Empty days show dashes in the four metric cells; "(no entries)" stays for screen readers.
+    expect(screen.getAllByText("—")).toHaveLength(4);
+    expect(screen.getByText("(no entries)")).toBeInTheDocument();
 
     const averages = screen.getByRole("region", { name: "Average daily nutrition" });
     expect(Array.from(averages.querySelectorAll("p"), (element) => element.textContent)).toEqual([

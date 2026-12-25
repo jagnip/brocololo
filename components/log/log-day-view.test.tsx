@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState, type ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,20 @@ import { LogDayView, type LogToolbarControls } from "./log-day-view";
 import type { LogDayData } from "@/lib/log/view-model";
 
 const filterState = vi.hoisted(() => ({ pending: false }));
+const setTopbarConfigMock = vi.hoisted(() => vi.fn());
+const dndState = vi.hoisted(() => ({ onDragEnd: null as null | ((event: unknown) => void) }));
+
+// jsdom cannot drag: capture the handler so tests can drop a card programmatically.
+vi.mock("@dnd-kit/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@dnd-kit/core")>();
+  return {
+    ...actual,
+    DndContext: ({ children, onDragEnd }: { children: React.ReactNode; onDragEnd?: (event: unknown) => void }) => {
+      dndState.onDragEnd = onDragEnd ?? null;
+      return <>{children}</>;
+    },
+  };
+});
 
 vi.mock("@/components/context/topbar-context", async (importOriginal) => {
   const actual =
@@ -15,7 +29,7 @@ vi.mock("@/components/context/topbar-context", async (importOriginal) => {
     ...actual,
     useTopbar: () => ({
       config: null,
-      setConfig: vi.fn(),
+      setConfig: setTopbarConfigMock,
       clearConfig: vi.fn(),
       isLogFilterPending: filterState.pending,
       setLogFilterPending: vi.fn(),
@@ -44,14 +58,27 @@ const stableSearchParams = new URLSearchParams("");
 
 const appendNextLogDayActionMock = vi.fn();
 const removeLogDayActionMock = vi.fn();
+const upsertLogSlotActionMock = vi.fn();
+const upsertLogSlotForDateActionMock = vi.fn();
+const clearLogSlotForDateActionMock = vi.fn();
+const placePlannerPoolItemActionMock = vi.fn();
+const moveLogSlotActionMock = vi.fn();
+const toastErrorMock = vi.hoisted(() => vi.fn());
+
+vi.mock("sonner", () => ({
+  toast: { error: toastErrorMock, success: vi.fn(), info: vi.fn() },
+}));
 
 vi.mock("@/actions/log-actions", () => ({
   appendNextLogDayAction: (...args: unknown[]) =>
     appendNextLogDayActionMock(...args),
   removeLogDayAction: (...args: unknown[]) => removeLogDayActionMock(...args),
   clearLogEntryAssignmentAction: vi.fn(),
-  placePlannerPoolItemAction: vi.fn(),
-  upsertLogSlotAction: vi.fn(),
+  placePlannerPoolItemAction: (...args: unknown[]) => placePlannerPoolItemActionMock(...args),
+  moveLogSlotAction: (...args: unknown[]) => moveLogSlotActionMock(...args),
+  upsertLogSlotAction: (...args: unknown[]) => upsertLogSlotActionMock(...args),
+  upsertLogSlotForDateAction: (...args: unknown[]) => upsertLogSlotForDateActionMock(...args),
+  clearLogSlotForDateAction: (...args: unknown[]) => clearLogSlotForDateActionMock(...args),
 }));
 
 class ResizeObserverMock {
@@ -147,6 +174,49 @@ describe("LogDayView", () => {
     });
   });
 
+  it.each([
+    ["2026-03-17", true],
+    ["2026-03-20", false],
+  ])("shows the plan pool only on days inside that plan (%s)", (dayKey, inPlan) => {
+    const days: LogDayData[] = ["2026-03-17", "2026-03-20"].map((key) => ({
+      date: new Date(`${key}T00:00:00.000Z`),
+      dateKey: key,
+      slots: [],
+    }));
+    renderLogDayView(
+      <TestLogDayView
+        days={days}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey={dayKey}
+        planRanges={[{ id: "plan-1", startKey: "2026-03-16", endKey: "2026-03-19" }]}
+        plannerPool={[
+          {
+            id: "plan-slot-1",
+            planSlotId: "slot-1",
+            planId: "plan-1",
+            date: new Date("2026-03-18T00:00:00.000Z"),
+            dateKey: "2026-03-18",
+            mealType: LogMealType.BREAKFAST,
+            mealLabel: "Breakfast",
+            title: "Planned oatmeal",
+            sourceRecipeId: "recipe-oatmeal",
+            imageUrl: null,
+            ingredients: [],
+          },
+        ]}
+      />,
+    );
+
+    if (inPlan) {
+      expect(screen.getByText("Planned oatmeal")).toBeInTheDocument();
+    } else {
+      expect(screen.queryByText("Planned oatmeal")).not.toBeInTheDocument();
+      expect(screen.getByText("There is no plan for this day.")).toBeInTheDocument();
+    }
+  });
+
   it("keeps planned meals foldable in the separate Log layout on phones", async () => {
     vi.stubGlobal("innerWidth", 390);
     const user = userEvent.setup();
@@ -185,7 +255,7 @@ describe("LogDayView", () => {
       expect(trigger).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("Planned oatmeal")).toBeVisible();
 
-      await user.click(screen.getByRole("tab", { name: "All days" }));
+      await user.click(screen.getByRole("tab", { name: "Summary" }));
       expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: "Day" }));
       expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -199,7 +269,7 @@ describe("LogDayView", () => {
     }
   });
 
-  it("switches from one-day tracking to the all-days summary", async () => {
+  it("switches from one-day tracking to the weekly summary", async () => {
     const user = userEvent.setup();
     const days: LogDayData[] = [
       {
@@ -236,7 +306,7 @@ describe("LogDayView", () => {
     const view = renderLogDayView(<TestLogDayViewWithToolbar days={days} />);
 
     const printMock = vi.spyOn(window, "print").mockImplementation(() => {});
-    await user.click(await screen.findByRole("tab", { name: "All days" }));
+    await user.click(await screen.findByRole("tab", { name: "Summary" }));
 
     expect(screen.getByRole("heading", { name: "Daily breakdown" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Planned meals" })).not.toBeInTheDocument();
@@ -249,7 +319,7 @@ describe("LogDayView", () => {
     await user.click(screen.getByRole("checkbox", { name: "Select all days" }));
     expect(screen.getByRole("button", { name: "Print / Save PDF" })).toBeDisabled();
     await user.click(screen.getByRole("tab", { name: "Day" }));
-    await user.click(screen.getByRole("tab", { name: "All days" }));
+    await user.click(screen.getByRole("tab", { name: "Summary" }));
     expect(screen.getByRole("checkbox", { name: "Select all days" })).not.toBeChecked();
     expect(screen.getByRole("button", { name: "Print / Save PDF" })).toBeDisabled();
     await user.click(screen.getByRole("checkbox", { name: "Select all days" }));
@@ -448,7 +518,390 @@ describe("LogDayView", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows one day at a time and switches by date tabs", async () => {
+  it("opens another week using the Log calendar while preserving the person and view", async () => {
+    const user = userEvent.setup();
+    renderLogDayView(
+      <TestLogDayView
+        days={[{ date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [] }]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Log day: Tuesday 17 Mar" }));
+    await user.click(screen.getByRole("button", { name: /march 25/i }));
+    expect(pushMock).toHaveBeenCalledWith("/log?day=2026-03-25&view=day&memberId=family-self");
+    expect(screen.queryByRole("button", { name: /march 25/i })).not.toBeInTheDocument();
+  });
+
+  it("follows the URL day when it changes within the week", () => {
+    const days: LogDayData[] = ["2026-03-16", "2026-03-17", "2026-03-18"].map((key) => ({
+      date: new Date(`${key}T00:00:00.000Z`),
+      dateKey: key,
+      slots: [],
+    }));
+    const view = renderLogDayView(
+      <TestLogDayView days={days} calendarNavigation hideDayPersonInHeader allowDayManagement={false} initialSelectedDayKey="2026-03-16" />,
+    );
+    expect(screen.getByRole("button", { name: "Log day: Monday 16 Mar" })).toBeInTheDocument();
+    view.rerender(
+      <TestLogDayView days={days} calendarNavigation hideDayPersonInHeader allowDayManagement={false} initialSelectedDayKey="2026-03-18" />,
+    );
+    expect(screen.getByRole("button", { name: "Log day: Wednesday 18 Mar" })).toBeInTheDocument();
+  });
+
+  it("puts the Day/Summary switcher beside the Log breadcrumb in the top bar", () => {
+    const day = { date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [] };
+    renderLogDayView(
+      <TestLogDayView days={[day]} calendarNavigation hideDayPersonInHeader allowDayManagement={false} />,
+    );
+
+    const config = setTopbarConfigMock.mock.calls.at(-1)?.[0];
+    expect(config.breadcrumbs).toEqual([{ label: "Log" }]);
+    expect(config.leftContent).toBeTruthy();
+    // The lower toolbar no longer repeats the switcher.
+    expect(screen.queryByRole("tab", { name: "Summary" })).not.toBeInTheDocument();
+  });
+
+  it("removes a logged meal by date and keeps its details open, cleared", async () => {
+    const user = userEvent.setup();
+    clearLogSlotForDateActionMock.mockResolvedValue({ type: "success" });
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"),
+      dateKey: "2026-03-17",
+      slots: [
+        {
+          mealType: LogMealType.BREAKFAST,
+          label: "Breakfast",
+          entryId: "entry-1",
+          recipes: [
+            {
+              id: "r1",
+              entryRecipeId: "r1",
+              sourceRecipeId: "recipe-oatmeal",
+              planSlotId: "slot-1",
+              mealLabel: "Breakfast",
+              cardKind: "recipe",
+              title: "Oatmeal",
+              slug: "oatmeal",
+              imageUrl: null,
+              calories: 350,
+              proteins: 12,
+              fats: 7,
+              carbs: 60,
+              ingredients: [
+                { ingredientId: "ingredient-1", ingredientName: "Oats", unitId: "unit-g", unitName: "g", amount: 60 },
+              ],
+            },
+          ],
+        },
+        { mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] },
+        { mealType: LogMealType.SNACK, label: "Snack", recipes: [] },
+        { mealType: LogMealType.DINNER, label: "Dinner", recipes: [] },
+      ],
+    };
+    renderLogDayView(
+      <TestLogDayViewWithToolbar
+        days={[day]}
+        calendarNavigation
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        familyMemberId="family-self"
+        ingredientOptions={[
+          {
+            id: "ingredient-1",
+            name: "Oats",
+            brand: null,
+            defaultUnitId: "unit-g",
+            calories: 380,
+            proteins: 13,
+            fats: 7,
+            carbs: 68,
+            unitConversions: [{ unitId: "unit-g", gramsPerUnit: 1, unitName: "g", unitNamePlural: null }],
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /oatmeal/i }));
+    expect(screen.getByRole("spinbutton")).toHaveValue(60);
+
+    await user.click(screen.getByRole("button", { name: "Remove from slot" }));
+
+    await waitFor(() =>
+      expect(clearLogSlotForDateActionMock).toHaveBeenCalledWith({
+        familyMemberId: "family-self",
+        dateKey: "2026-03-17",
+        mealType: LogMealType.BREAKFAST,
+      }),
+    );
+    // Details stay open for the same slot, now empty.
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+  });
+
+  it("returns a removed planned meal to the pool immediately and blocks input until the server answers", async () => {
+    const user = userEvent.setup();
+    let finish: (value: { type: "success" }) => void = () => {};
+    clearLogSlotForDateActionMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"),
+      dateKey: "2026-03-17",
+      slots: [
+        {
+          mealType: LogMealType.BREAKFAST,
+          label: "Breakfast",
+          entryId: "entry-1",
+          recipes: [
+            {
+              id: "r1",
+              entryRecipeId: "r1",
+              sourceRecipeId: "recipe-oatmeal",
+              planSlotId: "slot-1",
+              mealLabel: "Breakfast",
+              cardKind: "recipe",
+              title: "Oatmeal",
+              slug: "oatmeal",
+              imageUrl: null,
+              calories: 350,
+              proteins: 12,
+              fats: 7,
+              carbs: 60,
+              ingredients: [],
+            },
+          ],
+        },
+        { mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] },
+        { mealType: LogMealType.SNACK, label: "Snack", recipes: [] },
+        { mealType: LogMealType.DINNER, label: "Dinner", recipes: [] },
+      ],
+    };
+    renderLogDayView(
+      <TestLogDayViewWithToolbar
+        days={[day]}
+        calendarNavigation
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        familyMemberId="family-self"
+        planRanges={[{ id: "plan-1", startKey: "2026-03-16", endKey: "2026-03-19" }]}
+        plannerPool={[]}
+      />,
+    );
+    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove from slot" }));
+
+    // Server has not answered yet: the meal is already back in Planned meals, and the Log is busy.
+    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.getByText("Oatmeal")).toBeInTheDocument();
+    const busy = document.querySelector("section[aria-busy='true']");
+    expect(busy).not.toBeNull();
+    expect(busy).toHaveAttribute("inert");
+
+    finish({ type: "success" });
+    await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).toBeNull());
+  });
+
+  it("keeps the Log busy until a dropped planned meal is saved", async () => {
+    let finish: (value: { type: "success" }) => void = () => {};
+    placePlannerPoolItemActionMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"),
+      dateKey: "2026-03-17",
+      slots: [
+        { mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1", recipes: [] },
+        { mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] },
+        { mealType: LogMealType.SNACK, label: "Snack", recipes: [] },
+        { mealType: LogMealType.DINNER, label: "Dinner", recipes: [] },
+      ],
+    };
+    const item = {
+      id: "plan-slot-1",
+      planSlotId: "slot-1",
+      planId: "plan-1",
+      date: new Date("2026-03-17T00:00:00Z"),
+      dateKey: "2026-03-17",
+      mealType: LogMealType.BREAKFAST,
+      mealLabel: "Breakfast" as const,
+      title: "Planned oatmeal",
+      sourceRecipeId: "recipe-oatmeal",
+      imageUrl: null,
+      ingredients: [],
+    };
+    renderLogDayView(
+      <TestLogDayViewWithToolbar
+        days={[day]}
+        logId="log-1"
+        familyMemberId="family-self"
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        plannerPool={[item]}
+      />,
+    );
+
+    act(() => {
+      dndState.onDragEnd?.({
+        active: { data: { current: { type: "planner-pool-item", item } } },
+        over: { data: { current: { type: "log-slot", dateKey: "2026-03-17", mealType: LogMealType.BREAKFAST, entryId: "entry-1" } } },
+      });
+    });
+
+    await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).not.toBeNull());
+    expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
+
+    await act(async () => {
+      finish({ type: "success" });
+    });
+    await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).toBeNull());
+  });
+
+  it("returns a displaced planned meal to the pool immediately and rolls back on failure", async () => {
+    let finish: (value: { type: "error"; message: string }) => void = () => {};
+    placePlannerPoolItemActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const date = new Date("2026-03-17T00:00:00Z");
+    const day: LogDayData = {
+      date, dateKey: "2026-03-17",
+      slots: [{
+        mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1",
+        recipes: [{
+          id: "old", entryId: "entry-1", entryRecipeId: "old", planSlotId: "old-slot",
+          plannedPoolDate: date, plannedPoolMealType: LogMealType.BREAKFAST,
+          sourceRecipeId: "old-recipe", mealLabel: "Breakfast", cardKind: "recipe",
+          title: "Old oatmeal", slug: null, imageUrl: null,
+          calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+        }],
+      }],
+    };
+    const item = {
+      id: "plan-new-slot", planSlotId: "new-slot", planId: "plan-1", date,
+      dateKey: day.dateKey, mealType: LogMealType.BREAKFAST, mealLabel: "Breakfast" as const,
+      title: "New pancakes", sourceRecipeId: "new-recipe", imageUrl: null, ingredients: [],
+    };
+    renderLogDayView(<TestLogDayViewWithToolbar days={[day]} logId="log-1" familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey={day.dateKey} planRanges={[{ id: "plan-1", startKey: "2026-03-16", endKey: "2026-03-19" }]} plannerPool={[item]} />);
+
+    act(() => dndState.onDragEnd?.({
+      active: { data: { current: { type: "planner-pool-item", item } } },
+      over: { data: { current: { type: "log-slot", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST, entryId: "entry-1" } } },
+    }));
+
+    const pool = screen.getByText("Planned meals").closest("section") as HTMLElement;
+    expect(within(pool).getByText("Old oatmeal")).toBeInTheDocument();
+    expect(within(pool).queryByText("New pancakes")).not.toBeInTheDocument();
+    expect(screen.getByText("New pancakes")).toBeInTheDocument();
+    expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
+    await act(async () => finish({ type: "error", message: "Could not place meal" }));
+    expect(within(pool).getByText("New pancakes")).toBeInTheDocument();
+    expect(within(pool).queryByText("Old oatmeal")).not.toBeInTheDocument();
+    expect(screen.getByText("Old oatmeal")).toBeInTheDocument();
+    expect(toastErrorMock).toHaveBeenCalledWith("Could not place meal");
+  });
+
+  it("swaps logged slots immediately and restores them if the move fails", async () => {
+    let finish: (value: { type: "error"; message: string }) => void = () => {};
+    moveLogSlotActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const recipe = (id: string, title: string) => ({
+      id, entryRecipeId: id, sourceRecipeId: id, planSlotId: null,
+      mealLabel: "Breakfast" as const, cardKind: "recipe" as const, title,
+      slug: null, imageUrl: null, calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+    });
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17",
+      slots: [
+        { mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1", recipes: [recipe("r1", "Oatmeal")] },
+        { mealType: LogMealType.LUNCH, label: "Lunch", entryId: "entry-2", recipes: [recipe("r2", "Salad")] },
+      ],
+    };
+    renderLogDayView(<TestLogDayViewWithToolbar days={[day]} logId="log-1" familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey="2026-03-17" />);
+    const card = (title: string) => screen.getByText(title).closest('[role="button"]') as HTMLElement;
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
+    act(() => dndState.onDragEnd?.({
+      active: { data: { current: { type: "log-slot-item", entryId: "entry-1", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST } } },
+      over: { data: { current: { type: "log-slot", entryId: "entry-2", dateKey: day.dateKey, mealType: LogMealType.LUNCH } } },
+    }));
+    expect(within(card("Oatmeal")).getByText("Lunch")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Breakfast")).toBeInTheDocument();
+    expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
+    expect(moveLogSlotActionMock).toHaveBeenCalledWith({ sourceEntryId: "entry-1", targetEntryId: "entry-2", date: day.dateKey, targetMealType: LogMealType.LUNCH, familyMemberId: "family-self" });
+    await act(async () => finish({ type: "error", message: "Move failed" }));
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Lunch")).toBeInTheDocument();
+    expect(toastErrorMock).toHaveBeenCalledWith("Move failed");
+    expect(document.querySelector("section[aria-busy='true']")).toBeNull();
+  });
+
+  it("preserves a planned custom meal name when duplicating in the date-based log", async () => {
+    const user = userEvent.setup();
+    upsertLogSlotForDateActionMock.mockResolvedValue({ type: "success" });
+    const day: LogDayData = {
+      date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17",
+      slots: [{
+        mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1",
+        recipes: [{
+          id: "custom-1", entryId: "entry-1", entryRecipeId: "custom-1", sourceRecipeId: null,
+          planIdeaCustomName: "Family pancakes", mealLabel: "Breakfast", cardKind: "custom",
+          title: "Family pancakes", slug: null, imageUrl: null,
+          calories: 0, proteins: 0, fats: 0, carbs: 0, ingredients: [],
+        }],
+      }],
+    };
+    renderLogDayView(<TestLogDayView days={[day]} familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey={day.dateKey} />);
+
+    await user.click(screen.getByRole("button", { name: "Duplicate to another date" }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: "Lunch" }));
+    await user.click(within(dialog).getByRole("button", { name: "Duplicate entry" }));
+    await waitFor(() => expect(upsertLogSlotForDateActionMock).toHaveBeenCalledWith({
+      familyMemberId: "family-self", dateKey: day.dateKey, mealType: LogMealType.LUNCH,
+      recipeId: null, planIdeaCustomName: "Family pancakes", planSlotId: null, ingredients: [],
+    }));
+  });
+
+  it("loads the last seven days and a range picker when switching to Summary", async () => {
+    const user = userEvent.setup();
+    const day = { date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [] };
+    const view = renderLogDayView(
+      <TestLogDayViewWithToolbar
+        days={[day]}
+        calendarNavigation
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        familyMemberId="family-self"
+      />,
+    );
+    expect(screen.queryByRole("group", { name: /date range/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Summary" }));
+    // No from/to → the server defaults the range to the last seven days.
+    expect(pushMock).toHaveBeenCalledWith("/log?view=summary&day=2026-03-17&memberId=family-self");
+
+    view.rerender(
+      <TestLogDayViewWithToolbar
+        days={[day]}
+        calendarNavigation
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        initialViewMode="summary"
+        summaryRange={{ start: "2026-03-11", end: "2026-03-17" }}
+        familyMemberId="family-self"
+      />,
+    );
+    expect(screen.getAllByText("Date range").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /Log day:/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Day" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/log?view=day&day=2026-03-17&memberId=family-self");
+  });
+
+  it("switches dates and views using the standalone Log toolbar", async () => {
     const user = userEvent.setup();
     const days: LogDayData[] = [
       {
@@ -511,18 +964,23 @@ describe("LogDayView", () => {
       },
     ];
 
-    renderLogDayView(<TestLogDayView days={days} />);
+    renderLogDayView(
+      <TestLogDayView days={days} hideDayPersonInHeader allowDayManagement={false} />,
+    );
 
     expect(screen.getByText("Oatmeal")).toBeInTheDocument();
     expect(screen.queryByText("Scrambled Eggs")).not.toBeInTheDocument();
 
-    // Day selector is now a dropdown (combobox) instead of date pill buttons.
-    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("combobox", { name: "Log day" }));
     const nextDayOption = await screen.findByText(/wednesday 18 mar/i);
     await user.click(nextDayOption);
 
     expect(screen.getByText("Scrambled Eggs")).toBeInTheDocument();
     expect(screen.queryByText("Oatmeal")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Summary" }));
+    expect(screen.getByRole("heading", { name: "Daily breakdown" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Day" }));
+    expect(screen.getByRole("combobox", { name: "Log day" })).toHaveTextContent(/wednesday 18 mar/i);
   });
 
   it("uses initialSelectedDayKey when provided", () => {
@@ -690,9 +1148,119 @@ describe("LogDayView", () => {
     const amount = screen.getByRole("spinbutton");
     await user.clear(amount);
     await user.type(amount, "75");
-    await user.click(screen.getByRole("tab", { name: "All days" }));
+    await user.click(screen.getByRole("tab", { name: "Summary" }));
     await user.click(screen.getByRole("tab", { name: "Day" }));
     expect(screen.getByRole("spinbutton")).toHaveValue(75);
+  });
+
+  it("keeps the draft and reports the error when saving fails", async () => {
+    const user = userEvent.setup();
+
+    const days: LogDayData[] = [
+      {
+        date: new Date("2026-03-17T00:00:00.000Z"),
+        dateKey: "2026-03-17",
+        slots: [
+          {
+            mealType: LogMealType.BREAKFAST,
+            label: "Breakfast",
+            recipes: [
+              {
+                id: "entry-recipe-1",
+                entryId: "entry-1",
+                entryRecipeId: "entry-recipe-1",
+                sourceRecipeId: "recipe-oatmeal",
+                mealLabel: "Breakfast",
+                cardKind: "recipe",
+                title: "Oatmeal",
+                slug: "oatmeal",
+                imageUrl: null,
+                calories: 350,
+                proteins: 12,
+                fats: 7,
+                carbs: 60,
+                ingredients: [
+                  {
+                    ingredientId: "ingredient-1",
+                    ingredientName: "Oats",
+                    unitId: "unit-g",
+                    unitName: "g",
+                    amount: 60,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            mealType: LogMealType.LUNCH,
+            label: "Lunch",
+            recipes: [],
+          },
+          {
+            mealType: LogMealType.SNACK,
+            label: "Snack",
+            recipes: [],
+          },
+          {
+            mealType: LogMealType.DINNER,
+            label: "Dinner",
+            recipes: [],
+          },
+        ],
+      },
+    ];
+
+    renderLogDayView(
+      <TestLogDayViewWithToolbar
+        days={days}
+        logId="log-1"
+        person="PRIMARY"
+        ingredientOptions={[
+          {
+            id: "ingredient-1",
+            name: "Oats",
+            brand: null,
+            defaultUnitId: "unit-g",
+            calories: 380,
+            proteins: 13,
+            fats: 7,
+            carbs: 68,
+            unitConversions: [
+              {
+                unitId: "unit-g",
+                gramsPerUnit: 1,
+                unitName: "g",
+                unitNamePlural: null,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /oatmeal/i }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: /add ingredient/i }).length,
+    ).toBeGreaterThan(0);
+
+    const amount = screen.getByRole("spinbutton");
+    await user.clear(amount);
+    await user.type(amount, "75");
+    upsertLogSlotActionMock.mockResolvedValueOnce({
+      type: "error",
+      message: "Failed to update log slot",
+    });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(toastErrorMock).toHaveBeenCalledWith("Failed to update log slot"),
+    );
+    expect(screen.getByRole("spinbutton")).toHaveValue(75);
+    // The button reads "Saving..." until the transition settles after the toast.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
   });
 
   it("adds next day and navigates to new day tab URL", async () => {

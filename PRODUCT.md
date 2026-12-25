@@ -16,11 +16,11 @@ Support household meal planning and individual food logging as distinct, connect
 
 ## Operating Context
 
-Meal Plan manages the household's planned meals. Log records actual intake for a selected person and day using the same underlying plan.
+Meal Plan manages household intention. Log is a person/day journal for actual intake; matching plans optionally supply planned-meal suggestions.
 
 ## Capabilities and Constraints
 
-- Preserve existing saved plans, meal editing, food logging, plan switching, and grocery generation.
+- Preserve existing saved plans, meal editing, recorded intake, and grocery generation.
 - Meal Plan and Log are peer navigation destinations, not nested Manage and Track sections.
 - This restructuring preserves the existing visual style and components rather than introducing a new visual identity.
-- Independent logging without a plan is outside the confirmed scope.
+- Logging works with or without a plan. Logged intake survives plan changes and deletion.

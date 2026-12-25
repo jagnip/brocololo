@@ -50,6 +50,7 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
 
   familyMembers                FamilyMember[]
+  logs                         Log[]
   recipes                      Recipe[]
   plans                        Plan[]
   ingredientLists              IngredientList[]
@@ -833,13 +834,17 @@ model RecipeImage {
 }
 
 model Log {
-  id        String   @id @default(cuid())
-  planId    String   @unique @map("plan_id")
-  createdAt DateTime @default(now()) @map("created_at")
+  id               String   @id @default(cuid())
+  userId           String   @map("user_id")
+  planId           String?  @unique @map("plan_id")
+  isPrimaryJournal Boolean  @default(false) @map("is_primary_journal")
+  createdAt        DateTime @default(now()) @map("created_at")
 
-  plan    Plan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan    Plan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
   entries LogEntry[]
 
+  @@index([userId])
   @@map("logs")
 }
 
@@ -866,6 +871,7 @@ model LogEntryRecipe {
   entryId        String  @map("entry_id")
   sourceRecipeId String? @map("source_recipe_id")
   planSlotId     String? @map("plan_slot_id")
+  customName     String? @map("custom_name")
   position       Int     @default(0)
 
   entry        LogEntry        @relation(fields: [entryId], references: [id], onDelete: Cascade)

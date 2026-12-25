@@ -32,11 +32,13 @@ type LogIngredientRow = {
 };
 
 type LogRecipeRow = {
+  customName?: string | null;
   id: string;
   /** Set when this row came from dragging a planner-pool card (reserves a plan slot). */
   planSlotId?: string | null;
   planSlot?: {
     id: string;
+    planId?: string;
     customName: string | null;
     date?: Date;
     mealType?: PlannerMealType;
@@ -53,6 +55,7 @@ type LogRecipeRow = {
 
 type LogEntryRow = {
   id: string;
+  logId?: string;
   date: Date;
   mealType: LogMealType;
   recipes: LogRecipeRow[];
@@ -67,6 +70,7 @@ export type LogRecipeCardData = {
   planSlotId?: string | null;
   /** Original plan slot date/meal when placed from the planner pool. */
   plannedPoolDate?: Date;
+  plannedPoolPlanId?: string;
   plannedPoolMealType?: LogMealType;
   sourceRecipeId: string | null;
   /** Custom name from a linked plan slot (idea meal). */
@@ -90,6 +94,7 @@ export type LogRecipeCardData = {
 };
 
 export type LogSlotData = {
+  logId?: string;
   entryId?: string;
   mealType: LogMealType;
   label: "Breakfast" | "Lunch" | "Snack" | "Dinner";
@@ -105,6 +110,8 @@ export type LogDayData = {
 export type PlannerPoolCardData = {
   id: string;
   planSlotId: string;
+  /** Owning plan; date-based logs use it to show only the selected day's plan. */
+  planId?: string;
   date: Date;
   dateKey: string;
   mealType: LogMealType;
@@ -205,7 +212,7 @@ function createEmptySlots(): Record<LogMealType, LogSlotData> {
   };
 }
 
-export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
+export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData[] {
   const byDay = new Map<
     string,
     {
@@ -213,6 +220,11 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
       slots: Record<LogMealType, LogSlotData>;
     }
   >();
+
+  for (const date of dates ?? []) {
+    const dateKey = date.toISOString().slice(0, 10);
+    byDay.set(dateKey, { date, slots: createEmptySlots() });
+  }
 
   for (const entry of entries) {
     const dateKey = entry.date.toISOString().slice(0, 10);
@@ -226,8 +238,8 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
         (ingredient) => ingredient.entryRecipeId === recipe.id,
       );
       const macros = toRecipeMacros(linkedIngredients);
-      const isPlannedCustom =
-        recipe.sourceRecipe == null && recipe.planSlotId != null;
+      const customName = recipe.customName ?? recipe.planSlot?.customName ?? null;
+      const isPlannedCustom = recipe.sourceRecipe == null && customName != null;
 
       return {
         id: recipe.id,
@@ -235,13 +247,14 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
         entryRecipeId: recipe.id,
         planSlotId: recipe.planSlotId ?? null,
         plannedPoolDate: recipe.planSlotId ? recipe.planSlot?.date : undefined,
+        plannedPoolPlanId: recipe.planSlotId ? recipe.planSlot?.planId : undefined,
         plannedPoolMealType:
           recipe.planSlotId && recipe.planSlot?.mealType
             ? plannerMealTypeToLogMealType(recipe.planSlot.mealType)
             : undefined,
         sourceRecipeId: recipe.sourceRecipe?.id ?? null,
         planIdeaCustomName: isPlannedCustom
-          ? recipe.planSlot?.customName ?? null
+          ? customName
           : null,
         mealLabel: LOG_MEAL_LABELS[entry.mealType],
         cardKind: recipe.sourceRecipe
@@ -251,7 +264,7 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
             : "removed",
         title: recipe.sourceRecipe?.name
           ?? (isPlannedCustom
-            ? recipe.planSlot?.customName ?? "Custom meal"
+            ? customName ?? "Custom meal"
             : "Recipe removed"),
         slug: recipe.sourceRecipe?.slug ?? null,
         // Keep image selection consistent with recipe cards/details.
@@ -293,7 +306,11 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
       });
     }
 
+    if (day.slots[entry.mealType].entryId) {
+      throw new Error("LOG_DATE_PARTITION_CONFLICT");
+    }
     day.slots[entry.mealType] = {
+      logId: entry.logId,
       entryId: entry.id,
       mealType: entry.mealType,
       label: LOG_MEAL_LABELS[entry.mealType],

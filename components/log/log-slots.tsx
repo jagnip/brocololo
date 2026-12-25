@@ -71,6 +71,12 @@ export function LogSlots({
       {slot.recipes.map((recipe) => (
         <LogRecipeCard
           key={recipe.id}
+          dragSource={recipe.entryId ? {
+            entryId: recipe.entryId,
+            dateKey: dayKey,
+            mealType: slot.mealType,
+            cardId: recipe.id,
+          } : undefined}
           cardKind={recipe.cardKind}
           mealSlotLabel={slot.label}
           title={recipe.title}

@@ -3,10 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function IngredientsPageSkeleton() {
   return (
     <div className="page-container">
-      <header className="w-full">
-        <Skeleton className="h-8 w-40" />
-      </header>
-
       <div className="grid w-full grid-cols-2 gap-2 pt-1 pb-4 lg:grid-cols-4">
         <Skeleton className="h-9 w-full rounded-md" />
         <Skeleton className="h-9 w-full rounded-md" />

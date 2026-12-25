@@ -27,29 +27,48 @@ describe("plan deletion lifecycle", () => {
     const lock = vi.fn();
     const findFirst = vi.fn().mockResolvedValue({ id: "plan-1" });
     const remove = vi.fn();
-    const tx = { $queryRaw: lock, plan: { findFirst, delete: remove } };
+    const findCustomSlots = vi.fn().mockResolvedValue([{ id: "slot-1", customName: "Soup" }]);
+    const snapshot = vi.fn();
+    const tx = { $queryRaw: lock, plan: { findFirst, delete: remove },
+      planSlot: { findMany: findCustomSlots }, logEntryRecipe: { updateMany: snapshot } };
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       (callback as (tx: unknown) => Promise<unknown>)(tx),
     );
     await deletePlanById("user-1", "plan-1");
     expect(findFirst).toHaveBeenCalledWith({ where: { id: "plan-1", userId: "user-1" }, select: { id: true } });
+    expect(findCustomSlots).toHaveBeenCalledExactlyOnceWith({
+      where: { planId: "plan-1", customName: { not: null } }, select: { id: true, customName: true },
+    });
+    expect(snapshot).toHaveBeenCalledExactlyOnceWith({
+      where: { planSlotId: "slot-1", sourceRecipeId: null, customName: null }, data: { customName: "Soup" },
+    });
     expect(deleteRollingPlanTx).toHaveBeenCalledExactlyOnceWith(tx, "user-1", "plan-1");
     expect(lock.mock.invocationCallOrder[0]).toBeLessThan(findFirst.mock.invocationCallOrder[0]!);
     expect(findFirst.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(deleteRollingPlanTx).mock.invocationCallOrder[0]!);
+    expect(findFirst.mock.invocationCallOrder[0]).toBeLessThan(findCustomSlots.mock.invocationCallOrder[0]!);
+    expect(snapshot.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(deleteRollingPlanTx).mock.invocationCallOrder[0]!);
     expect(vi.mocked(deleteRollingPlanTx).mock.invocationCallOrder[0]).toBeLessThan(remove.mock.invocationCallOrder[0]!);
     expect(remove).toHaveBeenCalledWith({ where: { id: "plan-1" } });
   });
 
   it.each(["ownership", "lifecycle"])("does not delete when %s validation fails", async (failure) => {
     const remove = vi.fn();
-    const tx = { $queryRaw: vi.fn(), plan: { findFirst: vi.fn().mockResolvedValue(failure === "ownership" ? null : { id: "plan-1" }), delete: remove } };
+    const findCustomSlots = vi.fn().mockResolvedValue([]);
+    const tx = { $queryRaw: vi.fn(), plan: { findFirst: vi.fn().mockResolvedValue(failure === "ownership" ? null : { id: "plan-1" }), delete: remove },
+      planSlot: { findMany: findCustomSlots } };
     if (failure === "lifecycle") vi.mocked(deleteRollingPlanTx).mockRejectedValueOnce(new Error("ROLLING_QUEUE_CONFLICT"));
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       (callback as (tx: unknown) => Promise<unknown>)(tx),
     );
     await expect(deletePlanById("user-1", "plan-1")).rejects.toThrow(failure === "ownership" ? "PLAN_NOT_FOUND" : "ROLLING_QUEUE_CONFLICT");
     expect(remove).not.toHaveBeenCalled();
-    if (failure === "ownership") expect(deleteRollingPlanTx).not.toHaveBeenCalled();
+    if (failure === "ownership") {
+      expect(findCustomSlots).not.toHaveBeenCalled();
+      expect(deleteRollingPlanTx).not.toHaveBeenCalled();
+    } else {
+      expect(findCustomSlots).toHaveBeenCalledOnce();
+      expect(deleteRollingPlanTx).toHaveBeenCalledExactlyOnceWith(tx, "user-1", "plan-1");
+    }
   });
 });
 
@@ -91,12 +110,43 @@ describe("previous-plan recipes", () => {
 });
 
 describe("slot metadata persistence", () => {
+  it("blocks an overlapping saved plan even when it has no log", async () => {
+    const date = new Date("2026-10-12T00:00:00.000Z");
+    const create = vi.fn();
+    const findMany = vi.fn().mockResolvedValue([{ date, planId: "existing-plan" }]);
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)({
+        logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany },
+        plan: { create },
+      }),
+    );
+
+    expect(await createPlan("user-1", date, date, [{
+      date,
+      mealType: PlannerMealType.DINNER,
+      recipe: null,
+      customMeal: null,
+      alternatives: [],
+      used: false,
+    }])).toEqual({
+      type: "date_conflict",
+      dates: ["2026-10-12"],
+      conflictingLogIds: [],
+      conflictingPlanIds: ["existing-plan"],
+    });
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { date: { in: [date] }, plan: { userId: "user-1" } },
+    }));
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("syncs a moved custom claim with its original meal type after creating the plan under the user lock", async () => {
     const customMeal = { name: "Leftovers", ingredients: [] };
     const lock = vi.fn();
     const create = vi.fn().mockImplementation(async ({ data }) => ({ id: data.id }));
     const tx = {
-      $queryRaw: lock, logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+      $queryRaw: lock, logEntry: { findMany: vi.fn().mockResolvedValue([]) }, planSlot: { findMany: vi.fn().mockResolvedValue([]) },
       plan: { create },
     };
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
@@ -127,6 +177,7 @@ describe("slot metadata persistence", () => {
       (callback as (tx: unknown) => Promise<unknown>)({
         $queryRaw: vi.fn(),
         logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create }, recipe: { count: vi.fn().mockResolvedValue(1) },
         familyMember: { count: vi.fn().mockResolvedValue(0) },
         storedMealLot: { findMany: findLots, deleteMany: lotDelete },
@@ -154,7 +205,7 @@ describe("slot metadata persistence", () => {
     vi.mocked(syncRollingPlanTx).mockRejectedValueOnce(new Error("ROLLING_QUEUE_CONFLICT"));
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       (callback as (tx: unknown) => Promise<unknown>)({
-        $queryRaw: vi.fn(), logEntry: { findMany: vi.fn().mockResolvedValue([]) }, plan: { create },
+        $queryRaw: vi.fn(), logEntry: { findMany: vi.fn().mockResolvedValue([]) }, plan: { create }, planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         storedMealLot: { findMany: vi.fn().mockResolvedValue([]) },
       }),
     );
@@ -172,6 +223,7 @@ describe("slot metadata persistence", () => {
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       (callback as (tx: unknown) => Promise<unknown>)({
         logEntry: { findMany: vi.fn().mockResolvedValue([{ date, logId: "log", log: { planId: "old" } }]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create },
       }),
     );
@@ -189,6 +241,7 @@ describe("slot metadata persistence", () => {
       (callback as (tx: unknown) => Promise<unknown>)({
         $queryRaw: vi.fn(),
         logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create },
         recipe: { count: vi.fn().mockResolvedValue(1) },
         familyMember: { count: vi.fn().mockResolvedValue(0) },
@@ -222,6 +275,7 @@ describe("slot metadata persistence", () => {
       (callback as (tx: unknown) => Promise<unknown>)({
         $queryRaw: vi.fn(),
         logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create },
         recipe: { count: vi.fn().mockResolvedValue(1) },
         familyMember: { count: vi.fn().mockResolvedValue(0) },
@@ -261,6 +315,7 @@ describe("slot metadata persistence", () => {
       (callback as (tx: unknown) => Promise<unknown>)({
         $queryRaw: vi.fn(),
         logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create },
         recipe: { count: vi.fn().mockResolvedValue(1) },
         storedMealLot: { findMany: vi.fn().mockResolvedValue([]) },

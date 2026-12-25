@@ -32,5 +32,5 @@ export default async function LogDetailPage({
   if (memberId) {
     paramsForRedirect.set("memberId", memberId);
   }
-  redirect(`${ROUTES.logPlanView(log.plan.id)}${paramsForRedirect.size ? `?${paramsForRedirect}` : ""}`);
+  redirect(`${ROUTES.log}${paramsForRedirect.size ? `?${paramsForRedirect}` : ""}`);
 }

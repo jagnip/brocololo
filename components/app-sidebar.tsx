@@ -94,7 +94,7 @@ export function AppSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isLog} tooltip="Log">
-                <Link href={ROUTES.logCurrent} onClick={closeMobileSidebar}>
+                <Link href={ROUTES.log} onClick={closeMobileSidebar}>
                   <NotebookPen />
                   <span>Log</span>
                 </Link>

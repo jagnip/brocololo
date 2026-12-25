@@ -36,6 +36,7 @@ export type LogActiveDayViewProps = {
   day: LogDayData;
   days: LogDayData[];
   groupedPlannerPool: PlannerPoolGroupedCardData[];
+  hasPlan: boolean;
   editorSlot: SelectedSlotState | null;
   ingredientOptions: LogIngredientOption[];
   recipeOptions: LogMealSelectorOption[];
@@ -103,6 +104,7 @@ export function LogActiveDayView({
   day,
   days,
   groupedPlannerPool,
+  hasPlan,
   editorSlot,
   ingredientOptions,
   recipeOptions,
@@ -151,7 +153,7 @@ export function LogActiveDayView({
 
       <div className="flex flex-col gap-6 2xl:grid 2xl:grid-cols-8 2xl:gap-2 2xl:items-stretch">
         <div className="2xl:col-span-2 2xl:min-h-0">
-          <LogPool items={groupedPlannerPool} />
+          <LogPool items={groupedPlannerPool} hasPlan={hasPlan} />
         </div>
         {/* `content-start`: when the log column is stretched to the pool height (2xl), avoid stretching grid rows so the Log subheader doesn’t grow with empty space. */}
         <div className="flex min-h-0 flex-col gap-y-2 lg:grid lg:grid-cols-5 lg:content-start lg:gap-x-2 lg:gap-y-2 2xl:col-span-6">

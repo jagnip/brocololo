@@ -4707,7 +4707,9 @@ export type RecipeImageScalarFieldEnum = (typeof RecipeImageScalarFieldEnum)[key
 
 export const LogScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   planId: 'planId',
+  isPrimaryJournal: 'isPrimaryJournal',
   createdAt: 'createdAt'
 } as const
 
@@ -4730,6 +4732,7 @@ export const LogEntryRecipeScalarFieldEnum = {
   entryId: 'entryId',
   sourceRecipeId: 'sourceRecipeId',
   planSlotId: 'planSlotId',
+  customName: 'customName',
   position: 'position'
 } as const
 

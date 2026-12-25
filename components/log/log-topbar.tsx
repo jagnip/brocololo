@@ -27,14 +27,14 @@ export async function LogTopbar({ logId }: { logId: string }) {
   const { log, allLogs, familyMembers } = await loadLogTopbarData(userId, logId);
   if (!log) notFound();
 
-  const logOptions = allLogs.map((entry) => ({
+  const logOptions = allLogs.flatMap((entry) => entry.plan ? [{
     id: entry.id,
     label: formatDateRangeLabel(entry.plan.startDate, entry.plan.endDate),
-  }));
+  }] : []);
 
   return (
     <LogTopbarConfig
-      planId={log.plan.id}
+      planId={log.plan?.id ?? ""}
       logOptions={logOptions}
       logId={logId}
       familyMembers={familyMembers}

@@ -53,7 +53,7 @@ Badges across the app inherit the Badge primitive's text-xs, semibold typography
 
 Use the existing `page-container` and Tailwind spacing scale (one unit = 0.25rem), plus named spacing tokens above. Existing layouts use wrapping flex controls and responsive meal grids. Mobile navigation uses the sidebar sheet; desktop supports expanded and icon-only navigation.
 
-Meal Plan and Log are peer destinations. Meal Plan owns household meal editing, dates, deletion, and grocery generation. Log owns person/day selection and actual intake. Both retain plan switching. Breadcrumbs identify the destination; omit duplicate page titles, descriptions, and counterpart buttons. Use the sidebar to move between destinations. Do not duplicate navigation as Manage/Track tabs.
+Meal Plan and Log are peer destinations. Meal Plan owns household meal editing, dates, deletion, and grocery generation. Log owns person/day selection and actual intake, independent of a plan. Log uses Day and weekly Summary views; matching planned meals are optional suggestions, never recorded intake. Breadcrumbs identify the destination; omit duplicate page titles, descriptions, and counterpart buttons. Use the sidebar to move between destinations. Do not duplicate navigation as Manage/Track tabs.
 
 Rolling meals remains at `/storage` and is labeled Rolling meals in navigation and breadcrumbs. Show independent Cooked and stored and Planned, not cooked sections with matching responsive list cards. Planned meals are grouped as From your latest plan, From earlier plans, and only when required Not in a plan. Place the meal name above its meal count; a meal is one planned occurrence regardless of audience size. Cooked cards append `Cooked for` and comma-separated audience names. Omit occasion, custom, date, and source labels. Expose a visible outlined Stop rolling action on each planned card; it prevents selected meals from being suggested in future plans without changing saved plan slots or completion state. Keep Adjust only for unassigned meals.
 
@@ -97,9 +97,9 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `PlanEditor`: household meal arrangement and editing.
 - `PlanBatchDialog`: scheduled batch summary and destructive outlined Remove batch action, opened from batch badges in Create and Manage plan. Storage editing is available for all batch recipes except Already cooked batches. Uncooked Storage quantities contribute to batch totals, cooking links, and grocery selection; cooked batches ignore Storage quantities.
 - `PlanMealChecklist`: grouped cooking checklist composing Checkbox, Label, and existing recipe-image handling; derived from the editor's live plan.
-- `LogDayViewController`: day-first actual intake, with optional all-days view.
+- `LogDayViewController`: day-first actual intake with a weekly Summary view.
 - `LogDayPersonToolbarControls`: existing date navigation and person selection.
-- `PlanCurrentEmpty`: actionable no-plan state reused for Meal Plan, Log, and Groceries.
+- `PlanCurrentEmpty`: actionable no-plan state for Meal Plan and Groceries; Log remains actionable without a plan.
 - `TopbarConfigController`: contextual breadcrumbs and actions.
 - `PeopleSection`: recipe-detail household preferences and per-serving nutrition, composing `Card`, `NutritionPersonSummaryRow`, `Badge`, and `EditableCaloriesField` with the Meals to shop for card styling.
 - `Catalog`: one destination with identical Ingredients and Shopping items tabs, composed with the existing Tabs primitive. Both views share filters, list-row structure, spacing, states, and responsive behavior; only their data and domain-specific metadata differ. The stable Catalog action is `Create item`, which offers Ingredient and Shopping item choices.

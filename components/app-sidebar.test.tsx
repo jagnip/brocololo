@@ -45,7 +45,7 @@ describe("AppSidebar meal plan links", () => {
     );
     expect(screen.getByRole("link", { name: "Log" })).toHaveAttribute(
       "href",
-      ROUTES.logCurrent,
+      ROUTES.log,
     );
     expect(screen.queryByRole("link", { name: "Manage plan" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Track plan" })).not.toBeInTheDocument();

@@ -1,25 +1,33 @@
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Mirrors `LogActiveDayView` structure across breakpoints (pool + log + details). */
-export function LogPageSkeleton() {
+export function LogPageSkeleton({ showToolbar = true }: { showToolbar?: boolean }) {
   return (
-    <article className="space-y-6" aria-busy="true" aria-label="Loading log">
-      <div className="space-y-4">
-        <Skeleton className="h-9 w-44 rounded-md" />
-        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-2">
-          <div className="flex flex-nowrap items-center gap-1.5 md:flex-wrap md:gap-2">
-            <Skeleton className="h-9 w-44 rounded-md" />
-            <Skeleton className="h-9 w-9 rounded-md" />
-            <Skeleton className="h-9 w-9 rounded-md" />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Skeleton className="h-6 w-20 rounded-full" />
-            <Skeleton className="h-6 w-28 rounded-full" />
-            <Skeleton className="h-6 w-20 rounded-full" />
-            <Skeleton className="h-6 w-24 rounded-full" />
-          </div>
+    <article className="space-y-8" aria-busy="true" aria-label="Loading log">
+      {/* Toolbar row: date picker + person selector (the Day/Summary switcher lives in the top bar). */}
+      {showToolbar ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Skeleton className="h-9 w-40 rounded-md sm:w-48" />
+          <Skeleton className="h-9 w-32 rounded-md sm:w-44" />
         </div>
-      </div>
+      ) : null}
+
+      {/* Nutrition summary card: label + value in four cells (`LogNutritionSummary`). */}
+      <Card className="gap-0 overflow-hidden py-0 shadow-rose-sm">
+        <CardContent className="grid grid-cols-2 p-0 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="border-border px-4 py-4 even:border-l [&:nth-child(-n+2)]:border-b sm:border-b-0 sm:border-l sm:first:border-l-0"
+            >
+              {/* Heights equal the real label (text-xs) and value (text-lg) line boxes. */}
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="mt-1 h-7 w-24" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
 
       <div className="flex flex-col gap-6 2xl:grid 2xl:grid-cols-8 2xl:gap-2 2xl:items-stretch">
         <div className="space-y-2 2xl:col-span-2 2xl:min-h-0">
