@@ -9,15 +9,18 @@ import {
   removeLogDay,
   replaceMealSlotWithRecipe,
   clearLogEntryAssignment,
+  clearLogSlotForDate,
   duplicateLogEntryToDay,
   placePlannerPoolItemInEntry,
   updateLogRecipeIngredients,
   upsertLogSlot,
+  upsertLogSlotForDate,
 } from "@/lib/db/logs";
 import {
   addRecipeToLogSchema,
   appendNextLogDaySchema,
   clearLogEntryAssignmentSchema,
+  clearLogSlotForDateSchema,
   type AddRecipeToLogInput,
   type AppendNextLogDayInput,
   removeLogDaySchema,
@@ -25,10 +28,13 @@ import {
   placePlannerPoolItemSchema,
   type PlacePlannerPoolItemInput,
   type ClearLogEntryAssignmentInput,
+  type ClearLogSlotForDateInput,
   duplicateLogEntrySchema,
   type DuplicateLogEntryInput,
   upsertLogSlotSchema,
   type UpsertLogSlotInput,
+  upsertLogSlotForDateSchema,
+  type UpsertLogSlotForDateInput,
   updateLogRecipeIngredientsSchema,
   type UpdateLogRecipeIngredientsInput,
 } from "@/lib/validations/log";
@@ -122,6 +128,28 @@ export async function upsertLogSlotAction(input: UpsertLogSlotInput) {
   return { type: "success" as const };
 }
 
+export async function upsertLogSlotForDateAction(input: UpsertLogSlotForDateInput) {
+  const parsed = upsertLogSlotForDateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid slot data" };
+  }
+  try {
+    const { id: userId } = await requireUser();
+    const result = await upsertLogSlotForDate(userId, parsed.data);
+    revalidatePath(ROUTES.log);
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error updating log slot", error);
+    if (error instanceof Error && error.message === "PLANLESS_LOG_REQUIRES_MIGRATION") {
+      return { type: "error" as const, message: "Logging without a plan requires a database update. Your entry was not saved." };
+    }
+    if (error instanceof Error && error.message === "NO_UNUSED_PLAN_SLOT") {
+      return { type: "error" as const, message: "No remaining planner slots for this meal." };
+    }
+    return { type: "error" as const, message: "Failed to update log slot" };
+  }
+}
+
 export async function placePlannerPoolItemAction(input: PlacePlannerPoolItemInput) {
   const parsed = placePlannerPoolItemSchema.safeParse(input);
   if (!parsed.success) {
@@ -153,6 +181,30 @@ export async function placePlannerPoolItemAction(input: PlacePlannerPoolItemInpu
   }
 
   revalidateLog(parsed.data.logId);
+  return { type: "success" as const };
+}
+
+export async function clearLogSlotForDateAction(input: ClearLogSlotForDateInput) {
+  const parsed = clearLogSlotForDateSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      type: "error" as const,
+      message: parsed.error.issues[0]?.message ?? "Invalid slot data",
+    };
+  }
+
+  try {
+    const { id: userId } = await requireUser();
+    await clearLogSlotForDate(userId, parsed.data);
+  } catch (error) {
+    console.error("Error clearing log slot", error);
+    return {
+      type: "error" as const,
+      message: "Failed to clear slot assignment",
+    };
+  }
+
+  revalidatePath(ROUTES.log);
   return { type: "success" as const };
 }
 

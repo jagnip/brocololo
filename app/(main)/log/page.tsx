@@ -1,6 +1,14 @@
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/lib/constants";
+import { LogPage } from "@/components/log/log-page";
 
-export default function LogIndexPage() {
-  redirect(ROUTES.logCurrent);
+export default async function LogIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ memberId?: string; day?: string; view?: "day" | "summary" }>;
+}) {
+  const params = await searchParams;
+  return (
+    <div className="page-container">
+      <LogPage {...params} />
+    </div>
+  );
 }

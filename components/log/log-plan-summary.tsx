@@ -121,7 +121,10 @@ export function LogPlanSummary({
                       onExcludedDayKeysChange(next);
                     }}
                   />
-                  {formatReportDate(day.day.date)}
+                  <span>
+                    {formatReportDate(day.day.date)}
+                    {day.hasEntries ? null : <span className="sr-only"> (no entries)</span>}
+                  </span>
                 </Label>
                 {day.hasEntries ? (
                   <>
@@ -143,9 +146,13 @@ export function LogPlanSummary({
                     </p>
                   </>
                 ) : (
-                  <p className="col-span-2 text-sm text-muted-foreground sm:col-span-4 sm:text-right">
-                    No entries
-                  </p>
+                  // Empty day: em dashes keep the columns aligned without a text label.
+                  ["Calories", "Fat", "Carbs", "Protein"].map((label) => (
+                    <p key={label} className="text-sm text-muted-foreground tabular-nums sm:text-right">
+                      <span className="block text-xs sm:hidden">{label}</span>
+                      <span aria-hidden="true">—</span>
+                    </p>
+                  ))
                 )}
               </li>
             ))}
@@ -174,9 +181,9 @@ export function LogPlanSummary({
                     {recipe.entryRecipeId != null ? (
                       <h5 className="text-sm font-semibold" data-log-food-heading>
                         {recipe.title}
-                        <span className="ml-2 font-normal text-muted-foreground">
-                          {recipe.cardKind === "removed" ? "Original recipe unavailable" : "Recipe ingredients"}
-                        </span>
+                        {recipe.cardKind === "removed" ? (
+                          <span className="ml-2 font-normal text-muted-foreground">Original recipe unavailable</span>
+                        ) : null}
                       </h5>
                     ) : null}
                     {recipe.ingredients && recipe.ingredients.length > 0 ? (

@@ -26,6 +26,10 @@ type WeekPickerProps = {
   occupiedDateKeys?: string[];
   compact?: boolean;
   className?: string;
+  /** Close the calendar on an outside click (default keeps it open, for dialogs). */
+  dismissOnOutsideClick?: boolean;
+  /** Make the calendar popover as wide as the field. */
+  matchFieldWidth?: boolean;
 };
 
 export function getDefaultDateRange(
@@ -88,6 +92,8 @@ export function WeekPicker({
   occupiedDateKeys = [],
   compact = false,
   className,
+  dismissOnOutsideClick = false,
+  matchFieldWidth = false,
 }: WeekPickerProps) {
   //parse the field.value from the form to a RangeValue<CalendarDate>
   const rangeValue: RangeValue<CalendarDate> | undefined =
@@ -160,12 +166,16 @@ export function WeekPicker({
       </div>
       <Popover
         // Keep page scrollbar state stable when opening the picker to avoid layout shifts.
-        isNonModal
-        className="z-50 rounded-lg border border-border bg-background text-popover-foreground shadow-lg shadow-black/5 outline-none data-[entering]:animate-in data-[exiting]:animate-out data-[entering]:fade-in-0 data-[exiting]:fade-out-0 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2"
+        isNonModal={!dismissOnOutsideClick}
+        className={cn(
+          matchFieldWidth && "w-(--trigger-width)",
+          "z-50 rounded-lg border border-border bg-background text-popover-foreground shadow-lg shadow-black/5 outline-none data-[entering]:animate-in data-[exiting]:animate-out data-[entering]:fade-in-0 data-[exiting]:fade-out-0 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2",
+        )}
         offset={4}
       >
         <Dialog className="p-2">
           <RangeCalendar
+            className={matchFieldWidth ? "w-full" : undefined}
             isDateUnavailable={(date) => occupiedSet.has(date.toString())}
           />
         </Dialog>

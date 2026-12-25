@@ -71,6 +71,7 @@ function getLogDateKeys(
   const dateKeys = new Set<string>();
 
   for (const log of logs) {
+    if (!log.plan) continue;
     // Expand each generated log range so the picker can enforce date-level availability.
     const current = new Date(log.plan.startDate);
     const end = new Date(log.plan.endDate);

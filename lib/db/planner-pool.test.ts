@@ -47,11 +47,8 @@ describe("getPlanSlotIdsLinkedToMember", () => {
     expect(linked).toEqual(new Set(["slot-1", "slot-2"]));
     expect(prisma.logEntryRecipe.findMany).toHaveBeenCalledWith({
       where: {
-        planSlotId: { not: null },
-        entry: {
-          log: { planId: "plan-1" },
-          familyMemberId: "fm-a",
-        },
+        planSlot: { planId: "plan-1" },
+        entry: { familyMemberId: "fm-a" },
       },
       select: { planSlotId: true },
     });

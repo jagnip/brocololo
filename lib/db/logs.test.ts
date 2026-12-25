@@ -3,6 +3,9 @@ import { LogMealType } from "@/src/generated/client";
 import {
   ensureSnackLogEntriesForMember,
   findLogContainingDate,
+  clearLogSlotForDate,
+  replaceMealSlotWithRecipe,
+  upsertLogSlotForDate,
   type LogListEntry,
 } from "./logs";
 
@@ -12,6 +15,7 @@ vi.mock("./index", () => ({
       findMany: vi.fn(),
       upsert: vi.fn(),
     },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -117,6 +121,152 @@ describe("ensureSnackLogEntriesForMember", () => {
           },
         },
       }),
+    );
+  });
+});
+
+describe("upsertLogSlotForDate plan tracking", () => {
+  function createTx() {
+    return {
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      familyMember: { findFirst: vi.fn().mockResolvedValue({ id: "fm-1" }) },
+      ingredient: { findMany: vi.fn().mockResolvedValue([]) },
+      logEntry: {
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn().mockResolvedValue({ id: "entry-1" }),
+        upsert: vi.fn().mockResolvedValue({ id: "entry-1" }),
+      },
+      log: {
+        findFirst: vi.fn().mockResolvedValue({ id: "journal-1" }),
+        create: vi.fn(),
+      },
+      logIngredient: { deleteMany: vi.fn(), createMany: vi.fn() },
+      logEntryRecipe: {
+        deleteMany: vi.fn(),
+        create: vi.fn().mockResolvedValue({ id: "entry-recipe-1" }),
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn().mockResolvedValue(null),
+      },
+      plan: { findFirst: vi.fn().mockResolvedValue({ id: "plan-1" }) },
+      planSlot: { findFirst: vi.fn() },
+    };
+  }
+
+  function useTx(tx: ReturnType<typeof createTx>) {
+    vi.mocked(prisma.$transaction).mockImplementation(
+      ((write: (client: unknown) => unknown) => write(tx)) as never,
+    );
+  }
+
+  const baseInput = {
+    familyMemberId: "fm-1",
+    dateKey: "2026-03-17",
+    mealType: LogMealType.LUNCH,
+    planIdeaCustomName: null,
+    planSlotId: null,
+    ingredients: [],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("consumes the oldest unused matching meal from the plan covering the date", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst.mockResolvedValue({ id: "slot-oldest" });
+    useTx(tx);
+
+    await upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1" });
+
+    expect(tx.planSlot.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ planId: "plan-1", recipeId: "recipe-1", used: false }),
+      }),
+    );
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1" }),
+      }),
+    );
+  });
+
+  it("rejects a pool meal this person already logged", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst
+      .mockResolvedValueOnce({ id: "slot-1", planId: "plan-1" })
+      .mockResolvedValueOnce({ id: "slot-1", used: false });
+    tx.logEntryRecipe.findFirst.mockResolvedValue({ id: "existing-link" });
+    useTx(tx);
+
+    await expect(
+      upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1", planSlotId: "slot-1" }),
+    ).rejects.toThrow("NO_UNUSED_PLAN_SLOT");
+    expect(tx.logEntryRecipe.create).not.toHaveBeenCalled();
+  });
+
+  it("recipe-page logging also consumes the oldest unused planned meal", async () => {
+    const tx = createTx();
+    tx.planSlot.findFirst.mockResolvedValue({ id: "slot-oldest" });
+    useTx(tx);
+
+    await replaceMealSlotWithRecipe("user-1", {
+      recipeId: "recipe-1",
+      familyMemberId: "fm-1",
+      date: new Date("2026-03-17T00:00:00.000Z"),
+      mealType: LogMealType.LUNCH,
+      ingredients: [],
+    } as never);
+
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1" }),
+      }),
+    );
+  });
+
+  it("clearing a slot by date removes its recipe links so the planned meal returns to the pool", async () => {
+    const tx = createTx();
+    useTx(tx);
+
+    await clearLogSlotForDate("user-1", {
+      familyMemberId: "fm-1",
+      dateKey: "2026-03-17",
+      mealType: LogMealType.LUNCH,
+    });
+
+    expect(tx.logEntry.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ familyMemberId: "fm-1", mealType: LogMealType.LUNCH, log: { userId: "user-1" } }),
+      }),
+    );
+    expect(tx.logEntryRecipe.deleteMany).toHaveBeenCalledWith({ where: { entryId: "entry-1" } });
+    expect(tx.logIngredient.deleteMany).toHaveBeenCalledWith({ where: { entryId: "entry-1" } });
+  });
+
+  it("clearing a slot with no entry does nothing", async () => {
+    const tx = createTx();
+    tx.logEntry.findFirst.mockResolvedValue(null);
+    useTx(tx);
+
+    await clearLogSlotForDate("user-1", {
+      familyMemberId: "fm-1",
+      dateKey: "2026-03-17",
+      mealType: LogMealType.LUNCH,
+    });
+
+    expect(tx.logEntryRecipe.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("does not link meals when no plan covers the date", async () => {
+    const tx = createTx();
+    tx.plan.findFirst.mockResolvedValue(null);
+    useTx(tx);
+
+    await upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1" });
+
+    expect(tx.planSlot.findFirst).not.toHaveBeenCalled();
+    expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ planSlotId: undefined }) }),
     );
   });
 });

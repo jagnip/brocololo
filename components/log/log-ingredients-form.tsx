@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +68,18 @@ type DailyLogIngredientsFormProps = {
   onCancel?: () => void;
   onSave: (rows: EditableIngredientRow[]) => Promise<void>;
 };
+
+function isPositiveAmount(amount: number | null) {
+  return amount != null && amount > 0;
+}
+
+/** First missing field in a row, phrased like the recipe form's field messages. */
+function getRowError(row: EditableIngredientRow): string | null {
+  if (!row.ingredientId) return "Select an ingredient";
+  if (!row.unitId) return "Select a unit";
+  if (!isPositiveAmount(row.amount)) return "Enter an amount greater than 0";
+  return null;
+}
 
 function toRowKey() {
   if (
@@ -156,6 +167,8 @@ export function LogIngredientsForm({
   );
   const [localIngredientOptions, setLocalIngredientOptions] =
     useState(ingredientOptions);
+  // Field-level errors appear after a failed save attempt, like react-hook-form forms.
+  const [showRowErrors, setShowRowErrors] = useState(false);
 
   useEffect(() => {
     setLocalIngredientOptions(ingredientOptions);
@@ -163,6 +176,7 @@ export function LogIngredientsForm({
 
   useEffect(() => {
     // Reset editable rows whenever parent context switches to another slot/recipe.
+    setShowRowErrors(false);
     setRows(
       initialRows.map((row) => ({
         ...row,
@@ -253,19 +267,12 @@ export function LogIngredientsForm({
       amount: row.amount,
     }));
 
-    const hasInvalidRow = normalizedRows.some(
-      (row) =>
-        !row.ingredientId ||
-        !row.unitId ||
-        row.amount == null ||
-        row.amount <= 0,
-    );
-
-    if (hasInvalidRow) {
-      toast.error("Each row must have ingredient, unit and positive amount");
+    if (normalizedRows.some((row) => getRowError(row) != null)) {
+      setShowRowErrors(true);
       return;
     }
 
+    setShowRowErrors(false);
     await onSave(normalizedRows);
   };
 
@@ -325,6 +332,8 @@ export function LogIngredientsForm({
                     : null;
                   const availableUnits =
                     selectedIngredient?.unitConversions ?? [];
+                  const rowError = showRowErrors ? getRowError(row) : null;
+                  const rowErrorId = `${row.key}-error`;
 
                   return (
                     <div
@@ -403,6 +412,9 @@ export function LogIngredientsForm({
                         min={0}
                         step="any"
                         placeholder="0"
+                        aria-label="Amount"
+                        aria-invalid={rowError != null && !isPositiveAmount(row.amount)}
+                        aria-describedby={rowError ? rowErrorId : undefined}
                         className="w-full sm:w-24 sm:min-w-24 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         value={row.amount == null ? "" : row.amount}
                         onChange={(event) => {
@@ -432,7 +444,12 @@ export function LogIngredientsForm({
                           }}
                           disabled={!selectedIngredient}
                         >
-                          <SelectTrigger className="min-w-0 w-full sm:w-32 sm:min-w-32">
+                          <SelectTrigger
+                            aria-label="Unit"
+                            aria-invalid={rowError != null && row.ingredientId != null && row.unitId == null}
+                            aria-describedby={rowError ? rowErrorId : undefined}
+                            className="min-w-0 w-full sm:w-32 sm:min-w-32"
+                          >
                             <SelectValue placeholder="Unit" />
                           </SelectTrigger>
                           <SelectContent>
@@ -459,6 +476,16 @@ export function LogIngredientsForm({
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
+
+                      {rowError ? (
+                        <p
+                          id={rowErrorId}
+                          data-slot="form-message"
+                          className="col-span-full text-sm text-destructive"
+                        >
+                          {rowError}
+                        </p>
+                      ) : null}
                     </div>
                   );
                 })}

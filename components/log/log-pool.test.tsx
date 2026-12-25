@@ -16,7 +16,7 @@ describe("LogPool", () => {
 
   it("starts collapsed on phones and can expand and collapse", async () => {
     const user = userEvent.setup();
-    render(<LogPool items={[]} />);
+    render(<LogPool items={[]} hasPlan />);
 
     const trigger = screen.getByRole("button", { name: "Planned meals" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -33,7 +33,7 @@ describe("LogPool", () => {
 
   it("keeps planned meals expanded on larger screens", () => {
     viewport.isMobile = false;
-    render(<LogPool items={[]} />);
+    render(<LogPool items={[]} hasPlan />);
 
     expect(screen.getByRole("heading", { name: "Planned meals" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
@@ -41,15 +41,25 @@ describe("LogPool", () => {
   });
 
   it("keeps the phone collapsed state when resizing to desktop and back", () => {
-    const view = render(<LogPool items={[]} />);
+    const view = render(<LogPool items={[]} hasPlan />);
 
     viewport.isMobile = false;
-    view.rerender(<LogPool items={[]} />);
+    view.rerender(<LogPool items={[]} hasPlan />);
     expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
 
     viewport.isMobile = true;
-    view.rerender(<LogPool items={[]} />);
+    view.rerender(<LogPool items={[]} hasPlan />);
     expect(screen.getByRole("button", { name: "Planned meals" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+  });
+
+  it("distinguishes a week without a plan from an exhausted pool", () => {
+    viewport.isMobile = false;
+    const view = render(<LogPool items={[]} hasPlan={false} />);
+    expect(screen.getByText("There is no plan for this day.")).toBeVisible();
+    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+
+    view.rerender(<LogPool items={[]} hasPlan />);
+    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
   });
 });

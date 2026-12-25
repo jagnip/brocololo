@@ -11,6 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Printer } from "lucide-react";
 import { useTopbar } from "@/components/context/topbar-context";
 import { Button } from "@/components/ui/button";
@@ -30,10 +31,12 @@ import {
 import {
   appendNextLogDayAction,
   clearLogEntryAssignmentAction,
+  clearLogSlotForDateAction,
   duplicateLogEntryAction,
   placePlannerPoolItemAction,
   removeLogDayAction,
   upsertLogSlotAction,
+  upsertLogSlotForDateAction,
 } from "@/actions/log-actions";
 import { isLogRecipeCardSelected } from "@/lib/log/is-log-recipe-card-selected";
 import {
@@ -53,11 +56,13 @@ import { LogDayPersonToolbarControls } from "./log-day-person-toolbar-controls";
 import type { DateRangeValue } from "@/components/planner/date-range-picker";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LogPageSkeleton } from "./log-page-skeleton";
 import { LogPlanSummary } from "./log-plan-summary";
 
 const MISSING_LOG_CONTEXT_MESSAGE = "Missing log context for this action";
 const SLOT_NOT_READY_MESSAGE = "This slot isn't set up for this day yet";
-type LogViewMode = "day" | "all-days";
+type LogViewMode = "day" | "summary";
 
 type IngredientFormDependencies = {
   categories: Array<{ id: string; name: string }>;
@@ -163,7 +168,14 @@ type LogDayViewProps = {
   days: LogDayData[];
   familyMembers?: FamilyMemberRow[];
   plannerPool?: PlannerPoolCardData[];
+  hasPlan?: boolean;
+  /** Date-based logs: plans in view. The pool follows the selected day's plan. */
+  planRanges?: Array<{ id: string; startKey: string; endKey: string }>;
   initialSelectedDayKey?: string;
+  initialViewMode?: LogViewMode;
+  calendarNavigation?: boolean;
+  /** Date-based Log: the range Summary is showing (inclusive date keys). */
+  summaryRange?: DateRangeValue;
   logId?: string;
   familyMemberId?: string;
   person?: string;
@@ -221,7 +233,12 @@ export function LogDayViewController({
   days,
   familyMembers = DEFAULT_LOG_FAMILY_MEMBERS,
   plannerPool = EMPTY_PLANNER_POOL,
+  hasPlan: hasPlanProp = true,
+  planRanges,
   initialSelectedDayKey,
+  initialViewMode = "day",
+  calendarNavigation = false,
+  summaryRange,
   logId,
   familyMemberId,
   person,
@@ -236,7 +253,7 @@ export function LogDayViewController({
 }: LogDayViewProps) {
   const selectedFamilyMemberId = familyMemberId ?? person ?? familyMembers[0]?.id;
   const router = useRouter();
-  const { isLogFilterPending } = useTopbar();
+  const { isLogFilterPending, setConfig, clearConfig } = useTopbar();
   const isPhoneViewport = useIsPhoneViewport();
   const initialVisibleDays = days.filter((day) => {
     if (!dateRange) return true;
@@ -252,7 +269,7 @@ export function LogDayViewController({
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(
     defaultDayKey,
   );
-  const [viewMode, setViewMode] = useState<LogViewMode>("day");
+  const [viewMode, setViewMode] = useState<LogViewMode>(initialViewMode);
   const [excludedDayKeys, setExcludedDayKeys] = useState<Set<string>>(
     () => new Set(),
   );
@@ -269,7 +286,15 @@ export function LogDayViewController({
   const [isSaving, startSavingTransition] = useTransition();
   const [isAddingDay, startAddDayTransition] = useTransition();
   const [isRemovingDay, startRemoveDayTransition] = useTransition();
-  const isContentPending = isLogFilterPending;
+  // Removing a logged meal waits on the server before the pool refreshes: pulse meanwhile.
+  const [isRemovingSlot, startRemoveSlotTransition] = useTransition();
+  // Dropping a planned meal shows it optimistically; keep the Log busy until it is saved.
+  const [isPlacingMeal, startPlaceMealTransition] = useTransition();
+  const [isDayNavigating, startDayNavigation] = useTransition();
+  // Day ↔ Summary is a page change: show the loading skeleton, not the filter pulse.
+  const [isSwitchingView, startViewSwitch] = useTransition();
+  // Pulse the Log body while a day change loads, like person and ingredient filters.
+  const isContentPending = isLogFilterPending || isDayNavigating || isRemovingSlot || isPlacingMeal;
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor),
@@ -286,18 +311,29 @@ export function LogDayViewController({
     (day) => !excludedDayKeys.has(day.dateKey),
   ).length;
 
+  // Planless days are free-form: no pool. Plan days show only their own plan's meals.
+  const activePlanId = planRanges
+    ? (planRanges.find(
+        (plan) =>
+          selectedDayKey != null &&
+          selectedDayKey >= plan.startKey &&
+          selectedDayKey <= plan.endKey,
+      )?.id ?? null)
+    : undefined;
+  const hasPlan = activePlanId === undefined ? hasPlanProp : activePlanId !== null;
   const visiblePlannerPool = useMemo(
     () =>
       localPlannerPool.filter((item) => {
+        if (activePlanId !== undefined && item.planId !== activePlanId) return false;
         if (!dateRange) return true;
         const dateKey = item.date.toISOString().slice(0, 10);
         return dateKey >= dateRange.start && dateKey <= dateRange.end;
       }),
-    [dateRange, localPlannerPool],
+    [activePlanId, dateRange, localPlannerPool],
   );
   // Pool list is local so drag-drop can remove cards optimistically before refresh.
   const groupedPlannerPool = buildGroupedPlannerPoolCards(visiblePlannerPool);
-  const isLogActionPending = isSaving || isAddingDay || isRemovingDay;
+  const isLogActionPending = isSaving || isAddingDay || isRemovingDay || isRemovingSlot || isPlacingMeal;
 
   useEffect(() => {
     onSaveStatusChange?.(isLogActionPending);
@@ -307,6 +343,11 @@ export function LogDayViewController({
   useEffect(() => {
     setLocalDays(days);
   }, [days]);
+
+  useEffect(() => {
+    // Browser back/forward changes the URL's view without a tab click.
+    setViewMode(initialViewMode);
+  }, [initialViewMode]);
 
   useEffect(() => {
     setLocalPlannerPool(plannerPool);
@@ -422,11 +463,6 @@ export function LogDayViewController({
     day: LogDayData,
     slot: LogDayData["slots"][number],
   ) => {
-    if (!slot.entryId) {
-      toast.error(SLOT_NOT_READY_MESSAGE);
-      return;
-    }
-
     // Match recipe-card UX: second click on the same empty slot closes details.
     if (
       selectedSlot &&
@@ -448,7 +484,7 @@ export function LogDayViewController({
     setSelectedSlot({
       dayKey: day.dateKey,
       mealType: slot.mealType,
-      entryId: slot.entryId,
+      entryId: slot.entryId ?? `new-${day.dateKey}-${slot.mealType}`,
       entryRecipeId: null,
       mealLabel: slot.label,
       selectedMealOptionId: plannedMealOptionId,
@@ -551,7 +587,7 @@ export function LogDayViewController({
   };
 
   const handleSlotSave = async (rows: EditableIngredientRow[]) => {
-    if (!logId || !selectedFamilyMemberId) {
+    if (!selectedFamilyMemberId) {
       toast.error(MISSING_LOG_CONTEXT_MESSAGE);
       return;
     }
@@ -576,16 +612,30 @@ export function LogDayViewController({
         planSlotId: activeSelection.planSlotId,
       });
 
-      const result = await upsertLogSlotAction({
-        logId,
-        familyMemberId: selectedFamilyMemberId,
-        entryId: activeSelection.entryId,
-        recipeId: mealSelection.recipeId,
-        planIdeaCustomName: mealSelection.planIdeaCustomName,
-        planSlotId: mealSelection.planSlotId,
-        ingredients: completeRows,
-      });
+      const payload = { familyMemberId: selectedFamilyMemberId, ...mealSelection, ingredients: completeRows };
+      if (!logId || activeSelection.entryId.startsWith("new-")) {
+        const result = await upsertLogSlotForDateAction({
+          ...payload,
+          dateKey: activeSelection.dayKey,
+          mealType: activeSelection.mealType,
+        });
+        if (result.type === "error") {
+          toast.error(result.message);
+          return;
+        }
+        setSelectedSlot((prev) => prev === activeSelection ? {
+          ...prev,
+          entryId: result.entryId,
+          entryRecipeId: result.entryRecipeId,
+          initialRows: rows,
+          initialSelectedMealOptionId: activeSelection.selectedMealOptionId,
+        } : prev);
+        router.refresh();
+        toast.success("Ingredients updated");
+        return;
+      }
 
+      const result = await upsertLogSlotAction({ ...payload, logId, entryId: activeSelection.entryId });
       if (result.type === "error") {
         toast.error(result.message);
         return;
@@ -703,11 +753,12 @@ export function LogDayViewController({
     if (activeData.type !== "planner-pool-item" || overData.type !== "log-slot")
       return;
 
-    if (!logId || !selectedFamilyMemberId) {
+    if (!selectedFamilyMemberId) {
       toast.error(MISSING_LOG_CONTEXT_MESSAGE);
       return;
     }
-    if (!overData.entryId) {
+    // Plan-owned logs pre-create entries; date-based logs create them on save.
+    if (logId && !overData.entryId) {
       toast.error(SLOT_NOT_READY_MESSAGE);
       return;
     }
@@ -717,7 +768,9 @@ export function LogDayViewController({
     const targetMealType =
       (overData.mealType as LogDayData["slots"][number]["mealType"] | undefined) ??
       null;
-    const targetEntryId = overData.entryId as string;
+    const targetEntryId =
+      (overData.entryId as string | undefined) ??
+      `new-${targetDayKey}-${targetMealType}`;
     const previousDays = localDays;
     const previousPlannerPool = localPlannerPool;
     const previousSelectedDayKey = selectedDayKey;
@@ -726,7 +779,7 @@ export function LogDayViewController({
     const targetSlot =
       targetDay?.slots.find((slot) => slot.mealType === targetMealType) ?? null;
 
-    if (!targetDay || !targetSlot?.entryId) {
+    if (!targetDay || !targetSlot || (logId && !targetSlot.entryId)) {
       toast.error("Cannot place meal into this slot");
       return;
     }
@@ -773,7 +826,9 @@ export function LogDayViewController({
       prev.map((day) => ({
         ...day,
         slots: day.slots.map((slot) => {
-          if (slot.entryId !== targetEntryId) return slot;
+          if (day.dateKey !== targetDay.dateKey || slot.mealType !== targetSlot.mealType) {
+            return slot;
+          }
           const existingIndex = slot.recipes.findIndex(
             (recipe) => recipe.entryId === targetEntryId,
           );
@@ -803,7 +858,7 @@ export function LogDayViewController({
     setSelectedSlot({
       dayKey: targetDay.dateKey,
       mealType: targetSlot.mealType,
-      entryId: targetSlot.entryId,
+      entryId: targetEntryId,
       entryRecipeId: null,
       mealLabel: targetSlot.label,
       selectedMealOptionId:
@@ -819,32 +874,59 @@ export function LogDayViewController({
       initialRows,
     });
 
-    startSavingTransition(async () => {
-      const result = await placePlannerPoolItemAction({
-        logId,
-        familyMemberId: selectedFamilyMemberId,
-        entryId: targetEntryId,
-        sourceRecipeId: plannerItem.sourceRecipeId,
-        planSlotId: plannerItem.planSlotId,
-        ingredients: plannerItem.ingredients,
-      });
-
-      if (result.type === "error") {
+    startPlaceMealTransition(async () => {
+      const rollback = (message: string) => {
         // Roll back optimistic card/selection if persistence fails.
         setLocalDays(previousDays);
         setLocalPlannerPool(previousPlannerPool);
         setSelectedDayKey(previousSelectedDayKey);
         setSelectedSlot(previousSelectedSlot);
-        toast.error(result.message);
+        toast.error(message);
+      };
+
+      if (logId) {
+        const result = await placePlannerPoolItemAction({
+          logId,
+          familyMemberId: selectedFamilyMemberId,
+          entryId: targetEntryId,
+          sourceRecipeId: plannerItem.sourceRecipeId,
+          planSlotId: plannerItem.planSlotId,
+          ingredients: plannerItem.ingredients,
+        });
+        if (result.type === "error") {
+          rollback(result.message);
+          return;
+        }
+        router.refresh();
         return;
       }
 
+      const result = await upsertLogSlotForDateAction({
+        familyMemberId: selectedFamilyMemberId,
+        dateKey: targetDay.dateKey,
+        mealType: targetSlot.mealType,
+        recipeId: plannerItem.sourceRecipeId,
+        planIdeaCustomName:
+          plannerItem.sourceRecipeId == null ? plannerItem.title : null,
+        planSlotId: plannerItem.planSlotId,
+        ingredients: plannerItem.ingredients,
+      });
+      if (result.type === "error") {
+        rollback(result.message);
+        return;
+      }
+      // Swap the temporary key for the created entry so later edits update it.
+      setSelectedSlot((prev) =>
+        prev?.entryId === targetEntryId
+          ? { ...prev, entryId: result.entryId, entryRecipeId: result.entryRecipeId }
+          : prev,
+      );
       router.refresh();
     });
   };
 
   const handleRemovePlacedRecipe = (slot: LogDayData["slots"][number]) => {
-    if (!logId || !selectedFamilyMemberId) {
+    if (!selectedFamilyMemberId) {
       toast.error(MISSING_LOG_CONTEXT_MESSAGE);
       return;
     }
@@ -892,6 +974,8 @@ export function LogDayViewController({
         ? {
             id: `plan-${removedRecipe.planSlotId}`,
             planSlotId: removedRecipe.planSlotId,
+            // The pool only shows the selected day's plan, so the card needs its plan id to appear now.
+            planId: activePlanId ?? undefined,
             date: poolDate,
             dateKey: poolDateKey,
             mealType: poolMealType,
@@ -922,14 +1006,33 @@ export function LogDayViewController({
       });
     }
 
-    setSelectedSlot(null);
+    // Keep the details column open: if this slot is being edited, clear it in place.
+    setSelectedSlot((prev) =>
+      prev != null && prev.dayKey === targetDateKey && prev.mealType === slot.mealType
+        ? {
+            ...prev,
+            entryRecipeId: null,
+            selectedMealOptionId: null,
+            initialSelectedMealOptionId: null,
+            planSlotId: null,
+            initialRows: [],
+          }
+        : prev,
+    );
 
-    startSavingTransition(async () => {
-      const result = await clearLogEntryAssignmentAction({
-        logId,
-        familyMemberId: selectedFamilyMemberId,
-        entryId: slot.entryId!,
-      });
+    startRemoveSlotTransition(async () => {
+      // Date-based Log has no plan-owned log id: clear the slot by person, date and meal.
+      const result = logId
+        ? await clearLogEntryAssignmentAction({
+            logId,
+            familyMemberId: selectedFamilyMemberId,
+            entryId: slot.entryId!,
+          })
+        : await clearLogSlotForDateAction({
+            familyMemberId: selectedFamilyMemberId,
+            dateKey: targetDateKey,
+            mealType: slot.mealType,
+          });
 
       if (result.type === "error") {
         // Restore slot/pool/selection state when optimistic remove fails.
@@ -982,7 +1085,7 @@ export function LogDayViewController({
     targetDay: string;
     targetMealType: LogMealType;
   }) => {
-    if (!logId || !selectedFamilyMemberId) {
+    if (!selectedFamilyMemberId) {
       toast.error(MISSING_LOG_CONTEXT_MESSAGE);
       return;
     }
@@ -999,21 +1102,32 @@ export function LogDayViewController({
     const targetSlot = targetDay.slots.find(
       (slot) => slot.mealType === payload.targetMealType,
     );
-    if (!targetSlot?.entryId) {
+    // Plan-owned logs pre-create entries; date-based logs create the target on save.
+    if (logId && !targetSlot?.entryId) {
       toast.error(SLOT_NOT_READY_MESSAGE);
       return;
     }
 
     startSavingTransition(async () => {
-      const result = await duplicateLogEntryAction({
-        logId,
-        familyMemberId: selectedFamilyMemberId,
-        sourceEntryId: duplicateSource.sourceEntryId,
-        sourceRecipeId: duplicateSource.sourceRecipeId,
-        targetDay: payload.targetDay,
-        targetMealType: payload.targetMealType,
-        ingredients: duplicateSource.ingredients,
-      });
+      const result = logId
+        ? await duplicateLogEntryAction({
+            logId,
+            familyMemberId: selectedFamilyMemberId,
+            sourceEntryId: duplicateSource.sourceEntryId,
+            sourceRecipeId: duplicateSource.sourceRecipeId,
+            targetDay: payload.targetDay,
+            targetMealType: payload.targetMealType,
+            ingredients: duplicateSource.ingredients,
+          })
+        : await upsertLogSlotForDateAction({
+            familyMemberId: selectedFamilyMemberId,
+            dateKey: payload.targetDay,
+            mealType: payload.targetMealType,
+            recipeId: duplicateSource.sourceRecipeId,
+            planIdeaCustomName: null,
+            planSlotId: null,
+            ingredients: duplicateSource.ingredients,
+          });
 
       if (result.type === "error") {
         toast.error(result.message);
@@ -1024,41 +1138,81 @@ export function LogDayViewController({
       setDuplicateSource(null);
       setSelectedDayKey(payload.targetDay);
       setSelectedSlot(null);
-      router.push(`${ROUTES.logView(logId)}?memberId=${selectedFamilyMemberId}&day=${payload.targetDay}`);
+      router.push(
+        logId
+          ? `${ROUTES.logView(logId)}?memberId=${selectedFamilyMemberId}&day=${payload.targetDay}`
+          : `${ROUTES.log}?view=day&day=${payload.targetDay}&memberId=${selectedFamilyMemberId}`,
+      );
       router.refresh();
       toast.success("Entry duplicated");
     });
   };
 
+  const push = router.push;
+  const navigateLog = useCallback(
+    (params: Record<string, string>, pageChange = false) => {
+      const search = new URLSearchParams(params);
+      if (selectedFamilyMemberId) search.set("memberId", selectedFamilyMemberId);
+      (pageChange ? startViewSwitch : startDayNavigation)(() => {
+        push(`${ROUTES.log}?${search}`);
+      });
+    },
+    [push, selectedFamilyMemberId],
+  );
+
   const handleSelectDay = useCallback((dateKey: string) => {
+    if (calendarNavigation) {
+      navigateLog({ day: dateKey, view: viewMode });
+      return;
+    }
     setSelectedDayKey(dateKey);
     setSelectedSlot(null);
-  }, []);
+  }, [calendarNavigation, navigateLog, viewMode]);
 
-  useEffect(() => {
-    if (!onRegisterToolbarControls || !hideDayPersonInHeader) {
-      return;
+  const handleSelectSummaryRange = useCallback(
+    (range: DateRangeValue) => {
+      navigateLog({
+        view: "summary",
+        day: selectedDayKey ?? range.end,
+        from: range.start,
+        to: range.end,
+      });
+    },
+    [navigateLog, selectedDayKey],
+  );
+
+  const handleViewModeChange = useCallback(
+    (nextMode: LogViewMode) => {
+      setViewMode(nextMode);
+      if (!calendarNavigation) return;
+      // Day shows the selected day's week; Summary loads its own range (default: last 7 days).
+      navigateLog(
+        { view: nextMode, ...(selectedDayKey ? { day: selectedDayKey } : {}) },
+        true,
+      );
+    },
+    [calendarNavigation, navigateLog, selectedDayKey],
+  );
+
+  const toolbarControls = useMemo<LogToolbarControls | null>(() => {
+    if (!hideDayPersonInHeader || (viewMode === "day" && (!selectedDayKey || visibleDays.length === 0))) {
+      return null;
     }
 
-    if (viewMode === "day" && (!selectedDayKey || visibleDays.length === 0)) {
-      onRegisterToolbarControls(null);
-      return;
-    }
-
-    onRegisterToolbarControls({
+    return {
       viewSwitcher: (
         <Tabs
           value={viewMode}
           onValueChange={(value) => {
-            if (value === "day" || value === "all-days") {
-              setViewMode(value);
+            if (value === "day" || value === "summary") {
+              handleViewModeChange(value);
             }
           }}
           className="w-fit shrink-0"
         >
           <TabsList className="h-10 gap-[2px] shadow-xs" aria-label="Log view">
             <TabsTrigger value="day">Day</TabsTrigger>
-            <TabsTrigger value="all-days">All days</TabsTrigger>
+            <TabsTrigger value="summary">Summary</TabsTrigger>
           </TabsList>
         </Tabs>
       ),
@@ -1069,9 +1223,12 @@ export function LogDayViewController({
           selectedDayKey={selectedDayKey ?? ""}
           onSelectDay={handleSelectDay}
           familyMembers={familyMembers}
-          showDaySelector={viewMode === "day"}
+          showDaySelector={calendarNavigation || viewMode === "day"}
+          useCalendarPicker={calendarNavigation}
+          summaryRange={viewMode === "summary" ? summaryRange : undefined}
+          onSelectRange={handleSelectSummaryRange}
         />
-        {viewMode === "all-days" ? (
+        {viewMode === "summary" ? (
           <Button
             type="button"
             variant="outline"
@@ -1086,23 +1243,40 @@ export function LogDayViewController({
         ) : null}
       </div>
       ),
-    });
-
-    return () => {
-      onRegisterToolbarControls(null);
     };
   }, [
+    calendarNavigation,
     familyMembers,
     hideDayPersonInHeader,
     handleSelectDay,
+    handleSelectSummaryRange,
+    handleViewModeChange,
+    summaryRange,
     isContentPending,
     isLogActionPending,
-    onRegisterToolbarControls,
     reportDayCount,
     selectedDayKey,
     viewMode,
     visibleDays,
   ]);
+
+  const viewSwitcher = toolbarControls?.viewSwitcher;
+  useEffect(() => {
+    if (!calendarNavigation) return;
+    // Date-based Log: Day/Summary sits beside the "Log" breadcrumb, not in the lower toolbar.
+    setConfig({
+      breadcrumbs: [{ label: "Log" }],
+      actions: [],
+      breadcrumbsAccessory: viewSwitcher,
+    });
+    return () => clearConfig();
+  }, [calendarNavigation, clearConfig, setConfig, viewSwitcher]);
+
+  useEffect(() => {
+    if (!onRegisterToolbarControls) return;
+    onRegisterToolbarControls(toolbarControls);
+    return () => onRegisterToolbarControls(null);
+  }, [onRegisterToolbarControls, toolbarControls]);
 
   const handleAddDay = () => {
     if (!allowDayManagement) return;
@@ -1212,7 +1386,30 @@ export function LogDayViewController({
       <section
         className="space-y-8 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}
+        // Block clicks and keyboard input while a change is in flight; the pulse shows it is working.
+        inert={isContentPending || isSwitchingView}
+        aria-busy={isContentPending || isSwitchingView}
       >
+        {isSwitchingView && calendarNavigation ? (
+          <div className="flex flex-wrap items-center gap-2 print:hidden" aria-hidden="true">
+            <Skeleton className="h-9 w-40 rounded-md sm:w-48" />
+            <Skeleton className="h-9 w-32 rounded-md sm:w-44" />
+            {viewMode === "summary" ? <Skeleton className="h-9 w-9 rounded-md" /> : null}
+          </div>
+        ) : null}
+        {toolbarControls && !onRegisterToolbarControls ? (
+          <div
+            hidden={isSwitchingView && calendarNavigation}
+            className={cn(
+              "flex min-w-0 flex-col items-start justify-between gap-2 print:hidden sm:flex-wrap sm:items-center",
+              // Without the view switcher beside the filters, keep filters on the left.
+              calendarNavigation ? "sm:flex-row" : "sm:flex-row-reverse",
+            )}
+          >
+            {calendarNavigation ? null : toolbarControls.viewSwitcher}
+            {toolbarControls.filters}
+          </div>
+        ) : null}
         <LogRemoveDayAlertDialog
           open={removeDayWarning != null}
           warning={removeDayDialogWarning}
@@ -1231,7 +1428,9 @@ export function LogDayViewController({
           }}
           onSubmit={handleDuplicateEntry}
         />
-        {viewMode === "all-days" ? (
+        {isSwitchingView ? <LogPageSkeleton showToolbar={false} /> : null}
+        <div hidden={isSwitchingView} className="space-y-8">
+        {viewMode === "summary" ? (
           <LogPlanSummary
             days={visibleDays}
             excludedDayKeys={excludedDayKeys}
@@ -1247,10 +1446,11 @@ export function LogDayViewController({
             days={visibleDays}
             familyMembers={familyMembers}
             groupedPlannerPool={groupedPlannerPool}
+            hasPlan={hasPlan}
             editorSlot={editorSlot}
             ingredientOptions={ingredientOptions}
             recipeOptions={recipeOptions}
-            isSaving={isLogActionPending}
+            isSaving={isSaving || isAddingDay || isRemovingDay}
             isAddingDay={isAddingDay}
             isRemovingDay={isRemovingDay}
             logId={logId}
@@ -1271,6 +1471,7 @@ export function LogDayViewController({
             onSave={handleSlotSave}
           />
         ) : null}
+        </div>
         </div>
       </section>
     </DndContext>

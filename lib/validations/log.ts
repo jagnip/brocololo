@@ -37,6 +37,22 @@ export const upsertLogSlotSchema = z
 
 export type UpsertLogSlotInput = z.infer<typeof upsertLogSlotSchema>;
 
+export const upsertLogSlotForDateSchema = z
+  .object({
+    familyMemberId: z.string().min(1),
+    dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    mealType: z.enum([LogMealType.BREAKFAST, LogMealType.LUNCH, LogMealType.SNACK, LogMealType.DINNER]),
+    recipeId: z.string().min(1).nullable(),
+    planIdeaCustomName: z.string().min(1).nullable().optional(),
+    planSlotId: z.string().min(1).nullable().optional(),
+    ingredients: z.array(logIngredientEditorRowSchema).max(200),
+  })
+  .refine((data) => !(data.recipeId && data.planIdeaCustomName), {
+    message: "Cannot select both a repository recipe and a plan idea meal",
+  });
+
+export type UpsertLogSlotForDateInput = z.infer<typeof upsertLogSlotForDateSchema>;
+
 export const addRecipeToLogSchema = z.object({
   recipeId: z.string().min(1),
   familyMemberId: z.string().min(1),
@@ -94,6 +110,20 @@ export const clearLogEntryAssignmentSchema = z.object({
 });
 
 export type ClearLogEntryAssignmentInput = z.infer<typeof clearLogEntryAssignmentSchema>;
+
+/** Date-based Log: clears a person's meal slot without a plan-owned log id. */
+export const clearLogSlotForDateSchema = z.object({
+  familyMemberId: z.string().min(1),
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  mealType: z.enum([
+    LogMealType.BREAKFAST,
+    LogMealType.LUNCH,
+    LogMealType.SNACK,
+    LogMealType.DINNER,
+  ]),
+});
+
+export type ClearLogSlotForDateInput = z.infer<typeof clearLogSlotForDateSchema>;
 
 export const appendNextLogDaySchema = z.object({
   logId: z.string().min(1),

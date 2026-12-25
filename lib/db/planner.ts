@@ -290,6 +290,33 @@ export async function getPlans(userId: string) {
   });
 }
 
+/** Plans overlapping an inclusive UTC date range, oldest first. */
+export async function getPlansInPeriod(userId: string, start: Date, end: Date) {
+  const endExclusive = new Date(end);
+  endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+  return prisma.plan.findMany({
+    where: { userId, startDate: { lt: endExclusive }, endDate: { gte: start } },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    select: { id: true, startDate: true, endDate: true },
+  });
+}
+
+/** Plan whose date range contains an entry date; plans never overlap. */
+export async function findPlanIdForDateTx(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  date: Date,
+): Promise<string | null> {
+  const nextDay = new Date(date);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  const plan = await tx.plan.findFirst({
+    where: { userId, startDate: { lt: nextDay }, endDate: { gte: date } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  });
+  return plan?.id ?? null;
+}
+
 /** Dedupes within a single RSC request (e.g. layout + page both need the plan list). */
 export const getPlansCached = cache(getPlans);
 
@@ -627,8 +654,7 @@ export type DateCollisionResult = {
 };
 
 /**
- * Global single-owner date collision check.
- * Excludes the currently edited owner so updating the same plan/log pair is allowed.
+ * Check saved plan dates as well as legacy plan-backed log dates.
  */
 export async function findDateCollisionsTx(params: {
   tx: Prisma.TransactionClient;
@@ -645,36 +671,43 @@ export async function findDateCollisionsTx(params: {
     };
   }
 
-  const entries = await params.tx.logEntry.findMany({
-    where: {
-      date: {
-        in: params.dateKeys.map((dateKey) => new Date(`${dateKey}T00:00:00.000Z`)),
-      },
-      log: {
+  const dates = params.dateKeys.map((key) => new Date(`${key}T00:00:00.000Z`));
+  const [slots, entries] = await Promise.all([
+    params.tx.planSlot.findMany({
+      where: {
+        date: { in: dates },
         plan: { userId: params.userId },
-        ...(params.excludePlanId
-          ? { planId: { not: params.excludePlanId } }
-          : {}),
+        ...(params.excludePlanId ? { planId: { not: params.excludePlanId } } : {}),
       },
-      ...(params.excludeLogId
-        ? { NOT: { logId: params.excludeLogId } }
-        : {}),
-    },
-    select: {
-      date: true,
-      logId: true,
-      log: {
-        select: {
-          planId: true,
+      distinct: ["date", "planId"],
+      select: { date: true, planId: true },
+    }),
+    params.tx.logEntry.findMany({
+      where: {
+        date: { in: dates },
+        log: {
+          plan: { userId: params.userId },
+          ...(params.excludePlanId
+            ? { planId: { not: params.excludePlanId } }
+            : {}),
         },
+        ...(params.excludeLogId ? { NOT: { logId: params.excludeLogId } } : {}),
       },
-    },
-  });
+      select: {
+        date: true,
+        logId: true,
+        log: { select: { planId: true } },
+      },
+    }),
+  ]);
 
   return {
-    dates: [...new Set(entries.map((entry) => entry.date.toISOString().slice(0, 10)))].sort(),
+    dates: [...new Set([...slots, ...entries].map((entry) => toDateKey(entry.date)))].sort(),
     conflictingLogIds: [...new Set(entries.map((entry) => entry.logId))].sort(),
-    conflictingPlanIds: [...new Set(entries.map((entry) => entry.log.planId))].sort(),
+    conflictingPlanIds: [...new Set([
+      ...slots.map((slot) => slot.planId),
+      ...entries.flatMap((entry) => entry.log.planId ? [entry.log.planId] : []),
+    ])].sort(),
   };
 }
 
@@ -923,7 +956,7 @@ export async function createBaselineLogTx(
   slots: SlotInputType[],
 ) {
   const log = await tx.log.create({
-    data: { planId },
+    data: { userId, planId },
     select: { id: true },
   });
 
@@ -993,11 +1026,10 @@ export async function getPlanSlotIdsLinkedToMember(params: {
   const client = params.tx ?? prisma;
   const rows = await client.logEntryRecipe.findMany({
     where: {
-      planSlotId: { not: null },
-      entry: {
-        log: { planId: params.planId },
-        familyMemberId: params.familyMemberId,
-      },
+      // Match by the slot's plan, not the entry's log: global logs store plan-day
+      // entries in the primary journal, which has no plan.
+      planSlot: { planId: params.planId },
+      entry: { familyMemberId: params.familyMemberId },
     },
     select: { planSlotId: true },
   });
@@ -1029,10 +1061,7 @@ export async function assertPlanSlotAvailableForMemberTx(params: {
   const alreadyLinked = await params.tx.logEntryRecipe.findFirst({
     where: {
       planSlotId: params.planSlotId,
-      entry: {
-        log: { planId: params.planId },
-        familyMemberId: params.familyMemberId,
-      },
+      entry: { familyMemberId: params.familyMemberId },
     },
     select: { id: true },
   });

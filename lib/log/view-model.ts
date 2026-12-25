@@ -53,6 +53,7 @@ type LogRecipeRow = {
 
 type LogEntryRow = {
   id: string;
+  logId?: string;
   date: Date;
   mealType: LogMealType;
   recipes: LogRecipeRow[];
@@ -90,6 +91,7 @@ export type LogRecipeCardData = {
 };
 
 export type LogSlotData = {
+  logId?: string;
   entryId?: string;
   mealType: LogMealType;
   label: "Breakfast" | "Lunch" | "Snack" | "Dinner";
@@ -105,6 +107,8 @@ export type LogDayData = {
 export type PlannerPoolCardData = {
   id: string;
   planSlotId: string;
+  /** Owning plan; date-based logs use it to show only the selected day's plan. */
+  planId?: string;
   date: Date;
   dateKey: string;
   mealType: LogMealType;
@@ -205,7 +209,7 @@ function createEmptySlots(): Record<LogMealType, LogSlotData> {
   };
 }
 
-export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
+export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData[] {
   const byDay = new Map<
     string,
     {
@@ -213,6 +217,11 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
       slots: Record<LogMealType, LogSlotData>;
     }
   >();
+
+  for (const date of dates ?? []) {
+    const dateKey = date.toISOString().slice(0, 10);
+    byDay.set(dateKey, { date, slots: createEmptySlots() });
+  }
 
   for (const entry of entries) {
     const dateKey = entry.date.toISOString().slice(0, 10);
@@ -293,7 +302,11 @@ export function buildLogDays(entries: LogEntryRow[]): LogDayData[] {
       });
     }
 
+    if (day.slots[entry.mealType].entryId) {
+      throw new Error("LOG_DATE_PARTITION_CONFLICT");
+    }
     day.slots[entry.mealType] = {
+      logId: entry.logId,
       entryId: entry.id,
       mealType: entry.mealType,
       label: LOG_MEAL_LABELS[entry.mealType],

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createPlan, deletePlanById, updatePlan } from "@/lib/db/planner";
+import { createPlan, deletePlanById, generateBaselineLogForPlan, updatePlan } from "@/lib/db/planner";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   deletePlanAction,
   savePlan,
@@ -33,6 +34,24 @@ vi.mock("next/cache", () => ({
 describe("planner-actions collisions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("opens the saved plan without creating a baseline log", async () => {
+    vi.mocked(createPlan).mockResolvedValueOnce({
+      type: "success",
+      plan: { id: "plan-1" } as Awaited<ReturnType<typeof import("@/lib/db").prisma.plan.create>>,
+    });
+
+    await expect(savePlan([{
+      date: new Date("2026-04-08T00:00:00.000Z"),
+      mealType: "DINNER",
+      recipe: null,
+      customMeal: null,
+      alternatives: [],
+      used: false,
+    }])).rejects.toThrow("NEXT_REDIRECT");
+    expect(generateBaselineLogForPlan).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(ROUTES.planView("plan-1"));
   });
 
   it("savePlan forwards date_conflict from createPlan", async () => {

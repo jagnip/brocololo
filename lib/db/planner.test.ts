@@ -51,11 +51,43 @@ describe("previous-plan recipes", () => {
 });
 
 describe("slot metadata persistence", () => {
+  it("blocks an overlapping saved plan even when it has no log", async () => {
+    const date = new Date("2026-10-12T00:00:00.000Z");
+    const create = vi.fn();
+    const findMany = vi.fn().mockResolvedValue([{ date, planId: "existing-plan" }]);
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
+      (callback as (tx: unknown) => Promise<unknown>)({
+        logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany },
+        plan: { create },
+      }),
+    );
+
+    expect(await createPlan("user-1", date, date, [{
+      date,
+      mealType: PlannerMealType.DINNER,
+      recipe: null,
+      customMeal: null,
+      alternatives: [],
+      used: false,
+    }])).toEqual({
+      type: "date_conflict",
+      dates: ["2026-10-12"],
+      conflictingLogIds: [],
+      conflictingPlanIds: ["existing-plan"],
+    });
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { date: { in: [date] }, plan: { userId: "user-1" } },
+    }));
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it.each([true, undefined])("creates both flags with input %j, defaulting omitted values to false", async (flag) => {
     const create = vi.fn().mockResolvedValue({ id: "plan-1" });
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       (callback as (tx: unknown) => Promise<unknown>)({
         logEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        planSlot: { findMany: vi.fn().mockResolvedValue([]) },
         plan: { create },
         recipe: { count: vi.fn().mockResolvedValue(1) },
       }),

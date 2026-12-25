@@ -67,7 +67,7 @@ export function LogPersonSelect({ value, familyMembers }: LogPersonSelectProps) 
       allowInlineClear={false}
     >
       {/* Narrow trigger on small screens; top bar also has log switcher + actions. */}
-      <SelectTrigger className="w-32 shrink-0 sm:w-44">
+      <SelectTrigger aria-label="Log person" className="w-32 shrink-0 sm:w-44">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

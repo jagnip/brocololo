@@ -81,4 +81,32 @@ describe("LogIngredientsForm", () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  it("shows field-level errors instead of saving incomplete rows", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(
+      <LogIngredientsForm
+        title="Snack"
+        subtitle=""
+        initialRows={[]}
+        ingredientOptions={[]}
+        isSaving={false}
+        recipeOptions={[]}
+        selectedRecipeId={null}
+        initialSelectedRecipeId={null}
+        onSelectedRecipeIdChange={vi.fn()}
+        onSave={onSave}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Add ingredient" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText("Select an ingredient")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveAccessibleDescription(
+      "Select an ingredient",
+    );
+  });
 });

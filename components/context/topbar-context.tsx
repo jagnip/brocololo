@@ -42,6 +42,8 @@ export type TopbarConfig = {
   overflowMenu?: TopbarOverflowMenuConfig;
   /** When set, shown in the app header next to the sidebar trigger (see AppTopbar). */
   breadcrumbs?: BreadcrumbsItem[];
+  /** Control shown right beside the breadcrumbs (e.g. a view switcher for this page). */
+  breadcrumbsAccessory?: ReactNode;
   badge?: TopbarBadgeConfig;
   rightContent?: ReactNode;
 };

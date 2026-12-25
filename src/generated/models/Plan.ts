@@ -357,6 +357,11 @@ export type PlanScalarRelationFilter = {
   isNot?: Prisma.PlanWhereInput
 }
 
+export type PlanNullableScalarRelationFilter = {
+  is?: Prisma.PlanWhereInput | null
+  isNot?: Prisma.PlanWhereInput | null
+}
+
 export type PlanCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.PlanCreateWithoutUserInput, Prisma.PlanUncheckedCreateWithoutUserInput> | Prisma.PlanCreateWithoutUserInput[] | Prisma.PlanUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.PlanCreateOrConnectWithoutUserInput | Prisma.PlanCreateOrConnectWithoutUserInput[]
@@ -461,10 +466,12 @@ export type PlanCreateNestedOneWithoutLogInput = {
   connect?: Prisma.PlanWhereUniqueInput
 }
 
-export type PlanUpdateOneRequiredWithoutLogNestedInput = {
+export type PlanUpdateOneWithoutLogNestedInput = {
   create?: Prisma.XOR<Prisma.PlanCreateWithoutLogInput, Prisma.PlanUncheckedCreateWithoutLogInput>
   connectOrCreate?: Prisma.PlanCreateOrConnectWithoutLogInput
   upsert?: Prisma.PlanUpsertWithoutLogInput
+  disconnect?: Prisma.PlanWhereInput | boolean
+  delete?: Prisma.PlanWhereInput | boolean
   connect?: Prisma.PlanWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutLogInput, Prisma.PlanUpdateWithoutLogInput>, Prisma.PlanUncheckedUpdateWithoutLogInput>
 }
