@@ -173,12 +173,16 @@ async function main() {
     string
   >();
   for (let i = 0; i < INGREDIENT_CATEGORY_SEEDS.length; i++) {
-    const { name, slug } = INGREDIENT_CATEGORY_SEEDS[i];
+    const categorySeed = INGREDIENT_CATEGORY_SEEDS[i];
+    const { name, slug } = categorySeed;
+    const applicability =
+      "applicability" in categorySeed ? categorySeed.applicability : undefined;
     const row = await prisma.ingredientCategory.create({
       data: {
         name,
         slug,
         sortOrder: i,
+        ...(applicability ? { applicability: [...applicability] } : {}),
       },
     });
     ingredientCategoryIdByName.set(name, row.id);

@@ -6,9 +6,11 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   addIngredientToListAction,
+  addShoppingItemToListAction,
   createIngredientListAction,
   deleteIngredientListAction,
   removeIngredientFromListAction,
+  removeShoppingItemFromListAction,
   renameIngredientListAction,
 } from "@/actions/ingredient-list-actions";
 import {
@@ -38,11 +40,15 @@ import {
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
   renderIngredientSearchTriggerLabel,
+  type IngredientSearchSelectSource,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import type {
   GroceriesEditCategoryOption,
   GroceriesEditIngredientOption,
+  GroceriesEditShoppingItemOption,
 } from "@/components/groceries/groceries-edit-types";
+import { SavedListsTopbar } from "@/components/groceries/library/saved-lists-topbar";
+import { shoppingItemsToSearchSources } from "@/components/groceries/shopping-item-search-sources";
 import type { IngredientListWithItems } from "@/lib/db/ingredient-lists";
 import { GroceriesEditLibraryListDialog } from "@/components/groceries/library/groceries-edit-library-list-dialog";
 import { GroceriesEditLibraryRow } from "@/components/groceries/library/groceries-edit-library-row";
@@ -53,8 +59,9 @@ export type GroceriesEditLibraryPanelChrome = "sidebar" | "embedded" | "page";
 export type GroceriesEditLibraryPanelProps = {
   lists: IngredientListWithItems[];
   ingredients: GroceriesEditIngredientOption[];
+  shoppingItems?: GroceriesEditShoppingItemOption[];
   categories: GroceriesEditCategoryOption[];
-  onAddIngredientToGroceries?: (ingredientId: string) => void;
+  onAddIngredientToGroceries?: (sourceId: string) => void;
   onEditIngredientRequested?: (ingredientId: string) => void;
   className?: string;
   /** When false, the shell owns the Lists title / create button (accordion header). */
@@ -73,7 +80,18 @@ type OptimisticByList = Map<string, Set<string>>;
 function buildOptimisticState(lists: IngredientListWithItems[]): OptimisticByList {
   const map: OptimisticByList = new Map();
   for (const list of lists) {
-    map.set(list.id, new Set(list.items.map((item) => item.ingredientId)));
+    map.set(
+      list.id,
+      new Set(
+        list.items.flatMap((item) =>
+          item.ingredientId
+            ? [`ingredient:${item.ingredientId}`]
+            : item.shoppingItemId
+              ? [`shopping-item:${item.shoppingItemId}`]
+              : [],
+        ),
+      ),
+    );
   }
   return map;
 }
@@ -81,6 +99,7 @@ function buildOptimisticState(lists: IngredientListWithItems[]): OptimisticByLis
 export function GroceriesEditLibraryPanel({
   lists,
   ingredients,
+  shoppingItems = [],
   categories,
   onAddIngredientToGroceries,
   onEditIngredientRequested,
@@ -119,6 +138,11 @@ export function GroceriesEditLibraryPanel({
     });
   }, [lists]);
 
+  // Stable openers keep the Saved lists top bar config from re-registering each render.
+  const openCreateDialog = useCallback(() => setCreateDialogOpen(true), []);
+  const openRenameDialog = useCallback(() => setRenameDialogOpen(true), []);
+  const openDeleteDialog = useCallback(() => setDeleteDialogOpen(true), []);
+
   const activeList = useMemo(
     () => lists.find((list) => list.id === activeListId) ?? null,
     [lists, activeListId],
@@ -134,6 +158,10 @@ export function GroceriesEditLibraryPanel({
     () => new Map(ingredients.map((ingredient) => [ingredient.id, ingredient])),
     [ingredients],
   );
+  const shoppingItemById = useMemo(
+    () => new Map(shoppingItems.map((item) => [item.id, item])),
+    [shoppingItems],
+  );
 
   // SearchableSelect options for the "search and add" combobox (whole DB).
   const ingredientSearchOptions = useMemo<SearchableSelectOption[]>(
@@ -148,13 +176,15 @@ export function GroceriesEditLibraryPanel({
           icon: ingredient.icon,
           category: ingredient.category,
         })),
+      ).concat(
+        ingredientsToSearchableSelectOptions(shoppingItemsToSearchSources(shoppingItems)),
       ),
-    [ingredients],
+    [ingredients, shoppingItems],
   );
   const ingredientLabelLookup = useMemo(
     () =>
       buildIngredientSearchSourceMap(
-        ingredients.map((ingredient) => ({
+        ingredients.map((ingredient): IngredientSearchSelectSource => ({
           id: ingredient.id,
           slug: ingredient.slug,
           name: ingredient.name,
@@ -162,9 +192,9 @@ export function GroceriesEditLibraryPanel({
           descriptor: ingredient.descriptor,
           icon: ingredient.icon,
           category: ingredient.category,
-        })),
+        })).concat(shoppingItemsToSearchSources(shoppingItems)),
       ),
-    [ingredients],
+    [ingredients, shoppingItems],
   );
 
   // Group the active list's ingredients by category. We always iterate
@@ -173,9 +203,16 @@ export function GroceriesEditLibraryPanel({
   const groupedActiveItems = useMemo(() => {
     if (!activeList) return [];
     const ingredientsInList = [...activeIngredientIds]
-      .map((ingredientId) => ingredientById.get(ingredientId))
+      .map((sourceId) => {
+        if (sourceId.startsWith("shopping-item:")) {
+          const item = shoppingItemById.get(sourceId.slice("shopping-item:".length));
+          return item ? { ...item, sourceId, slug: "" } : undefined;
+        }
+        const ingredient = ingredientById.get(sourceId.slice("ingredient:".length));
+        return ingredient ? { ...ingredient, sourceId } : undefined;
+      })
       .filter(
-        (ingredient): ingredient is GroceriesEditIngredientOption =>
+        (ingredient): ingredient is (GroceriesEditIngredientOption | GroceriesEditShoppingItemOption) & { sourceId: string; slug: string } =>
           Boolean(ingredient),
       );
     return categories
@@ -187,7 +224,7 @@ export function GroceriesEditLibraryPanel({
           .sort((a, b) => a.name.localeCompare(b.name)),
       }))
       .filter((section) => section.items.length > 0);
-  }, [activeList, activeIngredientIds, categories, ingredientById]);
+  }, [activeList, activeIngredientIds, categories, ingredientById, shoppingItemById]);
 
   // ---------- mutation handlers ----------
 
@@ -242,29 +279,28 @@ export function GroceriesEditLibraryPanel({
   }, [activeList, startTransition]);
 
   const handleAddIngredientToList = useCallback(
-    (ingredientId: string) => {
+    (sourceId: string) => {
       if (!activeList) return;
       const listId = activeList.id;
       // Optimistic add. Roll back on error so the UI matches the server.
       setOptimisticByList((prev) => {
         const next = new Map(prev);
         const ids = new Set(next.get(listId) ?? new Set<string>());
-        ids.add(ingredientId);
+        ids.add(sourceId);
         next.set(listId, ids);
         return next;
       });
 
       startTransition(async () => {
-        const result = await addIngredientToListAction({
-          listId,
-          ingredientId,
-        });
+        const result = sourceId.startsWith("shopping-item:")
+          ? await addShoppingItemToListAction({ listId, shoppingItemId: sourceId.slice("shopping-item:".length) })
+          : await addIngredientToListAction({ listId, ingredientId: sourceId.slice("ingredient:".length) });
         if (result.type === "error") {
           toast.error(result.message);
           setOptimisticByList((prev) => {
             const next = new Map(prev);
             const ids = new Set(next.get(listId) ?? new Set<string>());
-            ids.delete(ingredientId);
+            ids.delete(sourceId);
             next.set(listId, ids);
             return next;
           });
@@ -275,29 +311,28 @@ export function GroceriesEditLibraryPanel({
   );
 
   const handleRemoveIngredientFromList = useCallback(
-    (ingredientId: string) => {
+    (sourceId: string) => {
       if (!activeList) return;
       const listId = activeList.id;
       // Optimistic remove. Restore on error.
       setOptimisticByList((prev) => {
         const next = new Map(prev);
         const ids = new Set(next.get(listId) ?? new Set<string>());
-        ids.delete(ingredientId);
+        ids.delete(sourceId);
         next.set(listId, ids);
         return next;
       });
 
       startTransition(async () => {
-        const result = await removeIngredientFromListAction({
-          listId,
-          ingredientId,
-        });
+        const result = sourceId.startsWith("shopping-item:")
+          ? await removeShoppingItemFromListAction({ listId, shoppingItemId: sourceId.slice("shopping-item:".length) })
+          : await removeIngredientFromListAction({ listId, ingredientId: sourceId.slice("ingredient:".length) });
         if (result.type === "error") {
           toast.error(result.message);
           setOptimisticByList((prev) => {
             const next = new Map(prev);
             const ids = new Set(next.get(listId) ?? new Set<string>());
-            ids.add(ingredientId);
+            ids.add(sourceId);
             next.set(listId, ids);
             return next;
           });
@@ -349,14 +384,15 @@ export function GroceriesEditLibraryPanel({
           </div>
         ) : (
           <>
-            {/* Switcher + active-list management buttons. */}
+            {/* Switcher + active-list management buttons. Page chrome moves these to the top bar. */}
+            {!isPageChrome ? (
             <div className="flex items-center gap-2">
               <Select
                 value={activeListId ?? undefined}
                 onValueChange={(value) => setActiveListId(value)}
                 allowInlineClear={false}
               >
-                <SelectTrigger className="min-w-0 flex-1 lg:w-96 lg:flex-none">
+                <SelectTrigger className={cn("min-w-0 flex-1", isPageChrome && "lg:w-96 lg:flex-none")}>
                   <SelectValue placeholder="Select a list" />
                 </SelectTrigger>
                 <SelectContent>
@@ -402,21 +438,23 @@ export function GroceriesEditLibraryPanel({
                 </Button>
               ) : null}
             </div>
+            ) : null}
 
             {/* Search-to-add ingredient combobox. Pulls from the entire
                 ingredients DB (passed in by the page) and dispatches an
                 add-to-list server action when a user picks one. */}
+            {/* Fixed width suits the Saved lists page; the side panel fills its column. */}
             <SearchableSelect
-              className="lg:w-96"
+              className={cn("w-full", isPageChrome && "lg:w-96")}
               options={ingredientSearchOptions}
               value={null}
               onValueChange={(nextIngredientId) => {
-                if (!nextIngredientId) return;
-                handleAddIngredientToList(nextIngredientId);
+              if (!nextIngredientId) return;
+                handleAddIngredientToList(nextIngredientId.startsWith("shopping-item:") ? nextIngredientId : `ingredient:${nextIngredientId}`);
               }}
-              placeholder="Add ingredients..."
+              placeholder="Add items..."
               searchPlaceholder="Search"
-              emptyLabel="No ingredient found."
+              emptyLabel="No item found."
               allowClear={false}
               disabled={!activeList}
               renderLabel={(option) =>
@@ -441,7 +479,7 @@ export function GroceriesEditLibraryPanel({
             >
             {groupedActiveItems.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                Add ingredients from the search above to populate this list.
+                Add items from the search above to populate this list.
               </p>
             ) : (
               <div className={cn(isPageChrome ? "space-y-8" : "space-y-4")}>
@@ -456,11 +494,11 @@ export function GroceriesEditLibraryPanel({
                     <ul className={cn(isPageChrome ? "space-y-1" : "divide-y divide-border")}>
                       {section.items.map((ingredient) => (
                         <li
-                          key={ingredient.id}
+                           key={ingredient.sourceId}
                           className={cn(isPageChrome && "group/row rounded-lg border bg-card px-3")}
                         >
                           <GroceriesEditLibraryRow
-                            ingredientId={ingredient.id}
+                             ingredientId={ingredient.sourceId}
                             ingredientSlug={ingredient.slug}
                             ingredientName={ingredient.name}
                             ingredientSupermarketUrl={ingredient.supermarketUrl}
@@ -468,8 +506,12 @@ export function GroceriesEditLibraryPanel({
                             ingredientIcon={ingredient.icon}
                             pageVariant={isPageChrome}
                             onAddToGroceries={onAddIngredientToGroceries}
-                            onEditIngredientRequested={onEditIngredientRequested}
-                            onRemoveFromList={handleRemoveIngredientFromList}
+                             onEditIngredientRequested={
+                               ingredient.sourceId.startsWith("ingredient:")
+                                 ? onEditIngredientRequested
+                                 : undefined
+                             }
+                             onRemoveFromList={handleRemoveIngredientFromList}
                           />
                         </li>
                       ))}
@@ -547,6 +589,14 @@ export function GroceriesEditLibraryPanel({
   if (chrome === "page") {
     return (
       <div className={cn("min-w-0", className)} aria-label={panelLabel}>
+        <SavedListsTopbar
+          lists={lists}
+          activeListId={activeList?.id ?? null}
+          onActiveListChange={setActiveListId}
+          onCreate={openCreateDialog}
+          onRename={openRenameDialog}
+          onDelete={openDeleteDialog}
+        />
         {panelBody}
         {panelDialogs}
       </div>

@@ -15,6 +15,7 @@ import type {
   GroceriesEditCategoryOption,
   GroceriesEditIngredientOption,
   GroceriesEditListModel,
+  GroceriesEditShoppingItemOption,
   GroceriesEditUnitOption,
 } from "@/components/groceries/groceries-edit-types";
 import type { IngredientListWithItems } from "@/lib/db/ingredient-lists";
@@ -68,6 +69,7 @@ type CreateIngredientState =
 type GroceriesEditListProps = {
   list: GroceriesEditListModel;
   ingredients: GroceriesEditIngredientOption[];
+  shoppingItems: GroceriesEditShoppingItemOption[];
   // All ingredient categories (sorted by sortOrder asc). Drives section
   // rendering so categories without items still appear with their "Add item"
   // button — that's how a user can add the first item to an empty category.
@@ -92,6 +94,7 @@ function toEditableRows(list: GroceriesEditListModel): GroceriesEditableRow[] {
     // Hydrated from the DB → not new.
     isNew: false,
     ingredientId: item.groceryIngredient?.ingredient?.id ?? null,
+    shoppingItemId: item.shoppingItemId,
     ingredientCategoryId: item.ingredientCategoryId,
     displayLabel: item.displayLabel,
     amount: item.amount,
@@ -110,6 +113,7 @@ export function toComparableRows(rows: GroceriesEditableRow[]) {
     .map((row) => ({
       id: row.id,
       ingredientId: row.ingredientId,
+      shoppingItemId: row.shoppingItemId,
       ingredientCategoryId: row.ingredientCategoryId,
       displayLabel: row.displayLabel,
       amount: row.amount,
@@ -145,6 +149,7 @@ export function getDeletedPersistedItemIds(
 export function GroceriesEditList({
   list,
   ingredients,
+  shoppingItems,
   categories,
   units,
   ingredientLists,
@@ -199,6 +204,10 @@ export function GroceriesEditList({
     () =>
       new Map(localIngredients.map((ingredient) => [ingredient.id, ingredient] as const)),
     [localIngredients],
+  );
+  const shoppingItemById = useMemo(
+    () => new Map(shoppingItems.map((item) => [item.id, item] as const)),
+    [shoppingItems],
   );
   const unitById = useMemo(
     () => new Map(units.map((unit) => [unit.id, unit] as const)),
@@ -339,6 +348,7 @@ export function GroceriesEditList({
         id: newRowId,
         isNew: true,
         ingredientId: null,
+        shoppingItemId: null,
         ingredientCategoryId: categoryId,
         displayLabel: "",
         amount: null,
@@ -438,13 +448,6 @@ export function GroceriesEditList({
     [ingredientById, rows, scrollAndHighlightRow],
   );
 
-  const onAddIngredientFromLibrary = useCallback(
-    (ingredientId: string) => {
-      addIngredientToGroceries(ingredientId, { scrollOnNewAdd: true });
-    },
-    [addIngredientToGroceries],
-  );
-
   const addFreeTextToGroceries = useCallback(
     (draft: QuickAddDraft): boolean => {
       const result = resolveAddFreeTextToGroceries({
@@ -474,6 +477,56 @@ export function GroceriesEditList({
     [rows, scrollAndHighlightRow],
   );
 
+  const addShoppingItemToGroceries = useCallback(
+    (shoppingItemId: string, draft: QuickAddRowDraft): boolean => {
+      const shoppingItem = shoppingItemById.get(shoppingItemId);
+      if (!shoppingItem) return false;
+      const existingRow = rows.find((row) => row.shoppingItemId === shoppingItemId);
+      if (existingRow) {
+        requestAnimationFrame(() => scrollAndHighlightRow(existingRow.id));
+        return false;
+      }
+      setRows((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          isNew: true,
+          ingredientId: null,
+          shoppingItemId,
+          ingredientCategoryId: shoppingItem.categoryId,
+          displayLabel: shoppingItem.name,
+          amount: draft.amount,
+          unitId: draft.unitId,
+          substitutionsAllowed: deriveSubstitutionsAllowed(draft.substitutionNote),
+          substitutionNote: draft.substitutionNote,
+          additionalInfo: draft.additionalInfo,
+          recipeAttribution: null,
+        },
+      ]);
+      return true;
+    },
+    [rows, scrollAndHighlightRow, shoppingItemById],
+  );
+
+  const onAddIngredientFromLibrary = useCallback(
+    (sourceId: string) => {
+      if (sourceId.startsWith("shopping-item:")) {
+        const shoppingItemId = sourceId.slice("shopping-item:".length);
+        const shoppingItem = shoppingItemById.get(shoppingItemId);
+        if (!shoppingItem) return;
+        addShoppingItemToGroceries(shoppingItemId, {
+          amount: shoppingItem.defaultAmount,
+          unitId: shoppingItem.defaultUnitId,
+          additionalInfo: shoppingItem.additionalInfo,
+          substitutionNote: shoppingItem.substitutionNote,
+        });
+        return;
+      }
+      addIngredientToGroceries(sourceId.slice("ingredient:".length), { scrollOnNewAdd: true });
+    },
+    [addIngredientToGroceries, addShoppingItemToGroceries, shoppingItemById],
+  );
+
   const onAddItemFromQuickAdd = useCallback(
     (draft: QuickAddDraft): boolean => {
       if (draft.ingredientId) {
@@ -482,10 +535,16 @@ export function GroceriesEditList({
           draft: toQuickAddRowDraft(draft),
         });
       }
+      if (draft.shoppingItemId) {
+        return addShoppingItemToGroceries(
+          draft.shoppingItemId,
+          toQuickAddRowDraft(draft),
+        );
+      }
 
       return addFreeTextToGroceries(draft);
     },
-    [addFreeTextToGroceries, addIngredientToGroceries],
+    [addFreeTextToGroceries, addIngredientToGroceries, addShoppingItemToGroceries],
   );
 
   // Clear any pending highlight timeout when the component unmounts so we
@@ -792,6 +851,7 @@ export function GroceriesEditList({
           onCollapsedChange={setIsLibraryCollapsed}
           lists={ingredientLists}
           ingredients={localIngredients}
+          shoppingItems={shoppingItems}
           categories={categories}
           onAddIngredientToGroceries={onAddIngredientFromLibrary}
           onEditIngredientRequested={onEditIngredientRequested}
@@ -800,11 +860,11 @@ export function GroceriesEditList({
         <div className="order-2 flex flex-col gap-8 lg:order-0 lg:col-start-1">
           <GroceriesEditQuickAddSection
             ingredients={localIngredients}
+            shoppingItems={shoppingItems}
             categories={categories}
             ingredientById={ingredientById}
+            shoppingItemById={shoppingItemById}
             unitById={unitById}
-            renderIngredientDropdownLabel={renderIngredientDropdownLabel}
-            renderIngredientTriggerLabel={renderIngredientTriggerLabel}
             onAddItem={onAddItemFromQuickAdd}
             onEditIngredientRequested={onEditIngredientRequested}
             onCreateIngredientRequested={onCreateIngredientFromQuickAdd}

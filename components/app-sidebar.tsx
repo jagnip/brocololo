@@ -36,7 +36,7 @@ export function AppSidebar() {
   };
 
   const isRecipes = pathname.startsWith(ROUTES.recipes);
-  const isIngredients = pathname.startsWith(ROUTES.ingredients);
+  const isCatalog = pathname.startsWith(ROUTES.catalog);
   const isPlan = pathname.startsWith(ROUTES.plan);
   const isStorage = pathname.startsWith(ROUTES.storage);
   const isLog = pathname.startsWith(ROUTES.log);
@@ -104,12 +104,12 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={isIngredients}
-                tooltip="Ingredients"
+                isActive={isCatalog}
+                tooltip="Catalog"
               >
-                <Link href={ROUTES.ingredients} onClick={closeMobileSidebar}>
+                <Link href={ROUTES.catalog} onClick={closeMobileSidebar}>
                   <Apple />
-                  <span>Ingredients</span>
+                  <span>Catalog</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -126,10 +126,10 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isSavedLists} tooltip="List library">
+              <SidebarMenuButton asChild isActive={isSavedLists} tooltip="Saved lists">
                 <Link href={ROUTES.savedLists} onClick={closeMobileSidebar}>
                   <List />
-                  <span>List library</span>
+                  <span>Saved lists</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

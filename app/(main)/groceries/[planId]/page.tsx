@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GroceriesViewShell } from "@/components/groceries/groceries-view-shell";
 import { getPlanDateRangeById } from "@/lib/db/planner";
 import { getShoppingListByPlanId } from "@/lib/db/shopping-list";
-import { getIngredientCategories } from "@/lib/db/ingredients";
+import { getGroceryCategories } from "@/lib/db/ingredients";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
 import { requireUser } from "@/lib/auth/session";
@@ -19,7 +19,7 @@ export default async function GroceriesPlanPage({
   const [dateRange, list, categories] = await Promise.all([
     getPlanDateRangeById(userId, planId),
     getShoppingListByPlanId(userId, planId),
-    getIngredientCategories(),
+    getGroceryCategories(),
   ]);
 
   if (!dateRange) {

@@ -93,6 +93,7 @@ export const ModelName = {
   RecipeInstruction: 'RecipeInstruction',
   RecipeInstructionIngredient: 'RecipeInstructionIngredient',
   IngredientCategory: 'IngredientCategory',
+  ShoppingItem: 'ShoppingItem',
   RecipeImage: 'RecipeImage',
   Log: 'Log',
   LogEntry: 'LogEntry',
@@ -228,6 +229,7 @@ export const ShoppingListItemScalarFieldEnum = {
   id: 'id',
   shoppingListId: 'shoppingListId',
   groceryIngredientId: 'groceryIngredientId',
+  shoppingItemId: 'shoppingItemId',
   ingredientCategoryId: 'ingredientCategoryId',
   displayLabel: 'displayLabel',
   unitId: 'unitId',
@@ -592,10 +594,31 @@ export const IngredientCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  applicability: 'applicability'
 } as const
 
 export type IngredientCategoryScalarFieldEnum = (typeof IngredientCategoryScalarFieldEnum)[keyof typeof IngredientCategoryScalarFieldEnum]
+
+
+export const ShoppingItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  brand: 'brand',
+  descriptor: 'descriptor',
+  icon: 'icon',
+  supermarketUrl: 'supermarketUrl',
+  categoryId: 'categoryId',
+  defaultAmount: 'defaultAmount',
+  defaultUnitId: 'defaultUnitId',
+  additionalInfo: 'additionalInfo',
+  substitutionNote: 'substitutionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShoppingItemScalarFieldEnum = (typeof ShoppingItemScalarFieldEnum)[keyof typeof ShoppingItemScalarFieldEnum]
 
 
 export const RecipeImageScalarFieldEnum = {
@@ -667,6 +690,7 @@ export const IngredientListItemScalarFieldEnum = {
   id: 'id',
   listId: 'listId',
   ingredientId: 'ingredientId',
+  shoppingItemId: 'shoppingItemId',
   position: 'position',
   createdAt: 'createdAt'
 } as const

@@ -8,8 +8,10 @@ import {
 
 export default async function IngredientFormContainer({
   ingredientSlug,
+  listRoute,
 }: {
   ingredientSlug?: string;
+  listRoute?: string;
 }) {
   const [{ categories, units, gramsUnitId, iconOptions }, ingredient, user] =
     await Promise.all([
@@ -32,6 +34,7 @@ export default async function IngredientFormContainer({
         iconOptions={iconOptions}
         ingredient={ingredient ?? undefined}
         isAdmin={user.isAdmin}
+        listRoute={listRoute}
       />
     </>
   );

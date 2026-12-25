@@ -122,14 +122,19 @@ export async function saveShoppingListEditsAction(input: unknown): Promise<
     const { id: userId } = await requireUser();
     const items = parsed.data.items;
     const hasName = (item: (typeof items)[number]) =>
-      Boolean(item.ingredientId) || item.displayLabel.trim().length > 0;
+      Boolean(item.ingredientId || item.shoppingItemId) || item.displayLabel.trim().length > 0;
 
-    const itemsToCreate = items.filter(
-      (item) => item.isNew && hasName(item),
-    );
-    const itemsToUpdate = items.filter(
-      (item) => !item.isNew && hasName(item),
-    );
+    const omitEmptyShoppingItemId = <T extends { shoppingItemId: string | null }>(item: T) => {
+      if (item.shoppingItemId) return item;
+      const { shoppingItemId: _shoppingItemId, ...rest } = item;
+      return rest;
+    };
+    const itemsToCreate = items
+      .filter((item) => item.isNew && hasName(item))
+      .map(omitEmptyShoppingItemId);
+    const itemsToUpdate = items
+      .filter((item) => !item.isNew && hasName(item))
+      .map(omitEmptyShoppingItemId);
     const clearedNameIds = items
       .filter((item) => !item.isNew && !hasName(item))
       .map((item) => item.id);

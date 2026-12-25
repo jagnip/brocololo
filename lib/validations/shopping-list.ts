@@ -12,7 +12,7 @@ const nullableTrimmedText = (max: number, message: string) =>
       return trimmed === "" ? null : trimmed;
     });
 
-// All fields are individually optional. Rows with neither ingredientId nor a
+// All fields are individually optional. Rows with neither source id nor a
 // non-empty displayLabel are filtered out and deleted by the action layer; the
 // schema deliberately allows them through so that "cleared" rows aren't blocked
 // at validation time. Amount and unit are independent — either can be set alone.
@@ -22,6 +22,7 @@ const shoppingListEditableItemBaseSchema = z.object({
   // the action layer uses this to route the row through create instead of update.
   isNew: z.boolean(),
   ingredientId: z.string().min(1).nullish().transform((value) => value ?? null),
+  shoppingItemId: z.string().min(1).nullish().transform((value) => value ?? null),
   ingredientCategoryId: z.string().min(1),
   displayLabel: z.string().trim().max(120),
   unitId: z.string().min(1).nullish().transform((value) => value ?? null),

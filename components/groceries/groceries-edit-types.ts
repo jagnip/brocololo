@@ -4,6 +4,7 @@ import type {
 } from "@/lib/db/ingredients";
 import type { getShoppingListByPlanId } from "@/lib/db/shopping-list";
 import type { getUnits } from "@/lib/db/units";
+import type { getShoppingItems } from "@/lib/db/shopping-items";
 
 export type GroceriesEditListModel = NonNullable<
   Awaited<ReturnType<typeof getShoppingListByPlanId>>
@@ -11,6 +12,9 @@ export type GroceriesEditListModel = NonNullable<
 
 export type GroceriesEditIngredientOption = Awaited<
   ReturnType<typeof getIngredients>
+>[number];
+export type GroceriesEditShoppingItemOption = Awaited<
+  ReturnType<typeof getShoppingItems>
 >[number];
 
 // Full category list, sorted by sortOrder asc. Drives section rendering in
@@ -33,6 +37,7 @@ export type GroceriesEditableRow = {
   // DB row on save. False once a row has been hydrated from the database.
   isNew: boolean;
   ingredientId: string | null;
+  shoppingItemId?: string | null;
   ingredientCategoryId: string;
   displayLabel: string;
   amount: number | null;

@@ -173,6 +173,7 @@ export type UnitWhereInput = {
   logIngredients?: Prisma.LogIngredientListRelationFilter
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientListRelationFilter
   shoppingListItems?: Prisma.ShoppingListItemListRelationFilter
+  defaultForShoppingItems?: Prisma.ShoppingItemListRelationFilter
 }
 
 export type UnitOrderByWithRelationInput = {
@@ -186,6 +187,7 @@ export type UnitOrderByWithRelationInput = {
   logIngredients?: Prisma.LogIngredientOrderByRelationAggregateInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientOrderByRelationAggregateInput
   shoppingListItems?: Prisma.ShoppingListItemOrderByRelationAggregateInput
+  defaultForShoppingItems?: Prisma.ShoppingItemOrderByRelationAggregateInput
 }
 
 export type UnitWhereUniqueInput = Prisma.AtLeast<{
@@ -202,6 +204,7 @@ export type UnitWhereUniqueInput = Prisma.AtLeast<{
   logIngredients?: Prisma.LogIngredientListRelationFilter
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientListRelationFilter
   shoppingListItems?: Prisma.ShoppingListItemListRelationFilter
+  defaultForShoppingItems?: Prisma.ShoppingItemListRelationFilter
 }, "id" | "name">
 
 export type UnitOrderByWithAggregationInput = {
@@ -233,6 +236,7 @@ export type UnitCreateInput = {
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateInput = {
@@ -246,6 +250,7 @@ export type UnitUncheckedCreateInput = {
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUpdateInput = {
@@ -259,6 +264,7 @@ export type UnitUpdateInput = {
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateInput = {
@@ -272,6 +278,7 @@ export type UnitUncheckedUpdateInput = {
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateManyInput = {
@@ -414,6 +421,22 @@ export type UnitUpdateOneWithoutRecipeIngredientMemberAdjustmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutRecipeIngredientMemberAdjustmentsInput, Prisma.UnitUpdateWithoutRecipeIngredientMemberAdjustmentsInput>, Prisma.UnitUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsInput>
 }
 
+export type UnitCreateNestedOneWithoutDefaultForShoppingItemsInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedCreateWithoutDefaultForShoppingItemsInput>
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutDefaultForShoppingItemsInput
+  connect?: Prisma.UnitWhereUniqueInput
+}
+
+export type UnitUpdateOneWithoutDefaultForShoppingItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedCreateWithoutDefaultForShoppingItemsInput>
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutDefaultForShoppingItemsInput
+  upsert?: Prisma.UnitUpsertWithoutDefaultForShoppingItemsInput
+  disconnect?: Prisma.UnitWhereInput | boolean
+  delete?: Prisma.UnitWhereInput | boolean
+  connect?: Prisma.UnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutDefaultForShoppingItemsInput, Prisma.UnitUpdateWithoutDefaultForShoppingItemsInput>, Prisma.UnitUncheckedUpdateWithoutDefaultForShoppingItemsInput>
+}
+
 export type UnitCreateNestedOneWithoutLogIngredientsInput = {
   create?: Prisma.XOR<Prisma.UnitCreateWithoutLogIngredientsInput, Prisma.UnitUncheckedCreateWithoutLogIngredientsInput>
   connectOrCreate?: Prisma.UnitCreateOrConnectWithoutLogIngredientsInput
@@ -440,6 +463,7 @@ export type UnitCreateWithoutShoppingListItemsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutUnitInput
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutShoppingListItemsInput = {
@@ -452,6 +476,7 @@ export type UnitUncheckedCreateWithoutShoppingListItemsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutUnitInput
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutShoppingListItemsInput = {
@@ -480,6 +505,7 @@ export type UnitUpdateWithoutShoppingListItemsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutUnitNestedInput
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutShoppingListItemsInput = {
@@ -492,6 +518,7 @@ export type UnitUncheckedUpdateWithoutShoppingListItemsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutUnitNestedInput
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateWithoutPlanSlotCustomIngredientsInput = {
@@ -504,6 +531,7 @@ export type UnitCreateWithoutPlanSlotCustomIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutUnitInput
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutPlanSlotCustomIngredientsInput = {
@@ -516,6 +544,7 @@ export type UnitUncheckedCreateWithoutPlanSlotCustomIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutUnitInput
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutPlanSlotCustomIngredientsInput = {
@@ -544,6 +573,7 @@ export type UnitUpdateWithoutPlanSlotCustomIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutUnitNestedInput
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutPlanSlotCustomIngredientsInput = {
@@ -556,6 +586,7 @@ export type UnitUncheckedUpdateWithoutPlanSlotCustomIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutUnitNestedInput
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateWithoutDefaultForIngredientsInput = {
@@ -568,6 +599,7 @@ export type UnitCreateWithoutDefaultForIngredientsInput = {
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutDefaultForIngredientsInput = {
@@ -580,6 +612,7 @@ export type UnitUncheckedCreateWithoutDefaultForIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutDefaultForIngredientsInput = {
@@ -608,6 +641,7 @@ export type UnitUpdateWithoutDefaultForIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutDefaultForIngredientsInput = {
@@ -620,6 +654,7 @@ export type UnitUncheckedUpdateWithoutDefaultForIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateWithoutIngredientUnitsInput = {
@@ -632,6 +667,7 @@ export type UnitCreateWithoutIngredientUnitsInput = {
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutIngredientUnitsInput = {
@@ -644,6 +680,7 @@ export type UnitUncheckedCreateWithoutIngredientUnitsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutIngredientUnitsInput = {
@@ -672,6 +709,7 @@ export type UnitUpdateWithoutIngredientUnitsInput = {
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutIngredientUnitsInput = {
@@ -684,6 +722,7 @@ export type UnitUncheckedUpdateWithoutIngredientUnitsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateWithoutRecipeIngredientsInput = {
@@ -696,6 +735,7 @@ export type UnitCreateWithoutRecipeIngredientsInput = {
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutRecipeIngredientsInput = {
@@ -708,6 +748,7 @@ export type UnitUncheckedCreateWithoutRecipeIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutRecipeIngredientsInput = {
@@ -736,6 +777,7 @@ export type UnitUpdateWithoutRecipeIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutRecipeIngredientsInput = {
@@ -748,6 +790,7 @@ export type UnitUncheckedUpdateWithoutRecipeIngredientsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -760,6 +803,7 @@ export type UnitCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
   logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -772,6 +816,7 @@ export type UnitUncheckedCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
   logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -800,6 +845,7 @@ export type UnitUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
   logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -809,6 +855,75 @@ export type UnitUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
   ingredientUnits?: Prisma.IngredientUnitUncheckedUpdateManyWithoutUnitNestedInput
   defaultForIngredients?: Prisma.IngredientUncheckedUpdateManyWithoutDefaultUnitNestedInput
   recipeIngredients?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutUnitNestedInput
+  logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
+  planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
+  shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
+}
+
+export type UnitCreateWithoutDefaultForShoppingItemsInput = {
+  id?: string
+  name: string
+  namePlural?: string | null
+  ingredientUnits?: Prisma.IngredientUnitCreateNestedManyWithoutUnitInput
+  defaultForIngredients?: Prisma.IngredientCreateNestedManyWithoutDefaultUnitInput
+  recipeIngredients?: Prisma.RecipeIngredientCreateNestedManyWithoutUnitInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutUnitInput
+  logIngredients?: Prisma.LogIngredientCreateNestedManyWithoutUnitInput
+  planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
+  shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+}
+
+export type UnitUncheckedCreateWithoutDefaultForShoppingItemsInput = {
+  id?: string
+  name: string
+  namePlural?: string | null
+  ingredientUnits?: Prisma.IngredientUnitUncheckedCreateNestedManyWithoutUnitInput
+  defaultForIngredients?: Prisma.IngredientUncheckedCreateNestedManyWithoutDefaultUnitInput
+  recipeIngredients?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutUnitInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutUnitInput
+  logIngredients?: Prisma.LogIngredientUncheckedCreateNestedManyWithoutUnitInput
+  planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
+  shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+}
+
+export type UnitCreateOrConnectWithoutDefaultForShoppingItemsInput = {
+  where: Prisma.UnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.UnitCreateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedCreateWithoutDefaultForShoppingItemsInput>
+}
+
+export type UnitUpsertWithoutDefaultForShoppingItemsInput = {
+  update: Prisma.XOR<Prisma.UnitUpdateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedUpdateWithoutDefaultForShoppingItemsInput>
+  create: Prisma.XOR<Prisma.UnitCreateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedCreateWithoutDefaultForShoppingItemsInput>
+  where?: Prisma.UnitWhereInput
+}
+
+export type UnitUpdateToOneWithWhereWithoutDefaultForShoppingItemsInput = {
+  where?: Prisma.UnitWhereInput
+  data: Prisma.XOR<Prisma.UnitUpdateWithoutDefaultForShoppingItemsInput, Prisma.UnitUncheckedUpdateWithoutDefaultForShoppingItemsInput>
+}
+
+export type UnitUpdateWithoutDefaultForShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  namePlural?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientUnits?: Prisma.IngredientUnitUpdateManyWithoutUnitNestedInput
+  defaultForIngredients?: Prisma.IngredientUpdateManyWithoutDefaultUnitNestedInput
+  recipeIngredients?: Prisma.RecipeIngredientUpdateManyWithoutUnitNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutUnitNestedInput
+  logIngredients?: Prisma.LogIngredientUpdateManyWithoutUnitNestedInput
+  planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
+  shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+}
+
+export type UnitUncheckedUpdateWithoutDefaultForShoppingItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  namePlural?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientUnits?: Prisma.IngredientUnitUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForIngredients?: Prisma.IngredientUncheckedUpdateManyWithoutDefaultUnitNestedInput
+  recipeIngredients?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutUnitNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutUnitNestedInput
   logIngredients?: Prisma.LogIngredientUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
@@ -824,6 +939,7 @@ export type UnitCreateWithoutLogIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitUncheckedCreateWithoutLogIngredientsInput = {
@@ -836,6 +952,7 @@ export type UnitUncheckedCreateWithoutLogIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutUnitInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedCreateNestedManyWithoutUnitInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedCreateNestedManyWithoutUnitInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutDefaultUnitInput
 }
 
 export type UnitCreateOrConnectWithoutLogIngredientsInput = {
@@ -864,6 +981,7 @@ export type UnitUpdateWithoutLogIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutDefaultUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutLogIngredientsInput = {
@@ -876,6 +994,7 @@ export type UnitUncheckedUpdateWithoutLogIngredientsInput = {
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutUnitNestedInput
   planSlotCustomIngredients?: Prisma.PlanSlotCustomIngredientUncheckedUpdateManyWithoutUnitNestedInput
   shoppingListItems?: Prisma.ShoppingListItemUncheckedUpdateManyWithoutUnitNestedInput
+  defaultForShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutDefaultUnitNestedInput
 }
 
 
@@ -891,6 +1010,7 @@ export type UnitCountOutputType = {
   logIngredients: number
   planSlotCustomIngredients: number
   shoppingListItems: number
+  defaultForShoppingItems: number
 }
 
 export type UnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -901,6 +1021,7 @@ export type UnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   logIngredients?: boolean | UnitCountOutputTypeCountLogIngredientsArgs
   planSlotCustomIngredients?: boolean | UnitCountOutputTypeCountPlanSlotCustomIngredientsArgs
   shoppingListItems?: boolean | UnitCountOutputTypeCountShoppingListItemsArgs
+  defaultForShoppingItems?: boolean | UnitCountOutputTypeCountDefaultForShoppingItemsArgs
 }
 
 /**
@@ -962,6 +1083,13 @@ export type UnitCountOutputTypeCountShoppingListItemsArgs<ExtArgs extends runtim
   where?: Prisma.ShoppingListItemWhereInput
 }
 
+/**
+ * UnitCountOutputType without action
+ */
+export type UnitCountOutputTypeCountDefaultForShoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShoppingItemWhereInput
+}
+
 
 export type UnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -974,6 +1102,7 @@ export type UnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   logIngredients?: boolean | Prisma.Unit$logIngredientsArgs<ExtArgs>
   planSlotCustomIngredients?: boolean | Prisma.Unit$planSlotCustomIngredientsArgs<ExtArgs>
   shoppingListItems?: boolean | Prisma.Unit$shoppingListItemsArgs<ExtArgs>
+  defaultForShoppingItems?: boolean | Prisma.Unit$defaultForShoppingItemsArgs<ExtArgs>
   _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["unit"]>
 
@@ -1004,6 +1133,7 @@ export type UnitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   logIngredients?: boolean | Prisma.Unit$logIngredientsArgs<ExtArgs>
   planSlotCustomIngredients?: boolean | Prisma.Unit$planSlotCustomIngredientsArgs<ExtArgs>
   shoppingListItems?: boolean | Prisma.Unit$shoppingListItemsArgs<ExtArgs>
+  defaultForShoppingItems?: boolean | Prisma.Unit$defaultForShoppingItemsArgs<ExtArgs>
   _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UnitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1019,6 +1149,7 @@ export type $UnitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     logIngredients: Prisma.$LogIngredientPayload<ExtArgs>[]
     planSlotCustomIngredients: Prisma.$PlanSlotCustomIngredientPayload<ExtArgs>[]
     shoppingListItems: Prisma.$ShoppingListItemPayload<ExtArgs>[]
+    defaultForShoppingItems: Prisma.$ShoppingItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1425,6 +1556,7 @@ export interface Prisma__UnitClient<T, Null = never, ExtArgs extends runtime.Typ
   logIngredients<T extends Prisma.Unit$logIngredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$logIngredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   planSlotCustomIngredients<T extends Prisma.Unit$planSlotCustomIngredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$planSlotCustomIngredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlanSlotCustomIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shoppingListItems<T extends Prisma.Unit$shoppingListItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$shoppingListItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingListItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  defaultForShoppingItems<T extends Prisma.Unit$defaultForShoppingItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$defaultForShoppingItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2010,6 +2142,30 @@ export type Unit$shoppingListItemsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ShoppingListItemScalarFieldEnum | Prisma.ShoppingListItemScalarFieldEnum[]
+}
+
+/**
+ * Unit.defaultForShoppingItems
+ */
+export type Unit$defaultForShoppingItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShoppingItem
+   */
+  select?: Prisma.ShoppingItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShoppingItem
+   */
+  omit?: Prisma.ShoppingItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingItemInclude<ExtArgs> | null
+  where?: Prisma.ShoppingItemWhereInput
+  orderBy?: Prisma.ShoppingItemOrderByWithRelationInput | Prisma.ShoppingItemOrderByWithRelationInput[]
+  cursor?: Prisma.ShoppingItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShoppingItemScalarFieldEnum | Prisma.ShoppingItemScalarFieldEnum[]
 }
 
 /**

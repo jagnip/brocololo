@@ -102,6 +102,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `PlanCurrentEmpty`: actionable no-plan state reused for Meal Plan, Log, and Groceries.
 - `TopbarConfigController`: contextual breadcrumbs and actions.
 - `PeopleSection`: recipe-detail household preferences and per-serving nutrition, composing `Card`, `NutritionPersonSummaryRow`, `Badge`, and `EditableCaloriesField` with the Meals to shop for card styling.
+- `Catalog`: one destination with identical Ingredients and Shopping items tabs, composed with the existing Tabs primitive. Both views share filters, list-row structure, spacing, states, and responsive behavior; only their data and domain-specific metadata differ. The stable Catalog action is `Create item`, which offers Ingredient and Shopping item choices.
 - Recipe repository lifecycle: My recipes defaults to Active and exposes an Archived peer view using the existing Tabs primitive while preserving filters. Archiving is immediate and reversible from recipe detail. Archived recipes remain viewable and editable but cannot be selected for new planning or logging. Permanent deletion is only available for archived recipes and is blocked when a plan or log references the recipe.
 
 Reuse these components; compose primitives rather than modifying `components/ui/`. Preserve their hover, focus, disabled, loading, and error patterns. Display saving feedback next to the page task.
@@ -114,4 +115,5 @@ Plan, Log, and Groceries switchers show only the five newest created plans. Olde
 - Keep plan-management and destructive actions on Meal Plan, not Log.
 - Preserve existing data, grocery behavior, and old saved links.
 - Keep toolbar controls wrapping on mobile and keyboard accessible.
+- Grocery category applicability controls Catalog filters and forms only. Supermarket layout editing and grocery sections always include every configured category, including Shopping-item-only aisles.
 - Do not add arbitrary pixel values, new fonts, or near-duplicate components.

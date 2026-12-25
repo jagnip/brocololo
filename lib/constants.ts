@@ -24,9 +24,14 @@ export const ROUTES = {
   recipeCreate: "/recipes/create",
   recipe: (slug: string) => `/recipes/${slug}`,
   recipeEdit: (slug: string) => `/recipes/${slug}/edit`,
+  catalog: "/catalog",
+  catalogIngredients: "/catalog",
+  catalogShoppingItems: "/catalog?view=shopping-items",
+  ingredientCreate: "/catalog/ingredients/create",
+  ingredientEdit: (slug: string) => `/catalog/ingredients/${slug}/edit`,
+  shoppingItemCreate: "/catalog/shopping-items/create",
+  shoppingItemEdit: (id: string) => `/catalog/shopping-items/${id}/edit`,
   ingredients: "/ingredients",
-  ingredientCreate: "/ingredients/create",
-  ingredientEdit: (slug: string) => `/ingredients/${slug}/edit`,
   /** URL prefix for planner routes; index redirects to /plan/current. */
   plan: "/plan",
   /** Left nav “Planner” — opens today’s plan (or latest), like Log → current log. */

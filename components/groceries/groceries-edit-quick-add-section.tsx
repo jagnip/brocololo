@@ -3,7 +3,14 @@
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { ingredientsToSearchableSelectOptions } from "@/components/ingredients/ingredient-searchable-select-labels";
+import {
+  buildIngredientSearchSourceMap,
+  ingredientsToSearchableSelectOptions,
+  renderIngredientSearchDropdownLabel,
+  renderIngredientSearchTriggerLabel,
+  type IngredientSearchSelectSource,
+} from "@/components/ingredients/ingredient-searchable-select-labels";
+import { shoppingItemsToSearchSources } from "@/components/groceries/shopping-item-search-sources";
 import { NutritionPersonCard } from "@/components/recipes/nutrition-person-summary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +30,7 @@ import type {
   GroceriesEditCategoryOption,
   GroceriesEditIngredientOption,
   GroceriesEditIngredientRequestContext,
+  GroceriesEditShoppingItemOption,
   GroceriesEditUnitOption,
 } from "@/components/groceries/groceries-edit-types";
 import {
@@ -46,11 +54,11 @@ const QUICK_ADD_FREE_TEXT_OPTION_VALUE = "__free_text__quick_add";
 
 type GroceriesEditQuickAddSectionProps = {
   ingredients: GroceriesEditIngredientOption[];
+  shoppingItems: GroceriesEditShoppingItemOption[];
   categories: GroceriesEditCategoryOption[];
   ingredientById: Map<string, GroceriesEditIngredientOption>;
+  shoppingItemById: Map<string, GroceriesEditShoppingItemOption>;
   unitById: Map<string, GroceriesEditUnitOption>;
-  renderIngredientDropdownLabel: (option: SearchableSelectOption) => React.ReactNode;
-  renderIngredientTriggerLabel: (option: SearchableSelectOption) => React.ReactNode;
   onAddItem: (draft: QuickAddDraft) => boolean;
   onEditIngredientRequested: (
     ingredientId: string,
@@ -67,11 +75,11 @@ type GroceriesEditQuickAddSectionProps = {
 
 export function GroceriesEditQuickAddSection({
   ingredients,
+  shoppingItems,
   categories,
   ingredientById,
+  shoppingItemById,
   unitById,
-  renderIngredientDropdownLabel,
-  renderIngredientTriggerLabel,
   onAddItem,
   onEditIngredientRequested,
   onCreateIngredientRequested,
@@ -100,6 +108,41 @@ export function GroceriesEditQuickAddSection({
       ),
     [ingredients],
   );
+  const shoppingItemSources = useMemo(
+    () => shoppingItemsToSearchSources(shoppingItems),
+    [shoppingItems],
+  );
+  const shoppingItemSearchOptions = useMemo<SearchableSelectOption[]>(
+    () => ingredientsToSearchableSelectOptions(shoppingItemSources),
+    [shoppingItemSources],
+  );
+  // Quick add spans every aisle, so show category on both ingredients and Shopping items.
+  const labelLookup = useMemo(
+    () =>
+      buildIngredientSearchSourceMap(
+        ingredients
+          .map((ingredient): IngredientSearchSelectSource => ({
+            id: ingredient.id,
+            name: ingredient.name,
+            brand: ingredient.brand,
+            descriptor: ingredient.descriptor,
+            icon: ingredient.icon,
+            category: ingredient.category,
+          }))
+          .concat(shoppingItemSources),
+      ),
+    [ingredients, shoppingItemSources],
+  );
+  const renderIngredientDropdownLabel = useCallback(
+    (option: SearchableSelectOption) =>
+      renderIngredientSearchDropdownLabel(option, labelLookup, { linkable: false }),
+    [labelLookup],
+  );
+  const renderIngredientTriggerLabel = useCallback(
+    (option: SearchableSelectOption) =>
+      renderIngredientSearchTriggerLabel(option, labelLookup, { linkable: false }),
+    [labelLookup],
+  );
 
   const categoryOptions = useMemo<SearchableSelectOption[]>(
     () =>
@@ -113,8 +156,11 @@ export function GroceriesEditQuickAddSection({
   const selectedIngredient = draft.ingredientId
     ? ingredientById.get(draft.ingredientId) ?? null
     : null;
-  const isFreeText = !draft.ingredientId && draft.displayLabel.trim().length > 0;
-  const fieldsDisabled = !selectedIngredient && !isFreeText;
+  const selectedShoppingItem = draft.shoppingItemId
+    ? shoppingItemById.get(draft.shoppingItemId) ?? null
+    : null;
+  const isFreeText = !draft.ingredientId && !draft.shoppingItemId && draft.displayLabel.trim().length > 0;
+  const fieldsDisabled = !selectedIngredient && !selectedShoppingItem && !isFreeText;
 
   const availableUnits = useMemo(
     () => selectedIngredient?.unitConversions ?? [],
@@ -126,8 +172,8 @@ export function GroceriesEditQuickAddSection({
   );
 
   const resolvedIngredientOptions = useMemo(() => {
-    if (draft.ingredientId || !draft.displayLabel.trim()) {
-      return ingredientSearchOptions;
+    if (draft.ingredientId || draft.shoppingItemId || !draft.displayLabel.trim()) {
+      return [...ingredientSearchOptions, ...shoppingItemSearchOptions];
     }
     return [
       {
@@ -135,11 +181,13 @@ export function GroceriesEditQuickAddSection({
         label: draft.displayLabel,
       },
       ...ingredientSearchOptions,
+      ...shoppingItemSearchOptions,
     ];
-  }, [draft.displayLabel, draft.ingredientId, ingredientSearchOptions]);
+  }, [draft.displayLabel, draft.ingredientId, draft.shoppingItemId, ingredientSearchOptions, shoppingItemSearchOptions]);
 
   const ingredientSelectValue =
     draft.ingredientId ??
+    (draft.shoppingItemId ? `shopping-item:${draft.shoppingItemId}` : null) ??
     (draft.displayLabel.trim() ? QUICK_ADD_FREE_TEXT_OPTION_VALUE : null);
 
   const handleIngredientValueChange = useCallback(
@@ -153,12 +201,30 @@ export function GroceriesEditQuickAddSection({
         return;
       }
 
+      if (nextIngredientId.startsWith("shopping-item:")) {
+        const shoppingItem = shoppingItemById.get(
+          nextIngredientId.slice("shopping-item:".length),
+        );
+        if (!shoppingItem) return;
+        setDraft({
+          ingredientId: null,
+          shoppingItemId: shoppingItem.id,
+          displayLabel: shoppingItem.name,
+          ingredientCategoryId: shoppingItem.categoryId,
+          amount: shoppingItem.defaultAmount,
+          unitId: shoppingItem.defaultUnitId,
+          additionalInfo: shoppingItem.additionalInfo,
+          substitutionNote: shoppingItem.substitutionNote,
+        });
+        return;
+      }
+
       const nextIngredient = ingredientById.get(nextIngredientId);
       if (!nextIngredient) return;
 
       setDraft(getQuickAddDraftForIngredient(nextIngredient));
     },
-    [ingredientById],
+    [ingredientById, shoppingItemById],
   );
 
   const handleCreateFreeTextOption = useCallback((typedName: string) => {
@@ -180,9 +246,9 @@ export function GroceriesEditQuickAddSection({
 
   // After ingredient or free-text select, focus amount so the user can type immediately.
   useEffect(() => {
-    if (!draft.ingredientId && !draft.displayLabel.trim()) return;
+    if (!draft.ingredientId && !draft.shoppingItemId && !draft.displayLabel.trim()) return;
     focusVisibleAmountInputInContainer(sectionRef.current);
-  }, [draft.displayLabel, draft.ingredientId]);
+  }, [draft.displayLabel, draft.ingredientId, draft.shoppingItemId]);
 
   // Parent sets this after quick-add Plus creates an ingredient in the DB.
   useEffect(() => {
@@ -221,17 +287,21 @@ export function GroceriesEditQuickAddSection({
   const amountValue = draft.amount === null ? "" : String(draft.amount);
   const unitSelectDisabled = selectedIngredient
     ? availableUnits.length === 0
+    : selectedShoppingItem
+      ? !selectedShoppingItem.defaultUnitId
     : isFreeText
       ? adHocUnits.length === 0
       : true;
-  const categorySelectReadOnly = Boolean(selectedIngredient);
-  const categorySelectDisabled = !isFreeText && !selectedIngredient;
+  const categorySelectReadOnly = Boolean(selectedIngredient || selectedShoppingItem);
+  const categorySelectDisabled = !isFreeText && !selectedIngredient && !selectedShoppingItem;
   const categorySelectValue = selectedIngredient
     ? selectedIngredient.categoryId
+    : selectedShoppingItem
+      ? selectedShoppingItem.categoryId
     : draft.ingredientCategoryId;
 
   const canAddItem = Boolean(
-    draft.ingredientId ||
+    draft.ingredientId || draft.shoppingItemId ||
       (draft.displayLabel.trim() && draft.ingredientCategoryId),
   );
 
@@ -241,7 +311,7 @@ export function GroceriesEditQuickAddSection({
   const isMdOnlyLayout = isMd && !is2xl;
   const unitSelectFocus = useSelectOpenOnTabFromAdjacent({
     disabled: unitSelectDisabled,
-    resetKey: draft.ingredientId ?? draft.displayLabel,
+    resetKey: draft.ingredientId ?? draft.shoppingItemId ?? draft.displayLabel,
   });
 
   const handleUnitChange = useCallback(
@@ -302,9 +372,9 @@ export function GroceriesEditQuickAddSection({
     onValueChange: handleIngredientValueChange,
     onCreateOption: handleCreateFreeTextOption,
     createOptionLabel: (searchTerm: string) => `Add "${searchTerm}"`,
-    placeholder: "Ingredient",
-    searchPlaceholder: "Ingredient",
-    emptyLabel: "No ingredient found.",
+    placeholder: "Item",
+    searchPlaceholder: "Item",
+    emptyLabel: "No item found.",
     actionAriaLabel: selectedIngredient
       ? `Edit ${selectedIngredient.name}`
       : isFreeText
@@ -374,7 +444,17 @@ export function GroceriesEditQuickAddSection({
                 </SelectItem>
               );
             })
-          : adHocUnits.map((unit) => (
+          : selectedShoppingItem?.defaultUnit
+            ? [selectedShoppingItem.defaultUnit].map((unit) => (
+                <SelectItem key={unit.id} value={unit.id}>
+                  {getUnitDisplayName({
+                    amount: draft.amount,
+                    unitName: unit.name,
+                    unitNamePlural: unit.namePlural,
+                  })}
+                </SelectItem>
+              ))
+            : adHocUnits.map((unit) => (
               <SelectItem key={unit.id} value={unit.id}>
                 {getUnitDisplayName({
                   amount: draft.amount,

@@ -19,7 +19,7 @@ describe("GroceriesEditLibraryRow", () => {
     render(<GroceriesEditLibraryRow {...baseProps} />);
 
     const link = screen.getByRole("link", { name: "Banana" });
-    expect(link).toHaveAttribute("href", "/ingredients/banana/edit");
+    expect(link).toHaveAttribute("href", "/catalog/ingredients/banana/edit");
   });
 
   it("does not show a supermarket external-link icon when url is missing", () => {

@@ -1,25 +1,26 @@
 "use client";
 
-import { TopbarConfigController } from "@/components/topbar-config";
 import { GroceriesEditLibraryPanel } from "@/components/groceries/library/groceries-edit-library-panel";
-import type { GroceriesEditCategoryOption, GroceriesEditIngredientOption } from "@/components/groceries/groceries-edit-types";
+import type { GroceriesEditCategoryOption, GroceriesEditIngredientOption, GroceriesEditShoppingItemOption } from "@/components/groceries/groceries-edit-types";
 import type { IngredientListWithItems } from "@/lib/db/ingredient-lists";
 
 export function SavedListsManager({
   lists,
   ingredients,
+  shoppingItems,
   categories,
 }: {
   lists: IngredientListWithItems[];
   ingredients: GroceriesEditIngredientOption[];
+  shoppingItems: GroceriesEditShoppingItemOption[];
   categories: GroceriesEditCategoryOption[];
 }) {
   return (
     <div className="page-container space-y-6">
-      <TopbarConfigController config={{ breadcrumbs: [{ label: "List library" }], actions: [] }} />
       <GroceriesEditLibraryPanel
         lists={lists}
         ingredients={ingredients}
+        shoppingItems={shoppingItems}
         categories={categories}
         chrome="page"
       />

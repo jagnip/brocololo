@@ -38,7 +38,14 @@ export type RecipeType = Prisma.RecipeGetPayload<{
         };
         ingredient: {
           include: {
-            category: true;
+            category: {
+              select: {
+                id: true;
+                name: true;
+                slug: true;
+                sortOrder: true;
+              };
+            };
             unitConversions: {
               include: {
                 unit: {
@@ -75,7 +82,14 @@ export type RecipeType = Prisma.RecipeGetPayload<{
                   };
                 ingredient: {
                   include: {
-                    category: true;
+                    category: {
+                      select: {
+                        id: true;
+                        name: true;
+                        slug: true;
+                        sortOrder: true;
+                      };
+                    };
                     unitConversions: {
                       include: {
                         unit: {

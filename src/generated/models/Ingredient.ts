@@ -881,10 +881,12 @@ export type IngredientCreateNestedOneWithoutIngredientListsInput = {
   connect?: Prisma.IngredientWhereUniqueInput
 }
 
-export type IngredientUpdateOneRequiredWithoutIngredientListsNestedInput = {
+export type IngredientUpdateOneWithoutIngredientListsNestedInput = {
   create?: Prisma.XOR<Prisma.IngredientCreateWithoutIngredientListsInput, Prisma.IngredientUncheckedCreateWithoutIngredientListsInput>
   connectOrCreate?: Prisma.IngredientCreateOrConnectWithoutIngredientListsInput
   upsert?: Prisma.IngredientUpsertWithoutIngredientListsInput
+  disconnect?: Prisma.IngredientWhereInput | boolean
+  delete?: Prisma.IngredientWhereInput | boolean
   connect?: Prisma.IngredientWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.IngredientUpdateToOneWithWhereWithoutIngredientListsInput, Prisma.IngredientUpdateWithoutIngredientListsInput>, Prisma.IngredientUncheckedUpdateWithoutIngredientListsInput>
 }
