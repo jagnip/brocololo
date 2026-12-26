@@ -1417,6 +1417,7 @@ type PlanSyncImpact = {
   impactedDates: string[];
   impactedLogMealsCount: number;
   impactedPlanMealsCount: number;
+  impactedPresetConsumptionsCount: number;
 };
 
 export type UpdatePlanResult =
@@ -1535,14 +1536,16 @@ export async function updatePlan(
     ).length;
 
     const impactedLogMealsCount = 0;
+    const impactedPresetConsumptionsCount = 0;
 
-    if ((impactedPlanMealsCount > 0 || impactedLogMealsCount > 0) && !forceDestructiveSync) {
+    if ((impactedPlanMealsCount > 0 || impactedLogMealsCount > 0 || impactedPresetConsumptionsCount > 0) && !forceDestructiveSync) {
       await tx.plan.update({ where: { id: planId }, data: { version: expectedVersion } });
       return {
         type: "sync_conflict" as const,
         impactedDates: removedDateKeys,
         impactedLogMealsCount,
         impactedPlanMealsCount,
+        impactedPresetConsumptionsCount,
       };
     }
 

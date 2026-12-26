@@ -99,6 +99,10 @@ export const ModelName = {
   LogEntry: 'LogEntry',
   LogEntryRecipe: 'LogEntryRecipe',
   LogIngredient: 'LogIngredient',
+  LogPreset: 'LogPreset',
+  LogPresetIngredient: 'LogPresetIngredient',
+  LogExtrasSelection: 'LogExtrasSelection',
+  LogPresetConsumption: 'LogPresetConsumption',
   IngredientList: 'IngredientList',
   IngredientListItem: 'IngredientListItem'
 } as const
@@ -678,6 +682,56 @@ export const LogIngredientScalarFieldEnum = {
 export type LogIngredientScalarFieldEnum = (typeof LogIngredientScalarFieldEnum)[keyof typeof LogIngredientScalarFieldEnum]
 
 
+export const LogPresetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type LogPresetScalarFieldEnum = (typeof LogPresetScalarFieldEnum)[keyof typeof LogPresetScalarFieldEnum]
+
+
+export const LogPresetIngredientScalarFieldEnum = {
+  id: 'id',
+  presetId: 'presetId',
+  ingredientId: 'ingredientId',
+  unitId: 'unitId',
+  amount: 'amount',
+  position: 'position'
+} as const
+
+export type LogPresetIngredientScalarFieldEnum = (typeof LogPresetIngredientScalarFieldEnum)[keyof typeof LogPresetIngredientScalarFieldEnum]
+
+
+export const LogExtrasSelectionScalarFieldEnum = {
+  id: 'id',
+  familyMemberId: 'familyMemberId',
+  date: 'date',
+  presetIds: 'presetIds'
+} as const
+
+export type LogExtrasSelectionScalarFieldEnum = (typeof LogExtrasSelectionScalarFieldEnum)[keyof typeof LogExtrasSelectionScalarFieldEnum]
+
+
+export const LogPresetConsumptionScalarFieldEnum = {
+  id: 'id',
+  logId: 'logId',
+  familyMemberId: 'familyMemberId',
+  date: 'date',
+  presetId: 'presetId',
+  presetRevision: 'presetRevision',
+  count: 'count',
+  version: 'version',
+  snapshot: 'snapshot'
+} as const
+
+export type LogPresetConsumptionScalarFieldEnum = (typeof LogPresetConsumptionScalarFieldEnum)[keyof typeof LogPresetConsumptionScalarFieldEnum]
+
+
 export const IngredientListScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -715,6 +769,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: 'JsonNull'
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

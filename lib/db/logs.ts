@@ -451,6 +451,7 @@ type RemoveDayImpact = {
   impactedDates: string[];
   impactedLogMealsCount: number;
   impactedPlanMealsCount: number;
+  impactedPresetConsumptionsCount: number;
 };
 
 export type RemoveLogDayResult =
@@ -506,13 +507,17 @@ export async function removeLogDay(input: {
     });
 
     const impactedLogMealsCount = nonEmptyLogEntries.length;
-    const hasImpact = impactedLogMealsCount > 0 || impactedPlanMealsCount > 0;
+    const impactedPresetConsumptionsCount = await tx.logPresetConsumption.count({
+      where: { logId: input.logId, date: targetDate, count: { gt: 0 } },
+    });
+    const hasImpact = impactedLogMealsCount > 0 || impactedPlanMealsCount > 0 || impactedPresetConsumptionsCount > 0;
     if (hasImpact && !input.force) {
       return {
         type: "impact_warning",
         impactedDates: [input.dateKey],
         impactedLogMealsCount,
         impactedPlanMealsCount,
+        impactedPresetConsumptionsCount,
       };
     }
 
@@ -529,6 +534,9 @@ export async function removeLogDay(input: {
         logId: input.logId,
         date: targetDate,
       },
+    });
+    await tx.logPresetConsumption.deleteMany({
+      where: { logId: input.logId, date: targetDate },
     });
     // Keep planner dates synced with log date removals.
     await tx.planSlot.deleteMany({

@@ -258,6 +258,26 @@ export type LogEntryRecipe = Prisma.LogEntryRecipeModel
  */
 export type LogIngredient = Prisma.LogIngredientModel
 /**
+ * Model LogPreset
+ * 
+ */
+export type LogPreset = Prisma.LogPresetModel
+/**
+ * Model LogPresetIngredient
+ * 
+ */
+export type LogPresetIngredient = Prisma.LogPresetIngredientModel
+/**
+ * Model LogExtrasSelection
+ * Which presets a person shows as Extras chips from `date` onward; written only when the selection changes.
+ */
+export type LogExtrasSelection = Prisma.LogExtrasSelectionModel
+/**
+ * Model LogPresetConsumption
+ * 
+ */
+export type LogPresetConsumption = Prisma.LogPresetConsumptionModel
+/**
  * Model IngredientList
  * 
  */

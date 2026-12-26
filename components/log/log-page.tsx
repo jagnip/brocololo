@@ -17,6 +17,7 @@ import { getIngredientFormDependencies } from "@/components/ingredients/form/for
 import { requireUser } from "@/lib/auth/session";
 import { ensureSelfFamilyMember } from "@/lib/db/family-members";
 import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
+import { ensurePrimaryJournalId, getLogExtrasData, getLogPresetConsumptions, listLogPresets } from "@/lib/db/log-presets";
 
 const MEAL_LABELS = {
   BREAKFAST: "Breakfast",
@@ -79,6 +80,16 @@ export async function LogPage({ memberId: rawMemberId, day, view, from, to }: Lo
       }),
     ),
   ]);
+  // Date-based logs record extras under the primary journal, which exists even before any meal.
+  const presetLogId = await ensurePrimaryJournalId(userId);
+  const [presetConsumptions, presets, extrasData] = await Promise.all([
+    getLogPresetConsumptions(userId, {
+      logId: presetLogId,
+      familyMemberId: selectedFamilyMember.id,
+    }),
+    listLogPresets(userId),
+    getLogExtrasData(userId, selectedFamilyMember.id),
+  ]);
   const plannerPool = buildVisiblePlannerPoolCards({
     items: poolItemLists.flat().map((item) => ({
       ...item,
@@ -89,32 +100,34 @@ export async function LogPage({ memberId: rawMemberId, day, view, from, to }: Lo
   });
 
   return (
-    <>
-      <LogDayViewController
-        days={buildLogDays(entries, weekDates)}
-        familyMembers={familyMembers}
-        plannerPool={plannerPool}
-        planRanges={plans.map((plan) => ({
-          id: plan.id,
-          startKey: toLogDateKey(plan.startDate),
-          endKey: toLogDateKey(plan.endDate),
-        }))}
-        initialSelectedDayKey={toLogDateKey(anchor)}
-        initialViewMode={view}
-        summaryRange={summaryRange ?? undefined}
-        calendarNavigation
-        familyMemberId={selectedFamilyMember.id}
-        allowDayManagement={false}
-        recipeOptions={buildLogMealSelectorOptions({
-          recipes,
-          planSlots: planSlotLists.flatMap((slots) => slots ?? []),
-          familyMemberId: selectedFamilyMember.id,
-          familyMembers,
-        })}
-        ingredientOptions={ingredientsToLogIngredientOptions(ingredients)}
-        ingredientFormDependencies={ingredientFormDependencies}
-        hideDayPersonInHeader
-      />
-    </>
+    <LogDayViewController
+      days={buildLogDays(entries, weekDates, presetConsumptions)}
+      familyMembers={familyMembers}
+      plannerPool={plannerPool}
+      planRanges={plans.map((plan) => ({
+        id: plan.id,
+        startKey: toLogDateKey(plan.startDate),
+        endKey: toLogDateKey(plan.endDate),
+      }))}
+      initialSelectedDayKey={toLogDateKey(anchor)}
+      initialViewMode={view}
+      summaryRange={summaryRange ?? undefined}
+      calendarNavigation
+      familyMemberId={selectedFamilyMember.id}
+      allowDayManagement={false}
+      recipeOptions={buildLogMealSelectorOptions({
+        recipes,
+        planSlots: planSlotLists.flatMap((slots) => slots ?? []),
+        familyMemberId: selectedFamilyMember.id,
+        familyMembers,
+      })}
+      ingredientOptions={ingredientsToLogIngredientOptions(ingredients)}
+      presets={presets}
+      extrasSelections={extrasData.selections}
+      deletedPresets={extrasData.deleted}
+      presetLogId={presetLogId}
+      ingredientFormDependencies={ingredientFormDependencies}
+      hideDayPersonInHeader
+    />
   );
 }

@@ -185,6 +185,7 @@ export type LogWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   plan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   entries?: Prisma.LogEntryListRelationFilter
+  presetConsumptions?: Prisma.LogPresetConsumptionListRelationFilter
 }
 
 export type LogOrderByWithRelationInput = {
@@ -196,6 +197,7 @@ export type LogOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
   entries?: Prisma.LogEntryOrderByRelationAggregateInput
+  presetConsumptions?: Prisma.LogPresetConsumptionOrderByRelationAggregateInput
 }
 
 export type LogWhereUniqueInput = Prisma.AtLeast<{
@@ -210,6 +212,7 @@ export type LogWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   plan?: Prisma.XOR<Prisma.PlanNullableScalarRelationFilter, Prisma.PlanWhereInput> | null
   entries?: Prisma.LogEntryListRelationFilter
+  presetConsumptions?: Prisma.LogPresetConsumptionListRelationFilter
 }, "id" | "planId">
 
 export type LogOrderByWithAggregationInput = {
@@ -241,6 +244,7 @@ export type LogCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutLogsInput
   plan?: Prisma.PlanCreateNestedOneWithoutLogInput
   entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateInput = {
@@ -250,6 +254,7 @@ export type LogUncheckedCreateInput = {
   isPrimaryJournal?: boolean
   createdAt?: Date | string
   entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type LogUpdateInput = {
@@ -259,6 +264,7 @@ export type LogUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
   plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
   entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateInput = {
@@ -268,6 +274,7 @@ export type LogUncheckedUpdateInput = {
   isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogCreateManyInput = {
@@ -424,12 +431,27 @@ export type LogUpdateOneRequiredWithoutEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LogUpdateToOneWithWhereWithoutEntriesInput, Prisma.LogUpdateWithoutEntriesInput>, Prisma.LogUncheckedUpdateWithoutEntriesInput>
 }
 
+export type LogCreateNestedOneWithoutPresetConsumptionsInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutPresetConsumptionsInput, Prisma.LogUncheckedCreateWithoutPresetConsumptionsInput>
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutPresetConsumptionsInput
+  connect?: Prisma.LogWhereUniqueInput
+}
+
+export type LogUpdateOneRequiredWithoutPresetConsumptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.LogCreateWithoutPresetConsumptionsInput, Prisma.LogUncheckedCreateWithoutPresetConsumptionsInput>
+  connectOrCreate?: Prisma.LogCreateOrConnectWithoutPresetConsumptionsInput
+  upsert?: Prisma.LogUpsertWithoutPresetConsumptionsInput
+  connect?: Prisma.LogWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LogUpdateToOneWithWhereWithoutPresetConsumptionsInput, Prisma.LogUpdateWithoutPresetConsumptionsInput>, Prisma.LogUncheckedUpdateWithoutPresetConsumptionsInput>
+}
+
 export type LogCreateWithoutUserInput = {
   id?: string
   isPrimaryJournal?: boolean
   createdAt?: Date | string
   plan?: Prisma.PlanCreateNestedOneWithoutLogInput
   entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateWithoutUserInput = {
@@ -438,6 +460,7 @@ export type LogUncheckedCreateWithoutUserInput = {
   isPrimaryJournal?: boolean
   createdAt?: Date | string
   entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type LogCreateOrConnectWithoutUserInput = {
@@ -483,6 +506,7 @@ export type LogCreateWithoutPlanInput = {
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLogsInput
   entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateWithoutPlanInput = {
@@ -491,6 +515,7 @@ export type LogUncheckedCreateWithoutPlanInput = {
   isPrimaryJournal?: boolean
   createdAt?: Date | string
   entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type LogCreateOrConnectWithoutPlanInput = {
@@ -515,6 +540,7 @@ export type LogUpdateWithoutPlanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
   entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateWithoutPlanInput = {
@@ -523,6 +549,7 @@ export type LogUncheckedUpdateWithoutPlanInput = {
   isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogCreateWithoutEntriesInput = {
@@ -531,6 +558,7 @@ export type LogCreateWithoutEntriesInput = {
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLogsInput
   plan?: Prisma.PlanCreateNestedOneWithoutLogInput
+  presetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutLogInput
 }
 
 export type LogUncheckedCreateWithoutEntriesInput = {
@@ -539,6 +567,7 @@ export type LogUncheckedCreateWithoutEntriesInput = {
   planId?: string | null
   isPrimaryJournal?: boolean
   createdAt?: Date | string
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutLogInput
 }
 
 export type LogCreateOrConnectWithoutEntriesInput = {
@@ -563,6 +592,7 @@ export type LogUpdateWithoutEntriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
   plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateWithoutEntriesInput = {
@@ -571,6 +601,59 @@ export type LogUncheckedUpdateWithoutEntriesInput = {
   planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutLogNestedInput
+}
+
+export type LogCreateWithoutPresetConsumptionsInput = {
+  id?: string
+  isPrimaryJournal?: boolean
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLogsInput
+  plan?: Prisma.PlanCreateNestedOneWithoutLogInput
+  entries?: Prisma.LogEntryCreateNestedManyWithoutLogInput
+}
+
+export type LogUncheckedCreateWithoutPresetConsumptionsInput = {
+  id?: string
+  userId: string
+  planId?: string | null
+  isPrimaryJournal?: boolean
+  createdAt?: Date | string
+  entries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutLogInput
+}
+
+export type LogCreateOrConnectWithoutPresetConsumptionsInput = {
+  where: Prisma.LogWhereUniqueInput
+  create: Prisma.XOR<Prisma.LogCreateWithoutPresetConsumptionsInput, Prisma.LogUncheckedCreateWithoutPresetConsumptionsInput>
+}
+
+export type LogUpsertWithoutPresetConsumptionsInput = {
+  update: Prisma.XOR<Prisma.LogUpdateWithoutPresetConsumptionsInput, Prisma.LogUncheckedUpdateWithoutPresetConsumptionsInput>
+  create: Prisma.XOR<Prisma.LogCreateWithoutPresetConsumptionsInput, Prisma.LogUncheckedCreateWithoutPresetConsumptionsInput>
+  where?: Prisma.LogWhereInput
+}
+
+export type LogUpdateToOneWithWhereWithoutPresetConsumptionsInput = {
+  where?: Prisma.LogWhereInput
+  data: Prisma.XOR<Prisma.LogUpdateWithoutPresetConsumptionsInput, Prisma.LogUncheckedUpdateWithoutPresetConsumptionsInput>
+}
+
+export type LogUpdateWithoutPresetConsumptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLogsNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
+  entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
+}
+
+export type LogUncheckedUpdateWithoutPresetConsumptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogCreateManyUserInput = {
@@ -586,6 +669,7 @@ export type LogUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   plan?: Prisma.PlanUpdateOneWithoutLogNestedInput
   entries?: Prisma.LogEntryUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateWithoutUserInput = {
@@ -594,6 +678,7 @@ export type LogUncheckedUpdateWithoutUserInput = {
   isPrimaryJournal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.LogEntryUncheckedUpdateManyWithoutLogNestedInput
+  presetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutLogNestedInput
 }
 
 export type LogUncheckedUpdateManyWithoutUserInput = {
@@ -610,10 +695,12 @@ export type LogUncheckedUpdateManyWithoutUserInput = {
 
 export type LogCountOutputType = {
   entries: number
+  presetConsumptions: number
 }
 
 export type LogCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entries?: boolean | LogCountOutputTypeCountEntriesArgs
+  presetConsumptions?: boolean | LogCountOutputTypeCountPresetConsumptionsArgs
 }
 
 /**
@@ -633,6 +720,13 @@ export type LogCountOutputTypeCountEntriesArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.LogEntryWhereInput
 }
 
+/**
+ * LogCountOutputType without action
+ */
+export type LogCountOutputTypeCountPresetConsumptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LogPresetConsumptionWhereInput
+}
+
 
 export type LogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -643,6 +737,7 @@ export type LogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.Log$planArgs<ExtArgs>
   entries?: boolean | Prisma.Log$entriesArgs<ExtArgs>
+  presetConsumptions?: boolean | Prisma.Log$presetConsumptionsArgs<ExtArgs>
   _count?: boolean | Prisma.LogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["log"]>
 
@@ -679,6 +774,7 @@ export type LogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.Log$planArgs<ExtArgs>
   entries?: boolean | Prisma.Log$entriesArgs<ExtArgs>
+  presetConsumptions?: boolean | Prisma.Log$presetConsumptionsArgs<ExtArgs>
   _count?: boolean | Prisma.LogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -696,6 +792,7 @@ export type $LogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     user: Prisma.$UserPayload<ExtArgs>
     plan: Prisma.$PlanPayload<ExtArgs> | null
     entries: Prisma.$LogEntryPayload<ExtArgs>[]
+    presetConsumptions: Prisma.$LogPresetConsumptionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1100,6 +1197,7 @@ export interface Prisma__LogClient<T, Null = never, ExtArgs extends runtime.Type
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   plan<T extends Prisma.Log$planArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Log$planArgs<ExtArgs>>): Prisma.Prisma__PlanClient<runtime.Types.Result.GetResult<Prisma.$PlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   entries<T extends Prisma.Log$entriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Log$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  presetConsumptions<T extends Prisma.Log$presetConsumptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Log$presetConsumptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogPresetConsumptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1570,6 +1668,30 @@ export type Log$entriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.LogEntryScalarFieldEnum | Prisma.LogEntryScalarFieldEnum[]
+}
+
+/**
+ * Log.presetConsumptions
+ */
+export type Log$presetConsumptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LogPresetConsumption
+   */
+  select?: Prisma.LogPresetConsumptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LogPresetConsumption
+   */
+  omit?: Prisma.LogPresetConsumptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LogPresetConsumptionInclude<ExtArgs> | null
+  where?: Prisma.LogPresetConsumptionWhereInput
+  orderBy?: Prisma.LogPresetConsumptionOrderByWithRelationInput | Prisma.LogPresetConsumptionOrderByWithRelationInput[]
+  cursor?: Prisma.LogPresetConsumptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LogPresetConsumptionScalarFieldEnum | Prisma.LogPresetConsumptionScalarFieldEnum[]
 }
 
 /**

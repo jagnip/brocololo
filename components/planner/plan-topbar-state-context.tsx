@@ -8,6 +8,7 @@ export type PlanTopbarState = {
   onGenerateGroceryList?: () => void;
   onGenerateLog?: () => void | Promise<void>;
   onDeletePlan?: () => void;
+  onEditPresets?: () => void;
   isEditDatesDisabled?: boolean;
   isGenerateDisabled?: boolean;
   isGenerating?: boolean;

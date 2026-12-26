@@ -65,6 +65,7 @@ model User {
   shoppingItems                ShoppingItem[]
   activeShoppingLayoutPresetId String?                       @map("active_shopping_layout_preset_id")
   activeShoppingLayoutPreset   ShoppingLayoutPreset?         @relation("user_active_shopping_layout_preset", fields: [activeShoppingLayoutPresetId], references: [id], onDelete: SetNull)
+  logPresets                   LogPreset[]
 
   @@map("users")
 }
@@ -93,6 +94,8 @@ model FamilyMember {
   recipePreferences                 RecipeMemberPreference[]
   recipeIngredientTargets           RecipeIngredientMemberTarget[]
   recipeIngredientMemberAdjustments RecipeIngredientMemberAdjustment[]
+  logPresetConsumptions             LogPresetConsumption[]
+  logExtrasSelections               LogExtrasSelection[]
 
   @@index([userId, sortOrder])
   @@map("family_members")
@@ -621,6 +624,7 @@ model Ingredient {
   groceryIngredient                 GroceryIngredient?
   ingredientLists                   IngredientListItem[]
   userCustomizations                IngredientUserCustomization[]
+  logPresetIngredients              LogPresetIngredient[]
 
   @@index([userId])
   @@index([slug])
@@ -660,6 +664,7 @@ model Unit {
   planSlotCustomIngredients         PlanSlotCustomIngredient[]
   shoppingListItems                 ShoppingListItem[]
   defaultForShoppingItems           ShoppingItem[]                     @relation("shopping_item_default_unit")
+  logPresetIngredients              LogPresetIngredient[]
 
   @@map("units")
 }
@@ -843,6 +848,7 @@ model Log {
   user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   plan    Plan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
   entries LogEntry[]
+  presetConsumptions LogPresetConsumption[]
 
   @@index([userId])
   @@map("logs")
@@ -903,6 +909,74 @@ model LogIngredient {
   @@index([ingredientId])
   @@index([unitId])
   @@map("log_ingredients")
+}
+
+model LogPreset {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  revision  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients  LogPresetIngredient[]
+  consumptions LogPresetConsumption[]
+
+  @@index([userId, deletedAt])
+  @@map("log_presets")
+}
+
+model LogPresetIngredient {
+  id           String @id @default(cuid())
+  presetId     String @map("preset_id")
+  ingredientId String @map("ingredient_id")
+  unitId       String @map("unit_id")
+  amount       Float
+  position     Int
+
+  preset     LogPreset  @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  unit       Unit       @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@unique([presetId, position])
+  @@index([ingredientId])
+  @@index([unitId])
+  @@map("log_preset_ingredients")
+}
+
+/// Which presets a person shows as Extras chips from `date` onward; written only when the selection changes.
+model LogExtrasSelection {
+  id             String   @id @default(cuid())
+  familyMemberId String   @map("family_member_id")
+  date           DateTime @db.Date
+  presetIds      String[] @map("preset_ids")
+
+  familyMember FamilyMember @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([familyMemberId, date])
+  @@map("log_extras_selections")
+}
+
+model LogPresetConsumption {
+  id             String   @id @default(cuid())
+  logId          String   @map("log_id")
+  familyMemberId String   @map("family_member_id")
+  date           DateTime @db.Date
+  presetId       String   @map("preset_id")
+  presetRevision Int      @map("preset_revision")
+  count          Int
+  version        Int      @default(1)
+  snapshot       Json
+
+  log          Log          @relation(fields: [logId], references: [id], onDelete: Cascade)
+  familyMember FamilyMember @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+  preset       LogPreset    @relation(fields: [presetId], references: [id], onDelete: Restrict)
+
+  @@unique([logId, date, familyMemberId, presetId, presetRevision])
+  @@index([logId, familyMemberId, date])
+  @@map("log_preset_consumptions")
 }
 
 // Per-user ingredient lists used as a quick-add library on the groceries edit page.

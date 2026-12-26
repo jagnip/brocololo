@@ -158,6 +158,7 @@ describe("log day plan versions", () => {
     const tx = {
       log: { findFirst: vi.fn().mockResolvedValue({ planId: "plan", plan: { version: 3 } }) },
       logEntry: { findMany: vi.fn().mockResolvedValueOnce([{ date: new Date("2026-03-17") }, { date: new Date("2026-03-18") }]).mockResolvedValueOnce([]), deleteMany },
+      logPresetConsumption: { count: vi.fn().mockResolvedValue(0), deleteMany: vi.fn() },
       planSlot: { count: vi.fn().mockResolvedValue(0), deleteMany: vi.fn() },
       plan: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
     };

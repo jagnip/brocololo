@@ -1,58 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  SearchableSelect,
-  type SearchableSelectOption,
-} from "@/components/ui/searchable-select";
-import {
-  buildIngredientSearchSourceMap,
-  ingredientsToSearchableSelectOptions,
-  renderIngredientSearchDropdownLabel,
-  renderIngredientSearchTriggerLabel,
-} from "@/components/ingredients/ingredient-searchable-select-labels";
-import { getDefaultUnitIdForIngredient } from "@/lib/ingredients/default-unit";
-import { getUnitDisplayName } from "@/lib/recipes/helpers";
+  LogIngredientRows,
+  type EditableIngredientRow,
+  type LogIngredientEditorRow,
+  type LogIngredientOption,
+} from "./log-ingredient-rows";
 import { cn } from "@/lib/utils";
 
-export type LogIngredientOption = {
-  id: string;
-  name: string;
-  brand: string | null;
-  descriptor?: string | null;
-  /** Used by ingredient SearchableSelect dropdown (category · descriptor · brand). */
-  category?: { name: string } | null;
-  defaultUnitId: string | null;
-  calories: number;
-  proteins: number;
-  fats: number;
-  carbs: number;
-  unitConversions: Array<{
-    unitId: string;
-    gramsPerUnit: number;
-    unitName: string;
-    unitNamePlural: string | null;
-  }>;
-};
-
-export type EditableIngredientRow = {
-  ingredientId: string | null;
-  unitId: string | null;
-  amount: number | null;
-};
-
-type DialogRow = EditableIngredientRow & { key: string };
+export type { EditableIngredientRow, LogIngredientOption } from "./log-ingredient-rows";
 
 type DailyLogIngredientsFormProps = {
   title: string;
@@ -158,22 +118,14 @@ export function LogIngredientsForm({
   onCancel,
   onSave,
 }: DailyLogIngredientsFormProps) {
-  const amountInputs = useRef(new Map<string, HTMLInputElement>());
-  const [rows, setRows] = useState<DialogRow[]>(() =>
+  const [rows, setRows] = useState<LogIngredientEditorRow[]>(() =>
     initialRows.map((row) => ({
       ...row,
       key: toRowKey(),
     })),
   );
-  const [localIngredientOptions, setLocalIngredientOptions] =
-    useState(ingredientOptions);
   // Field-level errors appear after a failed save attempt, like react-hook-form forms.
   const [showRowErrors, setShowRowErrors] = useState(false);
-
-  useEffect(() => {
-    setLocalIngredientOptions(ingredientOptions);
-  }, [ingredientOptions]);
-
   useEffect(() => {
     // Reset editable rows whenever parent context switches to another slot/recipe.
     setShowRowErrors(false);
@@ -185,51 +137,9 @@ export function LogIngredientsForm({
     );
   }, [initialRows]);
 
-  const ingredientById = useMemo(
-    () =>
-      new Map(
-        localIngredientOptions.map((ingredient) => [ingredient.id, ingredient]),
-      ),
-    [localIngredientOptions],
-  );
-
   const macros = useMemo(
-    () => getMacrosFromRows(rows, localIngredientOptions),
-    [localIngredientOptions, rows],
-  );
-
-  const ingredientSelectSources = useMemo(
-    () =>
-      localIngredientOptions.map((ingredient) => ({
-        id: ingredient.id,
-        name: ingredient.name,
-        brand: ingredient.brand,
-        descriptor: ingredient.descriptor,
-        category: ingredient.category ?? null,
-      })),
-    [localIngredientOptions],
-  );
-
-  const ingredientByIdForSelect = useMemo(
-    () => buildIngredientSearchSourceMap(ingredientSelectSources),
-    [ingredientSelectSources],
-  );
-
-  const ingredientSelectOptions = useMemo(
-    () => ingredientsToSearchableSelectOptions(ingredientSelectSources),
-    [ingredientSelectSources],
-  );
-
-  const renderIngredientDropdownLabel = useCallback(
-    (option: SearchableSelectOption) =>
-      renderIngredientSearchDropdownLabel(option, ingredientByIdForSelect),
-    [ingredientByIdForSelect],
-  );
-
-  const renderIngredientTriggerLabel = useCallback(
-    (option: SearchableSelectOption) =>
-      renderIngredientSearchTriggerLabel(option, ingredientByIdForSelect),
-    [ingredientByIdForSelect],
+    () => getMacrosFromRows(rows, ingredientOptions),
+    [ingredientOptions, rows],
   );
   const hasUnsavedChanges = useMemo(() => {
     const normalizedCurrent = toComparableRows(rows);
@@ -254,10 +164,6 @@ export function LogIngredientsForm({
         amount: null,
       },
     ]);
-  };
-
-  const handleRemoveRow = (rowKey: string) => {
-    setRows((prev) => prev.filter((row) => row.key !== rowKey));
   };
 
   const handleSave = async () => {
@@ -325,171 +231,12 @@ export function LogIngredientsForm({
             )}
           >
             {rows.length > 0 ? (
-              <div className="space-y-2">
-                {rows.map((row) => {
-                  const selectedIngredient = row.ingredientId
-                    ? ingredientById.get(row.ingredientId)
-                    : null;
-                  const availableUnits =
-                    selectedIngredient?.unitConversions ?? [];
-                  const rowError = showRowErrors ? getRowError(row) : null;
-                  const rowErrorId = `${row.key}-error`;
-
-                  return (
-                    <div
-                      key={row.key}
-                      // Mobile-only row framing mirrors recipe-page ingredient cards.
-                      className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 rounded-md border border-border p-2 sm:rounded-none sm:border-0 sm:p-0 sm:gap-2 sm:grid-cols-[minmax(0,1fr)_96px_128px_auto] lg:grid-cols-[minmax(0,32rem)_96px_128px_auto]"
-                    >
-                      <div className="min-w-0 col-span-3 sm:col-span-1">
-                        <SearchableSelect
-                          className="min-w-0 w-full font-normal"
-                          options={ingredientSelectOptions}
-                          renderLabel={renderIngredientDropdownLabel}
-                          renderTriggerLabel={renderIngredientTriggerLabel}
-                          value={row.ingredientId}
-                          onValueChange={(nextValue) => {
-                            if (!nextValue) {
-                              setRows((prev) =>
-                                prev.map((item) =>
-                                  item.key === row.key
-                                    ? {
-                                        ...item,
-                                        ingredientId: null,
-                                        unitId: null,
-                                        amount: null,
-                                      }
-                                    : item,
-                                ),
-                              );
-                              return;
-                            }
-
-                            const ingredient = ingredientById.get(nextValue);
-                            const defaultUnitId = ingredient
-                              ? getDefaultUnitIdForIngredient({
-                                  defaultUnitId: ingredient.defaultUnitId,
-                                  unitConversions:
-                                    ingredient.unitConversions.map(
-                                      (conversion) => ({
-                                        unitId: conversion.unitId,
-                                        unit: { name: conversion.unitName },
-                                      }),
-                                    ),
-                                })
-                              : null;
-
-                            setRows((prev) =>
-                              prev.map((item) =>
-                                item.key === row.key
-                                  ? {
-                                      ...item,
-                                      ingredientId: nextValue,
-                                      unitId: defaultUnitId,
-                                    }
-                                  : item,
-                              ),
-                            );
-                            amountInputs.current.get(row.key)?.focus();
-                          }}
-                          placeholder="Select ingredient..."
-                          searchPlaceholder="Search ingredient..."
-                          emptyLabel="No ingredient found."
-                          allowClear
-                          clearLabel="Clear ingredient"
-                        />
-                      </div>
-
-                      <Input
-                        ref={(input) => {
-                          if (input) {
-                            amountInputs.current.set(row.key, input);
-                          } else {
-                            amountInputs.current.delete(row.key);
-                          }
-                        }}
-                        type="number"
-                        min={0}
-                        step="any"
-                        placeholder="0"
-                        aria-label="Amount"
-                        aria-invalid={rowError != null && !isPositiveAmount(row.amount)}
-                        aria-describedby={rowError ? rowErrorId : undefined}
-                        className="w-full sm:w-24 sm:min-w-24 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        value={row.amount == null ? "" : row.amount}
-                        onChange={(event) => {
-                          const amount =
-                            event.target.value === ""
-                              ? null
-                              : Number(event.target.value);
-                          setRows((prev) =>
-                            prev.map((item) =>
-                              item.key === row.key ? { ...item, amount } : item,
-                            ),
-                          );
-                        }}
-                      />
-
-                      <div className="min-w-0">
-                        <Select
-                          value={row.unitId ?? ""}
-                          onValueChange={(nextUnitId) => {
-                            setRows((prev) =>
-                              prev.map((item) =>
-                                item.key === row.key
-                                  ? { ...item, unitId: nextUnitId }
-                                  : item,
-                              ),
-                            );
-                          }}
-                          disabled={!selectedIngredient}
-                        >
-                          <SelectTrigger
-                            aria-label="Unit"
-                            aria-invalid={rowError != null && row.ingredientId != null && row.unitId == null}
-                            aria-describedby={rowError ? rowErrorId : undefined}
-                            className="min-w-0 w-full sm:w-32 sm:min-w-32"
-                          >
-                            <SelectValue placeholder="Unit" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {availableUnits.map((unit) => (
-                              <SelectItem key={unit.unitId} value={unit.unitId}>
-                                {getUnitDisplayName({
-                                  amount: row.amount,
-                                  unitName: unit.unitName,
-                                  unitNamePlural: unit.unitNamePlural,
-                                })}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="justify-self-start"
-                        aria-label="Remove ingredient row"
-                        onClick={() => handleRemoveRow(row.key)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-
-                      {rowError ? (
-                        <p
-                          id={rowErrorId}
-                          data-slot="form-message"
-                          className="col-span-full text-sm text-destructive"
-                        >
-                          {rowError}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
+              <LogIngredientRows
+                rows={rows}
+                ingredientOptions={ingredientOptions}
+                rowError={showRowErrors ? getRowError : undefined}
+                onChange={setRows}
+              />
             ) : null}
 
             <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-start">

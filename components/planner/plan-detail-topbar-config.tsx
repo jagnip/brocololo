@@ -6,6 +6,7 @@ import { ROUTES } from "@/lib/constants";
 import { PLAN_TOPBAR_ACTIONS } from "@/components/planner/plan-topbar-config";
 import { usePlanTopbarState } from "@/components/planner/plan-topbar-state-context";
 import type { BreadcrumbSelectOption } from "@/components/ui/breadcrumb-select";
+import { Pencil } from "lucide-react";
 
 type PlanDetailTopbarConfigProps = {
   planId: string;
@@ -31,7 +32,17 @@ export function PlanDetailTopbarConfig({
 
   const config = useMemo(
     () => ({
-      actions: surface === "log" ? [] : PLAN_TOPBAR_ACTIONS,
+      actions: surface === "log"
+        ? state.onEditPresets
+          ? [{
+              id: "manage-presets",
+              label: "Manage usuals",
+              variant: "outline" as const,
+              icon: <Pencil />,
+              onClick: state.onEditPresets,
+            }]
+          : []
+        : PLAN_TOPBAR_ACTIONS,
       overflowMenu: surface === "log" ? undefined : {
         ariaLabel: "Meal plan actions",
         items: [
@@ -84,6 +95,7 @@ export function PlanDetailTopbarConfig({
       state.isLoadingMeals,
       state.onDeletePlan,
       state.onEditDates,
+      state.onEditPresets,
       state.onGenerateGroceryList,
     ],
   );

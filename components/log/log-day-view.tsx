@@ -60,6 +60,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LogPageSkeleton } from "./log-page-skeleton";
 import { LogPlanSummary } from "./log-plan-summary";
+import { LogPresetsDialog } from "./log-presets-dialog";
+import {
+  countedConsumptions,
+  summarizeLogPreset,
+  type DeletedPresetRef,
+  type ExtrasSelectionRow,
+  type LogPresetDefinition,
+} from "@/lib/log/presets";
+import { useLogExtras } from "./use-log-extras";
 
 const MISSING_LOG_CONTEXT_MESSAGE = "Missing log context for this action";
 const SLOT_NOT_READY_MESSAGE = "This slot isn't set up for this day yet";
@@ -163,6 +172,7 @@ function toRecipeIngredients(
 export type LogToolbarControls = {
   viewSwitcher: ReactNode;
   filters: ReactNode;
+  onEditPresets?: () => void;
 };
 
 type LogDayViewProps = {
@@ -178,12 +188,17 @@ type LogDayViewProps = {
   /** Date-based Log: the range Summary is showing (inclusive date keys). */
   summaryRange?: DateRangeValue;
   logId?: string;
+  presetLogId?: string;
   familyMemberId?: string;
   person?: string;
   dateRange?: DateRangeValue;
   allowDayManagement?: boolean;
   recipeOptions?: LogMealSelectorOption[];
   ingredientOptions?: LogIngredientOption[];
+  presets?: LogPresetDefinition[];
+  /** The selected person's saved Extras selections, and presets deleted since. */
+  extrasSelections?: ExtrasSelectionRow[];
+  deletedPresets?: DeletedPresetRef[];
   plannedMealsBySlotKey?: Record<
     string,
     { name: string; ingredients: EditableIngredientRow[] }
@@ -199,6 +214,7 @@ type RemoveDayWarningState = {
   dateKey: string;
   impactedLogMealsCount: number;
   impactedPlanMealsCount: number;
+  impactedPresetConsumptionsCount: number;
 };
 
 type DuplicateRecipeState = {
@@ -226,6 +242,8 @@ const DEFAULT_LOG_FAMILY_MEMBERS: FamilyMemberRow[] = [
 const EMPTY_PLANNER_POOL: PlannerPoolCardData[] = [];
 const EMPTY_RECIPE_OPTIONS: LogMealSelectorOption[] = [];
 const EMPTY_INGREDIENT_OPTIONS: LogIngredientOption[] = [];
+const EMPTY_EXTRAS_SELECTIONS: ExtrasSelectionRow[] = [];
+const EMPTY_DELETED_PRESETS: DeletedPresetRef[] = [];
 const EMPTY_PLANNED_MEALS_BY_SLOT_KEY: Record<
   string,
   { name: string; ingredients: EditableIngredientRow[] }
@@ -242,12 +260,16 @@ export function LogDayViewController({
   calendarNavigation = false,
   summaryRange,
   logId,
+  presetLogId,
   familyMemberId,
   person,
   dateRange,
   allowDayManagement = true,
   recipeOptions = EMPTY_RECIPE_OPTIONS,
   ingredientOptions = EMPTY_INGREDIENT_OPTIONS,
+  presets: initialPresets = [],
+  extrasSelections = EMPTY_EXTRAS_SELECTIONS,
+  deletedPresets = EMPTY_DELETED_PRESETS,
   plannedMealsBySlotKey = EMPTY_PLANNED_MEALS_BY_SLOT_KEY,
   hideDayPersonInHeader = false,
   onRegisterToolbarControls,
@@ -268,6 +290,8 @@ export function LogDayViewController({
       : (initialVisibleDays[0]?.dateKey ?? null);
   const [localDays, setLocalDays] = useState(days);
   const [localPlannerPool, setLocalPlannerPool] = useState(plannerPool);
+  const [presets, setPresets] = useState(initialPresets);
+  const [isPresetsDialogOpen, setIsPresetsDialogOpen] = useState(false);
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(
     defaultDayKey,
   );
@@ -301,13 +325,48 @@ export function LogDayViewController({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor),
   );
+  const updateDayConsumptions = useCallback(
+    (
+      dateKey: string,
+      updater: (rows: NonNullable<LogDayData["presetConsumptions"]>) => NonNullable<LogDayData["presetConsumptions"]>,
+    ) => {
+      setLocalDays((current) =>
+        current.map((day) =>
+          day.dateKey === dateKey ? { ...day, presetConsumptions: updater(day.presetConsumptions ?? []) } : day,
+        ),
+      );
+    },
+    [],
+  );
+  const extras = useLogExtras({
+    logId: presetLogId ?? logId,
+    familyMemberId: selectedFamilyMemberId,
+    dateKey: selectedDayKey,
+    presets,
+    ingredientOptions,
+    initialSelections: extrasSelections,
+    initialDeleted: deletedPresets,
+    consumptions: localDays.find((day) => day.dateKey === selectedDayKey)?.presetConsumptions ?? [],
+    updateConsumptions: updateDayConsumptions,
+  });
+  const resolveExtrasSelection = extras.resolveSelection;
+  // Recorded counts stay on localDays; only presets shown that day count toward its totals.
   const visibleDays = useMemo(
     () =>
-      localDays.filter((day) => {
-        if (!dateRange) return true;
-        return day.dateKey >= dateRange.start && day.dateKey <= dateRange.end;
-      }),
-    [dateRange, localDays],
+      localDays
+        .filter((day) => {
+          if (!dateRange) return true;
+          return day.dateKey >= dateRange.start && day.dateKey <= dateRange.end;
+        })
+        .map((day) => ({
+          ...day,
+          presetConsumptions: countedConsumptions(day.presetConsumptions ?? [], resolveExtrasSelection(day.dateKey)),
+        })),
+    [dateRange, localDays, resolveExtrasSelection],
+  );
+  const extrasSummaries = useMemo(
+    () => Object.fromEntries(presets.map((preset) => [preset.id, summarizeLogPreset(preset, ingredientOptions)])),
+    [ingredientOptions, presets],
   );
   const reportDayCount = visibleDays.filter(
     (day) => !excludedDayKeys.has(day.dateKey),
@@ -335,7 +394,12 @@ export function LogDayViewController({
   );
   // Pool list is local so drag-drop can remove cards optimistically before refresh.
   const groupedPlannerPool = buildGroupedPlannerPoolCards(visiblePlannerPool);
-  const isLogActionPending = isSaving || isAddingDay || isRemovingDay || isRemovingSlot || isPlacingMeal;
+  const isLogActionPending =
+    isSaving ||
+    isAddingDay ||
+    isRemovingDay ||
+    isRemovingSlot ||
+    isPlacingMeal;
 
   useEffect(() => {
     onSaveStatusChange?.(isLogActionPending);
@@ -354,6 +418,10 @@ export function LogDayViewController({
   useEffect(() => {
     setLocalPlannerPool(plannerPool);
   }, [plannerPool]);
+
+  useEffect(() => {
+    setPresets(initialPresets);
+  }, [initialPresets]);
 
   useEffect(() => {
     if (!initialSelectedDayKey) {
@@ -1336,6 +1404,7 @@ export function LogDayViewController({
         ) : null}
       </div>
       ),
+      onEditPresets: () => setIsPresetsDialogOpen(true),
     };
   }, [
     calendarNavigation,
@@ -1398,13 +1467,24 @@ export function LogDayViewController({
 
   const handleRemoveDay = (dateKey: string) => {
     if (!allowDayManagement) return;
-    if (!logId) {
-      return;
-    }
-    setRemoveDayWarning({
-      dateKey,
-      impactedLogMealsCount: 0,
-      impactedPlanMealsCount: 0,
+    if (!logId) return;
+    startRemoveDayTransition(async () => {
+      const result = await removeLogDayAction({ logId, dateKey });
+      if (result.type === "error") {
+        toast.error(result.message);
+        return;
+      }
+      if (result.type === "impact_warning") {
+        setRemoveDayWarning({ dateKey, ...result });
+        return;
+      }
+      const nextMemberId = selectedFamilyMemberId ?? "";
+      router.push(
+        result.nextDayKey
+          ? `${ROUTES.logView(logId)}?memberId=${nextMemberId}&day=${result.nextDayKey}`
+          : `${ROUTES.logView(logId)}?memberId=${nextMemberId}`,
+      );
+      router.refresh();
     });
   };
 
@@ -1412,11 +1492,13 @@ export function LogDayViewController({
     removeDayWarning == null
       ? null
       : removeDayWarning.impactedLogMealsCount === 0 &&
-          removeDayWarning.impactedPlanMealsCount === 0
+          removeDayWarning.impactedPlanMealsCount === 0 &&
+          removeDayWarning.impactedPresetConsumptionsCount === 0
         ? null
         : {
             impactedLogMealsCount: removeDayWarning.impactedLogMealsCount,
             impactedPlanMealsCount: removeDayWarning.impactedPlanMealsCount,
+            impactedPresetConsumptionsCount: removeDayWarning.impactedPresetConsumptionsCount,
           };
 
   const handleRemoveDayDialogOpenChange = (open: boolean) => {
@@ -1521,6 +1603,15 @@ export function LogDayViewController({
           }}
           onSubmit={handleDuplicateEntry}
         />
+        <LogPresetsDialog
+          open={isPresetsDialogOpen}
+          onOpenChange={setIsPresetsDialogOpen}
+          presets={presets}
+          ingredientOptions={ingredientOptions}
+          onPresetsChange={setPresets}
+          onPresetCreated={(preset) => extras.addToSelection(preset.id)}
+          onPresetDeleted={extras.markDeleted}
+        />
         {isSwitchingView ? <LogPageSkeleton showToolbar={false} /> : null}
         <div hidden={isSwitchingView} className="space-y-8">
         {viewMode === "summary" ? (
@@ -1542,6 +1633,10 @@ export function LogDayViewController({
             hasPlan={hasPlan}
             editorSlot={editorSlot}
             ingredientOptions={ingredientOptions}
+            presets={presets}
+            extrasChips={extras.chips}
+            extrasSelection={extras.selection}
+            extrasSummaries={extrasSummaries}
             recipeOptions={recipeOptions}
             isSaving={isSaving || isAddingDay || isRemovingDay}
             isAddingDay={isAddingDay}
@@ -1562,6 +1657,9 @@ export function LogDayViewController({
             onRecipeCopy={(_slot, recipe) => handleOpenDuplicateDialog(recipe)}
             onSelectedRecipeIdChange={handleSelectedRecipeChange}
             onSave={handleSlotSave}
+            onExtrasStep={extras.step}
+            onExtrasSelectionChange={extras.changeSelection}
+            onManagePresets={() => setIsPresetsDialogOpen(true)}
           />
         ) : null}
         </div>

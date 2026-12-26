@@ -212,6 +212,21 @@ export function LogPlanSummary({
                 ))}
               </section>
             ))}
+            {day.presetConsumptions
+              ?.filter((consumption) => consumption.count > 0)
+              .map((consumption) => (
+                <section key={`${consumption.presetId}-${consumption.presetRevision}`} className="space-y-2" data-log-food-group>
+                  <h4 className="type-h3" data-log-food-heading>
+                    {consumption.snapshot.name}
+                    <span className="ml-2 font-normal text-muted-foreground">{consumption.count} count</span>
+                  </h4>
+                  <p className="type-body text-muted-foreground">
+                    {consumption.snapshot.ingredients
+                      .map((ingredient) => `${ingredient.amount} ${ingredient.unitName} ${ingredient.ingredientName}`)
+                      .join(", ")}
+                  </p>
+                </section>
+              ))}
           </section>
         ))}
         {!hasLoggedDays ? <p className="text-sm text-muted-foreground">No food entries recorded.</p> : null}

@@ -90,7 +90,7 @@ describe("separate planning and logging surfaces", () => {
     expect(screen.queryByText("Record what each person actually ate, one day at a time.")).not.toBeInTheDocument();
     expect(screen.getByText("Actual intake")).toBeInTheDocument();
     expect(planEditor).not.toHaveBeenCalled();
-    expect(setState).not.toHaveBeenCalled();
+    expect(setState).toHaveBeenCalledWith({ onEditPresets: undefined });
     expect(screen.queryByRole("link", { name: "View meal plan" })).not.toBeInTheDocument();
     expect(logView).toHaveBeenCalledWith(expect.objectContaining({
       familyMemberId: "member-1",

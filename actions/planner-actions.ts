@@ -512,6 +512,7 @@ export async function updateSavedPlan(
       impactedDates: string[];
       impactedLogMealsCount: number;
       impactedPlanMealsCount: number;
+      impactedPresetConsumptionsCount?: number;
     }
   | { type: "error"; message: string }
 > {

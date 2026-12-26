@@ -432,6 +432,10 @@ export const ModelName = {
   LogEntry: 'LogEntry',
   LogEntryRecipe: 'LogEntryRecipe',
   LogIngredient: 'LogIngredient',
+  LogPreset: 'LogPreset',
+  LogPresetIngredient: 'LogPresetIngredient',
+  LogExtrasSelection: 'LogExtrasSelection',
+  LogPresetConsumption: 'LogPresetConsumption',
   IngredientList: 'IngredientList',
   IngredientListItem: 'IngredientListItem'
 } as const
@@ -449,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "ingredientList" | "ingredientListItem"
+    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "logPreset" | "logPresetIngredient" | "logExtrasSelection" | "logPresetConsumption" | "ingredientList" | "ingredientListItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4005,6 +4009,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LogPreset: {
+      payload: Prisma.$LogPresetPayload<ExtArgs>
+      fields: Prisma.LogPresetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LogPresetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LogPresetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        findFirst: {
+          args: Prisma.LogPresetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LogPresetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        findMany: {
+          args: Prisma.LogPresetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>[]
+        }
+        create: {
+          args: Prisma.LogPresetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        createMany: {
+          args: Prisma.LogPresetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LogPresetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>[]
+        }
+        delete: {
+          args: Prisma.LogPresetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        update: {
+          args: Prisma.LogPresetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        deleteMany: {
+          args: Prisma.LogPresetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LogPresetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LogPresetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>[]
+        }
+        upsert: {
+          args: Prisma.LogPresetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetPayload>
+        }
+        aggregate: {
+          args: Prisma.LogPresetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLogPreset>
+        }
+        groupBy: {
+          args: Prisma.LogPresetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LogPresetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetCountAggregateOutputType> | number
+        }
+      }
+    }
+    LogPresetIngredient: {
+      payload: Prisma.$LogPresetIngredientPayload<ExtArgs>
+      fields: Prisma.LogPresetIngredientFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LogPresetIngredientFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LogPresetIngredientFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        findFirst: {
+          args: Prisma.LogPresetIngredientFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LogPresetIngredientFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        findMany: {
+          args: Prisma.LogPresetIngredientFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>[]
+        }
+        create: {
+          args: Prisma.LogPresetIngredientCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        createMany: {
+          args: Prisma.LogPresetIngredientCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LogPresetIngredientCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>[]
+        }
+        delete: {
+          args: Prisma.LogPresetIngredientDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        update: {
+          args: Prisma.LogPresetIngredientUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        deleteMany: {
+          args: Prisma.LogPresetIngredientDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LogPresetIngredientUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LogPresetIngredientUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>[]
+        }
+        upsert: {
+          args: Prisma.LogPresetIngredientUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetIngredientPayload>
+        }
+        aggregate: {
+          args: Prisma.LogPresetIngredientAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLogPresetIngredient>
+        }
+        groupBy: {
+          args: Prisma.LogPresetIngredientGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetIngredientGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LogPresetIngredientCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetIngredientCountAggregateOutputType> | number
+        }
+      }
+    }
+    LogExtrasSelection: {
+      payload: Prisma.$LogExtrasSelectionPayload<ExtArgs>
+      fields: Prisma.LogExtrasSelectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LogExtrasSelectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LogExtrasSelectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        findFirst: {
+          args: Prisma.LogExtrasSelectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LogExtrasSelectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        findMany: {
+          args: Prisma.LogExtrasSelectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>[]
+        }
+        create: {
+          args: Prisma.LogExtrasSelectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        createMany: {
+          args: Prisma.LogExtrasSelectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LogExtrasSelectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>[]
+        }
+        delete: {
+          args: Prisma.LogExtrasSelectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        update: {
+          args: Prisma.LogExtrasSelectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.LogExtrasSelectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LogExtrasSelectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LogExtrasSelectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.LogExtrasSelectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogExtrasSelectionPayload>
+        }
+        aggregate: {
+          args: Prisma.LogExtrasSelectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLogExtrasSelection>
+        }
+        groupBy: {
+          args: Prisma.LogExtrasSelectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogExtrasSelectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LogExtrasSelectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogExtrasSelectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    LogPresetConsumption: {
+      payload: Prisma.$LogPresetConsumptionPayload<ExtArgs>
+      fields: Prisma.LogPresetConsumptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LogPresetConsumptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LogPresetConsumptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        findFirst: {
+          args: Prisma.LogPresetConsumptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LogPresetConsumptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        findMany: {
+          args: Prisma.LogPresetConsumptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>[]
+        }
+        create: {
+          args: Prisma.LogPresetConsumptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        createMany: {
+          args: Prisma.LogPresetConsumptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LogPresetConsumptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>[]
+        }
+        delete: {
+          args: Prisma.LogPresetConsumptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        update: {
+          args: Prisma.LogPresetConsumptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.LogPresetConsumptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LogPresetConsumptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LogPresetConsumptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.LogPresetConsumptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LogPresetConsumptionPayload>
+        }
+        aggregate: {
+          args: Prisma.LogPresetConsumptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLogPresetConsumption>
+        }
+        groupBy: {
+          args: Prisma.LogPresetConsumptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetConsumptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LogPresetConsumptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LogPresetConsumptionCountAggregateOutputType> | number
+        }
+      }
+    }
     IngredientList: {
       payload: Prisma.$IngredientListPayload<ExtArgs>
       fields: Prisma.IngredientListFieldRefs
@@ -4751,6 +5051,56 @@ export const LogIngredientScalarFieldEnum = {
 export type LogIngredientScalarFieldEnum = (typeof LogIngredientScalarFieldEnum)[keyof typeof LogIngredientScalarFieldEnum]
 
 
+export const LogPresetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type LogPresetScalarFieldEnum = (typeof LogPresetScalarFieldEnum)[keyof typeof LogPresetScalarFieldEnum]
+
+
+export const LogPresetIngredientScalarFieldEnum = {
+  id: 'id',
+  presetId: 'presetId',
+  ingredientId: 'ingredientId',
+  unitId: 'unitId',
+  amount: 'amount',
+  position: 'position'
+} as const
+
+export type LogPresetIngredientScalarFieldEnum = (typeof LogPresetIngredientScalarFieldEnum)[keyof typeof LogPresetIngredientScalarFieldEnum]
+
+
+export const LogExtrasSelectionScalarFieldEnum = {
+  id: 'id',
+  familyMemberId: 'familyMemberId',
+  date: 'date',
+  presetIds: 'presetIds'
+} as const
+
+export type LogExtrasSelectionScalarFieldEnum = (typeof LogExtrasSelectionScalarFieldEnum)[keyof typeof LogExtrasSelectionScalarFieldEnum]
+
+
+export const LogPresetConsumptionScalarFieldEnum = {
+  id: 'id',
+  logId: 'logId',
+  familyMemberId: 'familyMemberId',
+  date: 'date',
+  presetId: 'presetId',
+  presetRevision: 'presetRevision',
+  count: 'count',
+  version: 'version',
+  snapshot: 'snapshot'
+} as const
+
+export type LogPresetConsumptionScalarFieldEnum = (typeof LogPresetConsumptionScalarFieldEnum)[keyof typeof LogPresetConsumptionScalarFieldEnum]
+
+
 export const IngredientListScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -4788,6 +5138,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -5152,6 +5509,10 @@ export type GlobalOmitConfig = {
   logEntry?: Prisma.LogEntryOmit
   logEntryRecipe?: Prisma.LogEntryRecipeOmit
   logIngredient?: Prisma.LogIngredientOmit
+  logPreset?: Prisma.LogPresetOmit
+  logPresetIngredient?: Prisma.LogPresetIngredientOmit
+  logExtrasSelection?: Prisma.LogExtrasSelectionOmit
+  logPresetConsumption?: Prisma.LogPresetConsumptionOmit
   ingredientList?: Prisma.IngredientListOmit
   ingredientListItem?: Prisma.IngredientListItemOmit
 }

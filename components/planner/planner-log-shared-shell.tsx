@@ -40,6 +40,7 @@ import type { FamilyMemberRow } from "@/lib/db/family-members";
 import type { PlanBatchInput } from "@/types/planner";
 import type { GroceryGenerationExclusions } from "@/lib/groceries/generation-options";
 import type { GroceryMealOption } from "@/lib/groceries/generation-options";
+import type { DeletedPresetRef, ExtrasSelectionRow, LogPresetDefinition } from "@/lib/log/presets";
 
 type PlannerLogTab = "plan" | "log";
 
@@ -66,6 +67,8 @@ type PlannerLogShellProps = {
     plannerPool: PlannerPoolCardData[];
     recipeOptions: LogMealSelectorOption[];
     ingredientOptions: LogIngredientOption[];
+    presets?: LogPresetDefinition[];
+    extrasData?: { selections: ExtrasSelectionRow[]; deleted: DeletedPresetRef[] };
   } | null;
   /** When true, generating again replaces the persisted list — we confirm first. */
   hasExistingShoppingList: boolean;
@@ -197,6 +200,14 @@ export function PlannerLogSharedShell({
     resetPlanTopbarState,
     setPlanTopbarState,
   ]);
+
+  useEffect(() => {
+    if (!isTrackTab) return;
+    setPlanTopbarState({
+      onEditPresets: trackToolbarControls?.onEditPresets,
+    });
+    return () => resetPlanTopbarState();
+  }, [isTrackTab, resetPlanTopbarState, setPlanTopbarState, trackToolbarControls]);
 
   useEffect(() => {
     if (!isTrackTab) {
@@ -344,6 +355,9 @@ export function PlannerLogSharedShell({
           familyMemberId={familyMemberId}
           recipeOptions={logData.recipeOptions}
           ingredientOptions={logData.ingredientOptions}
+          presets={logData.presets ?? []}
+          extrasSelections={logData.extrasData?.selections}
+          deletedPresets={logData.extrasData?.deleted}
           plannedMealsBySlotKey={plannedMealsBySlotKey}
           dateRange={dateRange}
           allowDayManagement={false}

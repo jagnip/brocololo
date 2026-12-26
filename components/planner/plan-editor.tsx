@@ -63,6 +63,7 @@ type SyncConflictState = {
   impactedDates: string[];
   impactedLogMealsCount: number;
   impactedPlanMealsCount: number;
+  impactedPresetConsumptionsCount: number;
   saveData: SlotSaveData[];
   batchData: PlanBatchInput[];
 };
@@ -195,6 +196,7 @@ export function PlanEditor({
         impactedDates: result.impactedDates,
         impactedLogMealsCount: result.impactedLogMealsCount,
         impactedPlanMealsCount: result.impactedPlanMealsCount,
+        impactedPresetConsumptionsCount: result.impactedPresetConsumptionsCount ?? 0,
         saveData,
         batchData: batches,
       });
@@ -709,7 +711,7 @@ export function PlanEditor({
             <AlertDialogTitle>Sync will remove existing meals</AlertDialogTitle>
             <AlertDialogDescription>
               {syncConflict
-                ? `This update removes ${syncConflict.impactedLogMealsCount} non-empty log meals and ${syncConflict.impactedPlanMealsCount} planned meals across ${syncConflict.impactedDates.length} day(s).`
+                ? `This update removes ${syncConflict.impactedLogMealsCount} non-empty log meals, ${syncConflict.impactedPlanMealsCount} planned meals, and ${syncConflict.impactedPresetConsumptionsCount} preset entries across ${syncConflict.impactedDates.length} day(s).`
                 : "This update will remove meals."}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -753,6 +755,7 @@ export function PlanEditor({
                       impactedDates: forcedResult.impactedDates,
                       impactedLogMealsCount: forcedResult.impactedLogMealsCount,
                       impactedPlanMealsCount: forcedResult.impactedPlanMealsCount,
+                      impactedPresetConsumptionsCount: forcedResult.impactedPresetConsumptionsCount ?? 0,
                       saveData: syncConflict.saveData,
                       batchData: syncConflict.batchData,
                     });
