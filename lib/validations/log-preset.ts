@@ -10,7 +10,7 @@ export const logPresetIngredientSchema = z.object({
 });
 
 const logPresetDefinitionFields = {
-  name: z.string().trim().min(1, { message: "Enter a preset name." }).max(LOG_PRESET_NAME_MAX_LENGTH),
+  name: z.string().trim().min(1, { message: "Enter an extra name." }).max(LOG_PRESET_NAME_MAX_LENGTH),
   ingredients: z.array(logPresetIngredientSchema).min(1, { message: "Add an ingredient." }).max(LOG_PRESET_MAX_INGREDIENTS),
 };
 

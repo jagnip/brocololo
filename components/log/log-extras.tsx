@@ -57,7 +57,7 @@ export function LogExtras({
             You haven&apos;t created a preset yet. Add drinks, snacks or supplements you log often.
           </p>
           <Button type="button" variant="outline" onClick={onManage}>
-            Manage presets
+            Manage extras
           </Button>
         </div>
       </section>
@@ -99,7 +99,7 @@ export function LogExtras({
             </div>
             <div className="-mx-1 my-1 h-px bg-border" aria-hidden />
             <button type="button" className={MENU_ROW} onClick={onManage}>
-              Manage presets
+              Manage extras
             </button>
           </PopoverContent>
         </Popover>

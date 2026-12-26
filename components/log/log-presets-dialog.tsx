@@ -105,7 +105,7 @@ export function LogPresetsDialog({
   const save = async () => {
     const ingredients = rows.map(({ key: _key, ...row }) => row);
     if (!name.trim()) {
-      setError("Enter a preset name.");
+      setError("Enter an extra name.");
       return;
     }
     if (
@@ -178,7 +178,7 @@ export function LogPresetsDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="flex max-h-[min(92vh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
           <DialogHeader className="shrink-0 border-b p-4 pr-12 text-left sm:p-6">
-            <DialogTitle>{isList ? "Manage presets" : editor.kind === "create" ? "New preset" : "Edit preset"}</DialogTitle>
+            <DialogTitle>{isList ? "Manage extras" : editor.kind === "create" ? "New extra" : "Edit preset"}</DialogTitle>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
             {isList ? (
@@ -204,7 +204,7 @@ export function LogPresetsDialog({
             ) : (
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="log-preset-name">Preset name</Label>
+                  <Label htmlFor="log-preset-name">Extra name</Label>
                   <Input id="log-preset-name" value={name} onChange={(event) => setName(event.target.value)} disabled={isPending} />
                 </div>
                 <div className="space-y-2">
@@ -221,7 +221,7 @@ export function LogPresetsDialog({
           <DialogFooter className="shrink-0 gap-2 border-t p-4 sm:gap-2 sm:p-6">
             {isList ? (
               <>
-                <Button type="button" variant="outline" onClick={openCreate} disabled={isPending}>New preset</Button>
+                <Button type="button" variant="outline" onClick={openCreate} disabled={isPending}>New extra</Button>
                 <Button type="button" onClick={() => onOpenChange(false)} disabled={isPending}>Done</Button>
               </>
             ) : (

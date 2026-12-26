@@ -1,6 +1,6 @@
 # Spec: Extras chips on the Log
 
-Status: ready for implementation. Supersedes the "Presets" section placement and row design in `log-presets-implementation-plan.md`; that plan's preset definitions, snapshots, and Manage presets dialog behavior otherwise still apply.
+Status: ready for implementation. Supersedes the "Presets" section placement and row design in `log-presets-implementation-plan.md`; that plan's preset definitions, snapshots, and Manage extras dialog behavior otherwise still apply.
 
 Decided from the `/proto/log-presets` prototype (variant "Extras chips") and a follow-up interview.
 
@@ -12,7 +12,7 @@ I log extras on my phone, right after making the drink, so the control has to be
 
 ## Solution
 
-A compact **Extras** section directly under the daily nutrition card, above the meals. Each preset is a small chip: name, then minus, count, plus. A single sliders icon at the start of the row opens a menu where I choose which presets appear as chips, plus a "Manage presets" entry for creating and editing preset definitions.
+A compact **Extras** section directly under the daily nutrition card, above the meals. Each preset is a small chip: name, then minus, count, plus. A single sliders icon at the start of the row opens a menu where I choose which presets appear as chips, plus a "Manage extras" entry for creating and editing preset definitions.
 
 - Chips stay visible at 0. Only deselecting a preset in the sliders menu removes its chip.
 - The selection is remembered per person and carried forward day to day: each new day starts with the previous day's selection, and counts start at 0.
@@ -46,12 +46,12 @@ A compact **Extras** section directly under the daily nutrition card, above the 
 23. As a household member, I want my own extras selection, so that switching the person selector shows that person's chips.
 24. As the person logging for the household, I want each person's selection remembered separately, so that switching between people doesn't reset anyone's chips.
 25. As a person reviewing a past day, I want that day's chips and counts as they were, so that history is accurate.
-26. As a person managing presets, I want a "Manage presets" entry at the end of the sliders menu, so that creating and editing presets stays next to choosing them.
-27. As a person managing presets, I want the Manage presets dialog to match the app's other list dialogs, so that it feels part of the product.
+26. As a person managing presets, I want a "Manage extras" entry at the end of the sliders menu, so that creating and editing presets stays next to choosing them.
+27. As a person managing presets, I want the Manage extras dialog to match the app's other list dialogs, so that it feels part of the product.
 28. As a person managing presets, I want ingredient summaries separated by middots, so that they read the same way as other compact lists in the app.
 29. As a person managing presets, I want edit and delete actions revealed on row hover on desktop and always visible on mobile, so that the list is calm but still usable on touch.
 30. As a person managing presets, I want deleting a preset to remove its chip and today's count from today's totals while leaving past days unchanged, so that today's totals always match the visible chips and history stays accurate.
-31. As a person on the Log's top-bar menu, I want the entry named "Manage presets", so that it matches the sliders menu and the dialog title.
+31. As a person on the Log's top-bar menu, I want the entry named "Manage extras", so that it matches the sliders menu and the dialog title.
 32. As a keyboard or screen-reader user, I want every chip button and the sliders icon labeled, so that I know what each control does.
 33. As a person who has never made a preset, I want an empty state that explains what presets are for, so that I know how to start.
 
@@ -86,7 +86,7 @@ A compact **Extras** section directly under the daily nutrition card, above the 
 
 - Trigger: an icon-only outline Button with the sliders icon, labeled "Choose extras".
 - Content follows the existing cooking-audience popover and family-member checklist pattern: compact padded popover, text-sm rows, a trailing check on shown presets, a light accent tint on shown rows, rows as toggle buttons with a pressed state.
-- No heading inside the menu. A divider separates the preset rows from a final "Manage presets" row with the same row style and no icon.
+- No heading inside the menu. A divider separates the preset rows from a final "Manage extras" row with the same row style and no icon.
 - Toggling a row changes only the selection; it never writes a count.
 
 ### Selection model (per person, per day, carried forward)
@@ -123,7 +123,7 @@ countedConsumptions(consumptions, effectiveSelection): LogPresetConsumptionData[
 - Day-row creation is not required before a count is written. This keeps the earlier primary-journal fix, where the journal creates day rows lazily.
 - A step on a preset that was edited since its last count writes to the preset's current revision, and the existing snapshot rules still apply. The chip shows the sum across that day's revisions, and minus removes from the current revision first.
 
-### Manage presets dialog
+### Manage extras dialog
 
 - Renamed from "Edit presets" everywhere: the dialog title, the sliders menu entry, and the Log top-bar menu entry.
 - Restyled to match the existing scrollable dialogs and the Catalog ingredient rows. Ingredient summaries use middots. Delete keeps its confirmation, with the copy changed to "Today's count will be removed; past days stay unchanged."

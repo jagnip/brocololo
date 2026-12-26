@@ -69,11 +69,11 @@ describe("LogPresetsDialog", () => {
     const user = userEvent.setup();
     renderDialog();
 
-    expect(screen.getByRole("heading", { name: "Manage presets" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "New preset" }));
+    expect(screen.getByRole("heading", { name: "Manage extras" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "New extra" }));
 
-    expect(screen.getByRole("heading", { name: "New preset" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Preset name")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New extra" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Extra name")).toBeInTheDocument();
     expect(screen.getByText("Ingredients per count")).toBeInTheDocument();
   });
 
@@ -81,10 +81,10 @@ describe("LogPresetsDialog", () => {
     const user = userEvent.setup();
     renderDialog({ presets: [] });
 
-    await user.click(screen.getByRole("button", { name: "New preset" }));
+    await user.click(screen.getByRole("button", { name: "New extra" }));
     await user.click(screen.getByRole("button", { name: "Save preset" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a preset name.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter an extra name.");
     expect(actions.createLogPresetAction).not.toHaveBeenCalled();
   });
 
@@ -94,8 +94,8 @@ describe("LogPresetsDialog", () => {
     actions.createLogPresetAction.mockResolvedValue({ type: "success", data: preset });
     renderDialog({ presets: [], onPresetCreated });
 
-    await user.click(screen.getByRole("button", { name: "New preset" }));
-    await user.type(screen.getByLabelText("Preset name"), "Morning coffee");
+    await user.click(screen.getByRole("button", { name: "New extra" }));
+    await user.type(screen.getByLabelText("Extra name"), "Morning coffee");
     await user.click(screen.getByText("Select ingredient..."));
     await user.type(screen.getByPlaceholderText("Search ingredient..."), "Coffee");
     await user.click(screen.getByText("Coffee"));
@@ -107,7 +107,7 @@ describe("LogPresetsDialog", () => {
       ingredients: [{ ingredientId: "coffee", unitId: "g", amount: 5 }],
     }));
     expect(onPresetCreated).toHaveBeenCalledWith(preset);
-    expect(screen.getByRole("heading", { name: "Manage presets" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Manage extras" })).toBeInTheDocument();
   });
 
   it("returns an edit draft to the list when cancelled", async () => {
@@ -118,7 +118,7 @@ describe("LogPresetsDialog", () => {
     expect(screen.getByRole("heading", { name: "Edit preset" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
-    expect(screen.getByRole("heading", { name: "Manage presets" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Manage extras" })).toBeInTheDocument();
     expect(screen.getByText("Morning coffee")).toBeInTheDocument();
   });
 
@@ -161,8 +161,8 @@ describe("LogPresetsDialog", () => {
     renderDialog({ onPresetCreated });
 
     await user.click(screen.getByRole("button", { name: "Edit Morning coffee" }));
-    await user.clear(screen.getByLabelText("Preset name"));
-    await user.type(screen.getByLabelText("Preset name"), "Renamed");
+    await user.clear(screen.getByLabelText("Extra name"));
+    await user.type(screen.getByLabelText("Extra name"), "Renamed");
     await user.click(screen.getByRole("button", { name: "Save preset" }));
 
     await waitFor(() => expect(actions.updateLogPresetAction).toHaveBeenCalled());

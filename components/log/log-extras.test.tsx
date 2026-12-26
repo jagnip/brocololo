@@ -81,7 +81,7 @@ describe("LogExtras", () => {
     const user = userEvent.setup();
     const props = setup();
     await user.click(screen.getByRole("button", { name: "Choose extras" }));
-    await user.click(screen.getByRole("button", { name: "Manage presets" }));
+    await user.click(screen.getByRole("button", { name: "Manage extras" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });
 
@@ -89,7 +89,7 @@ describe("LogExtras", () => {
     const user = userEvent.setup();
     const props = setup({ presets: [], chips: [], selection: new Set() });
     expect(screen.getByText(/haven.t created a preset yet/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Manage presets" }));
+    await user.click(screen.getByRole("button", { name: "Manage extras" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });
 });
