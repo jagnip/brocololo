@@ -105,7 +105,7 @@ export function LogPresetsDialog({
   const save = async () => {
     const ingredients = rows.map(({ key: _key, ...row }) => row);
     if (!name.trim()) {
-      setError("Enter an extra name.");
+      setError("Enter a usual name.");
       return;
     }
     if (
@@ -178,7 +178,7 @@ export function LogPresetsDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="flex max-h-[min(92vh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
           <DialogHeader className="shrink-0 border-b p-4 pr-12 text-left sm:p-6">
-            <DialogTitle>{isList ? "Manage extras" : editor.kind === "create" ? "New extra" : "Edit preset"}</DialogTitle>
+            <DialogTitle>{isList ? "Manage usuals" : editor.kind === "create" ? "New usual" : "Edit usual"}</DialogTitle>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
             {isList ? (
@@ -190,21 +190,21 @@ export function LogPresetsDialog({
                       <p className="type-caption text-muted-foreground">{summarizeLogPreset(preset, ingredientOptions)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
-                      <Button type="button" variant="outline" size="icon-sm" aria-label={`Edit ${preset.name}`} title="Edit preset" onClick={() => openEdit(preset)} disabled={isPending}>
+                      <Button type="button" variant="outline" size="icon-sm" aria-label={`Edit ${preset.name}`} title="Edit usual" onClick={() => openEdit(preset)} disabled={isPending}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button type="button" variant="outline" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${preset.name}`} title="Delete preset" onClick={() => setPresetToDelete(preset)} disabled={isPending}>
+                      <Button type="button" variant="outline" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${preset.name}`} title="Delete usual" onClick={() => setPresetToDelete(preset)} disabled={isPending}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </li>
                 ))}
-                {presets.length === 0 ? <p className="type-body text-muted-foreground">You haven&apos;t created a preset yet. Add drinks, snacks or supplements you log often.</p> : null}
+                {presets.length === 0 ? <p className="type-body text-muted-foreground">You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.</p> : null}
               </ul>
             ) : (
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="log-preset-name">Extra name</Label>
+                  <Label htmlFor="log-preset-name">Usual name</Label>
                   <Input id="log-preset-name" value={name} onChange={(event) => setName(event.target.value)} disabled={isPending} />
                 </div>
                 <div className="space-y-2">
@@ -221,13 +221,13 @@ export function LogPresetsDialog({
           <DialogFooter className="shrink-0 gap-2 border-t p-4 sm:gap-2 sm:p-6">
             {isList ? (
               <>
-                <Button type="button" variant="outline" onClick={openCreate} disabled={isPending}>New extra</Button>
+                <Button type="button" variant="outline" onClick={openCreate} disabled={isPending}>New usual</Button>
                 <Button type="button" onClick={() => onOpenChange(false)} disabled={isPending}>Done</Button>
               </>
             ) : (
               <>
                 <Button type="button" variant="outline" onClick={returnToList} disabled={isPending}>Cancel</Button>
-                <Button type="button" onClick={save} disabled={isPending}>{isPending ? "Saving…" : "Save preset"}</Button>
+                <Button type="button" onClick={save} disabled={isPending}>{isPending ? "Saving…" : "Save usual"}</Button>
               </>
             )}
           </DialogFooter>

@@ -36,7 +36,7 @@ export function PlanDetailTopbarConfig({
         ? state.onEditPresets
           ? [{
               id: "manage-presets",
-              label: "Manage extras",
+              label: "Manage usuals",
               variant: "outline" as const,
               icon: <Pencil />,
               onClick: state.onEditPresets,

@@ -33,15 +33,15 @@ function revalidatePresetLog(logId?: string) {
 }
 
 function actionError(error: unknown): PresetActionResult<never> {
-  if (error instanceof Error && error.message === "PRESET_NOT_FOUND") return { type: "error", code: "NOT_FOUND", message: "Preset no longer exists." };
-  if (error instanceof Error && error.message === "PRESET_CONFLICT") return { type: "error", code: "CONFLICT", message: "This preset changed. Refresh and retry." };
+  if (error instanceof Error && error.message === "PRESET_NOT_FOUND") return { type: "error", code: "NOT_FOUND", message: "This usual no longer exists." };
+  if (error instanceof Error && error.message === "PRESET_CONFLICT") return { type: "error", code: "CONFLICT", message: "This usual changed. Refresh and retry." };
   console.error("Error saving log preset", error);
   return { type: "error", code: "SAVE_FAILED", message: "Couldn't save. Retry." };
 }
 
 export async function createLogPresetAction(input: CreateLogPresetInput): Promise<PresetActionResult<Awaited<ReturnType<typeof createLogPreset>>>> {
   const parsed = createLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid preset." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
   try {
     const preset = await createLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();
@@ -51,7 +51,7 @@ export async function createLogPresetAction(input: CreateLogPresetInput): Promis
 
 export async function updateLogPresetAction(input: UpdateLogPresetInput): Promise<PresetActionResult<Awaited<ReturnType<typeof updateLogPreset>>>> {
   const parsed = updateLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid preset." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
   try {
     const preset = await updateLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();
@@ -61,7 +61,7 @@ export async function updateLogPresetAction(input: UpdateLogPresetInput): Promis
 
 export async function deleteLogPresetAction(input: DeleteLogPresetInput): Promise<PresetActionResult<string>> {
   const parsed = deleteLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid preset." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
   try {
     const presetId = await deleteLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();

@@ -46,7 +46,7 @@ describe("log preset actions", () => {
 
   it("reports a missing preset or log without leaking database details", async () => {
     vi.mocked(stepLogPresetCount).mockRejectedValue(new Error("PRESET_NOT_FOUND"));
-    await expect(stepLogPresetCountAction(step)).resolves.toEqual({ type: "error", code: "NOT_FOUND", message: "Preset no longer exists." });
+    await expect(stepLogPresetCountAction(step)).resolves.toEqual({ type: "error", code: "NOT_FOUND", message: "This usual no longer exists." });
   });
 
   it("saves a person's selection for a date for the authenticated user", async () => {

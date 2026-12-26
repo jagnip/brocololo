@@ -50,14 +50,14 @@ export function LogExtras({
     return (
       <section aria-labelledby="log-extras-heading" className="flex flex-col gap-2">
         <Subheader>
-          <span id="log-extras-heading">Extras</span>
+          <span id="log-extras-heading">Usuals</span>
         </Subheader>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4">
           <p className="type-body text-muted-foreground">
-            You haven&apos;t created a preset yet. Add drinks, snacks or supplements you log often.
+            You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.
           </p>
           <Button type="button" variant="outline" onClick={onManage}>
-            Manage extras
+            Manage usuals
           </Button>
         </div>
       </section>
@@ -67,13 +67,13 @@ export function LogExtras({
   return (
     <section aria-labelledby="log-extras-heading" className="flex flex-col gap-2">
       <Subheader>
-        <span id="log-extras-heading">Extras</span>
+        <span id="log-extras-heading">Usuals</span>
       </Subheader>
       <div className="flex flex-wrap items-center gap-2">
         {/* First in the row so choosing which extras show never moves it. */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="icon" aria-label="Choose extras" title="Choose extras">
+            <Button type="button" variant="outline" size="icon" aria-label="Choose usuals" title="Choose usuals">
               <SlidersHorizontal />
             </Button>
           </PopoverTrigger>
@@ -99,7 +99,7 @@ export function LogExtras({
             </div>
             <div className="-mx-1 my-1 h-px bg-border" aria-hidden />
             <button type="button" className={MENU_ROW} onClick={onManage}>
-              Manage extras
+              Manage usuals
             </button>
           </PopoverContent>
         </Popover>

@@ -64,7 +64,7 @@ describe("LogExtras", () => {
   it("changes only the selection from the sliders menu, never a count", async () => {
     const user = userEvent.setup();
     const props = setup();
-    await user.click(screen.getByRole("button", { name: "Choose extras" }));
+    await user.click(screen.getByRole("button", { name: "Choose usuals" }));
     const menu = screen.getByRole("dialog");
     expect(within(menu).getByRole("button", { name: "Coffee" })).toHaveAttribute("aria-pressed", "true");
     expect(within(menu).getByRole("button", { name: "Evening tea" })).toHaveAttribute("aria-pressed", "false");
@@ -80,16 +80,16 @@ describe("LogExtras", () => {
   it("opens the manage dialog from the menu", async () => {
     const user = userEvent.setup();
     const props = setup();
-    await user.click(screen.getByRole("button", { name: "Choose extras" }));
-    await user.click(screen.getByRole("button", { name: "Manage extras" }));
+    await user.click(screen.getByRole("button", { name: "Choose usuals" }));
+    await user.click(screen.getByRole("button", { name: "Manage usuals" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });
 
   it("explains presets and offers to create one when none exist", async () => {
     const user = userEvent.setup();
     const props = setup({ presets: [], chips: [], selection: new Set() });
-    expect(screen.getByText(/haven.t created a preset yet/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Manage extras" }));
+    expect(screen.getByText(/haven.t added a usual yet/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Manage usuals" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });
 });
