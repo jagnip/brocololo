@@ -20,6 +20,7 @@ import {
   toDateKey,
 } from "@/lib/planner/resolve-current-plan";
 import { LogMealType } from "@/src/generated/enums";
+import { getLogExtrasData, getLogPresetConsumptions, listLogPresets } from "@/lib/db/log-presets";
 
 type PlannerLogCombinedPageProps = {
   planId: string;
@@ -141,15 +142,26 @@ export async function PlannerLogCombinedPage({
       initialRows: { ingredientId: string; unitId: string; amount: number }[];
     }>;
     ingredientOptions: LogIngredientOption[];
+    presets: Awaited<ReturnType<typeof listLogPresets>>;
+    extrasData: Awaited<ReturnType<typeof getLogExtrasData>>;
   } | null = null;
 
   if (log) {
-    const days = buildLogDays(log.entries);
-    const poolItemsRaw = await getPlannerPoolItemsForPlan({
-      userId,
-      planId,
-      familyMemberId: selectedFamilyMember.id,
-    });
+    const [presetConsumptions, presets, extrasData, poolItemsRaw] = await Promise.all([
+      getLogPresetConsumptions(userId, { logId: log.id, familyMemberId: selectedFamilyMember.id }),
+      listLogPresets(userId),
+      getLogExtrasData(userId, selectedFamilyMember.id),
+      getPlannerPoolItemsForPlan({
+        userId,
+        planId,
+        familyMemberId: selectedFamilyMember.id,
+      }),
+    ]);
+    const days = buildLogDays(
+      log.entries,
+      [...new Map(planSlots.map((slot) => [toDateKey(slot.date), slot.date])).values()],
+      presetConsumptions,
+    );
     const plannerPool = buildVisiblePlannerPoolCards({
       items: poolItemsRaw.map((item) => ({
         ...item,
@@ -199,6 +211,8 @@ export async function PlannerLogCombinedPage({
       plannerPool,
       recipeOptions,
       ingredientOptions: ingredientOptionsForLog,
+      presets,
+      extrasData,
     };
   }
 

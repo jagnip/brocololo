@@ -17,6 +17,7 @@ type LogRemoveDayAlertDialogProps = {
     | {
         impactedLogMealsCount: number;
         impactedPlanMealsCount: number;
+        impactedPresetConsumptionsCount: number;
       }
     | null;
   onOpenChange: (open: boolean) => void;
@@ -36,7 +37,7 @@ export function LogRemoveDayAlertDialog({
           <AlertDialogTitle>Delete day and synced plan meals?</AlertDialogTitle>
           <AlertDialogDescription>
             {warning
-              ? `This will remove ${warning.impactedLogMealsCount} non-empty log meals and ${warning.impactedPlanMealsCount} planned meals for this date.`
+              ? `This will remove ${warning.impactedLogMealsCount} non-empty log meals, ${warning.impactedPlanMealsCount} planned meals, and ${warning.impactedPresetConsumptionsCount} preset entries for this date.`
               : "This action cannot be undone."}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -48,4 +49,3 @@ export function LogRemoveDayAlertDialog({
     </AlertDialog>
   );
 }
-

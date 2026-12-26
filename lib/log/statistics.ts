@@ -45,9 +45,19 @@ export function getLogDayStatistics(day: LogDayData): LogDayStatistics {
     { ...EMPTY_MACROS },
   );
 
+  for (const consumption of day.presetConsumptions ?? []) {
+    if (consumption.count <= 0) continue;
+    totals.calories += consumption.snapshot.macros.calories * consumption.count;
+    totals.proteins += consumption.snapshot.macros.proteins * consumption.count;
+    totals.fats += consumption.snapshot.macros.fats * consumption.count;
+    totals.carbs += consumption.snapshot.macros.carbs * consumption.count;
+  }
+
   return {
     day,
-    hasEntries: day.slots.some((slot) => slot.recipes.length > 0),
+    hasEntries:
+      day.slots.some((slot) => slot.recipes.length > 0) ||
+      (day.presetConsumptions ?? []).some((consumption) => consumption.count > 0),
     calories: round1(totals.calories),
     proteins: round1(totals.proteins),
     fats: round1(totals.fats),

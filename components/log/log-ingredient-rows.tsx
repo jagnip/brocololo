@@ -1,0 +1,279 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/searchable-select";
+import {
+  buildIngredientSearchSourceMap,
+  ingredientsToSearchableSelectOptions,
+  renderIngredientSearchDropdownLabel,
+  renderIngredientSearchTriggerLabel,
+} from "@/components/ingredients/ingredient-searchable-select-labels";
+import { getDefaultUnitIdForIngredient } from "@/lib/ingredients/default-unit";
+import { getUnitDisplayName } from "@/lib/recipes/helpers";
+
+export type LogIngredientOption = {
+  id: string;
+  name: string;
+  brand: string | null;
+  descriptor?: string | null;
+  /** Used by ingredient SearchableSelect dropdown (category · descriptor · brand). */
+  category?: { name: string } | null;
+  defaultUnitId: string | null;
+  calories: number;
+  proteins: number;
+  fats: number;
+  carbs: number;
+  unitConversions: Array<{
+    unitId: string;
+    gramsPerUnit: number;
+    unitName: string;
+    unitNamePlural: string | null;
+  }>;
+};
+
+export type EditableIngredientRow = {
+  ingredientId: string | null;
+  unitId: string | null;
+  amount: number | null;
+};
+
+export type LogIngredientEditorRow = EditableIngredientRow & { key: string };
+
+type LogIngredientRowsProps = {
+  rows: LogIngredientEditorRow[];
+  ingredientOptions: LogIngredientOption[];
+  disabled?: boolean;
+  /** First problem with a row, shown under it (after a failed save attempt). */
+  rowError?: (row: LogIngredientEditorRow) => string | null;
+  onChange: (rows: LogIngredientEditorRow[]) => void;
+};
+
+export function LogIngredientRows({
+  rows,
+  ingredientOptions,
+  disabled = false,
+  rowError,
+  onChange,
+}: LogIngredientRowsProps) {
+  const amountInputs = useRef(new Map<string, HTMLInputElement>());
+  const [localIngredientOptions, setLocalIngredientOptions] =
+    useState(ingredientOptions);
+
+  useEffect(() => {
+    setLocalIngredientOptions(ingredientOptions);
+  }, [ingredientOptions]);
+
+  const ingredientById = useMemo(
+    () =>
+      new Map(
+        localIngredientOptions.map((ingredient) => [ingredient.id, ingredient]),
+      ),
+    [localIngredientOptions],
+  );
+
+  const ingredientSelectSources = useMemo(
+    () =>
+      localIngredientOptions.map((ingredient) => ({
+        id: ingredient.id,
+        name: ingredient.name,
+        brand: ingredient.brand,
+        descriptor: ingredient.descriptor,
+        category: ingredient.category ?? null,
+      })),
+    [localIngredientOptions],
+  );
+
+  const ingredientByIdForSelect = useMemo(
+    () => buildIngredientSearchSourceMap(ingredientSelectSources),
+    [ingredientSelectSources],
+  );
+
+  const ingredientSelectOptions = useMemo(
+    () => ingredientsToSearchableSelectOptions(ingredientSelectSources),
+    [ingredientSelectSources],
+  );
+
+  const renderIngredientDropdownLabel = useCallback(
+    (option: SearchableSelectOption) =>
+      renderIngredientSearchDropdownLabel(option, ingredientByIdForSelect),
+    [ingredientByIdForSelect],
+  );
+
+  const renderIngredientTriggerLabel = useCallback(
+    (option: SearchableSelectOption) =>
+      renderIngredientSearchTriggerLabel(option, ingredientByIdForSelect),
+    [ingredientByIdForSelect],
+  );
+
+  return (
+    <div className="space-y-2">
+      {rows.map((row) => {
+        const selectedIngredient = row.ingredientId
+          ? ingredientById.get(row.ingredientId)
+          : null;
+        const availableUnits = selectedIngredient?.unitConversions ?? [];
+        const error = rowError?.(row) ?? null;
+        const errorId = `${row.key}-error`;
+
+        return (
+          <div
+            key={row.key}
+            // Mobile-only row framing mirrors recipe-page ingredient cards.
+            className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 rounded-md border border-border p-2 sm:rounded-none sm:border-0 sm:p-0 sm:gap-2 sm:grid-cols-[minmax(0,1fr)_96px_128px_auto] lg:grid-cols-[minmax(0,32rem)_96px_128px_auto]"
+          >
+            <div className="min-w-0 col-span-3 sm:col-span-1">
+              <SearchableSelect
+                className="min-w-0 w-full font-normal"
+                options={ingredientSelectOptions}
+                renderLabel={renderIngredientDropdownLabel}
+                renderTriggerLabel={renderIngredientTriggerLabel}
+                value={row.ingredientId}
+                onValueChange={(nextValue) => {
+                  if (!nextValue) {
+                    onChange(
+                      rows.map((item) =>
+                        item.key === row.key
+                          ? {
+                              ...item,
+                              ingredientId: null,
+                              unitId: null,
+                              amount: null,
+                            }
+                          : item,
+                      ),
+                    );
+                    return;
+                  }
+
+                  const ingredient = ingredientById.get(nextValue);
+                  const defaultUnitId = ingredient
+                    ? getDefaultUnitIdForIngredient({
+                        defaultUnitId: ingredient.defaultUnitId,
+                        unitConversions: ingredient.unitConversions.map(
+                          (conversion) => ({
+                            unitId: conversion.unitId,
+                            unit: { name: conversion.unitName },
+                          }),
+                        ),
+                      })
+                    : null;
+
+                  onChange(
+                    rows.map((item) =>
+                      item.key === row.key
+                        ? {
+                            ...item,
+                            ingredientId: nextValue,
+                            unitId: defaultUnitId,
+                          }
+                        : item,
+                    ),
+                  );
+                  amountInputs.current.get(row.key)?.focus();
+                }}
+                placeholder="Select ingredient..."
+                searchPlaceholder="Search ingredient..."
+                emptyLabel="No ingredient found."
+                allowClear
+                clearLabel="Clear ingredient"
+                disabled={disabled}
+              />
+            </div>
+
+            <Input
+              ref={(input) => {
+                if (input) {
+                  amountInputs.current.set(row.key, input);
+                } else {
+                  amountInputs.current.delete(row.key);
+                }
+              }}
+              type="number"
+              aria-label="Amount"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
+              min={0}
+              step="any"
+              placeholder="0"
+              className="w-full sm:w-24 sm:min-w-24 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              value={row.amount == null ? "" : row.amount}
+              onChange={(event) => {
+                const amount =
+                  event.target.value === "" ? null : Number(event.target.value);
+                onChange(
+                  rows.map((item) =>
+                    item.key === row.key ? { ...item, amount } : item,
+                  ),
+                );
+              }}
+              disabled={disabled}
+            />
+
+            <div className="min-w-0">
+              <Select
+                value={row.unitId ?? ""}
+                onValueChange={(nextUnitId) => {
+                  onChange(
+                    rows.map((item) =>
+                      item.key === row.key
+                        ? { ...item, unitId: nextUnitId }
+                        : item,
+                    ),
+                  );
+                }}
+                disabled={disabled || !selectedIngredient}
+              >
+                <SelectTrigger className="min-w-0 w-full sm:w-32 sm:min-w-32">
+                  <SelectValue placeholder="Unit" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableUnits.map((unit) => (
+                    <SelectItem key={unit.unitId} value={unit.unitId}>
+                      {getUnitDisplayName({
+                        amount: row.amount,
+                        unitName: unit.unitName,
+                        unitNamePlural: unit.unitNamePlural,
+                      })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="justify-self-start"
+              aria-label="Remove ingredient row"
+              onClick={() =>
+                onChange(rows.filter((item) => item.key !== row.key))
+              }
+              disabled={disabled}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+            {error ? (
+              <p id={errorId} className="type-caption col-span-full text-destructive">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

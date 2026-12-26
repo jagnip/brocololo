@@ -10,6 +10,7 @@ import {
   getIngredientById,
   getIngredientCategorySlugById,
   getIngredientDeleteUsages,
+  isIngredientReferencedByActiveLogPreset,
   updateIngredient,
   upsertIngredientUserCustomization,
 } from "@/lib/db/ingredients";
@@ -41,6 +42,7 @@ vi.mock("@/lib/auth/session", () => ({
 
 vi.mock("@/lib/db/ingredients", () => ({
   getIngredientDeleteUsages: vi.fn(),
+  isIngredientReferencedByActiveLogPreset: vi.fn(),
   deleteIngredient: vi.fn(),
   createIngredient: vi.fn(),
   findAvailableSlug: vi.fn(),
@@ -143,6 +145,7 @@ describe("inline ingredient save actions", () => {
       userId: "user-test",
       slug: "chicken-breast",
     });
+    vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(false);
   });
 
   it("creates ingredient inline and returns success payload", async () => {
@@ -641,8 +644,20 @@ describe("deleteIngredientAction", () => {
     expect(redirect).toHaveBeenCalledWith(ROUTES.ingredients);
   });
 
+  it("blocks deletion when an active log preset references the ingredient", async () => {
+    vi.mocked(getIngredientDeleteUsages).mockResolvedValue([]);
+    vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(true);
+
+    await expect(deleteIngredientAction(ingredientId)).resolves.toEqual({
+      type: "error",
+      message: "Can't delete this ingredient because it's used in an active log preset.",
+    });
+    expect(deleteIngredient).not.toHaveBeenCalled();
+  });
+
   it("returns foreign-key error message for Prisma P2003", async () => {
     vi.mocked(getIngredientDeleteUsages).mockResolvedValue([]);
+    vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(false);
     vi.mocked(deleteIngredient).mockRejectedValue(makeKnownPrismaError("P2003"));
 
     const result = await deleteIngredientAction(ingredientId);
@@ -656,6 +671,7 @@ describe("deleteIngredientAction", () => {
 
   it("returns not-found message for Prisma P2025", async () => {
     vi.mocked(getIngredientDeleteUsages).mockResolvedValue([]);
+    vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(false);
     vi.mocked(deleteIngredient).mockRejectedValue(makeKnownPrismaError("P2025"));
 
     const result = await deleteIngredientAction(ingredientId);
@@ -669,6 +685,7 @@ describe("deleteIngredientAction", () => {
 
   it("returns generic error for unexpected failures", async () => {
     vi.mocked(getIngredientDeleteUsages).mockResolvedValue([]);
+    vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(false);
     vi.mocked(deleteIngredient).mockRejectedValue(new Error("boom"));
 
     const result = await deleteIngredientAction(ingredientId);

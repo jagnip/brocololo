@@ -465,6 +465,14 @@ export async function getIngredientDeleteUsages(
   );
 }
 
+export async function isIngredientReferencedByActiveLogPreset(ingredientId: string) {
+  const reference = await prisma.logPresetIngredient.findFirst({
+    where: { ingredientId, preset: { deletedAt: null } },
+    select: { id: true },
+  });
+  return reference !== null;
+}
+
 export async function updateIngredient(
   ingredientId: string,
   data: IngredientPayload & { slug: string },

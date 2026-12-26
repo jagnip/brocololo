@@ -12,6 +12,7 @@ import {
   getIngredientById,
   getIngredientCategorySlugById,
   getIngredientDeleteUsages,
+  isIngredientReferencedByActiveLogPreset,
   updateIngredient,
   upsertIngredientUserCustomization,
 } from "@/lib/db/ingredients";
@@ -357,6 +358,13 @@ export const deleteIngredientAction = async (ingredientId: string) => {
     return {
       type: "error",
       message: `Can't delete this ingredient because it's used in: ${recipeList}${suffix}.`,
+    };
+  }
+
+  if (await isIngredientReferencedByActiveLogPreset(ingredientId)) {
+    return {
+      type: "error",
+      message: "Can't delete this ingredient because it's used in an active log preset.",
     };
   }
 

@@ -239,6 +239,8 @@ export type FamilyMemberWhereInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceListRelationFilter
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetListRelationFilter
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentListRelationFilter
+  logPresetConsumptions?: Prisma.LogPresetConsumptionListRelationFilter
+  logExtrasSelections?: Prisma.LogExtrasSelectionListRelationFilter
 }
 
 export type FamilyMemberOrderByWithRelationInput = {
@@ -259,6 +261,8 @@ export type FamilyMemberOrderByWithRelationInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceOrderByRelationAggregateInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetOrderByRelationAggregateInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentOrderByRelationAggregateInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionOrderByRelationAggregateInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionOrderByRelationAggregateInput
 }
 
 export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +286,8 @@ export type FamilyMemberWhereUniqueInput = Prisma.AtLeast<{
   recipePreferences?: Prisma.RecipeMemberPreferenceListRelationFilter
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetListRelationFilter
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentListRelationFilter
+  logPresetConsumptions?: Prisma.LogPresetConsumptionListRelationFilter
+  logExtrasSelections?: Prisma.LogExtrasSelectionListRelationFilter
 }, "id">
 
 export type FamilyMemberOrderByWithAggregationInput = {
@@ -327,6 +333,8 @@ export type FamilyMemberCreateInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateInput = {
@@ -346,6 +354,8 @@ export type FamilyMemberUncheckedCreateInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUpdateInput = {
@@ -365,6 +375,8 @@ export type FamilyMemberUpdateInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateInput = {
@@ -384,6 +396,8 @@ export type FamilyMemberUncheckedUpdateInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateManyInput = {
@@ -666,6 +680,34 @@ export type FamilyMemberUpdateOneRequiredWithoutLogEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutLogEntriesInput, Prisma.FamilyMemberUpdateWithoutLogEntriesInput>, Prisma.FamilyMemberUncheckedUpdateWithoutLogEntriesInput>
 }
 
+export type FamilyMemberCreateNestedOneWithoutLogExtrasSelectionsInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogExtrasSelectionsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutLogExtrasSelectionsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutLogExtrasSelectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogExtrasSelectionsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutLogExtrasSelectionsInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutLogExtrasSelectionsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUpdateWithoutLogExtrasSelectionsInput>, Prisma.FamilyMemberUncheckedUpdateWithoutLogExtrasSelectionsInput>
+}
+
+export type FamilyMemberCreateNestedOneWithoutLogPresetConsumptionsInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogPresetConsumptionsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutLogPresetConsumptionsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+}
+
+export type FamilyMemberUpdateOneRequiredWithoutLogPresetConsumptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogPresetConsumptionsInput>
+  connectOrCreate?: Prisma.FamilyMemberCreateOrConnectWithoutLogPresetConsumptionsInput
+  upsert?: Prisma.FamilyMemberUpsertWithoutLogPresetConsumptionsInput
+  connect?: Prisma.FamilyMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyMemberUpdateToOneWithWhereWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUpdateWithoutLogPresetConsumptionsInput>, Prisma.FamilyMemberUncheckedUpdateWithoutLogPresetConsumptionsInput>
+}
+
 export type FamilyMemberCreateWithoutUserInput = {
   id?: string
   name: string
@@ -682,6 +724,8 @@ export type FamilyMemberCreateWithoutUserInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutUserInput = {
@@ -700,6 +744,8 @@ export type FamilyMemberUncheckedCreateWithoutUserInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutUserInput = {
@@ -756,6 +802,8 @@ export type FamilyMemberCreateWithoutPlanAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutPlanAudienceMembershipsInput = {
@@ -774,6 +822,8 @@ export type FamilyMemberUncheckedCreateWithoutPlanAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPlanAudienceMembershipsInput = {
@@ -808,6 +858,8 @@ export type FamilyMemberUpdateWithoutPlanAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPlanAudienceMembershipsInput = {
@@ -826,6 +878,8 @@ export type FamilyMemberUncheckedUpdateWithoutPlanAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutPlanSlotAudienceMembershipsInput = {
@@ -844,6 +898,8 @@ export type FamilyMemberCreateWithoutPlanSlotAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutPlanSlotAudienceMembershipsInput = {
@@ -862,6 +918,8 @@ export type FamilyMemberUncheckedCreateWithoutPlanSlotAudienceMembershipsInput =
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPlanSlotAudienceMembershipsInput = {
@@ -896,6 +954,8 @@ export type FamilyMemberUpdateWithoutPlanSlotAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPlanSlotAudienceMembershipsInput = {
@@ -914,6 +974,8 @@ export type FamilyMemberUncheckedUpdateWithoutPlanSlotAudienceMembershipsInput =
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutPlanBatchStorageMembershipsInput = {
@@ -932,6 +994,8 @@ export type FamilyMemberCreateWithoutPlanBatchStorageMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutPlanBatchStorageMembershipsInput = {
@@ -950,6 +1014,8 @@ export type FamilyMemberUncheckedCreateWithoutPlanBatchStorageMembershipsInput =
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutPlanBatchStorageMembershipsInput = {
@@ -984,6 +1050,8 @@ export type FamilyMemberUpdateWithoutPlanBatchStorageMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutPlanBatchStorageMembershipsInput = {
@@ -1002,6 +1070,8 @@ export type FamilyMemberUncheckedUpdateWithoutPlanBatchStorageMembershipsInput =
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutStoredMealLotMembershipsInput = {
@@ -1020,6 +1090,8 @@ export type FamilyMemberCreateWithoutStoredMealLotMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutStoredMealLotMembershipsInput = {
@@ -1038,6 +1110,8 @@ export type FamilyMemberUncheckedCreateWithoutStoredMealLotMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutStoredMealLotMembershipsInput = {
@@ -1072,6 +1146,8 @@ export type FamilyMemberUpdateWithoutStoredMealLotMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutStoredMealLotMembershipsInput = {
@@ -1090,6 +1166,8 @@ export type FamilyMemberUncheckedUpdateWithoutStoredMealLotMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutRecipeAudienceMembershipsInput = {
@@ -1108,6 +1186,8 @@ export type FamilyMemberCreateWithoutRecipeAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutRecipeAudienceMembershipsInput = {
@@ -1126,6 +1206,8 @@ export type FamilyMemberUncheckedCreateWithoutRecipeAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutRecipeAudienceMembershipsInput = {
@@ -1160,6 +1242,8 @@ export type FamilyMemberUpdateWithoutRecipeAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutRecipeAudienceMembershipsInput = {
@@ -1178,6 +1262,8 @@ export type FamilyMemberUncheckedUpdateWithoutRecipeAudienceMembershipsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutRecipePreferencesInput = {
@@ -1196,6 +1282,8 @@ export type FamilyMemberCreateWithoutRecipePreferencesInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutRecipePreferencesInput = {
@@ -1214,6 +1302,8 @@ export type FamilyMemberUncheckedCreateWithoutRecipePreferencesInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutRecipePreferencesInput = {
@@ -1248,6 +1338,8 @@ export type FamilyMemberUpdateWithoutRecipePreferencesInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutRecipePreferencesInput = {
@@ -1266,6 +1358,8 @@ export type FamilyMemberUncheckedUpdateWithoutRecipePreferencesInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutRecipeMemberPortionsInput = {
@@ -1284,6 +1378,8 @@ export type FamilyMemberCreateWithoutRecipeMemberPortionsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutRecipeMemberPortionsInput = {
@@ -1302,6 +1398,8 @@ export type FamilyMemberUncheckedCreateWithoutRecipeMemberPortionsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutRecipeMemberPortionsInput = {
@@ -1336,6 +1434,8 @@ export type FamilyMemberUpdateWithoutRecipeMemberPortionsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutRecipeMemberPortionsInput = {
@@ -1354,6 +1454,8 @@ export type FamilyMemberUncheckedUpdateWithoutRecipeMemberPortionsInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutRecipeIngredientTargetsInput = {
@@ -1372,6 +1474,8 @@ export type FamilyMemberCreateWithoutRecipeIngredientTargetsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionCreateNestedManyWithoutFamilyMemberInput
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutRecipeIngredientTargetsInput = {
@@ -1390,6 +1494,8 @@ export type FamilyMemberUncheckedCreateWithoutRecipeIngredientTargetsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutRecipeIngredientTargetsInput = {
@@ -1424,6 +1530,8 @@ export type FamilyMemberUpdateWithoutRecipeIngredientTargetsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUpdateManyWithoutFamilyMemberNestedInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutRecipeIngredientTargetsInput = {
@@ -1442,6 +1550,8 @@ export type FamilyMemberUncheckedUpdateWithoutRecipeIngredientTargetsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -1460,6 +1570,8 @@ export type FamilyMemberCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionCreateNestedManyWithoutFamilyMemberInput
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -1478,6 +1590,8 @@ export type FamilyMemberUncheckedCreateWithoutRecipeIngredientMemberAdjustmentsI
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -1512,6 +1626,8 @@ export type FamilyMemberUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
   recipeMemberPortions?: Prisma.RecipeMemberPortionUpdateManyWithoutFamilyMemberNestedInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
@@ -1530,6 +1646,8 @@ export type FamilyMemberUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsI
   recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateWithoutLogEntriesInput = {
@@ -1548,6 +1666,8 @@ export type FamilyMemberCreateWithoutLogEntriesInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberUncheckedCreateWithoutLogEntriesInput = {
@@ -1566,6 +1686,8 @@ export type FamilyMemberUncheckedCreateWithoutLogEntriesInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
 }
 
 export type FamilyMemberCreateOrConnectWithoutLogEntriesInput = {
@@ -1600,6 +1722,8 @@ export type FamilyMemberUpdateWithoutLogEntriesInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutLogEntriesInput = {
@@ -1618,6 +1742,200 @@ export type FamilyMemberUncheckedUpdateWithoutLogEntriesInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+}
+
+export type FamilyMemberCreateWithoutLogExtrasSelectionsInput = {
+  id?: string
+  name: string
+  isSelf?: boolean
+  sortOrder: number
+  portionMultiplier?: number
+  user: Prisma.UserCreateNestedOneWithoutFamilyMembersInput
+  logEntries?: Prisma.LogEntryCreateNestedManyWithoutFamilyMemberInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionCreateNestedManyWithoutFamilyMemberInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionCreateNestedManyWithoutFamilyMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutLogExtrasSelectionsInput = {
+  id?: string
+  userId: string
+  name: string
+  isSelf?: boolean
+  sortOrder: number
+  portionMultiplier?: number
+  logEntries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedCreateNestedManyWithoutFamilyMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutLogExtrasSelectionsInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogExtrasSelectionsInput>
+}
+
+export type FamilyMemberUpsertWithoutLogExtrasSelectionsInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedUpdateWithoutLogExtrasSelectionsInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogExtrasSelectionsInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutLogExtrasSelectionsInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutLogExtrasSelectionsInput, Prisma.FamilyMemberUncheckedUpdateWithoutLogExtrasSelectionsInput>
+}
+
+export type FamilyMemberUpdateWithoutLogExtrasSelectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isSelf?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portionMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  user?: Prisma.UserUpdateOneRequiredWithoutFamilyMembersNestedInput
+  logEntries?: Prisma.LogEntryUpdateManyWithoutFamilyMemberNestedInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUpdateManyWithoutFamilyMemberNestedInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutLogExtrasSelectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isSelf?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portionMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  logEntries?: Prisma.LogEntryUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+}
+
+export type FamilyMemberCreateWithoutLogPresetConsumptionsInput = {
+  id?: string
+  name: string
+  isSelf?: boolean
+  sortOrder: number
+  portionMultiplier?: number
+  user: Prisma.UserCreateNestedOneWithoutFamilyMembersInput
+  logEntries?: Prisma.LogEntryCreateNestedManyWithoutFamilyMemberInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberCreateNestedManyWithoutFamilyMemberInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionCreateNestedManyWithoutFamilyMemberInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionCreateNestedManyWithoutFamilyMemberInput
+}
+
+export type FamilyMemberUncheckedCreateWithoutLogPresetConsumptionsInput = {
+  id?: string
+  userId: string
+  name: string
+  isSelf?: boolean
+  sortOrder: number
+  portionMultiplier?: number
+  logEntries?: Prisma.LogEntryUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedCreateNestedManyWithoutFamilyMemberInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutFamilyMemberInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedCreateNestedManyWithoutFamilyMemberInput
+}
+
+export type FamilyMemberCreateOrConnectWithoutLogPresetConsumptionsInput = {
+  where: Prisma.FamilyMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogPresetConsumptionsInput>
+}
+
+export type FamilyMemberUpsertWithoutLogPresetConsumptionsInput = {
+  update: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedUpdateWithoutLogPresetConsumptionsInput>
+  create: Prisma.XOR<Prisma.FamilyMemberCreateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedCreateWithoutLogPresetConsumptionsInput>
+  where?: Prisma.FamilyMemberWhereInput
+}
+
+export type FamilyMemberUpdateToOneWithWhereWithoutLogPresetConsumptionsInput = {
+  where?: Prisma.FamilyMemberWhereInput
+  data: Prisma.XOR<Prisma.FamilyMemberUpdateWithoutLogPresetConsumptionsInput, Prisma.FamilyMemberUncheckedUpdateWithoutLogPresetConsumptionsInput>
+}
+
+export type FamilyMemberUpdateWithoutLogPresetConsumptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isSelf?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portionMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  user?: Prisma.UserUpdateOneRequiredWithoutFamilyMembersNestedInput
+  logEntries?: Prisma.LogEntryUpdateManyWithoutFamilyMemberNestedInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUpdateManyWithoutFamilyMemberNestedInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUpdateManyWithoutFamilyMemberNestedInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
+}
+
+export type FamilyMemberUncheckedUpdateWithoutLogPresetConsumptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isSelf?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portionMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  logEntries?: Prisma.LogEntryUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planAudienceMemberships?: Prisma.PlanAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planSlotAudienceMemberships?: Prisma.PlanSlotAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  planBatchStorageMemberships?: Prisma.PlanBatchStorageRowAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  storedMealLotMemberships?: Prisma.StoredMealLotAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeAudienceMemberships?: Prisma.RecipeAudienceMemberUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeMemberPortions?: Prisma.RecipeMemberPortionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberCreateManyUserInput = {
@@ -1644,6 +1962,8 @@ export type FamilyMemberUpdateWithoutUserInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateWithoutUserInput = {
@@ -1662,6 +1982,8 @@ export type FamilyMemberUncheckedUpdateWithoutUserInput = {
   recipePreferences?: Prisma.RecipeMemberPreferenceUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientTargets?: Prisma.RecipeIngredientMemberTargetUncheckedUpdateManyWithoutFamilyMemberNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logPresetConsumptions?: Prisma.LogPresetConsumptionUncheckedUpdateManyWithoutFamilyMemberNestedInput
+  logExtrasSelections?: Prisma.LogExtrasSelectionUncheckedUpdateManyWithoutFamilyMemberNestedInput
 }
 
 export type FamilyMemberUncheckedUpdateManyWithoutUserInput = {
@@ -1688,6 +2010,8 @@ export type FamilyMemberCountOutputType = {
   recipePreferences: number
   recipeIngredientTargets: number
   recipeIngredientMemberAdjustments: number
+  logPresetConsumptions: number
+  logExtrasSelections: number
 }
 
 export type FamilyMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1701,6 +2025,8 @@ export type FamilyMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   recipePreferences?: boolean | FamilyMemberCountOutputTypeCountRecipePreferencesArgs
   recipeIngredientTargets?: boolean | FamilyMemberCountOutputTypeCountRecipeIngredientTargetsArgs
   recipeIngredientMemberAdjustments?: boolean | FamilyMemberCountOutputTypeCountRecipeIngredientMemberAdjustmentsArgs
+  logPresetConsumptions?: boolean | FamilyMemberCountOutputTypeCountLogPresetConsumptionsArgs
+  logExtrasSelections?: boolean | FamilyMemberCountOutputTypeCountLogExtrasSelectionsArgs
 }
 
 /**
@@ -1783,6 +2109,20 @@ export type FamilyMemberCountOutputTypeCountRecipeIngredientMemberAdjustmentsArg
   where?: Prisma.RecipeIngredientMemberAdjustmentWhereInput
 }
 
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountLogPresetConsumptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LogPresetConsumptionWhereInput
+}
+
+/**
+ * FamilyMemberCountOutputType without action
+ */
+export type FamilyMemberCountOutputTypeCountLogExtrasSelectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LogExtrasSelectionWhereInput
+}
+
 
 export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1802,6 +2142,8 @@ export type FamilyMemberSelect<ExtArgs extends runtime.Types.Extensions.Internal
   recipePreferences?: boolean | Prisma.FamilyMember$recipePreferencesArgs<ExtArgs>
   recipeIngredientTargets?: boolean | Prisma.FamilyMember$recipeIngredientTargetsArgs<ExtArgs>
   recipeIngredientMemberAdjustments?: boolean | Prisma.FamilyMember$recipeIngredientMemberAdjustmentsArgs<ExtArgs>
+  logPresetConsumptions?: boolean | Prisma.FamilyMember$logPresetConsumptionsArgs<ExtArgs>
+  logExtrasSelections?: boolean | Prisma.FamilyMember$logExtrasSelectionsArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyMemberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["familyMember"]>
 
@@ -1847,6 +2189,8 @@ export type FamilyMemberInclude<ExtArgs extends runtime.Types.Extensions.Interna
   recipePreferences?: boolean | Prisma.FamilyMember$recipePreferencesArgs<ExtArgs>
   recipeIngredientTargets?: boolean | Prisma.FamilyMember$recipeIngredientTargetsArgs<ExtArgs>
   recipeIngredientMemberAdjustments?: boolean | Prisma.FamilyMember$recipeIngredientMemberAdjustmentsArgs<ExtArgs>
+  logPresetConsumptions?: boolean | Prisma.FamilyMember$logPresetConsumptionsArgs<ExtArgs>
+  logExtrasSelections?: boolean | Prisma.FamilyMember$logExtrasSelectionsArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyMemberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FamilyMemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1870,6 +2214,8 @@ export type $FamilyMemberPayload<ExtArgs extends runtime.Types.Extensions.Intern
     recipePreferences: Prisma.$RecipeMemberPreferencePayload<ExtArgs>[]
     recipeIngredientTargets: Prisma.$RecipeIngredientMemberTargetPayload<ExtArgs>[]
     recipeIngredientMemberAdjustments: Prisma.$RecipeIngredientMemberAdjustmentPayload<ExtArgs>[]
+    logPresetConsumptions: Prisma.$LogPresetConsumptionPayload<ExtArgs>[]
+    logExtrasSelections: Prisma.$LogExtrasSelectionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2288,6 +2634,8 @@ export interface Prisma__FamilyMemberClient<T, Null = never, ExtArgs extends run
   recipePreferences<T extends Prisma.FamilyMember$recipePreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$recipePreferencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeMemberPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipeIngredientTargets<T extends Prisma.FamilyMember$recipeIngredientTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$recipeIngredientTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeIngredientMemberTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipeIngredientMemberAdjustments<T extends Prisma.FamilyMember$recipeIngredientMemberAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$recipeIngredientMemberAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeIngredientMemberAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  logPresetConsumptions<T extends Prisma.FamilyMember$logPresetConsumptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$logPresetConsumptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogPresetConsumptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  logExtrasSelections<T extends Prisma.FamilyMember$logExtrasSelectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyMember$logExtrasSelectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LogExtrasSelectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2956,6 +3304,54 @@ export type FamilyMember$recipeIngredientMemberAdjustmentsArgs<ExtArgs extends r
   take?: number
   skip?: number
   distinct?: Prisma.RecipeIngredientMemberAdjustmentScalarFieldEnum | Prisma.RecipeIngredientMemberAdjustmentScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.logPresetConsumptions
+ */
+export type FamilyMember$logPresetConsumptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LogPresetConsumption
+   */
+  select?: Prisma.LogPresetConsumptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LogPresetConsumption
+   */
+  omit?: Prisma.LogPresetConsumptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LogPresetConsumptionInclude<ExtArgs> | null
+  where?: Prisma.LogPresetConsumptionWhereInput
+  orderBy?: Prisma.LogPresetConsumptionOrderByWithRelationInput | Prisma.LogPresetConsumptionOrderByWithRelationInput[]
+  cursor?: Prisma.LogPresetConsumptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LogPresetConsumptionScalarFieldEnum | Prisma.LogPresetConsumptionScalarFieldEnum[]
+}
+
+/**
+ * FamilyMember.logExtrasSelections
+ */
+export type FamilyMember$logExtrasSelectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LogExtrasSelection
+   */
+  select?: Prisma.LogExtrasSelectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LogExtrasSelection
+   */
+  omit?: Prisma.LogExtrasSelectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LogExtrasSelectionInclude<ExtArgs> | null
+  where?: Prisma.LogExtrasSelectionWhereInput
+  orderBy?: Prisma.LogExtrasSelectionOrderByWithRelationInput | Prisma.LogExtrasSelectionOrderByWithRelationInput[]
+  cursor?: Prisma.LogExtrasSelectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LogExtrasSelectionScalarFieldEnum | Prisma.LogExtrasSelectionScalarFieldEnum[]
 }
 
 /**

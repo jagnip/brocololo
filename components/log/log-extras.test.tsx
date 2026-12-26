@@ -1,0 +1,95 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { LogExtras } from "./log-extras";
+
+const presets = [
+  { id: "coffee", name: "Coffee", revision: 1, ingredients: [] },
+  { id: "water", name: "Water", revision: 1, ingredients: [] },
+  { id: "tea", name: "Evening tea", revision: 1, ingredients: [] },
+];
+
+function setup(overrides: Partial<React.ComponentProps<typeof LogExtras>> = {}) {
+  const props: React.ComponentProps<typeof LogExtras> = {
+    presets,
+    chips: [
+      { presetId: "coffee", name: "Coffee", count: 2, deleted: false },
+      { presetId: "water", name: "Water", count: 0, deleted: false },
+    ],
+    selection: new Set(["coffee", "water"]),
+    summaries: { coffee: "18 g coffee beans · 150 ml oat milk" },
+    onStep: vi.fn(),
+    onSelectionChange: vi.fn(),
+    onManage: vi.fn(),
+    ...overrides,
+  };
+  render(<LogExtras {...props} />);
+  return props;
+}
+
+describe("LogExtras", () => {
+  it("shows a chip for every selected preset, including those at zero, with the count between minus and plus", () => {
+    setup();
+    expect(screen.getByLabelText("Coffee count")).toHaveTextContent("2");
+    expect(screen.getByLabelText("Water count")).toHaveTextContent("0");
+    expect(screen.queryByText("Evening tea")).not.toBeInTheDocument();
+  });
+
+  it("reports a single plus or minus tap and disables minus at zero", async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    await user.click(screen.getByRole("button", { name: "Add one Coffee" }));
+    expect(props.onStep).toHaveBeenCalledWith("coffee", 1);
+    await user.click(screen.getByRole("button", { name: "Remove one Coffee" }));
+    expect(props.onStep).toHaveBeenCalledWith("coffee", -1);
+    expect(screen.getByRole("button", { name: "Remove one Water" })).toBeDisabled();
+  });
+
+  it("names the full preset and its ingredients on hover", () => {
+    setup();
+    expect(screen.getByTitle("Coffee — 18 g coffee beans · 150 ml oat milk")).toBeInTheDocument();
+  });
+
+  it("lets minus but not plus act on a preset that was deleted after this day", async () => {
+    const user = userEvent.setup();
+    const props = setup({
+      chips: [{ presetId: "old", name: "Old drink", count: 1, deleted: true }],
+      selection: new Set(["old"]),
+    });
+    expect(screen.getByRole("button", { name: "Add one Old drink" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Remove one Old drink" }));
+    expect(props.onStep).toHaveBeenCalledWith("old", -1);
+  });
+
+  it("changes only the selection from the sliders menu, never a count", async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    await user.click(screen.getByRole("button", { name: "Choose extras" }));
+    const menu = screen.getByRole("dialog");
+    expect(within(menu).getByRole("button", { name: "Coffee" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(menu).getByRole("button", { name: "Evening tea" })).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(within(menu).getByRole("button", { name: "Evening tea" }));
+    expect(props.onSelectionChange).toHaveBeenLastCalledWith(["coffee", "water", "tea"]);
+
+    await user.click(within(menu).getByRole("button", { name: "Coffee" }));
+    expect(props.onSelectionChange).toHaveBeenLastCalledWith(["water"]);
+    expect(props.onStep).not.toHaveBeenCalled();
+  });
+
+  it("opens the manage dialog from the menu", async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    await user.click(screen.getByRole("button", { name: "Choose extras" }));
+    await user.click(screen.getByRole("button", { name: "Manage presets" }));
+    expect(props.onManage).toHaveBeenCalledTimes(1);
+  });
+
+  it("explains presets and offers to create one when none exist", async () => {
+    const user = userEvent.setup();
+    const props = setup({ presets: [], chips: [], selection: new Set() });
+    expect(screen.getByText(/haven.t created a preset yet/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Manage presets" }));
+    expect(props.onManage).toHaveBeenCalledTimes(1);
+  });
+});

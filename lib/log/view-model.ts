@@ -4,6 +4,7 @@ import {
   toPlanIdeaMealOptionId,
   toRepositoryMealOptionId,
 } from "@/lib/log/meal-selector-options";
+import type { LogPresetConsumptionData } from "@/lib/log/presets";
 
 function plannerMealTypeToLogMealType(
   mealType: PlannerMealType,
@@ -105,6 +106,7 @@ export type LogDayData = {
   date: Date;
   dateKey: string;
   slots: LogSlotData[];
+  presetConsumptions?: LogPresetConsumptionData[];
 };
 
 export type PlannerPoolCardData = {
@@ -212,7 +214,11 @@ function createEmptySlots(): Record<LogMealType, LogSlotData> {
   };
 }
 
-export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData[] {
+export function buildLogDays(
+  entries: LogEntryRow[],
+  dates: Date[] = [],
+  presetConsumptions: LogPresetConsumptionData[] = [],
+): LogDayData[] {
   const byDay = new Map<
     string,
     {
@@ -326,6 +332,9 @@ export function buildLogDays(entries: LogEntryRow[], dates?: Date[]): LogDayData
       date: day.date,
       dateKey,
       slots: LOG_MEAL_ORDER.map((mealType) => day.slots[mealType]),
+      presetConsumptions: presetConsumptions.filter(
+        (consumption) => consumption.dateKey === dateKey,
+      ),
     }));
 }
 

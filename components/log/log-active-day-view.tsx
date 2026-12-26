@@ -16,6 +16,8 @@ import { LogPool } from "./log-pool";
 import { LogSlot } from "./log-slot";
 import { Subheader } from "../recipes/recipe-page/subheader";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
+import type { ExtrasChip, LogPresetDefinition } from "@/lib/log/presets";
+import { LogExtras } from "./log-extras";
 
 /** Inline editor selection for the active log day (owned by `LogDayViewController`). */
 export type SelectedSlotState = {
@@ -39,6 +41,10 @@ export type LogActiveDayViewProps = {
   hasPlan: boolean;
   editorSlot: SelectedSlotState | null;
   ingredientOptions: LogIngredientOption[];
+  presets: LogPresetDefinition[];
+  extrasChips: ExtrasChip[];
+  extrasSelection: Set<string>;
+  extrasSummaries: Record<string, string>;
   recipeOptions: LogMealSelectorOption[];
   isSaving: boolean;
   isAddingDay: boolean;
@@ -64,6 +70,9 @@ export type LogActiveDayViewProps = {
   ) => void;
   onSelectedRecipeIdChange: (recipeId: string | null) => void;
   onSave: (rows: EditableIngredientRow[]) => Promise<void>;
+  onExtrasStep: (presetId: string, delta: 1 | -1) => void;
+  onExtrasSelectionChange: (presetIds: string[]) => void;
+  onManagePresets: () => void;
 };
 
 /** Tailwind `sm` is 640px — viewport widths below that use the narrow log layout. */
@@ -107,6 +116,10 @@ export function LogActiveDayView({
   hasPlan,
   editorSlot,
   ingredientOptions,
+  presets,
+  extrasChips,
+  extrasSelection,
+  extrasSummaries,
   recipeOptions,
   isSaving,
   isAddingDay,
@@ -126,6 +139,9 @@ export function LogActiveDayView({
   onRecipeCopy,
   onSelectedRecipeIdChange,
   onSave,
+  onExtrasStep,
+  onExtrasSelectionChange,
+  onManagePresets,
 }: LogActiveDayViewProps) {
   const belowSm = useIsBelowSm();
   // Until the media query runs, keep the previous side-by-side / bottom form (matches SSR).
@@ -149,6 +165,16 @@ export function LogActiveDayView({
         showDayManagementActions={showDayManagementActions}
         hideDayPersonInHeader={hideDayPersonInHeader}
         showPageHeader={showPageHeader}
+      />
+
+      <LogExtras
+        presets={presets}
+        chips={extrasChips}
+        selection={extrasSelection}
+        summaries={extrasSummaries}
+        onStep={onExtrasStep}
+        onSelectionChange={onExtrasSelectionChange}
+        onManage={onManagePresets}
       />
 
       <div className="flex flex-col gap-6 2xl:grid 2xl:grid-cols-8 2xl:gap-2 2xl:items-stretch">
