@@ -221,8 +221,8 @@ export function LogPresetsDialog({
           <DialogFooter className="shrink-0 gap-2 border-t p-4 sm:gap-2 sm:p-6">
             {isList ? (
               <>
-                <Button type="button" variant="outline" onClick={openCreate} disabled={isPending}>New usual</Button>
-                <Button type="button" onClick={() => onOpenChange(false)} disabled={isPending}>Done</Button>
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>Done</Button>
+                <Button type="button" onClick={openCreate} disabled={isPending}>New usual</Button>
               </>
             ) : (
               <>
