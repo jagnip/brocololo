@@ -29,6 +29,7 @@ function TestDndWrapper({ onDragStart }: { onDragStart: () => void }) {
         canDrag
         title="Custom meal"
         imageUrl={null}
+        isCustom
       >
         <PortaledMealNameInput />
       </PlannerSlotDndWrapper>

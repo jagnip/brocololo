@@ -30,6 +30,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
     name: string;
     href: string | null;
     imageUrl: string | null;
+    isCustom: boolean;
     mealType: SlotInputType["mealType"];
     slots: SlotInputType[];
   }>();
@@ -53,6 +54,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
         name: slot.recipe?.name ?? slot.customMeal!.name,
         href: slot.recipe ? ROUTES.recipe(slot.recipe.slug) : null,
         imageUrl: getRecipeDisplayImageUrl(slot.recipe?.images),
+        isCustom: !slot.recipe,
         mealType: slot.mealType,
         slots: [slot],
       });
@@ -110,7 +112,10 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
                           {meal.imageUrl ? (
                             <Image src={meal.imageUrl} alt="" width={32} height={32} className="size-8 object-cover" />
                           ) : (
-                            <RecipeImagePlaceholder showLabel={false} />
+                            <RecipeImagePlaceholder
+                              showLabel={false}
+                              variant={meal.isCustom ? "custom-meal" : "recipe"}
+                            />
                           )}
                         </span>
                         <span className={cn("min-w-0 flex-1 break-words type-body font-medium", checked === true && "text-muted-foreground")}>

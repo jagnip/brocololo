@@ -396,6 +396,7 @@ export function PlanView({
         canDrag={isFilled}
         title={preview.title}
         imageUrl={preview.imageUrl}
+        isCustom={preview.isCustom}
       >
         {card}
       </PlannerSlotDndWrapper>
@@ -549,6 +550,7 @@ export function PlanView({
           <PlannerSlotDragOverlayPreview
             title={activeDrag.title}
             imageUrl={activeDrag.imageUrl}
+            isCustom={activeDrag.isCustom}
           />
         ) : null}
       </DragOverlay>
