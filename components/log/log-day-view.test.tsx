@@ -1415,13 +1415,11 @@ describe("LogDayView", () => {
       name: /remove day/i,
     });
     await user.click(removeButtons[0]!);
-    await user.click(screen.getByRole("button", { name: /^delete day$/i }));
 
     await waitFor(() => {
       expect(removeLogDayActionMock).toHaveBeenCalledWith({
         logId: "log-1",
         dateKey: "2026-03-17",
-        force: true,
       });
       expect(pushMock).toHaveBeenCalledWith(
         "/log/log-1?memberId=PRIMARY&day=2026-03-19",
@@ -1433,6 +1431,11 @@ describe("LogDayView", () => {
   it("shows confirmation dialog before removing a day", async () => {
     const user = userEvent.setup();
     removeLogDayActionMock.mockResolvedValueOnce({
+      type: "impact_warning",
+      impactedLogMealsCount: 1,
+      impactedPlanMealsCount: 1,
+      impactedPresetConsumptionsCount: 0,
+    }).mockResolvedValueOnce({
       type: "success",
       nextDayKey: "2026-03-18",
     });
@@ -1464,7 +1467,7 @@ describe("LogDayView", () => {
     await user.click(screen.getAllByRole("button", { name: /remove day/i })[0]!);
 
     expect(screen.getByText(/delete day and synced plan meals/i)).toBeInTheDocument();
-    expect(removeLogDayActionMock).not.toHaveBeenCalled();
+    expect(removeLogDayActionMock).toHaveBeenCalledWith({ logId: "log-1", dateKey: "2026-03-17" });
 
     await user.click(screen.getByRole("button", { name: /^delete day$/i }));
 
