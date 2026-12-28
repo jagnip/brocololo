@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -113,10 +114,21 @@ type IngredientFormProps = {
   };
   mode?: "page" | "dialog";
   initialName?: string;
+  initialNutrition?: Pick<IngredientFormValues, "calories" | "fats" | "carbs" | "proteins">;
   initialCategoryId?: string;
   onSubmitted?: (ingredient: IngredientType) => void;
+  /**
+   * When set, validated values go here instead of the create/update server actions.
+   * Lets a host flow (e.g. Log) decide what saving means.
+   */
+  onSubmitValues?: (values: IngredientFormValues) => void | Promise<void>;
+  onSubmittingChange?: (submitting: boolean) => void;
   onCancel?: () => void;
   listRoute?: string;
+  /** `id` on the <form>, so a host footer outside it can submit with `<button form={formId}>`. */
+  formId?: string;
+  /** Dialog mode only: drop the built-in Create/Cancel row when the host renders its own footer. */
+  hideActions?: boolean;
 };
 
 export default function IngredientForm({
@@ -128,13 +140,19 @@ export default function IngredientForm({
   isAdmin = false,
   mode = "page",
   initialName,
+  initialNutrition,
   initialCategoryId,
   onSubmitted,
+  onSubmitValues,
+  onSubmittingChange,
   onCancel,
   listRoute = ROUTES.catalogIngredients,
+  formId,
+  hideActions = false,
 }: IngredientFormProps) {
   // Keep a local unit list so inline unit creation is immediately selectable.
   const [availableUnits, setAvailableUnits] = useState(units);
+  const submitInFlight = useRef(false);
   // Track the conversion row that requested creating a brand new unit.
   const [createUnitState, setCreateUnitState] = useState<{
     rowIndex: number;
@@ -197,6 +215,7 @@ export default function IngredientForm({
       : {
           // Prefill from selector create flow when provided.
           name: initialName ?? "",
+          ...initialNutrition,
           brand: null,
           descriptor: null,
           icon: null,
@@ -277,6 +296,10 @@ export default function IngredientForm({
   }, [form, gramsUnitId, watchedConversions]);
 
   const onSubmit = useCallback(async (values: IngredientFormValues) => {
+    if (onSubmitValues) {
+      await onSubmitValues(values);
+      return;
+    }
     const isDialogMode = mode === "dialog";
     const result = isDialogMode
       ? ingredient
@@ -301,7 +324,7 @@ export default function IngredientForm({
       }
       onSubmitted?.(result.ingredient);
     }
-  }, [ingredient, mode, onSubmitted]);
+  }, [ingredient, mode, onSubmitted, onSubmitValues]);
 
   const isSubmitting = form.formState.isSubmitting;
   const isPageCreateMode = mode === "page" && !ingredient;
@@ -310,14 +333,20 @@ export default function IngredientForm({
   const canonicalDisabled = Boolean(ingredient && isGlobalIngredient && !isAdmin);
   // Substitutions are per-user overlay fields on global ingredients.
   const groceriesSubstitutionDisabled = false;
-  const handleTopbarCreateClick = useCallback(() => {
-    // Keep topbar submit behavior in sync with form validation + submit flow.
-    void form.handleSubmit(onSubmit)();
-  }, [form, onSubmit]);
-  const handleTopbarUpdateClick = useCallback(() => {
-    // Keep topbar submit behavior in sync with form validation + submit flow.
-    void form.handleSubmit(onSubmit)();
-  }, [form, onSubmit]);
+  const submit = useCallback(async (event?: React.BaseSyntheticEvent) => {
+    event?.preventDefault();
+    if (submitInFlight.current) return;
+    submitInFlight.current = true;
+    onSubmittingChange?.(true);
+    try {
+      await form.handleSubmit(onSubmit)(event);
+    } finally {
+      submitInFlight.current = false;
+      onSubmittingChange?.(false);
+    }
+  }, [form, onSubmit, onSubmittingChange]);
+  const handleTopbarCreateClick = useCallback(() => { void submit(); }, [submit]);
+  const handleTopbarUpdateClick = useCallback(() => { void submit(); }, [submit]);
   const topbarConfig = useMemo(
     () => ({
       breadcrumbs: isPageCreateMode
@@ -391,13 +420,14 @@ export default function IngredientForm({
     <Form {...form}>
       {mode === "page" ? <TopbarConfigController config={topbarConfig} /> : null}
       <form
+        id={formId}
         onSubmit={(event) => {
           if (mode === "dialog") {
             // Prevent parent recipe form submission from nested dialog forms.
             event.preventDefault();
             event.stopPropagation();
           }
-          void form.handleSubmit(onSubmit)(event);
+          void submit(event);
         }}
         className="space-y-5"
       >
@@ -1018,30 +1048,32 @@ export default function IngredientForm({
           </div>
         ) : null}
 
-        <div className="flex items-center gap-2">
-          {mode === "page" ? null : (
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting}
-            >
-              {isSubmitting
-                ? ingredient
-                  ? "Editing..."
-                  : "Creating..."
-                : ingredient
-                  ? "Update ingredient"
-                  : "Create ingredient"}
-            </Button>
-          )}
+        {hideActions && mode === "dialog" ? null : (
+          <div className="flex items-center gap-2">
+            {mode === "page" ? null : (
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+              >
+                {isSubmitting
+                  ? ingredient
+                    ? "Editing..."
+                    : "Creating..."
+                  : ingredient
+                    ? "Update ingredient"
+                    : "Create ingredient"}
+              </Button>
+            )}
 
-          {mode === "dialog" ? (
-            // Keep escape hatch explicit for dialog flows.
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          ) : null}
-        </div>
+            {mode === "dialog" ? (
+              // Keep escape hatch explicit for dialog flows.
+              <Button type="button" variant="outline" onClick={onCancel}>
+                Cancel
+              </Button>
+            ) : null}
+          </div>
+        )}
 
       </form>
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { findIngredientIdentityDuplicate, getGroceryCategories } from "./ingredients";
+import { findIngredientIdentityDuplicate, getGroceryCategories, getIngredientForEdit } from "./ingredients";
 
 vi.mock("./index", () => ({
   prisma: {
@@ -9,6 +9,7 @@ vi.mock("./index", () => ({
     ingredientCategory: {
       findMany: vi.fn(),
     },
+    ingredientUserCustomization: { findMany: vi.fn() },
   },
 }));
 
@@ -25,6 +26,7 @@ describe("findIngredientIdentityDuplicate", () => {
     findFirstMock.mockResolvedValue({
       id: "ingredient-1",
       userId: "user-1",
+      logOnly: false,
       name: "Chicken thighs",
       slug: "chicken-thighs",
       icon: null,
@@ -112,5 +114,32 @@ describe("getGroceryCategories", () => {
     expect(prisma.ingredientCategory.findMany).toHaveBeenCalledWith({
       orderBy: { sortOrder: "asc" },
     });
+  });
+});
+
+describe("getIngredientForEdit", () => {
+  it("loads shared and owned ingredients with the requesting user's overlay", async () => {
+    const ingredient = {
+      id: "one", userId: null, logOnly: false, name: "Milk", slug: "milk",
+      icon: "milk.svg", brand: null, descriptor: null, supermarketUrl: null,
+      calories: 50, proteins: 3, fats: 2, carbs: 5, categoryId: "dairy", defaultUnitId: "g",
+      category: { id: "dairy", name: "Dairy", slug: "dairy", sortOrder: 1 },
+      unitConversions: [{ ingredientId: "one", unitId: "g", gramsPerUnit: 1, unit: { id: "g", name: "g", namePlural: null } }],
+      groceryIngredient: null,
+    };
+    vi.mocked(prisma.ingredient.findFirst).mockResolvedValue(ingredient);
+    vi.mocked(prisma.ingredientUserCustomization.findMany).mockResolvedValue([{
+      id: "overlay", userId: "owner", ingredientId: "one", supermarketUrl: "https://example.com", additionalInfo: "note", substitutionNote: null,
+    }]);
+    const result = await getIngredientForEdit("owner", "one");
+    expect(prisma.ingredient.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "one", OR: [{ userId: null, logOnly: false }, { userId: "owner" }] },
+    }));
+    expect(result).toMatchObject({ id: "one", icon: "milk.svg", supermarketUrl: "https://example.com", category: { id: "dairy" }, unitConversions: [{ unitId: "g" }] });
+  });
+
+  it("returns null for a missing or invisible ingredient", async () => {
+    vi.mocked(prisma.ingredient.findFirst).mockResolvedValue(null);
+    expect(await getIngredientForEdit("owner", "other")).toBeNull();
   });
 });

@@ -96,4 +96,17 @@ describe("public shopping items in lists", () => {
     expect(db.shoppingListItem.createMany).not.toHaveBeenCalled();
     expect(db.shoppingListItem.update).not.toHaveBeenCalled();
   });
+
+  it("rejects a log-only or inaccessible ingredient before creating grocery profiles", async () => {
+    await expect(updateShoppingListItems({
+      userId: "owner", planId: "plan",
+      itemsToCreate: [{ ...row, shoppingItemId: null, ingredientId: "log-only" }],
+      itemsToUpdate: [], itemIdsToDelete: [],
+    })).rejects.toThrow("INGREDIENT_NOT_FOUND");
+    expect(db.ingredient.findMany).toHaveBeenCalledWith({
+      where: { id: { in: ["log-only"] }, logOnly: false, OR: [{ userId: null }, { userId: "owner" }] },
+      select: { id: true, categoryId: true },
+    });
+    expect(db.shoppingListItem.createMany).not.toHaveBeenCalled();
+  });
 });

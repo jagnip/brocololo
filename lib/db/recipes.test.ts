@@ -52,7 +52,7 @@ function baseCreateRecipeInput() {
         groupTempKey: null,
         position: 0,
       },
-    ],
+    ] as CreateRecipePayload["ingredients"],
     instructions: [
       {
         text: "Step one",
@@ -86,6 +86,7 @@ describe("recipe inventory references", () => {
 describe("createRecipe category type rules", () => {
   const recipeCreate = vi.fn();
   const recipeUpdate = vi.fn();
+  const ingredientFindMany = vi.fn();
   const mockedPrisma = prisma as unknown as {
     category: { findMany: ReturnType<typeof vi.fn> };
     familyMember: { findMany: ReturnType<typeof vi.fn> };
@@ -100,6 +101,7 @@ describe("createRecipe category type rules", () => {
     vi.clearAllMocks();
     recipeCreate.mockResolvedValue({ id: "recipe-id" });
     recipeUpdate.mockResolvedValue({ id: "recipe-id" });
+    ingredientFindMany.mockImplementation(async ({ where }) => where.id.in.map((id: string) => ({ id })));
 
     mockedPrisma.familyMember.findMany.mockResolvedValue([
       { id: "family-self", name: "Jagoda", isSelf: true, sortOrder: 0 },
@@ -108,6 +110,7 @@ describe("createRecipe category type rules", () => {
     // Keep transaction stubs minimal: only methods touched by this test payload.
     mockedPrisma.$transaction.mockImplementation(async (callback: (tx: unknown) => Promise<string>) =>
       callback({
+        ingredient: { findMany: ingredientFindMany },
         recipe: {
           create: recipeCreate,
           update: recipeUpdate,
@@ -180,12 +183,46 @@ describe("createRecipe category type rules", () => {
     const updateMany = vi.fn().mockResolvedValue({ count: 0 });
     mockedPrisma.$transaction.mockImplementationOnce(async (callback: (tx: unknown) => Promise<unknown>) =>
       callback({
+        ingredient: { findMany: ingredientFindMany },
         recipe: { findFirst: vi.fn().mockResolvedValue({ id: "recipe-id", isBatchRecipe: true }), update: recipeUpdate },
         plan: { findMany: vi.fn().mockResolvedValue([{ id: "plan", version: 7 }]), updateMany },
       }),
     );
     await expect(updateRecipe(TEST_USER_ID, "recipe-id", baseCreateRecipeInput())).rejects.toThrow("PLAN_VERSION_CONFLICT");
     expect(updateMany).toHaveBeenCalledWith({ where: { id: "plan", userId: TEST_USER_ID, version: 7 }, data: { version: { increment: 1 } } });
+    expect(recipeUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each(["create", "update"] as const)("rejects inaccessible base or substitution ingredients before %s writes", async (operation) => {
+    mockedPrisma.category.findMany.mockResolvedValue([
+      { id: "meal-breakfast-id", slug: "breakfast", type: "MEAL_OCCASION" },
+    ]);
+    ingredientFindMany.mockResolvedValue([{ id: "ingredient-1" }]);
+    const input = baseCreateRecipeInput();
+    const ingredient = input.ingredients[0]!;
+    ingredient.memberAdjustments = [{ familyMemberId: "family-self", kind: "MODIFY", ingredientId: "hidden", amount: 1, unitId: "unit-1", additionalInfo: null }];
+    const result = operation === "create"
+      ? createRecipe(TEST_USER_ID, input)
+      : updateRecipe(TEST_USER_ID, "recipe-id", input);
+    await expect(result).rejects.toThrow("INGREDIENT_NOT_FOUND");
+    expect(ingredientFindMany).toHaveBeenCalledWith({
+      where: { id: { in: ["ingredient-1", "hidden"] }, logOnly: false, OR: [{ userId: null }, { userId: TEST_USER_ID }] },
+      select: { id: true },
+    });
+    expect(recipeCreate).not.toHaveBeenCalled();
+    expect(recipeUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each(["create", "update"] as const)("rejects an inaccessible base ingredient on %s", async (operation) => {
+    mockedPrisma.category.findMany.mockResolvedValue([
+      { id: "meal-breakfast-id", slug: "breakfast", type: "MEAL_OCCASION" },
+    ]);
+    ingredientFindMany.mockResolvedValue([]);
+    const input = baseCreateRecipeInput();
+    await expect(operation === "create"
+      ? createRecipe(TEST_USER_ID, input)
+      : updateRecipe(TEST_USER_ID, "recipe-id", input)).rejects.toThrow("INGREDIENT_NOT_FOUND");
+    expect(recipeCreate).not.toHaveBeenCalled();
     expect(recipeUpdate).not.toHaveBeenCalled();
   });
 

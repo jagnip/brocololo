@@ -89,4 +89,20 @@ describe("logged custom names", () => {
       title: "Family curry", cardKind: "custom", planIdeaCustomName: "Family curry", planSlotId: null,
     });
   });
+
+  it("distinguishes unnamed custom meals from deleted recipes and marks log-only rows", () => {
+    const days = buildLogDays([{
+      id: "entry", date: new Date("2026-03-17T00:00:00.000Z"), mealType: LogMealType.LUNCH,
+      recipes: [
+        { id: "custom", kind: "CUSTOM", sourceRecipe: null, customName: null },
+        { id: "removed", kind: "RECIPE", sourceRecipe: null, customName: null },
+      ],
+      ingredients: [{ entryRecipeId: "custom", amount: 50, unit: { id: "g", name: "g" }, ingredient: { id: "one", name: "One-off", logOnly: true, calories: 200, proteins: 4, fats: 2, carbs: 10, unitConversions: [{ unitId: "g", gramsPerUnit: 1 }] } }],
+    }]);
+    const meals = days[0]?.slots.find((slot) => slot.mealType === LogMealType.LUNCH)?.recipes;
+    expect(meals).toMatchObject([
+      { id: "custom", title: "Custom lunch", cardKind: "custom", calories: 100, ingredients: [{ ingredientId: "one", source: "log-only" }] },
+      { id: "removed", title: "Recipe removed", cardKind: "removed" },
+    ]);
+  });
 });

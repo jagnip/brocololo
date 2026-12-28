@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,6 +15,7 @@ import {
   SearchableSelect,
   type SearchableSelectOption,
 } from "@/components/ui/searchable-select";
+import { SearchableSelectWithAction } from "@/components/ui/searchable-select-with-action";
 import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
@@ -26,6 +27,7 @@ import { getUnitDisplayName } from "@/lib/recipes/helpers";
 
 export type LogIngredientOption = {
   id: string;
+  logOnly?: boolean;
   name: string;
   brand: string | null;
   descriptor?: string | null;
@@ -59,6 +61,14 @@ type LogIngredientRowsProps = {
   /** First problem with a row, shown under it (after a failed save attempt). */
   rowError?: (row: LogIngredientEditorRow) => string | null;
   onChange: (rows: LogIngredientEditorRow[]) => void;
+  /** Adds `Create "X"` to the ingredient search; the parent creates it and assigns it to the row. */
+  onCreateIngredient?: (rowKey: string, typedName: string) => void;
+  /** Adds the recipe editor's pencil action next to the ingredient select. */
+  onEditIngredient?: (ingredientId: string) => void;
+  /** Which selected ingredients the pencil may edit (all when omitted). */
+  canEditIngredient?: (ingredientId: string) => boolean;
+  /** Options kept for display on rows that already use them, but never offered in search. */
+  searchExcludedIds?: ReadonlySet<string>;
 };
 
 export function LogIngredientRows({
@@ -67,6 +77,10 @@ export function LogIngredientRows({
   disabled = false,
   rowError,
   onChange,
+  onCreateIngredient,
+  onEditIngredient,
+  canEditIngredient,
+  searchExcludedIds,
 }: LogIngredientRowsProps) {
   const amountInputs = useRef(new Map<string, HTMLInputElement>());
   const [localIngredientOptions, setLocalIngredientOptions] =
@@ -127,6 +141,71 @@ export function LogIngredientRows({
         const availableUnits = selectedIngredient?.unitConversions ?? [];
         const error = rowError?.(row) ?? null;
         const errorId = `${row.key}-error`;
+        const rowSelectOptions = searchExcludedIds
+          ? ingredientSelectOptions.filter(
+              (option) =>
+                !searchExcludedIds.has(option.value) || option.value === row.ingredientId,
+            )
+          : ingredientSelectOptions;
+        const selectProps = {
+          className: "min-w-0 w-full font-normal",
+          options: rowSelectOptions,
+          renderLabel: renderIngredientDropdownLabel,
+          renderTriggerLabel: renderIngredientTriggerLabel,
+          value: row.ingredientId,
+          onValueChange: (nextValue: string | null) => {
+            if (!nextValue) {
+              onChange(
+                rows.map((item) =>
+                  item.key === row.key
+                    ? {
+                        ...item,
+                        ingredientId: null,
+                        unitId: null,
+                        amount: null,
+                      }
+                    : item,
+                ),
+              );
+              return;
+            }
+
+            const ingredient = ingredientById.get(nextValue);
+            const defaultUnitId = ingredient
+              ? getDefaultUnitIdForIngredient({
+                  defaultUnitId: ingredient.defaultUnitId,
+                  unitConversions: ingredient.unitConversions.map(
+                    (conversion) => ({
+                      unitId: conversion.unitId,
+                      unit: { name: conversion.unitName },
+                    }),
+                  ),
+                })
+              : null;
+
+            onChange(
+              rows.map((item) =>
+                item.key === row.key
+                  ? {
+                      ...item,
+                      ingredientId: nextValue,
+                      unitId: defaultUnitId,
+                    }
+                  : item,
+              ),
+            );
+            amountInputs.current.get(row.key)?.focus();
+          },
+          onCreateOption: onCreateIngredient
+            ? (typedName: string) => onCreateIngredient(row.key, typedName)
+            : undefined,
+          placeholder: "Select ingredient...",
+          searchPlaceholder: "Search ingredient...",
+          emptyLabel: "No ingredient found.",
+          allowClear: true,
+          clearLabel: "Clear ingredient",
+          disabled,
+        };
 
         return (
           <div
@@ -135,62 +214,22 @@ export function LogIngredientRows({
             className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 rounded-md border border-border p-2 sm:rounded-none sm:border-0 sm:p-0 sm:gap-2 sm:grid-cols-[minmax(0,1fr)_96px_128px_auto] lg:grid-cols-[minmax(0,32rem)_96px_128px_auto]"
           >
             <div className="min-w-0 col-span-3 sm:col-span-1">
-              <SearchableSelect
-                className="min-w-0 w-full font-normal"
-                options={ingredientSelectOptions}
-                renderLabel={renderIngredientDropdownLabel}
-                renderTriggerLabel={renderIngredientTriggerLabel}
-                value={row.ingredientId}
-                onValueChange={(nextValue) => {
-                  if (!nextValue) {
-                    onChange(
-                      rows.map((item) =>
-                        item.key === row.key
-                          ? {
-                              ...item,
-                              ingredientId: null,
-                              unitId: null,
-                              amount: null,
-                            }
-                          : item,
-                      ),
-                    );
-                    return;
+              {onEditIngredient ? (
+                <SearchableSelectWithAction
+                  {...selectProps}
+                  actionAriaLabel="Edit ingredient"
+                  actionIcon={<Pencil className="h-4 w-4" />}
+                  actionDisabled={
+                    !row.ingredientId ||
+                    (canEditIngredient ? !canEditIngredient(row.ingredientId) : false)
                   }
-
-                  const ingredient = ingredientById.get(nextValue);
-                  const defaultUnitId = ingredient
-                    ? getDefaultUnitIdForIngredient({
-                        defaultUnitId: ingredient.defaultUnitId,
-                        unitConversions: ingredient.unitConversions.map(
-                          (conversion) => ({
-                            unitId: conversion.unitId,
-                            unit: { name: conversion.unitName },
-                          }),
-                        ),
-                      })
-                    : null;
-
-                  onChange(
-                    rows.map((item) =>
-                      item.key === row.key
-                        ? {
-                            ...item,
-                            ingredientId: nextValue,
-                            unitId: defaultUnitId,
-                          }
-                        : item,
-                    ),
-                  );
-                  amountInputs.current.get(row.key)?.focus();
-                }}
-                placeholder="Select ingredient..."
-                searchPlaceholder="Search ingredient..."
-                emptyLabel="No ingredient found."
-                allowClear
-                clearLabel="Clear ingredient"
-                disabled={disabled}
-              />
+                  onActionClick={() => {
+                    if (row.ingredientId) onEditIngredient(row.ingredientId);
+                  }}
+                />
+              ) : (
+                <SearchableSelect {...selectProps} />
+              )}
             </div>
 
             <Input

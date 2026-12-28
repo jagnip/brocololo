@@ -7,6 +7,16 @@ import { prisma } from "./index";
 import { Prisma } from "@/src/generated/client";
 import { CategoryType, RecipeIngredientAdjustmentKind } from "@/src/generated/enums";
 import type { RecipeIngredientInputType } from "../validations/recipe";
+import { assertCatalogIngredients } from "./ingredient-visibility";
+
+function recipeIngredientIds(ingredients: RecipeIngredientInputType[]) {
+  return ingredients.flatMap((ingredient) => [
+    ingredient.ingredientId,
+    ...(ingredient.memberAdjustments ?? []).flatMap((adjustment) =>
+      adjustment.kind === "MODIFY" && adjustment.ingredientId ? [adjustment.ingredientId] : [],
+    ),
+  ]);
+}
 
 async function syncMemberAdjustments(
   tx: Prisma.TransactionClient,
@@ -328,6 +338,7 @@ export async function createRecipe(
     }));
 
   const recipeId = await prisma.$transaction(async (tx) => {
+    await assertCatalogIngredients(tx, userId, recipeIngredientIds(ingredients));
     const recipe = await tx.recipe.create({
       data: {
         ...recipeData,
@@ -504,6 +515,8 @@ export async function updateRecipe(
     if (!owned) {
       throw new Error("RECIPE_NOT_FOUND");
     }
+
+    await assertCatalogIngredients(tx, userId, recipeIngredientIds(ingredients));
 
     if (owned.isBatchRecipe && !recipeData.isBatchRecipe) {
       const plans = await tx.plan.findMany({

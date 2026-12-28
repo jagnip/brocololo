@@ -41,6 +41,7 @@ import type { PlanBatchInput } from "@/types/planner";
 import type { GroceryGenerationExclusions } from "@/lib/groceries/generation-options";
 import type { GroceryMealOption } from "@/lib/groceries/generation-options";
 import type { DeletedPresetRef, ExtrasSelectionRow, LogPresetDefinition } from "@/lib/log/presets";
+import type { IngredientFormDeps } from "@/components/log/log-ingredient-dialog";
 
 type PlannerLogTab = "plan" | "log";
 
@@ -67,6 +68,7 @@ type PlannerLogShellProps = {
     plannerPool: PlannerPoolCardData[];
     recipeOptions: LogMealSelectorOption[];
     ingredientOptions: LogIngredientOption[];
+    ingredientFormDependencies?: IngredientFormDeps;
     presets?: LogPresetDefinition[];
     extrasData?: { selections: ExtrasSelectionRow[]; deleted: DeletedPresetRef[] };
   } | null;
@@ -355,6 +357,7 @@ export function PlannerLogSharedShell({
           familyMemberId={familyMemberId}
           recipeOptions={logData.recipeOptions}
           ingredientOptions={logData.ingredientOptions}
+          ingredientFormDependencies={logData.ingredientFormDependencies}
           presets={logData.presets ?? []}
           extrasSelections={logData.extrasData?.selections}
           deletedPresets={logData.extrasData?.deleted}

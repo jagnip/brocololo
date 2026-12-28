@@ -10,6 +10,9 @@ type RecipeImagePlaceholderProps = {
   iconSize?: "default" | "lg";
 };
 
+/** Every meal without a photo (recipe or custom meal) shows the same generic meal icon. */
+const PLACEHOLDER_ICON = "custom-meal.svg";
+
 export function RecipeImagePlaceholder({
   className,
   showLabel = true,
@@ -34,7 +37,7 @@ export function RecipeImagePlaceholder({
           )}
         >
           <IngredientIcon
-            icon="broccoli.svg"
+            icon={PLACEHOLDER_ICON}
             name=""
             size={isLargeIcon ? 40 : 18}
           />

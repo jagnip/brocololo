@@ -5,21 +5,26 @@ import { Prisma } from "@/src/generated/client";
 import { ROUTES } from "@/lib/constants";
 import {
   createIngredient,
+  createLogOnlyIngredient,
   deleteIngredient,
   findAvailableSlug,
   findIngredientIdentityDuplicate,
   getGramsUnit,
   getIngredientById,
+  getIngredientForEdit,
   getIngredientCategorySlugById,
   getIngredientDeleteUsages,
   isIngredientReferencedByActiveLogPreset,
   updateIngredient,
+  updateLogOnlyIngredient,
   upsertIngredientUserCustomization,
 } from "@/lib/db/ingredients";
 import {
   ingredientShoppingOverlaySchema,
   makeIngredientSchema,
+  logOnlyIngredientSchema,
   type IngredientFormValues,
+  type LogOnlyIngredientFormValues,
 } from "@/lib/validations/ingredient";
 import type { IngredientType } from "@/types/ingredient";
 import { appendRedirectToastToPath } from "@/lib/messages";
@@ -73,7 +78,7 @@ function getIngredientAlreadyExistsMessage(input: {
 
 async function saveIngredient(
   formData: IngredientFormValues,
-  params: { ingredientId?: string },
+  params: { ingredientId?: string; promote?: boolean },
 ): Promise<IngredientInlineActionResult> {
   const { id: userId, isAdmin } = await requireUser();
   const gramsUnit = await getGramsUnit();
@@ -87,6 +92,13 @@ async function saveIngredient(
   if (params.ingredientId) {
     const existing = await getIngredientById(params.ingredientId);
     if (!existing) {
+      return { type: "error", message: "Ingredient no longer exists" };
+    }
+
+    if (existing.logOnly && (!params.promote || existing.userId !== userId)) {
+      return { type: "error", message: "Ingredient no longer exists" };
+    }
+    if (params.promote && (!existing.logOnly || existing.userId !== userId)) {
       return { type: "error", message: "Ingredient no longer exists" };
     }
 
@@ -222,7 +234,7 @@ async function saveIngredient(
           // Satisfies IngredientPayload; ignored on update (visibility is create-only).
           visibility,
         },
-        { gramsUnitId: gramsUnit.id },
+        { gramsUnitId: gramsUnit.id, ...(params.promote ? { promoteForUserId: userId } : {}) },
       );
       ingredient = updated.ingredient as IngredientType;
       if (updated.fallbackStats.updatedRows > 0) {
@@ -299,6 +311,12 @@ export const createIngredientAction = async (formData: IngredientFormValues) => 
   redirect(appendRedirectToastToPath(ROUTES.ingredients, "ingredientCreated"));
 };
 
+export const getIngredientForEditAction = async (ingredientId: string) => {
+  const { id: userId } = await requireUser();
+  const ingredient = await getIngredientForEdit(userId, ingredientId);
+  return ingredient ? { type: "success" as const, ingredient } : { type: "error" as const, message: "Ingredient no longer exists" };
+};
+
 export const updateIngredientAction = async (
   ingredientId: string,
   formData: IngredientFormValues,
@@ -322,6 +340,36 @@ export const updateIngredientInlineAction = async (
   formData: IngredientFormValues,
 ): Promise<IngredientInlineActionResult> => {
   return saveIngredient(formData, { ingredientId });
+};
+
+export const createLogOnlyIngredientAction = async (formData: LogOnlyIngredientFormValues) => {
+  const { id: userId } = await requireUser();
+  const parsed = logOnlyIngredientSchema.safeParse(formData);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Check ingredient details and try again." };
+  try {
+    const ingredient = await createLogOnlyIngredient(userId, parsed.data);
+    return { type: "success" as const, ingredient };
+  } catch (error) {
+    console.error("Error creating log-only ingredient", error);
+    return { type: "error" as const, message: "Couldn't create ingredient. Try again." };
+  }
+};
+
+export const updateLogOnlyIngredientAction = async (ingredientId: string, formData: LogOnlyIngredientFormValues) => {
+  const { id: userId } = await requireUser();
+  const parsed = logOnlyIngredientSchema.safeParse(formData);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Check ingredient details and try again." };
+  try {
+    if (!await updateLogOnlyIngredient(userId, ingredientId, parsed.data)) return { type: "error" as const, message: "Ingredient no longer exists" };
+    return { type: "success" as const, ingredientId };
+  } catch (error) {
+    console.error("Error updating log-only ingredient", error);
+    return { type: "error" as const, message: "Couldn't update ingredient. Try again." };
+  }
+};
+
+export const promoteLogOnlyIngredientAction = async (ingredientId: string, formData: IngredientFormValues) => {
+  return saveIngredient(formData, { ingredientId, promote: true });
 };
 
 export const deleteIngredientAction = async (ingredientId: string) => {

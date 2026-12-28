@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import type {
   LogDayData,
   PlannerPoolGroupedCardData,
@@ -18,6 +19,13 @@ import { Subheader } from "../recipes/recipe-page/subheader";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
 import type { ExtrasChip, LogPresetDefinition } from "@/lib/log/presets";
 import { LogExtras } from "./log-extras";
+import { LogMealsPanel } from "./log-meals-panel";
+import { useSearchParams } from "next/navigation";
+import type { IngredientFormDeps } from "./log-ingredient-dialog";
+
+const LogCustomMealsPrototype = process.env.NODE_ENV !== "production"
+  ? dynamic(() => import("./prototype-custom-meals/log-custom-meals-prototype").then((module) => module.LogCustomMealsPrototype))
+  : null;
 
 /** Inline editor selection for the active log day (owned by `LogDayViewController`). */
 export type SelectedSlotState = {
@@ -35,6 +43,7 @@ export type SelectedSlotState = {
 };
 
 export type LogActiveDayViewProps = {
+  familyMemberId?: string;
   day: LogDayData;
   days: LogDayData[];
   groupedPlannerPool: PlannerPoolGroupedCardData[];
@@ -64,6 +73,7 @@ export type LogActiveDayViewProps = {
     recipe: LogDayData["slots"][number]["recipes"][number],
   ) => void;
   onRecipeRemove: (slot: LogDayData["slots"][number]) => void;
+  onMealRemove: (slot: LogDayData["slots"][number], meal: LogDayData["slots"][number]["recipes"][number]) => void;
   onRecipeCopy: (
     slot: LogDayData["slots"][number],
     recipe: LogDayData["slots"][number]["recipes"][number],
@@ -73,6 +83,8 @@ export type LogActiveDayViewProps = {
   onExtrasStep: (presetId: string, delta: 1 | -1) => void;
   onExtrasSelectionChange: (presetIds: string[]) => void;
   onManagePresets: () => void;
+  /** PROTOTYPE: real Catalog categories for the custom-meals prototype's create form. */
+  ingredientFormDependencies?: IngredientFormDeps;
 };
 
 /** Tailwind `sm` is 640px — viewport widths below that use the narrow log layout. */
@@ -110,6 +122,7 @@ function isEditorSlotForMeal(
 
 /** Single active day: header, planner pool, meal slots, and optional ingredient editor. */
 export function LogActiveDayView({
+  familyMemberId,
   day,
   days,
   groupedPlannerPool,
@@ -136,14 +149,20 @@ export function LogActiveDayView({
   onEmptySlotClick,
   onRecipeClick,
   onRecipeRemove,
+  onMealRemove,
   onRecipeCopy,
   onSelectedRecipeIdChange,
   onSave,
   onExtrasStep,
   onExtrasSelectionChange,
   onManagePresets,
+  ingredientFormDependencies,
 }: LogActiveDayViewProps) {
   const belowSm = useIsBelowSm();
+  // PROTOTYPE gate: `?variant=A|B|C` swaps the Log column for the custom-meals prototype (dev only).
+  const prototypeVariant = useSearchParams().get("variant");
+  const showPrototype =
+    LogCustomMealsPrototype != null && prototypeVariant === "A" && ingredientFormDependencies != null;
   // Until the media query runs, keep the previous side-by-side / bottom form (matches SSR).
   const showDetailsUnderActiveSlot = belowSm === true;
   const showDetailsInColumn = belowSm !== true;
@@ -181,7 +200,25 @@ export function LogActiveDayView({
         <div className="2xl:col-span-2 2xl:min-h-0">
           <LogPool items={groupedPlannerPool} hasPlan={hasPlan} />
         </div>
-        {/* `content-start`: when the log column is stretched to the pool height (2xl), avoid stretching grid rows so the Log subheader doesn’t grow with empty space. */}
+        {showPrototype && prototypeVariant && LogCustomMealsPrototype ? (
+          <div className="flex min-h-0 flex-col gap-y-2 2xl:col-span-6">
+            <Subheader>Log</Subheader>
+            <LogCustomMealsPrototype
+              variant={prototypeVariant}
+              day={day}
+              dayKeys={days.map((item) => item.dateKey)}
+              ingredientForm={ingredientFormDependencies!}
+              recipeOptions={recipeOptions}
+              ingredientOptions={ingredientOptions}
+            />
+          </div>
+        ) : familyMemberId ? (
+          <div className="flex min-h-0 flex-col gap-y-2 2xl:col-span-6">
+            <Subheader>Log</Subheader>
+            <LogMealsPanel day={day} days={days} familyMemberId={familyMemberId} recipeOptions={recipeOptions} ingredientOptions={ingredientOptions} ingredientForm={ingredientFormDependencies} onMealRemove={onMealRemove} />
+          </div>
+        ) : (
+        // `content-start`: when the log column is stretched to the pool height (2xl), avoid stretching grid rows so the Log subheader doesn’t grow with empty space.
         <div className="flex min-h-0 flex-col gap-y-2 lg:grid lg:grid-cols-5 lg:content-start lg:gap-x-2 lg:gap-y-2 2xl:col-span-6">
           <Subheader className="lg:col-span-5">Log</Subheader>
           <div className="lg:col-span-2">
@@ -244,6 +281,7 @@ export function LogActiveDayView({
             ) : null}
           </div>
         </div>
+        )}
       </div>
     </article>
   );

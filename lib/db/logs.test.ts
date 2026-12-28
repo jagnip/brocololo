@@ -156,6 +156,7 @@ describe("log day plan versions", () => {
   it("does not delete a day when the plan version changed", async () => {
     const deleteMany = vi.fn();
     const tx = {
+      $queryRaw: vi.fn(),
       log: { findFirst: vi.fn().mockResolvedValue({ planId: "plan", plan: { version: 3 } }) },
       logEntry: { findMany: vi.fn().mockResolvedValueOnce([{ date: new Date("2026-03-17") }, { date: new Date("2026-03-18") }]).mockResolvedValueOnce([]), deleteMany },
       logPresetConsumption: { count: vi.fn().mockResolvedValue(0), deleteMany: vi.fn() },
@@ -230,6 +231,7 @@ describe("upsertLogSlotForDate plan tracking", () => {
     return {
       $queryRaw: vi.fn().mockResolvedValue([]),
       familyMember: { findFirst: vi.fn().mockResolvedValue({ id: "fm-1" }) },
+      recipe: { findFirst: vi.fn().mockResolvedValue({ id: "recipe-1" }) },
       ingredient: { findMany: vi.fn().mockResolvedValue([]) },
       logEntry: {
         findMany: vi.fn().mockResolvedValue([]),
@@ -240,12 +242,13 @@ describe("upsertLogSlotForDate plan tracking", () => {
         findFirst: vi.fn().mockResolvedValue({ id: "journal-1" }),
         create: vi.fn(),
       },
-      logIngredient: { deleteMany: vi.fn(), createMany: vi.fn() },
+      logIngredient: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn(), createMany: vi.fn() },
       logEntryRecipe: {
         deleteMany: vi.fn(),
         create: vi.fn().mockResolvedValue({ id: "entry-recipe-1" }),
         findMany: vi.fn().mockResolvedValue([]),
         findFirst: vi.fn().mockResolvedValue(null),
+        aggregate: vi.fn().mockResolvedValue({ _max: { position: 2 } }),
       },
       plan: { findFirst: vi.fn().mockResolvedValue({ id: "plan-1" }) },
       planSlot: { findFirst: vi.fn() },
@@ -290,7 +293,7 @@ describe("upsertLogSlotForDate plan tracking", () => {
     );
   });
 
-  it("rejects a pool meal this person already logged", async () => {
+  it("refuses to overwrite an occupied slot through the legacy editor", async () => {
     const tx = createTx();
     tx.planSlot.findFirst
       .mockResolvedValueOnce({ id: "slot-1", planId: "plan-1" })
@@ -300,8 +303,10 @@ describe("upsertLogSlotForDate plan tracking", () => {
 
     await expect(
       upsertLogSlotForDate("user-1", { ...baseInput, recipeId: "recipe-1", planSlotId: "slot-1" }),
-    ).rejects.toThrow("NO_UNUSED_PLAN_SLOT");
+    ).rejects.toThrow("LOG_SLOT_NOT_EMPTY");
     expect(tx.logEntryRecipe.create).not.toHaveBeenCalled();
+    expect(tx.logEntryRecipe.deleteMany).not.toHaveBeenCalled();
+    expect(tx.logIngredient.deleteMany).not.toHaveBeenCalled();
   });
 
   it("recipe-page logging also consumes the oldest unused planned meal", async () => {
@@ -319,9 +324,11 @@ describe("upsertLogSlotForDate plan tracking", () => {
 
     expect(tx.logEntryRecipe.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1" }),
+        data: expect.objectContaining({ planSlotId: "slot-oldest", sourceRecipeId: "recipe-1", position: 3 }),
       }),
     );
+    expect(tx.logEntryRecipe.deleteMany).not.toHaveBeenCalled();
+    expect(tx.logIngredient.deleteMany).not.toHaveBeenCalled();
   });
 
   it("clearing a slot by date removes its recipe links so the planned meal returns to the pool", async () => {

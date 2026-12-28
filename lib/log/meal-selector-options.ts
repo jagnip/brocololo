@@ -1,3 +1,4 @@
+import { getRecipeDisplayImageUrl } from "@/lib/recipes/image";
 import type { getPlanById } from "@/lib/db/planner";
 import type { getRecipes } from "@/lib/db/recipes";
 import type { ensureSelfFamilyMember } from "@/lib/db/family-members";
@@ -12,6 +13,9 @@ export type LogMealSelectorOption = {
   id: string;
   name: string;
   kind: LogMealSelectorOptionKind;
+  /** Cover image for repository recipes (same pick as recipe cards); null for plan ideas. */
+  imageUrl?: string | null;
+  slug?: string | null;
   initialRows: Array<{
     ingredientId: string;
     unitId: string;
@@ -156,6 +160,8 @@ export function buildLogMealSelectorOptions(params: {
       id: toRepositoryMealOptionId(recipe.id),
       name: recipe.name,
       kind: "repository",
+      imageUrl: getRecipeDisplayImageUrl(recipe.images),
+      slug: recipe.slug,
       initialRows: toRecipeSelectorRows({
         recipe,
         familyMemberId: params.familyMemberId,

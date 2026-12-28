@@ -346,6 +346,11 @@ export type IngredientCategoryScalarRelationFilter = {
   isNot?: Prisma.IngredientCategoryWhereInput
 }
 
+export type IngredientCategoryNullableScalarRelationFilter = {
+  is?: Prisma.IngredientCategoryWhereInput | null
+  isNot?: Prisma.IngredientCategoryWhereInput | null
+}
+
 export type EnumCategoryApplicabilityNullableListFilter<$PrismaModel = never> = {
   equals?: $Enums.CategoryApplicability[] | Prisma.ListEnumCategoryApplicabilityFieldRefInput<$PrismaModel> | null
   has?: $Enums.CategoryApplicability | Prisma.EnumCategoryApplicabilityFieldRefInput<$PrismaModel> | null
@@ -418,10 +423,12 @@ export type IngredientCategoryCreateNestedOneWithoutIngredientsInput = {
   connect?: Prisma.IngredientCategoryWhereUniqueInput
 }
 
-export type IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput = {
+export type IngredientCategoryUpdateOneWithoutIngredientsNestedInput = {
   create?: Prisma.XOR<Prisma.IngredientCategoryCreateWithoutIngredientsInput, Prisma.IngredientCategoryUncheckedCreateWithoutIngredientsInput>
   connectOrCreate?: Prisma.IngredientCategoryCreateOrConnectWithoutIngredientsInput
   upsert?: Prisma.IngredientCategoryUpsertWithoutIngredientsInput
+  disconnect?: Prisma.IngredientCategoryWhereInput | boolean
+  delete?: Prisma.IngredientCategoryWhereInput | boolean
   connect?: Prisma.IngredientCategoryWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.IngredientCategoryUpdateToOneWithWhereWithoutIngredientsInput, Prisma.IngredientCategoryUpdateWithoutIngredientsInput>, Prisma.IngredientCategoryUncheckedUpdateWithoutIngredientsInput>
 }

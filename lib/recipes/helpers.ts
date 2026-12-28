@@ -776,6 +776,7 @@ type SwapReadyIngredient = Pick<
   | "carbs"
   | "categoryId"
   | "userId"
+  | "logOnly"
   // Required on RecipeType["ingredients"][number]["ingredient"] (Prisma include).
   | "category"
   // Include default unit metadata so swap candidates match full recipe ingredient shape.

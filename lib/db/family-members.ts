@@ -131,6 +131,16 @@ export async function deleteFamilyMember(input: {
   }
 
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${input.userId} FOR NO KEY UPDATE`;
+    const logIngredients = await tx.logIngredient.findMany({
+      where: {
+        OR: [
+          { entry: { familyMemberId: input.id } },
+          { entryRecipe: { entry: { familyMemberId: input.id } } },
+        ],
+      },
+      select: { ingredientId: true },
+    });
     const storageRows = await tx.planBatchStorageRow.findMany({
       where: {
         audienceMembers: { some: { familyMemberId: input.id } },
@@ -150,6 +160,17 @@ export async function deleteFamilyMember(input: {
       });
     }
     await tx.familyMember.delete({ where: { id: input.id } });
+    const ingredientIds = logIngredients.flatMap((row) => row.ingredientId ? [row.ingredientId] : []);
+    if (ingredientIds.length > 0) {
+      await tx.ingredient.deleteMany({
+        where: {
+          id: { in: ingredientIds },
+          userId: input.userId,
+          logOnly: true,
+          logIngredients: { none: {} },
+        },
+      });
+    }
   });
 }
 

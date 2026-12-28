@@ -82,3 +82,11 @@ export const RecipePreference = {
 } as const
 
 export type RecipePreference = (typeof RecipePreference)[keyof typeof RecipePreference]
+
+
+export const LogEntryRecipeKind = {
+  RECIPE: 'RECIPE',
+  CUSTOM: 'CUSTOM'
+} as const
+
+export type LogEntryRecipeKind = (typeof LogEntryRecipeKind)[keyof typeof LogEntryRecipeKind]

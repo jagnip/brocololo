@@ -957,18 +957,17 @@ export async function updateShoppingListItems(input: {
             .filter((id): id is string => Boolean(id)),
         ),
       ];
-      const groceryProfiles = await ensureGroceryIngredientsForIngredientIds(
-        tx,
-        ingredientIds,
-      );
+      const ingredients = await tx.ingredient.findMany({
+        where: { id: { in: ingredientIds }, logOnly: false, OR: [{ userId: null }, { userId: input.userId }] },
+        select: { id: true, categoryId: true },
+      });
+      if (ingredients.length !== ingredientIds.length || ingredients.some((ingredient) => ingredient.categoryId == null)) {
+        throw new Error("INGREDIENT_NOT_FOUND");
+      }
+      const groceryProfiles = await ensureGroceryIngredientsForIngredientIds(tx, ingredientIds);
       const groceryIdByIngredientId = new Map(
         groceryProfiles.map((profile) => [profile.ingredientId, profile.id] as const),
       );
-
-      const ingredients = await tx.ingredient.findMany({
-        where: { id: { in: ingredientIds } },
-        select: { id: true, categoryId: true },
-      });
       const categoryIdByIngredientId = new Map(
         ingredients.map((ingredient) => [ingredient.id, ingredient.categoryId] as const),
       );

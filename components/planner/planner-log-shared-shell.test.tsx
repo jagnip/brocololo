@@ -62,6 +62,7 @@ const props: ComponentProps<typeof PlannerLogSharedShell> = {
     plannerPool: [],
     recipeOptions: [],
     ingredientOptions: [],
+    ingredientFormDependencies: { categories: [], units: [], gramsUnitId: "grams", iconOptions: [] },
   },
   hasExistingShoppingList: false,
 };
@@ -96,6 +97,7 @@ describe("separate planning and logging surfaces", () => {
       familyMemberId: "member-1",
       initialSelectedDayKey: "2026-10-09",
       allowDayManagement: false,
+      ingredientFormDependencies: props.logData?.ingredientFormDependencies,
     }));
   });
 

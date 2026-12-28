@@ -5,11 +5,13 @@ import {
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
+  MouseSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Printer } from "lucide-react";
@@ -36,8 +38,11 @@ import {
   moveLogSlotAction,
   placePlannerPoolItemAction,
   removeLogDayAction,
+  removeLogMealAction,
   upsertLogSlotAction,
   upsertLogSlotForDateAction,
+  saveLogMealAction,
+  moveLogMealAction,
 } from "@/actions/log-actions";
 import { isLogRecipeCardSelected } from "@/lib/log/is-log-recipe-card-selected";
 import {
@@ -242,6 +247,7 @@ const DEFAULT_LOG_FAMILY_MEMBERS: FamilyMemberRow[] = [
 const EMPTY_PLANNER_POOL: PlannerPoolCardData[] = [];
 const EMPTY_RECIPE_OPTIONS: LogMealSelectorOption[] = [];
 const EMPTY_INGREDIENT_OPTIONS: LogIngredientOption[] = [];
+const EMPTY_PRESETS: LogPresetDefinition[] = [];
 const EMPTY_EXTRAS_SELECTIONS: ExtrasSelectionRow[] = [];
 const EMPTY_DELETED_PRESETS: DeletedPresetRef[] = [];
 const EMPTY_PLANNED_MEALS_BY_SLOT_KEY: Record<
@@ -267,10 +273,11 @@ export function LogDayViewController({
   allowDayManagement = true,
   recipeOptions = EMPTY_RECIPE_OPTIONS,
   ingredientOptions = EMPTY_INGREDIENT_OPTIONS,
-  presets: initialPresets = [],
+  presets: initialPresets = EMPTY_PRESETS,
   extrasSelections = EMPTY_EXTRAS_SELECTIONS,
   deletedPresets = EMPTY_DELETED_PRESETS,
   plannedMealsBySlotKey = EMPTY_PLANNED_MEALS_BY_SLOT_KEY,
+  ingredientFormDependencies,
   hideDayPersonInHeader = false,
   onRegisterToolbarControls,
   onSaveStatusChange,
@@ -325,6 +332,14 @@ export function LogDayViewController({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor),
   );
+  // PROTOTYPE (custom meals): tap opens a meal; drag needs a long press on touch or 5px of mouse travel.
+  const prototypeSensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
+  const variant = useSearchParams().get("variant");
+  const isPrototype = process.env.NODE_ENV !== "production" && variant === "A";
   const updateDayConsumptions = useCallback(
     (
       dateKey: string,
@@ -820,6 +835,77 @@ export function LogDayViewController({
     const activeData = event.active.data.current;
     const overData = event.over?.data.current;
     if (!activeData || !overData) return;
+    if (!isPrototype && overData.type === "log-slot" && selectedFamilyMemberId) {
+      if (activeData.type === "log-meal" && activeData.mealId) {
+        startPlaceMealTransition(async () => {
+          const result = await moveLogMealAction({ familyMemberId: selectedFamilyMemberId, mealId: activeData.mealId, targetMealType: overData.mealType });
+          if (result.type === "error") toast.error(result.message);
+          else router.refresh();
+        });
+        return;
+      }
+      if (activeData.type === "planner-pool-item") {
+        const item = activeData.item as PlannerPoolCardData;
+        const previousDays = localDays;
+        const previousPlannerPool = localPlannerPool;
+        // Optimistic: the meal appears in its slot and leaves the pool at once, so a second drop of the
+        // same planned meal can't reach the server (it would fail: the plan slot is already linked).
+        const optimisticMeal = {
+          id: `placed-${overData.dateKey}-${overData.mealType}-${item.id}`,
+          entryId: overData.entryId ?? `new-${overData.dateKey}-${overData.mealType}`,
+          entryRecipeId: null,
+          planSlotId: item.planSlotId,
+          plannedPoolDate: item.date,
+          plannedPoolPlanId: item.planId,
+          plannedPoolMealType: item.mealType,
+          sourceRecipeId: item.sourceRecipeId,
+          planIdeaCustomName: item.sourceRecipeId == null ? item.title : null,
+          mealLabel: "",
+          cardKind: item.sourceRecipeId == null ? ("custom" as const) : ("recipe" as const),
+          title: item.title,
+          slug: null,
+          imageUrl: item.imageUrl,
+          calories: 0,
+          proteins: 0,
+          fats: 0,
+          carbs: 0,
+          ingredients: item.ingredients.map((ingredient) => ({
+            ingredientId: ingredient.ingredientId,
+            ingredientName: null,
+            unitId: ingredient.unitId,
+            unitName: null,
+            amount: ingredient.amount,
+          })),
+        };
+        setLocalDays((current) =>
+          current.map((day) =>
+            day.dateKey !== overData.dateKey
+              ? day
+              : {
+                  ...day,
+                  slots: day.slots.map((slot) =>
+                    slot.mealType !== overData.mealType
+                      ? slot
+                      : { ...slot, recipes: [...slot.recipes, { ...optimisticMeal, mealLabel: slot.label }] },
+                  ),
+                },
+          ),
+        );
+        setLocalPlannerPool((current) => current.filter((pooled) => pooled.planSlotId !== item.planSlotId));
+        startPlaceMealTransition(async () => {
+          try {
+            const result = await saveLogMealAction({ familyMemberId: selectedFamilyMemberId, dateKey: overData.dateKey, mealType: overData.mealType, kind: item.sourceRecipeId ? "RECIPE" : "CUSTOM", sourceRecipeId: item.sourceRecipeId, planSlotId: item.planSlotId, customName: item.sourceRecipeId ? null : item.title, ingredients: item.ingredients });
+            if (result.type === "error") throw new Error(result.message);
+            router.refresh();
+          } catch (error) {
+            setLocalDays(previousDays);
+            setLocalPlannerPool(previousPlannerPool);
+            toast.error(error instanceof Error ? error.message : "Couldn't save meal. Try again.");
+          }
+        });
+        return;
+      }
+    }
     if (activeData.type === "log-slot-item" && overData.type === "log-slot") {
       if (!selectedFamilyMemberId) {
         toast.error(MISSING_LOG_CONTEXT_MESSAGE);
@@ -923,35 +1009,6 @@ export function LogDayViewController({
       amount: ingredient.amount,
     }));
 
-    const displacedPoolItems: PlannerPoolCardData[] = targetSlot.recipes.flatMap((recipe) => {
-      if (!recipe.planSlotId || recipe.planSlotId === plannerItem.planSlotId) return [];
-      const stillLinked = previousDays.some((day) => day.slots.some((slot) =>
-        (day.dateKey !== targetDay.dateKey || slot.mealType !== targetSlot.mealType) &&
-        slot.recipes.some((other) => other.planSlotId === recipe.planSlotId),
-      ));
-      if (stillLinked) return [];
-      const date = recipe.plannedPoolDate ?? targetDay.date;
-      const dateKey = date.toISOString().slice(0, 10);
-      const mealType = recipe.plannedPoolMealType ?? targetSlot.mealType;
-      return [{
-        id: `plan-${recipe.planSlotId}`,
-        planSlotId: recipe.planSlotId,
-        planId: recipe.plannedPoolPlanId ?? planRanges?.find((plan) => dateKey >= plan.startKey && dateKey <= plan.endKey)?.id ?? activePlanId ?? undefined,
-        date,
-        dateKey,
-        mealType,
-        mealLabel: LOG_MEAL_LABELS[mealType],
-        title: recipe.title,
-        sourceRecipeId: recipe.sourceRecipeId,
-        imageUrl: recipe.imageUrl,
-        ingredients: (recipe.ingredients ?? []).flatMap((ingredient) =>
-          ingredient.ingredientId && ingredient.unitId && ingredient.amount != null
-            ? [{ ingredientId: ingredient.ingredientId, unitId: ingredient.unitId, amount: ingredient.amount }]
-            : [],
-        ),
-      }];
-    });
-
     // Optimistic card shown immediately on drop to avoid snap-back before server confirms.
     const optimisticRecipe = {
       id: `placed-${targetEntryId}-${plannerItem.id}`,
@@ -994,20 +1051,13 @@ export function LogDayViewController({
           }
           return {
             ...slot,
-            recipes: [optimisticRecipe],
+            recipes: [...slot.recipes, optimisticRecipe],
           };
         }),
       })),
     );
 
-    // Return displaced planned meals while removing the consumed pool item.
-    setLocalPlannerPool((prev) => {
-      const next = prev.filter((item) => item.planSlotId !== plannerItem.planSlotId);
-      for (const item of displacedPoolItems) {
-        if (!next.some((existing) => existing.planSlotId === item.planSlotId)) next.push(item);
-      }
-      return next.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.mealType.localeCompare(b.mealType));
-    });
+    setLocalPlannerPool((prev) => prev.filter((item) => item.planSlotId !== plannerItem.planSlotId));
 
     // Open details immediately for the dropped meal.
     setSelectedDayKey(targetDay.dateKey);
@@ -1058,13 +1108,13 @@ export function LogDayViewController({
           return;
         }
 
-        const result = await upsertLogSlotForDateAction({
+        const result = await saveLogMealAction({
           familyMemberId: selectedFamilyMemberId,
           dateKey: targetDay.dateKey,
           mealType: targetSlot.mealType,
-          recipeId: plannerItem.sourceRecipeId,
-          planIdeaCustomName:
-            plannerItem.sourceRecipeId == null ? plannerItem.title : null,
+          kind: plannerItem.sourceRecipeId ? "RECIPE" : "CUSTOM",
+          sourceRecipeId: plannerItem.sourceRecipeId,
+          customName: plannerItem.sourceRecipeId == null ? plannerItem.title : null,
           planSlotId: plannerItem.planSlotId,
           ingredients: plannerItem.ingredients,
         });
@@ -1075,7 +1125,7 @@ export function LogDayViewController({
         // Swap the temporary key for the created entry so later edits update it.
         setSelectedSlot((prev) =>
           prev?.entryId === targetEntryId
-            ? { ...prev, entryId: result.entryId, entryRecipeId: result.entryRecipeId }
+            ? { ...prev, entryId: result.entryId, entryRecipeId: result.mealId }
             : prev,
         );
         router.refresh();
@@ -1085,7 +1135,7 @@ export function LogDayViewController({
     });
   };
 
-  const handleRemovePlacedRecipe = (slot: LogDayData["slots"][number]) => {
+  const handleRemovePlacedRecipe = (slot: LogDayData["slots"][number], meal?: LogDayData["slots"][number]["recipes"][number]) => {
     if (!selectedFamilyMemberId) {
       toast.error(MISSING_LOG_CONTEXT_MESSAGE);
       return;
@@ -1104,7 +1154,7 @@ export function LogDayViewController({
     );
     const targetDate = targetDay?.date ?? new Date();
     const targetDateKey = targetDay?.dateKey ?? targetDate.toISOString().slice(0, 10);
-    const removedRecipe = slot.recipes[0] ?? null;
+    const removedRecipe = meal ?? slot.recipes[0] ?? null;
     const poolDate = removedRecipe?.plannedPoolDate ?? targetDate;
     const poolDateKey =
       removedRecipe?.plannedPoolDate?.toISOString().slice(0, 10) ??
@@ -1152,7 +1202,7 @@ export function LogDayViewController({
       prev.map((day) => ({
         ...day,
         slots: day.slots.map((s) =>
-          s.entryId === slot.entryId ? { ...s, recipes: [] } : s,
+          s.entryId === slot.entryId ? { ...s, recipes: meal ? s.recipes.filter((recipe) => recipe.entryRecipeId !== meal.entryRecipeId) : [] } : s,
         ),
       })),
     );
@@ -1182,7 +1232,10 @@ export function LogDayViewController({
 
     startRemoveSlotTransition(async () => {
       // Date-based Log has no plan-owned log id: clear the slot by person, date and meal.
-      const result = logId
+      try {
+      const result = meal?.entryRecipeId
+        ? await removeLogMealAction({ familyMemberId: selectedFamilyMemberId, mealId: meal.entryRecipeId })
+        : logId
         ? await clearLogEntryAssignmentAction({
             logId,
             familyMemberId: selectedFamilyMemberId,
@@ -1205,6 +1258,13 @@ export function LogDayViewController({
       }
 
       router.refresh();
+      } catch {
+        setLocalDays(previousDays);
+        setLocalPlannerPool(previousPlannerPool);
+        setSelectedDayKey(previousSelectedDayKey);
+        setSelectedSlot(previousSelectedSlot);
+        toast.error("Failed to remove meal");
+      }
     });
   };
 
@@ -1557,7 +1617,7 @@ export function LogDayViewController({
   }
 
   return (
-    <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+    <DndContext sensors={isPrototype || selectedFamilyMemberId ? prototypeSensors : sensors} onDragEnd={handleDragEnd}>
       <section
         className="space-y-8 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}
@@ -1626,6 +1686,7 @@ export function LogDayViewController({
         <div hidden={viewMode !== "day"}>
         {activeDay ? (
           <LogActiveDayView
+            familyMemberId={selectedFamilyMemberId}
             day={activeDay}
             days={visibleDays}
             familyMembers={familyMembers}
@@ -1633,6 +1694,7 @@ export function LogDayViewController({
             hasPlan={hasPlan}
             editorSlot={editorSlot}
             ingredientOptions={ingredientOptions}
+            ingredientFormDependencies={ingredientFormDependencies}
             presets={presets}
             extrasChips={extras.chips}
             extrasSelection={extras.selection}
@@ -1654,6 +1716,7 @@ export function LogDayViewController({
               selectRecipeSlot(activeDay, slot, recipe)
             }
             onRecipeRemove={handleRemovePlacedRecipe}
+            onMealRemove={handleRemovePlacedRecipe}
             onRecipeCopy={(_slot, recipe) => handleOpenDuplicateDialog(recipe)}
             onSelectedRecipeIdChange={handleSelectedRecipeChange}
             onSave={handleSlotSave}

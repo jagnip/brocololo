@@ -8,7 +8,8 @@ type LogSlotDropZoneProps = {
   dateKey: string;
   mealType: LogMealType;
   entryId?: string;
-  children: React.ReactNode;
+  /** A function child receives `isOver` and draws the highlight on its own card. */
+  children: React.ReactNode | ((isOver: boolean) => React.ReactNode);
 };
 
 export function LogSlotDropZone({ dateKey, mealType, entryId, children }: LogSlotDropZoneProps) {
@@ -28,10 +29,12 @@ export function LogSlotDropZone({ dateKey, mealType, entryId, children }: LogSlo
       ref={setNodeRef}
       className={cn(
         "flex h-full min-h-0 flex-col rounded-lg transition-colors",
-        isOver ? "bg-accent/85 ring-1 ring-accent dark:bg-accent/75" : "",
+        typeof children !== "function" && isOver
+          ? "bg-accent/85 ring-1 ring-accent dark:bg-accent/75"
+          : "",
       )}
     >
-      {children}
+      {typeof children === "function" ? children(isOver) : children}
     </div>
   );
 }

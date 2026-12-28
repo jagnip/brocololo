@@ -610,11 +610,12 @@ model Ingredient {
   proteins       Float
   fats           Float
   carbs          Float
-  categoryId     String  @map("category_id")
+  categoryId     String? @map("category_id")
+  logOnly        Boolean @default(false) @map("log_only")
   defaultUnitId  String? @map("default_unit_id")
 
   user                              User?                              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category                          IngredientCategory                 @relation(fields: [categoryId], references: [id])
+  category                          IngredientCategory?                @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   defaultUnit                       Unit?                              @relation("ingredient_default_unit", fields: [defaultUnitId], references: [id], onDelete: Restrict)
   recipes                           RecipeIngredient[]
   recipeIngredientMemberAdjustments RecipeIngredientMemberAdjustment[]
@@ -872,12 +873,18 @@ model LogEntry {
   @@map("log_entries")
 }
 
+enum LogEntryRecipeKind {
+  RECIPE
+  CUSTOM
+}
+
 model LogEntryRecipe {
   id             String  @id @default(cuid())
   entryId        String  @map("entry_id")
   sourceRecipeId String? @map("source_recipe_id")
   planSlotId     String? @map("plan_slot_id")
   customName     String? @map("custom_name")
+  kind           LogEntryRecipeKind @default(RECIPE)
   position       Int     @default(0)
 
   entry        LogEntry        @relation(fields: [entryId], references: [id], onDelete: Cascade)
@@ -894,13 +901,13 @@ model LogEntryRecipe {
 model LogIngredient {
   id            String  @id @default(cuid())
   entryId       String  @map("entry_id")
-  entryRecipeId String? @map("entry_recipe_id")
+  entryRecipeId String  @map("entry_recipe_id")
   ingredientId  String? @map("ingredient_id")
   amount        Float?
   unitId        String? @map("unit_id")
 
   entry       LogEntry        @relation(fields: [entryId], references: [id], onDelete: Cascade)
-  entryRecipe LogEntryRecipe? @relation(fields: [entryRecipeId], references: [id], onDelete: SetNull)
+  entryRecipe LogEntryRecipe  @relation(fields: [entryRecipeId], references: [id], onDelete: Cascade)
   ingredient  Ingredient?     @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
   unit        Unit?           @relation(fields: [unitId], references: [id], onDelete: SetNull)
 

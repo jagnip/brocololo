@@ -3,24 +3,31 @@ import { Prisma } from "@/src/generated/client";
 import { ROUTES } from "@/lib/constants";
 import {
   createIngredient,
+  createLogOnlyIngredient,
   deleteIngredient,
   findAvailableSlug,
   findIngredientIdentityDuplicate,
   getGramsUnit,
   getIngredientById,
+  getIngredientForEdit,
   getIngredientCategorySlugById,
   getIngredientDeleteUsages,
   isIngredientReferencedByActiveLogPreset,
   updateIngredient,
+  updateLogOnlyIngredient,
   upsertIngredientUserCustomization,
 } from "@/lib/db/ingredients";
 import { redirect } from "next/navigation";
 import {
   createIngredientAction,
   createIngredientInlineAction,
+  createLogOnlyIngredientAction,
+  getIngredientForEditAction,
   deleteIngredientAction,
   updateIngredientAction,
   updateIngredientInlineAction,
+  updateLogOnlyIngredientAction,
+  promoteLogOnlyIngredientAction,
 } from "./ingredient-actions";
 import type { IngredientFormValues } from "@/lib/validations/ingredient";
 import { appendRedirectToastToPath } from "@/lib/messages";
@@ -45,14 +52,55 @@ vi.mock("@/lib/db/ingredients", () => ({
   isIngredientReferencedByActiveLogPreset: vi.fn(),
   deleteIngredient: vi.fn(),
   createIngredient: vi.fn(),
+  createLogOnlyIngredient: vi.fn(),
   findAvailableSlug: vi.fn(),
   findIngredientIdentityDuplicate: vi.fn(),
   getGramsUnit: vi.fn(),
   getIngredientById: vi.fn(),
+  getIngredientForEdit: vi.fn(),
   getIngredientCategorySlugById: vi.fn(),
   updateIngredient: vi.fn(),
+  updateLogOnlyIngredient: vi.fn(),
   upsertIngredientUserCustomization: vi.fn(),
 }));
+
+describe("log-only ingredient actions", () => {
+  const values = { name: "  Lunch  ", calories: 100, fats: 2, carbs: 3, proteins: 4 };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(requireUser).mockResolvedValue({ id: "user-test", clerkId: "clerk-test", email: null, isAdmin: false });
+  });
+
+  it("validates and creates an owned ingredient", async () => {
+    vi.mocked(createLogOnlyIngredient).mockResolvedValue({ id: "new", defaultUnitId: "g" });
+    expect(await createLogOnlyIngredientAction(values)).toEqual({ type: "success", ingredient: { id: "new", defaultUnitId: "g" } });
+    expect(createLogOnlyIngredient).toHaveBeenCalledWith("user-test", { ...values, name: "Lunch" });
+    expect((await createLogOnlyIngredientAction({ ...values, calories: -1 })).type).toBe("error");
+  });
+
+  it("does not update an ingredient outside the user's log-only scope", async () => {
+    vi.mocked(updateLogOnlyIngredient).mockResolvedValue(false);
+    expect((await updateLogOnlyIngredientAction("other", values)).type).toBe("error");
+    expect(updateLogOnlyIngredient).toHaveBeenCalledWith("user-test", "other", { ...values, name: "Lunch" });
+  });
+
+  it("rejects promotion of another user's ingredient", async () => {
+    vi.mocked(getGramsUnit).mockResolvedValue({ id: "unit-g", name: "g" });
+    vi.mocked(getIngredientById).mockResolvedValue({ id: "other", slug: "other", userId: "other-user", logOnly: true });
+    expect((await promoteLogOnlyIngredientAction("other", makeValidIngredientFormValues())).type).toBe("error");
+    expect(updateIngredient).not.toHaveBeenCalled();
+  });
+
+  it("loads full edit data in the current user's scope", async () => {
+    const ingredient = makeIngredientRecord();
+    vi.mocked(getIngredientForEdit).mockResolvedValue(ingredient);
+    expect(await getIngredientForEditAction("ingredient-1")).toEqual({ type: "success", ingredient });
+    expect(getIngredientForEdit).toHaveBeenCalledWith("user-test", "ingredient-1");
+    vi.mocked(getIngredientForEdit).mockResolvedValue(null);
+    expect((await getIngredientForEditAction("other")).type).toBe("error");
+  });
+});
 
 function makeKnownPrismaError(code: string) {
   // Build an object that passes `instanceof PrismaClientKnownRequestError`.
@@ -91,6 +139,7 @@ function makeIngredientRecord() {
   return {
     id: "ingredient-1",
     userId: "user-test",
+    logOnly: false,
     isGlobal: false,
     hasUserCustomization: false,
     name: "Chicken Breast",
@@ -144,6 +193,7 @@ describe("inline ingredient save actions", () => {
       id: "ingredient-1",
       userId: "user-test",
       slug: "chicken-breast",
+      logOnly: false,
     });
     vi.mocked(isIngredientReferencedByActiveLogPreset).mockResolvedValue(false);
   });
@@ -415,6 +465,7 @@ describe("inline ingredient save actions", () => {
       id: "ingredient-global",
       userId: null,
       slug: "tomato",
+      logOnly: false,
     });
     vi.mocked(upsertIngredientUserCustomization).mockResolvedValue(
       makeIngredientRecord(),
@@ -450,6 +501,7 @@ describe("inline ingredient save actions", () => {
       id: "ingredient-global",
       userId: null,
       slug: "tomato",
+      logOnly: false,
     });
     vi.mocked(updateIngredient).mockResolvedValue({
       ingredient: makeIngredientRecord(),
@@ -498,6 +550,7 @@ describe("page ingredient save actions", () => {
       id: "ingredient-1",
       userId: "user-test",
       slug: "chicken-breast",
+      logOnly: false,
     });
   });
 
@@ -592,6 +645,7 @@ describe("deleteIngredientAction", () => {
       id: ingredientId,
       userId: "user-test",
       slug: "chicken-breast",
+      logOnly: false,
     });
   });
 
