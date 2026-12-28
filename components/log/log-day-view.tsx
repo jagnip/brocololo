@@ -69,6 +69,7 @@ import {
   type LogPresetDefinition,
 } from "@/lib/log/presets";
 import { useLogExtras } from "./use-log-extras";
+import { LOG_POINTER_SENSOR_OPTIONS } from "./log-recipe-card";
 
 const MISSING_LOG_CONTEXT_MESSAGE = "Missing log context for this action";
 const SLOT_NOT_READY_MESSAGE = "This slot isn't set up for this day yet";
@@ -244,6 +245,7 @@ const EMPTY_RECIPE_OPTIONS: LogMealSelectorOption[] = [];
 const EMPTY_INGREDIENT_OPTIONS: LogIngredientOption[] = [];
 const EMPTY_EXTRAS_SELECTIONS: ExtrasSelectionRow[] = [];
 const EMPTY_DELETED_PRESETS: DeletedPresetRef[] = [];
+const EMPTY_PRESETS: LogPresetDefinition[] = [];
 const EMPTY_PLANNED_MEALS_BY_SLOT_KEY: Record<
   string,
   { name: string; ingredients: EditableIngredientRow[] }
@@ -267,7 +269,7 @@ export function LogDayViewController({
   allowDayManagement = true,
   recipeOptions = EMPTY_RECIPE_OPTIONS,
   ingredientOptions = EMPTY_INGREDIENT_OPTIONS,
-  presets: initialPresets = [],
+  presets: initialPresets = EMPTY_PRESETS,
   extrasSelections = EMPTY_EXTRAS_SELECTIONS,
   deletedPresets = EMPTY_DELETED_PRESETS,
   plannedMealsBySlotKey = EMPTY_PLANNED_MEALS_BY_SLOT_KEY,
@@ -322,7 +324,7 @@ export function LogDayViewController({
   // Pulse the Log body while a day change loads, like person and ingredient filters.
   const isContentPending = isLogFilterPending || isDayNavigating || isRemovingSlot || isPlacingMeal;
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, LOG_POINTER_SENSOR_OPTIONS),
     useSensor(KeyboardSensor),
   );
   const updateDayConsumptions = useCallback(
