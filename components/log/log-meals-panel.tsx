@@ -182,7 +182,7 @@ function MealRow({
             {meal.imageUrl && meal.cardKind !== "custom" ? (
               <Image src={meal.imageUrl} alt="" width={32} height={32} className="size-8 object-cover" />
             ) : (
-              <RecipeImagePlaceholder showLabel={false} />
+              <RecipeImagePlaceholder showLabel={false} variant="custom-meal" />
             )}
           </span>
           <span className="min-w-0 flex-1 truncate type-body font-medium" title={meal.title}>

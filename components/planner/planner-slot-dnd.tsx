@@ -15,22 +15,26 @@ export type PlannerSlotDragData = {
   slotKey: string;
   title: string;
   imageUrl: string | null;
+  isCustom: boolean;
 };
 
 /** Build overlay payload from a filled slot (callers only drag filled slots). */
 export function getPlannerSlotDragPreview(slot: SlotInputType): {
   title: string;
   imageUrl: string | null;
+  isCustom: boolean;
 } {
   if (slot.recipe) {
     return {
       title: slot.recipe.name,
       imageUrl: getRecipeDisplayImageUrl(slot.recipe.images),
+      isCustom: false,
     };
   }
   return {
     title: slot.customMeal?.name ?? "Meal",
     imageUrl: null,
+    isCustom: true,
   };
 }
 
@@ -40,6 +44,7 @@ type PlannerSlotDndWrapperProps = {
   canDrag: boolean;
   title: string;
   imageUrl: string | null;
+  isCustom: boolean;
   children: React.ReactNode;
 };
 
@@ -53,6 +58,7 @@ export function PlannerSlotDndWrapper({
   canDrag,
   title,
   imageUrl,
+  isCustom,
   children,
 }: PlannerSlotDndWrapperProps) {
   const dragId = `planner-slot-${slotKey}`;
@@ -61,6 +67,7 @@ export function PlannerSlotDndWrapper({
     slotKey,
     title,
     imageUrl,
+    isCustom,
   };
 
   const {
@@ -111,9 +118,11 @@ export function PlannerSlotDndWrapper({
 export function PlannerSlotDragOverlayPreview({
   title,
   imageUrl,
+  isCustom,
 }: {
   title: string;
   imageUrl: string | null;
+  isCustom: boolean;
 }) {
   return (
     <Card
@@ -133,7 +142,10 @@ export function PlannerSlotDragOverlayPreview({
             quality={70}
           />
         ) : (
-          <RecipeImagePlaceholder showLabel={false} />
+          <RecipeImagePlaceholder
+            showLabel={false}
+            variant={isCustom ? "custom-meal" : "recipe"}
+          />
         )}
       </div>
       <p className="truncate px-card-x py-card-y text-sm font-medium leading-snug">

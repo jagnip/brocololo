@@ -8,15 +8,20 @@ type RecipeImagePlaceholderProps = {
   showLabel?: boolean;
   /** Larger icon circle for compact cards (e.g. planner custom meals). */
   iconSize?: "default" | "lg";
+  /** Custom meals have no fixed ingredients, so they show a generic meal icon. */
+  variant?: "recipe" | "custom-meal";
 };
 
-/** Every meal without a photo (recipe or custom meal) shows the same generic meal icon. */
-const PLACEHOLDER_ICON = "custom-meal.svg";
+const PLACEHOLDER_ICONS = {
+  recipe: "broccoli.svg",
+  "custom-meal": "custom-meal.svg",
+} as const;
 
 export function RecipeImagePlaceholder({
   className,
   showLabel = true,
   iconSize = "default",
+  variant = "recipe",
 }: RecipeImagePlaceholderProps) {
   const isLargeIcon = iconSize === "lg";
   return (
@@ -37,7 +42,7 @@ export function RecipeImagePlaceholder({
           )}
         >
           <IngredientIcon
-            icon={PLACEHOLDER_ICON}
+            icon={PLACEHOLDER_ICONS[variant]}
             name=""
             size={isLargeIcon ? 40 : 18}
           />

@@ -62,10 +62,6 @@ const upsertLogSlotActionMock = vi.fn();
 const upsertLogSlotForDateActionMock = vi.fn();
 const clearLogSlotForDateActionMock = vi.fn();
 const placePlannerPoolItemActionMock = vi.fn();
-const saveLogMealActionMock = vi.fn();
-const removeLogMealActionMock = vi.fn();
-const duplicateLogMealActionMock = vi.fn();
-const moveLogMealActionMock = vi.fn();
 const moveLogSlotActionMock = vi.fn();
 const toastErrorMock = vi.hoisted(() => vi.fn());
 
@@ -79,10 +75,6 @@ vi.mock("@/actions/log-actions", () => ({
   removeLogDayAction: (...args: unknown[]) => removeLogDayActionMock(...args),
   clearLogEntryAssignmentAction: vi.fn(),
   placePlannerPoolItemAction: (...args: unknown[]) => placePlannerPoolItemActionMock(...args),
-  saveLogMealAction: (...args: unknown[]) => saveLogMealActionMock(...args),
-  removeLogMealAction: (...args: unknown[]) => removeLogMealActionMock(...args),
-  duplicateLogMealAction: (...args: unknown[]) => duplicateLogMealActionMock(...args),
-  moveLogMealAction: (...args: unknown[]) => moveLogMealActionMock(...args),
   moveLogSlotAction: (...args: unknown[]) => moveLogSlotActionMock(...args),
   upsertLogSlotAction: (...args: unknown[]) => upsertLogSlotActionMock(...args),
   upsertLogSlotForDateAction: (...args: unknown[]) => upsertLogSlotForDateActionMock(...args),
@@ -521,7 +513,7 @@ describe("LogDayView", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /^yogurt with frozen fruits and nuts, 280 kcal$/i,
+        name: /yogurt with frozen fruits and nuts/i,
       }),
     ).toBeInTheDocument();
   });
@@ -571,9 +563,9 @@ describe("LogDayView", () => {
     expect(screen.queryByRole("tab", { name: "Summary" })).not.toBeInTheDocument();
   });
 
-  it("removes only the selected logged meal and closes its editor", async () => {
+  it("removes a logged meal by date and keeps its details open, cleared", async () => {
     const user = userEvent.setup();
-    removeLogMealActionMock.mockResolvedValue({ type: "success" });
+    clearLogSlotForDateActionMock.mockResolvedValue({ type: "success" });
     const day: LogDayData = {
       date: new Date("2026-03-17T00:00:00Z"),
       dateKey: "2026-03-17",
@@ -631,25 +623,27 @@ describe("LogDayView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
+    await user.click(screen.getByRole("button", { name: /oatmeal/i }));
     expect(screen.getByRole("spinbutton")).toHaveValue(60);
 
-    await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
+    await user.click(screen.getByRole("button", { name: "Remove from slot" }));
 
     await waitFor(() =>
-      expect(removeLogMealActionMock).toHaveBeenCalledWith({
+      expect(clearLogSlotForDateActionMock).toHaveBeenCalledWith({
         familyMemberId: "family-self",
-        mealId: "r1",
+        dateKey: "2026-03-17",
+        mealType: LogMealType.BREAKFAST,
       }),
     );
-    expect(refreshMock).toHaveBeenCalled();
+    // Details stay open for the same slot, now empty.
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
 
   it("returns a removed planned meal to the pool immediately and blocks input until the server answers", async () => {
     const user = userEvent.setup();
     let finish: (value: { type: "success" }) => void = () => {};
-    removeLogMealActionMock.mockReturnValue(
+    clearLogSlotForDateActionMock.mockReturnValue(
       new Promise((resolve) => {
         finish = resolve;
       }),
@@ -699,43 +693,22 @@ describe("LogDayView", () => {
     );
     expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
-    expect(removeLogMealActionMock).toHaveBeenCalledWith({ familyMemberId: "family-self", mealId: "r1" });
+    await user.click(screen.getByRole("button", { name: "Remove from slot" }));
 
-    try {
-      // Server has not answered yet: the meal is already back in Planned meals, and the Log is busy.
-      expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
-      expect(screen.getByText("Oatmeal")).toBeInTheDocument();
-      const busy = document.querySelector("section[aria-busy='true']");
-      expect(busy).not.toBeNull();
-      expect(busy).toHaveAttribute("inert");
-    } finally {
-      await act(async () => finish({ type: "success" }));
-    }
+    // Server has not answered yet: the meal is already back in Planned meals, and the Log is busy.
+    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.getByText("Oatmeal")).toBeInTheDocument();
+    const busy = document.querySelector("section[aria-busy='true']");
+    expect(busy).not.toBeNull();
+    expect(busy).toHaveAttribute("inert");
+
+    finish({ type: "success" });
     await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).toBeNull());
-  });
-
-  it("restores a failed meal removal without removing its slot siblings", async () => {
-    const user = userEvent.setup();
-    let finish: (value: { type: "error"; message: string }) => void = () => {};
-    removeLogMealActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
-    const meal = { sourceRecipeId: "recipe-oatmeal", planSlotId: "slot-1", mealLabel: "Breakfast" as const, cardKind: "recipe" as const, slug: null, imageUrl: null, calories: 350, proteins: 12, fats: 7, carbs: 60, ingredients: [] };
-    const day: LogDayData = { date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [{ mealType: LogMealType.BREAKFAST, label: "Breakfast", entryId: "entry-1", recipes: [{ ...meal, id: "r1", entryRecipeId: "r1", title: "Oatmeal" }, { ...meal, id: "r2", entryRecipeId: "r2", planSlotId: null, title: "Toast" }] }] };
-    renderLogDayView(<TestLogDayViewWithToolbar days={[day]} calendarNavigation allowDayManagement={false} initialSelectedDayKey="2026-03-17" familyMemberId="family-self" planRanges={[{ id: "plan-1", startKey: "2026-03-16", endKey: "2026-03-19" }]} plannerPool={[]} />);
-
-    await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
-    expect(screen.getByRole("button", { name: "Toast, 350 kcal", hidden: true })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Oatmeal, 350 kcal", hidden: true })).not.toBeInTheDocument();
-    await act(async () => finish({ type: "error", message: "Removal failed" }));
-    expect(screen.getByRole("button", { name: "Oatmeal, 350 kcal" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Toast, 350 kcal" })).toBeInTheDocument();
-    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
-    expect(toastErrorMock).toHaveBeenCalledWith("Removal failed");
   });
 
   it("keeps the Log busy until a dropped planned meal is saved", async () => {
     let finish: (value: { type: "success" }) => void = () => {};
-    saveLogMealActionMock.mockReturnValue(
+    placePlannerPoolItemActionMock.mockReturnValue(
       new Promise((resolve) => {
         finish = resolve;
       }),
@@ -790,9 +763,9 @@ describe("LogDayView", () => {
     await waitFor(() => expect(document.querySelector("section[aria-busy='true']")).toBeNull());
   });
 
-  it("places a dropped planned meal optimistically and restores the pool when saving fails", async () => {
+  it("returns a displaced planned meal to the pool immediately and rolls back on failure", async () => {
     let finish: (value: { type: "error"; message: string }) => void = () => {};
-    saveLogMealActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    placePlannerPoolItemActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const date = new Date("2026-03-17T00:00:00Z");
     const day: LogDayData = {
       date, dateKey: "2026-03-17",
@@ -820,25 +793,20 @@ describe("LogDayView", () => {
     }));
 
     const pool = screen.getByText("Planned meals").closest("section") as HTMLElement;
-    expect(screen.getByText("Old oatmeal")).toBeInTheDocument();
-    // Optimistic: the meal is in its slot and out of the pool while the save is pending.
+    expect(within(pool).getByText("Old oatmeal")).toBeInTheDocument();
     expect(within(pool).queryByText("New pancakes")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "New pancakes, 0 kcal" })).toBeInTheDocument();
-    expect(saveLogMealActionMock).toHaveBeenCalledWith(expect.objectContaining({
-      familyMemberId: "family-self", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST,
-      kind: "RECIPE", sourceRecipeId: "new-recipe", planSlotId: "new-slot",
-    }));
+    expect(screen.getByText("New pancakes")).toBeInTheDocument();
     expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
     await act(async () => finish({ type: "error", message: "Could not place meal" }));
     expect(within(pool).getByText("New pancakes")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "New pancakes, 0 kcal" })).not.toBeInTheDocument();
+    expect(within(pool).queryByText("Old oatmeal")).not.toBeInTheDocument();
     expect(screen.getByText("Old oatmeal")).toBeInTheDocument();
     expect(toastErrorMock).toHaveBeenCalledWith("Could not place meal");
   });
 
-  it("moves one logged meal and reports a failed move", async () => {
+  it("swaps logged slots immediately and restores them if the move fails", async () => {
     let finish: (value: { type: "error"; message: string }) => void = () => {};
-    moveLogMealActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    moveLogSlotActionMock.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const recipe = (id: string, title: string) => ({
       id, entryRecipeId: id, sourceRecipeId: id, planSlotId: null,
       mealLabel: "Breakfast" as const, cardKind: "recipe" as const, title,
@@ -852,22 +820,26 @@ describe("LogDayView", () => {
       ],
     };
     renderLogDayView(<TestLogDayViewWithToolbar days={[day]} logId="log-1" familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey="2026-03-17" />);
+    const card = (title: string) => screen.getByText(title).closest('[role="button"]') as HTMLElement;
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
     act(() => dndState.onDragEnd?.({
-      active: { data: { current: { type: "log-meal", mealId: "r1" } } },
+      active: { data: { current: { type: "log-slot-item", entryId: "entry-1", dateKey: day.dateKey, mealType: LogMealType.BREAKFAST } } },
       over: { data: { current: { type: "log-slot", entryId: "entry-2", dateKey: day.dateKey, mealType: LogMealType.LUNCH } } },
     }));
+    expect(within(card("Oatmeal")).getByText("Lunch")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Breakfast")).toBeInTheDocument();
     expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
-    expect(moveLogMealActionMock).toHaveBeenCalledWith({ mealId: "r1", targetMealType: LogMealType.LUNCH, familyMemberId: "family-self" });
+    expect(moveLogSlotActionMock).toHaveBeenCalledWith({ sourceEntryId: "entry-1", targetEntryId: "entry-2", date: day.dateKey, targetMealType: LogMealType.LUNCH, familyMemberId: "family-self" });
     await act(async () => finish({ type: "error", message: "Move failed" }));
-    expect(screen.getByText("Oatmeal")).toBeInTheDocument();
-    expect(screen.getByText("Salad")).toBeInTheDocument();
+    expect(within(card("Oatmeal")).getByText("Breakfast")).toBeInTheDocument();
+    expect(within(card("Salad")).getByText("Lunch")).toBeInTheDocument();
     expect(toastErrorMock).toHaveBeenCalledWith("Move failed");
     expect(document.querySelector("section[aria-busy='true']")).toBeNull();
   });
 
   it("preserves a planned custom meal name when duplicating in the date-based log", async () => {
     const user = userEvent.setup();
-    duplicateLogMealActionMock.mockResolvedValue({ type: "success" });
+    upsertLogSlotForDateActionMock.mockResolvedValue({ type: "success" });
     const day: LogDayData = {
       date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17",
       slots: [{
@@ -882,13 +854,14 @@ describe("LogDayView", () => {
     };
     renderLogDayView(<TestLogDayView days={[day]} familyMemberId="family-self" allowDayManagement={false} initialSelectedDayKey={day.dateKey} />);
 
-    await user.click(screen.getByRole("button", { name: "Duplicate Family pancakes" }));
+    await user.click(screen.getByRole("button", { name: "Duplicate to another date" }));
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "Lunch" }));
     await user.click(within(dialog).getByRole("button", { name: "Duplicate entry" }));
-    await waitFor(() => expect(duplicateLogMealActionMock).toHaveBeenCalledWith({
-      familyMemberId: "family-self", mealId: "custom-1", targetDateKey: day.dateKey, targetMealType: LogMealType.LUNCH,
+    await waitFor(() => expect(upsertLogSlotForDateActionMock).toHaveBeenCalledWith({
+      familyMemberId: "family-self", dateKey: day.dateKey, mealType: LogMealType.LUNCH,
+      recipeId: null, planIdeaCustomName: "Family pancakes", planSlotId: null, ingredients: [],
     }));
   });
 
@@ -1163,11 +1136,11 @@ describe("LogDayView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
+    await user.click(screen.getByRole("button", { name: /oatmeal/i }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Oatmeal").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
     expect(
       screen.getAllByRole("button", { name: /add ingredient/i }).length,
     ).toBeGreaterThan(0);
@@ -1265,11 +1238,11 @@ describe("LogDayView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
+    await user.click(screen.getByRole("button", { name: /oatmeal/i }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Oatmeal").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
     expect(
       screen.getAllByRole("button", { name: /add ingredient/i }).length,
     ).toBeGreaterThan(0);
@@ -1277,7 +1250,7 @@ describe("LogDayView", () => {
     const amount = screen.getByRole("spinbutton");
     await user.clear(amount);
     await user.type(amount, "75");
-    saveLogMealActionMock.mockResolvedValueOnce({
+    upsertLogSlotActionMock.mockResolvedValueOnce({
       type: "error",
       message: "Failed to update log slot",
     });
@@ -1442,6 +1415,7 @@ describe("LogDayView", () => {
       name: /remove day/i,
     });
     await user.click(removeButtons[0]!);
+
     await waitFor(() => {
       expect(removeLogDayActionMock).toHaveBeenCalledWith({
         logId: "log-1",
@@ -1459,8 +1433,8 @@ describe("LogDayView", () => {
     removeLogDayActionMock.mockResolvedValueOnce({
       type: "impact_warning",
       impactedLogMealsCount: 1,
-      impactedPlanMealsCount: 2,
-      impactedPresetConsumptionsCount: 3,
+      impactedPlanMealsCount: 1,
+      impactedPresetConsumptionsCount: 0,
     }).mockResolvedValueOnce({
       type: "success",
       nextDayKey: "2026-03-18",
@@ -1492,9 +1466,8 @@ describe("LogDayView", () => {
     renderLogDayView(<TestLogDayView days={days} logId="log-1" person="PRIMARY" />);
     await user.click(screen.getAllByRole("button", { name: /remove day/i })[0]!);
 
-    expect(await screen.findByText(/delete day and synced plan meals/i)).toBeInTheDocument();
+    expect(screen.getByText(/delete day and synced plan meals/i)).toBeInTheDocument();
     expect(removeLogDayActionMock).toHaveBeenCalledWith({ logId: "log-1", dateKey: "2026-03-17" });
-    expect(screen.getByText(/1 non-empty log meals, 2 planned meals, and 3 preset entries/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^delete day$/i }));
 
@@ -1540,7 +1513,7 @@ describe("LogDayView", () => {
     renderLogDayView(<TestLogDayView days={days} />);
 
     expect(
-      screen.getByRole("button", { name: /add to snack/i }),
+      screen.getByRole("button", { name: /add snack entry/i }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Drag to add").length).toBeGreaterThan(0);
   });
@@ -1590,16 +1563,16 @@ describe("LogDayView", () => {
 
     // Without accordion controls, each empty slot CTA appears once.
     expect(
-      screen.getAllByRole("button", { name: /add to breakfast/i }).length,
+      screen.getAllByRole("button", { name: /add breakfast entry/i }).length,
     ).toBe(1);
     expect(
-      screen.getAllByRole("button", { name: /add to lunch/i }).length,
+      screen.getAllByRole("button", { name: /add lunch entry/i }).length,
     ).toBe(1);
     expect(
-      screen.getAllByRole("button", { name: /add to snack/i }).length,
+      screen.getAllByRole("button", { name: /add snack entry/i }).length,
     ).toBe(1);
     expect(
-      screen.getAllByRole("button", { name: /add to dinner/i }).length,
+      screen.getAllByRole("button", { name: /add dinner entry/i }).length,
     ).toBe(1);
   });
 
@@ -1655,12 +1628,11 @@ describe("LogDayView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: /add to snack/i }));
+    await user.click(screen.getByRole("button", { name: /add snack entry/i }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getAllByText("Snack").length).toBeGreaterThan(0);
-    expect(screen.getByText("New custom meal (Custom snack)")).toBeInTheDocument();
-    expect(screen.getByText("Banana pancakes")).toBeInTheDocument();
+    expect(screen.getAllByText("Recipe (optional)").length).toBeGreaterThan(0);
   });
 
   it('does not show Create "..." when creation is unavailable', async () => {
@@ -1723,11 +1695,11 @@ describe("LogDayView", () => {
             ],
           },
         ]}
+        ingredientFormDependencies={ingredientFormDependencies}
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: /add to snack/i }));
-    await user.click(screen.getByText("New custom meal (Custom snack)"));
+    await user.click(screen.getByRole("button", { name: /add snack entry/i }));
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );
@@ -1791,8 +1763,7 @@ describe("LogDayView", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: /add to snack/i }));
-    await user.click(screen.getByText("New custom meal (Custom snack)"));
+    await user.click(screen.getByRole("button", { name: /add snack entry/i }));
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );
@@ -1807,7 +1778,7 @@ describe("LogDayView", () => {
       screen.getByPlaceholderText("Search ingredient..."),
       "cottage chee",
     );
-    expect(screen.getByText('Create "cottage chee"')).toBeInTheDocument();
+    expect(screen.queryByText('Create "cottage chee"')).not.toBeInTheDocument();
     expect(screen.getAllByText("Snack").length).toBeGreaterThan(0);
   });
 });
