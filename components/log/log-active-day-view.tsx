@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import type {
   LogDayData,
   PlannerPoolGroupedCardData,
@@ -20,12 +19,7 @@ import type { FamilyMemberRow } from "@/lib/db/family-members";
 import type { ExtrasChip, LogPresetDefinition } from "@/lib/log/presets";
 import { LogExtras } from "./log-extras";
 import { LogMealsPanel } from "./log-meals-panel";
-import { useSearchParams } from "next/navigation";
 import type { IngredientFormDeps } from "./log-ingredient-dialog";
-
-const LogCustomMealsPrototype = process.env.NODE_ENV !== "production"
-  ? dynamic(() => import("./prototype-custom-meals/log-custom-meals-prototype").then((module) => module.LogCustomMealsPrototype))
-  : null;
 
 /** Inline editor selection for the active log day (owned by `LogDayViewController`). */
 export type SelectedSlotState = {
@@ -83,7 +77,7 @@ export type LogActiveDayViewProps = {
   onExtrasStep: (presetId: string, delta: 1 | -1) => void;
   onExtrasSelectionChange: (presetIds: string[]) => void;
   onManagePresets: () => void;
-  /** PROTOTYPE: real Catalog categories for the custom-meals prototype's create form. */
+  /** Catalog categories, units and icons for the ingredient dialog. */
   ingredientFormDependencies?: IngredientFormDeps;
 };
 
@@ -159,10 +153,6 @@ export function LogActiveDayView({
   ingredientFormDependencies,
 }: LogActiveDayViewProps) {
   const belowSm = useIsBelowSm();
-  // PROTOTYPE gate: `?variant=A|B|C` swaps the Log column for the custom-meals prototype (dev only).
-  const prototypeVariant = useSearchParams().get("variant");
-  const showPrototype =
-    LogCustomMealsPrototype != null && prototypeVariant === "A" && ingredientFormDependencies != null;
   // Until the media query runs, keep the previous side-by-side / bottom form (matches SSR).
   const showDetailsUnderActiveSlot = belowSm === true;
   const showDetailsInColumn = belowSm !== true;
@@ -200,19 +190,7 @@ export function LogActiveDayView({
         <div className="2xl:col-span-2 2xl:min-h-0">
           <LogPool items={groupedPlannerPool} hasPlan={hasPlan} />
         </div>
-        {showPrototype && prototypeVariant && LogCustomMealsPrototype ? (
-          <div className="flex min-h-0 flex-col gap-y-2 2xl:col-span-6">
-            <Subheader>Log</Subheader>
-            <LogCustomMealsPrototype
-              variant={prototypeVariant}
-              day={day}
-              dayKeys={days.map((item) => item.dateKey)}
-              ingredientForm={ingredientFormDependencies!}
-              recipeOptions={recipeOptions}
-              ingredientOptions={ingredientOptions}
-            />
-          </div>
-        ) : familyMemberId ? (
+        {familyMemberId ? (
           <div className="flex min-h-0 flex-col gap-y-2 2xl:col-span-6">
             <Subheader>Log</Subheader>
             <LogMealsPanel day={day} days={days} familyMemberId={familyMemberId} recipeOptions={recipeOptions} ingredientOptions={ingredientOptions} ingredientForm={ingredientFormDependencies} onMealRemove={onMealRemove} />

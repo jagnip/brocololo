@@ -11,7 +11,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Printer } from "lucide-react";
@@ -332,14 +332,12 @@ export function LogDayViewController({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor),
   );
-  // PROTOTYPE (custom meals): tap opens a meal; drag needs a long press on touch or 5px of mouse travel.
-  const prototypeSensors = useSensors(
+  // Custom-meals Log: tap opens a meal; drag needs a long press on touch or 5px of mouse travel.
+  const mealSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   );
-  const variant = useSearchParams().get("variant");
-  const isPrototype = process.env.NODE_ENV !== "production" && variant === "A";
   const updateDayConsumptions = useCallback(
     (
       dateKey: string,
@@ -835,7 +833,7 @@ export function LogDayViewController({
     const activeData = event.active.data.current;
     const overData = event.over?.data.current;
     if (!activeData || !overData) return;
-    if (!isPrototype && overData.type === "log-slot" && selectedFamilyMemberId) {
+    if (overData.type === "log-slot" && selectedFamilyMemberId) {
       if (activeData.type === "log-meal" && activeData.mealId) {
         startPlaceMealTransition(async () => {
           const result = await moveLogMealAction({ familyMemberId: selectedFamilyMemberId, mealId: activeData.mealId, targetMealType: overData.mealType });
@@ -1617,7 +1615,7 @@ export function LogDayViewController({
   }
 
   return (
-    <DndContext sensors={isPrototype || selectedFamilyMemberId ? prototypeSensors : sensors} onDragEnd={handleDragEnd}>
+    <DndContext sensors={selectedFamilyMemberId ? mealSensors : sensors} onDragEnd={handleDragEnd}>
       <section
         className="space-y-8 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}

@@ -7,8 +7,6 @@ import { fileURLToPath } from "node:url";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
-  // Lets a phone on the same Wi-Fi load dev assets and HMR (dev only).
-  allowedDevOrigins: ["192.168.1.157"],
   turbopack: {
     root: projectRoot,
   },
