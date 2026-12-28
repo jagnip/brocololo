@@ -17,6 +17,7 @@ import { getRecipeDisplayImageUrl } from "@/lib/recipes/image";
 import { getRollingCustomMealKey } from "@/lib/planner/custom-meal-identity";
 import type { RollingMealType } from "@/lib/validations/planner";
 import { prisma } from "./index";
+import { assertCatalogIngredients } from "./ingredient-visibility";
 import { deleteRollingPlanTx, ensureRollingLifecycleTx, reconcileRollingBatchRemaindersTx, syncRollingPlanTx, verifyRollingBatchAssignmentsTx } from "./rolling-meals";
 
 const recipeInclude = {
@@ -1023,6 +1024,7 @@ export async function createPlan(
         conflictingPlanIds: dateCollision.conflictingPlanIds,
       };
     }
+    await assertCatalogIngredients(tx, userId, slots.flatMap((slot) => slot.customMeal?.ingredients.map((row) => row.ingredientId) ?? []));
     await assertOwnedBatchData({
       tx,
       userId,
@@ -1506,6 +1508,7 @@ export async function updatePlan(
     if (!existingPlan) {
       throw new Error("PLAN_NOT_FOUND");
     }
+    await assertCatalogIngredients(tx, userId, slots.flatMap((slot) => slot.customMeal?.ingredients.map((row) => row.ingredientId) ?? []));
     await assertOwnedBatchData({ tx, userId, slots, batches });
 
     const existingDateKeys = new Set(existingPlan.slots.map((slot) => toDateKey(slot.date)));

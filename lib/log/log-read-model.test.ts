@@ -188,16 +188,16 @@ describe("buildLogDays", () => {
     });
   });
 
-  it("creates custom card from ingredients without entryRecipeId", () => {
+  it("renders migrated custom meal rows with their ingredients", () => {
     const days = buildLogDays([
       {
         id: "entry-snack",
         date: new Date("2026-03-19T00:00:00.000Z"),
         mealType: LogMealType.SNACK,
-        recipes: [],
+        recipes: [{ id: "custom-meal", kind: "CUSTOM", sourceRecipe: null }],
         ingredients: [
           {
-            entryRecipeId: null,
+            entryRecipeId: "custom-meal",
             amount: 100,
             unit: gramsUnit,
             ingredient: {

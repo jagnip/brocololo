@@ -31,6 +31,7 @@ function makeIngredient(): GroceriesEditIngredientOption {
   return {
     id: "ingredient-2",
     userId: null,
+    logOnly: false,
     slug: "tomato",
     name: "Tomato",
     brand: null,

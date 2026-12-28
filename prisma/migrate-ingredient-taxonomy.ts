@@ -89,6 +89,7 @@ async function buildPlan() {
   const ingredientMoves: IngredientMove[] = [];
   const unknownFrozenIngredients: string[] = [];
   for (const ingredient of candidateIngredients) {
+    if (!ingredient.category) continue;
     const sourceCategorySlug = ingredient.category.slug;
     const targetName = resolveIngredientCategoryMove({
       sourceCategorySlug,

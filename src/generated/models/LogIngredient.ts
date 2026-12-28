@@ -188,7 +188,7 @@ export type LogIngredientGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type LogIngredientGroupByOutputType = {
   id: string
   entryId: string
-  entryRecipeId: string | null
+  entryRecipeId: string
   ingredientId: string | null
   amount: number | null
   unitId: string | null
@@ -220,12 +220,12 @@ export type LogIngredientWhereInput = {
   NOT?: Prisma.LogIngredientWhereInput | Prisma.LogIngredientWhereInput[]
   id?: Prisma.StringFilter<"LogIngredient"> | string
   entryId?: Prisma.StringFilter<"LogIngredient"> | string
-  entryRecipeId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
+  entryRecipeId?: Prisma.StringFilter<"LogIngredient"> | string
   ingredientId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
   amount?: Prisma.FloatNullableFilter<"LogIngredient"> | number | null
   unitId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
   entry?: Prisma.XOR<Prisma.LogEntryScalarRelationFilter, Prisma.LogEntryWhereInput>
-  entryRecipe?: Prisma.XOR<Prisma.LogEntryRecipeNullableScalarRelationFilter, Prisma.LogEntryRecipeWhereInput> | null
+  entryRecipe?: Prisma.XOR<Prisma.LogEntryRecipeScalarRelationFilter, Prisma.LogEntryRecipeWhereInput>
   ingredient?: Prisma.XOR<Prisma.IngredientNullableScalarRelationFilter, Prisma.IngredientWhereInput> | null
   unit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
 }
@@ -233,7 +233,7 @@ export type LogIngredientWhereInput = {
 export type LogIngredientOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   entryId?: Prisma.SortOrder
-  entryRecipeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  entryRecipeId?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
   unitId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -249,12 +249,12 @@ export type LogIngredientWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.LogIngredientWhereInput[]
   NOT?: Prisma.LogIngredientWhereInput | Prisma.LogIngredientWhereInput[]
   entryId?: Prisma.StringFilter<"LogIngredient"> | string
-  entryRecipeId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
+  entryRecipeId?: Prisma.StringFilter<"LogIngredient"> | string
   ingredientId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
   amount?: Prisma.FloatNullableFilter<"LogIngredient"> | number | null
   unitId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
   entry?: Prisma.XOR<Prisma.LogEntryScalarRelationFilter, Prisma.LogEntryWhereInput>
-  entryRecipe?: Prisma.XOR<Prisma.LogEntryRecipeNullableScalarRelationFilter, Prisma.LogEntryRecipeWhereInput> | null
+  entryRecipe?: Prisma.XOR<Prisma.LogEntryRecipeScalarRelationFilter, Prisma.LogEntryRecipeWhereInput>
   ingredient?: Prisma.XOR<Prisma.IngredientNullableScalarRelationFilter, Prisma.IngredientWhereInput> | null
   unit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
 }, "id">
@@ -262,7 +262,7 @@ export type LogIngredientWhereUniqueInput = Prisma.AtLeast<{
 export type LogIngredientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   entryId?: Prisma.SortOrder
-  entryRecipeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  entryRecipeId?: Prisma.SortOrder
   ingredientId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
   unitId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -279,7 +279,7 @@ export type LogIngredientScalarWhereWithAggregatesInput = {
   NOT?: Prisma.LogIngredientScalarWhereWithAggregatesInput | Prisma.LogIngredientScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"LogIngredient"> | string
   entryId?: Prisma.StringWithAggregatesFilter<"LogIngredient"> | string
-  entryRecipeId?: Prisma.StringNullableWithAggregatesFilter<"LogIngredient"> | string | null
+  entryRecipeId?: Prisma.StringWithAggregatesFilter<"LogIngredient"> | string
   ingredientId?: Prisma.StringNullableWithAggregatesFilter<"LogIngredient"> | string | null
   amount?: Prisma.FloatNullableWithAggregatesFilter<"LogIngredient"> | number | null
   unitId?: Prisma.StringNullableWithAggregatesFilter<"LogIngredient"> | string | null
@@ -289,7 +289,7 @@ export type LogIngredientCreateInput = {
   id?: string
   amount?: number | null
   entry: Prisma.LogEntryCreateNestedOneWithoutIngredientsInput
-  entryRecipe?: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
+  entryRecipe: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
   ingredient?: Prisma.IngredientCreateNestedOneWithoutLogIngredientsInput
   unit?: Prisma.UnitCreateNestedOneWithoutLogIngredientsInput
 }
@@ -297,7 +297,7 @@ export type LogIngredientCreateInput = {
 export type LogIngredientUncheckedCreateInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
   unitId?: string | null
@@ -307,7 +307,7 @@ export type LogIngredientUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutIngredientsNestedInput
-  entryRecipe?: Prisma.LogEntryRecipeUpdateOneWithoutIngredientsNestedInput
+  entryRecipe?: Prisma.LogEntryRecipeUpdateOneRequiredWithoutIngredientsNestedInput
   ingredient?: Prisma.IngredientUpdateOneWithoutLogIngredientsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutLogIngredientsNestedInput
 }
@@ -315,7 +315,7 @@ export type LogIngredientUpdateInput = {
 export type LogIngredientUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -324,7 +324,7 @@ export type LogIngredientUncheckedUpdateInput = {
 export type LogIngredientCreateManyInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
   unitId?: string | null
@@ -338,7 +338,7 @@ export type LogIngredientUpdateManyMutationInput = {
 export type LogIngredientUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -561,14 +561,14 @@ export type LogIngredientCreateWithoutIngredientInput = {
   id?: string
   amount?: number | null
   entry: Prisma.LogEntryCreateNestedOneWithoutIngredientsInput
-  entryRecipe?: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
+  entryRecipe: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
   unit?: Prisma.UnitCreateNestedOneWithoutLogIngredientsInput
 }
 
 export type LogIngredientUncheckedCreateWithoutIngredientInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   amount?: number | null
   unitId?: string | null
 }
@@ -605,7 +605,7 @@ export type LogIngredientScalarWhereInput = {
   NOT?: Prisma.LogIngredientScalarWhereInput | Prisma.LogIngredientScalarWhereInput[]
   id?: Prisma.StringFilter<"LogIngredient"> | string
   entryId?: Prisma.StringFilter<"LogIngredient"> | string
-  entryRecipeId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
+  entryRecipeId?: Prisma.StringFilter<"LogIngredient"> | string
   ingredientId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
   amount?: Prisma.FloatNullableFilter<"LogIngredient"> | number | null
   unitId?: Prisma.StringNullableFilter<"LogIngredient"> | string | null
@@ -615,14 +615,14 @@ export type LogIngredientCreateWithoutUnitInput = {
   id?: string
   amount?: number | null
   entry: Prisma.LogEntryCreateNestedOneWithoutIngredientsInput
-  entryRecipe?: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
+  entryRecipe: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
   ingredient?: Prisma.IngredientCreateNestedOneWithoutLogIngredientsInput
 }
 
 export type LogIngredientUncheckedCreateWithoutUnitInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
 }
@@ -656,14 +656,14 @@ export type LogIngredientUpdateManyWithWhereWithoutUnitInput = {
 export type LogIngredientCreateWithoutEntryInput = {
   id?: string
   amount?: number | null
-  entryRecipe?: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
+  entryRecipe: Prisma.LogEntryRecipeCreateNestedOneWithoutIngredientsInput
   ingredient?: Prisma.IngredientCreateNestedOneWithoutLogIngredientsInput
   unit?: Prisma.UnitCreateNestedOneWithoutLogIngredientsInput
 }
 
 export type LogIngredientUncheckedCreateWithoutEntryInput = {
   id?: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
   unitId?: string | null
@@ -740,7 +740,7 @@ export type LogIngredientUpdateManyWithWhereWithoutEntryRecipeInput = {
 export type LogIngredientCreateManyIngredientInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   amount?: number | null
   unitId?: string | null
 }
@@ -749,14 +749,14 @@ export type LogIngredientUpdateWithoutIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutIngredientsNestedInput
-  entryRecipe?: Prisma.LogEntryRecipeUpdateOneWithoutIngredientsNestedInput
+  entryRecipe?: Prisma.LogEntryRecipeUpdateOneRequiredWithoutIngredientsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutLogIngredientsNestedInput
 }
 
 export type LogIngredientUncheckedUpdateWithoutIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -764,7 +764,7 @@ export type LogIngredientUncheckedUpdateWithoutIngredientInput = {
 export type LogIngredientUncheckedUpdateManyWithoutIngredientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -772,7 +772,7 @@ export type LogIngredientUncheckedUpdateManyWithoutIngredientInput = {
 export type LogIngredientCreateManyUnitInput = {
   id?: string
   entryId: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
 }
@@ -781,14 +781,14 @@ export type LogIngredientUpdateWithoutUnitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   entry?: Prisma.LogEntryUpdateOneRequiredWithoutIngredientsNestedInput
-  entryRecipe?: Prisma.LogEntryRecipeUpdateOneWithoutIngredientsNestedInput
+  entryRecipe?: Prisma.LogEntryRecipeUpdateOneRequiredWithoutIngredientsNestedInput
   ingredient?: Prisma.IngredientUpdateOneWithoutLogIngredientsNestedInput
 }
 
 export type LogIngredientUncheckedUpdateWithoutUnitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
@@ -796,14 +796,14 @@ export type LogIngredientUncheckedUpdateWithoutUnitInput = {
 export type LogIngredientUncheckedUpdateManyWithoutUnitInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   entryId?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type LogIngredientCreateManyEntryInput = {
   id?: string
-  entryRecipeId?: string | null
+  entryRecipeId: string
   ingredientId?: string | null
   amount?: number | null
   unitId?: string | null
@@ -812,14 +812,14 @@ export type LogIngredientCreateManyEntryInput = {
 export type LogIngredientUpdateWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  entryRecipe?: Prisma.LogEntryRecipeUpdateOneWithoutIngredientsNestedInput
+  entryRecipe?: Prisma.LogEntryRecipeUpdateOneRequiredWithoutIngredientsNestedInput
   ingredient?: Prisma.IngredientUpdateOneWithoutLogIngredientsNestedInput
   unit?: Prisma.UnitUpdateOneWithoutLogIngredientsNestedInput
 }
 
 export type LogIngredientUncheckedUpdateWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -827,7 +827,7 @@ export type LogIngredientUncheckedUpdateWithoutEntryInput = {
 
 export type LogIngredientUncheckedUpdateManyWithoutEntryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  entryRecipeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryRecipeId?: Prisma.StringFieldUpdateOperationsInput | string
   ingredientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   unitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -875,7 +875,7 @@ export type LogIngredientSelect<ExtArgs extends runtime.Types.Extensions.Interna
   amount?: boolean
   unitId?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }, ExtArgs["result"]["logIngredient"]>
@@ -888,7 +888,7 @@ export type LogIngredientSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   amount?: boolean
   unitId?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }, ExtArgs["result"]["logIngredient"]>
@@ -901,7 +901,7 @@ export type LogIngredientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   amount?: boolean
   unitId?: boolean
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }, ExtArgs["result"]["logIngredient"]>
@@ -918,19 +918,19 @@ export type LogIngredientSelectScalar = {
 export type LogIngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "entryId" | "entryRecipeId" | "ingredientId" | "amount" | "unitId", ExtArgs["result"]["logIngredient"]>
 export type LogIngredientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }
 export type LogIngredientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }
 export type LogIngredientIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   entry?: boolean | Prisma.LogEntryDefaultArgs<ExtArgs>
-  entryRecipe?: boolean | Prisma.LogIngredient$entryRecipeArgs<ExtArgs>
+  entryRecipe?: boolean | Prisma.LogEntryRecipeDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.LogIngredient$ingredientArgs<ExtArgs>
   unit?: boolean | Prisma.LogIngredient$unitArgs<ExtArgs>
 }
@@ -939,14 +939,14 @@ export type $LogIngredientPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "LogIngredient"
   objects: {
     entry: Prisma.$LogEntryPayload<ExtArgs>
-    entryRecipe: Prisma.$LogEntryRecipePayload<ExtArgs> | null
+    entryRecipe: Prisma.$LogEntryRecipePayload<ExtArgs>
     ingredient: Prisma.$IngredientPayload<ExtArgs> | null
     unit: Prisma.$UnitPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     entryId: string
-    entryRecipeId: string | null
+    entryRecipeId: string
     ingredientId: string | null
     amount: number | null
     unitId: string | null
@@ -1345,7 +1345,7 @@ readonly fields: LogIngredientFieldRefs;
 export interface Prisma__LogIngredientClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   entry<T extends Prisma.LogEntryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LogEntryDefaultArgs<ExtArgs>>): Prisma.Prisma__LogEntryClient<runtime.Types.Result.GetResult<Prisma.$LogEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  entryRecipe<T extends Prisma.LogIngredient$entryRecipeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LogIngredient$entryRecipeArgs<ExtArgs>>): Prisma.Prisma__LogEntryRecipeClient<runtime.Types.Result.GetResult<Prisma.$LogEntryRecipePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  entryRecipe<T extends Prisma.LogEntryRecipeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LogEntryRecipeDefaultArgs<ExtArgs>>): Prisma.Prisma__LogEntryRecipeClient<runtime.Types.Result.GetResult<Prisma.$LogEntryRecipePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ingredient<T extends Prisma.LogIngredient$ingredientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LogIngredient$ingredientArgs<ExtArgs>>): Prisma.Prisma__IngredientClient<runtime.Types.Result.GetResult<Prisma.$IngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   unit<T extends Prisma.LogIngredient$unitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LogIngredient$unitArgs<ExtArgs>>): Prisma.Prisma__UnitClient<runtime.Types.Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1776,25 +1776,6 @@ export type LogIngredientDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many LogIngredients to delete.
    */
   limit?: number
-}
-
-/**
- * LogIngredient.entryRecipe
- */
-export type LogIngredient$entryRecipeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the LogEntryRecipe
-   */
-  select?: Prisma.LogEntryRecipeSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the LogEntryRecipe
-   */
-  omit?: Prisma.LogEntryRecipeOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.LogEntryRecipeInclude<ExtArgs> | null
-  where?: Prisma.LogEntryRecipeWhereInput
 }
 
 /**

@@ -62,7 +62,7 @@ export function resolveAddIngredientToGroceries(input: {
   }
 
   const ingredient = input.ingredient;
-  if (!ingredient) {
+  if (!ingredient?.categoryId) {
     return { type: "not_found" };
   }
 

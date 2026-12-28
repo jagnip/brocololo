@@ -54,6 +54,7 @@ export type IngredientMinAggregateOutputType = {
   fats: number | null
   carbs: number | null
   categoryId: string | null
+  logOnly: boolean | null
   defaultUnitId: string | null
 }
 
@@ -71,6 +72,7 @@ export type IngredientMaxAggregateOutputType = {
   fats: number | null
   carbs: number | null
   categoryId: string | null
+  logOnly: boolean | null
   defaultUnitId: string | null
 }
 
@@ -88,6 +90,7 @@ export type IngredientCountAggregateOutputType = {
   fats: number
   carbs: number
   categoryId: number
+  logOnly: number
   defaultUnitId: number
   _all: number
 }
@@ -121,6 +124,7 @@ export type IngredientMinAggregateInputType = {
   fats?: true
   carbs?: true
   categoryId?: true
+  logOnly?: true
   defaultUnitId?: true
 }
 
@@ -138,6 +142,7 @@ export type IngredientMaxAggregateInputType = {
   fats?: true
   carbs?: true
   categoryId?: true
+  logOnly?: true
   defaultUnitId?: true
 }
 
@@ -155,6 +160,7 @@ export type IngredientCountAggregateInputType = {
   fats?: true
   carbs?: true
   categoryId?: true
+  logOnly?: true
   defaultUnitId?: true
   _all?: true
 }
@@ -258,7 +264,8 @@ export type IngredientGroupByOutputType = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId: string | null
+  logOnly: boolean
   defaultUnitId: string | null
   _count: IngredientCountAggregateOutputType | null
   _avg: IngredientAvgAggregateOutputType | null
@@ -298,10 +305,11 @@ export type IngredientWhereInput = {
   proteins?: Prisma.FloatFilter<"Ingredient"> | number
   fats?: Prisma.FloatFilter<"Ingredient"> | number
   carbs?: Prisma.FloatFilter<"Ingredient"> | number
-  categoryId?: Prisma.StringFilter<"Ingredient"> | string
+  categoryId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
+  logOnly?: Prisma.BoolFilter<"Ingredient"> | boolean
   defaultUnitId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  category?: Prisma.XOR<Prisma.IngredientCategoryScalarRelationFilter, Prisma.IngredientCategoryWhereInput>
+  category?: Prisma.XOR<Prisma.IngredientCategoryNullableScalarRelationFilter, Prisma.IngredientCategoryWhereInput> | null
   defaultUnit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
   recipes?: Prisma.RecipeIngredientListRelationFilter
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentListRelationFilter
@@ -327,7 +335,8 @@ export type IngredientOrderByWithRelationInput = {
   proteins?: Prisma.SortOrder
   fats?: Prisma.SortOrder
   carbs?: Prisma.SortOrder
-  categoryId?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  logOnly?: Prisma.SortOrder
   defaultUnitId?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   category?: Prisma.IngredientCategoryOrderByWithRelationInput
@@ -359,10 +368,11 @@ export type IngredientWhereUniqueInput = Prisma.AtLeast<{
   proteins?: Prisma.FloatFilter<"Ingredient"> | number
   fats?: Prisma.FloatFilter<"Ingredient"> | number
   carbs?: Prisma.FloatFilter<"Ingredient"> | number
-  categoryId?: Prisma.StringFilter<"Ingredient"> | string
+  categoryId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
+  logOnly?: Prisma.BoolFilter<"Ingredient"> | boolean
   defaultUnitId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  category?: Prisma.XOR<Prisma.IngredientCategoryScalarRelationFilter, Prisma.IngredientCategoryWhereInput>
+  category?: Prisma.XOR<Prisma.IngredientCategoryNullableScalarRelationFilter, Prisma.IngredientCategoryWhereInput> | null
   defaultUnit?: Prisma.XOR<Prisma.UnitNullableScalarRelationFilter, Prisma.UnitWhereInput> | null
   recipes?: Prisma.RecipeIngredientListRelationFilter
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentListRelationFilter
@@ -388,7 +398,8 @@ export type IngredientOrderByWithAggregationInput = {
   proteins?: Prisma.SortOrder
   fats?: Prisma.SortOrder
   carbs?: Prisma.SortOrder
-  categoryId?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  logOnly?: Prisma.SortOrder
   defaultUnitId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.IngredientCountOrderByAggregateInput
   _avg?: Prisma.IngredientAvgOrderByAggregateInput
@@ -413,7 +424,8 @@ export type IngredientScalarWhereWithAggregatesInput = {
   proteins?: Prisma.FloatWithAggregatesFilter<"Ingredient"> | number
   fats?: Prisma.FloatWithAggregatesFilter<"Ingredient"> | number
   carbs?: Prisma.FloatWithAggregatesFilter<"Ingredient"> | number
-  categoryId?: Prisma.StringWithAggregatesFilter<"Ingredient"> | string
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"Ingredient"> | string | null
+  logOnly?: Prisma.BoolWithAggregatesFilter<"Ingredient"> | boolean
   defaultUnitId?: Prisma.StringNullableWithAggregatesFilter<"Ingredient"> | string | null
 }
 
@@ -429,8 +441,9 @@ export type IngredientCreateInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -456,7 +469,8 @@ export type IngredientUncheckedCreateInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -481,8 +495,9 @@ export type IngredientUpdateInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -508,7 +523,8 @@ export type IngredientUncheckedUpdateInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -534,7 +550,8 @@ export type IngredientCreateManyInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
 }
 
@@ -550,6 +567,7 @@ export type IngredientUpdateManyMutationInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type IngredientUncheckedUpdateManyInput = {
@@ -565,7 +583,8 @@ export type IngredientUncheckedUpdateManyInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -598,6 +617,7 @@ export type IngredientCountOrderByAggregateInput = {
   fats?: Prisma.SortOrder
   carbs?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  logOnly?: Prisma.SortOrder
   defaultUnitId?: Prisma.SortOrder
 }
 
@@ -622,6 +642,7 @@ export type IngredientMaxOrderByAggregateInput = {
   fats?: Prisma.SortOrder
   carbs?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  logOnly?: Prisma.SortOrder
   defaultUnitId?: Prisma.SortOrder
 }
 
@@ -639,6 +660,7 @@ export type IngredientMinOrderByAggregateInput = {
   fats?: Prisma.SortOrder
   carbs?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  logOnly?: Prisma.SortOrder
   defaultUnitId?: Prisma.SortOrder
 }
 
@@ -924,7 +946,8 @@ export type IngredientCreateWithoutUserInput = {
   proteins: number
   fats: number
   carbs: number
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  logOnly?: boolean
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -949,7 +972,8 @@ export type IngredientUncheckedCreateWithoutUserInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1004,7 +1028,8 @@ export type IngredientScalarWhereInput = {
   proteins?: Prisma.FloatFilter<"Ingredient"> | number
   fats?: Prisma.FloatFilter<"Ingredient"> | number
   carbs?: Prisma.FloatFilter<"Ingredient"> | number
-  categoryId?: Prisma.StringFilter<"Ingredient"> | string
+  categoryId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
+  logOnly?: Prisma.BoolFilter<"Ingredient"> | boolean
   defaultUnitId?: Prisma.StringNullableFilter<"Ingredient"> | string | null
 }
 
@@ -1020,8 +1045,9 @@ export type IngredientCreateWithoutGroceryIngredientInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -1046,7 +1072,8 @@ export type IngredientUncheckedCreateWithoutGroceryIngredientInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1086,8 +1113,9 @@ export type IngredientUpdateWithoutGroceryIngredientInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -1112,7 +1140,8 @@ export type IngredientUncheckedUpdateWithoutGroceryIngredientInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1136,8 +1165,9 @@ export type IngredientCreateWithoutPlanSlotCustomIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -1162,7 +1192,8 @@ export type IngredientUncheckedCreateWithoutPlanSlotCustomIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1202,8 +1233,9 @@ export type IngredientUpdateWithoutPlanSlotCustomIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -1228,7 +1260,8 @@ export type IngredientUncheckedUpdateWithoutPlanSlotCustomIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1252,8 +1285,9 @@ export type IngredientCreateWithoutUserCustomizationsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -1278,7 +1312,8 @@ export type IngredientUncheckedCreateWithoutUserCustomizationsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1318,8 +1353,9 @@ export type IngredientUpdateWithoutUserCustomizationsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -1344,7 +1380,8 @@ export type IngredientUncheckedUpdateWithoutUserCustomizationsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1368,8 +1405,9 @@ export type IngredientCreateWithoutDefaultUnitInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitCreateNestedManyWithoutIngredientInput
@@ -1394,7 +1432,8 @@ export type IngredientUncheckedCreateWithoutDefaultUnitInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitUncheckedCreateNestedManyWithoutIngredientInput
@@ -1444,8 +1483,9 @@ export type IngredientCreateWithoutUnitConversionsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -1470,7 +1510,8 @@ export type IngredientUncheckedCreateWithoutUnitConversionsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1510,8 +1551,9 @@ export type IngredientUpdateWithoutUnitConversionsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -1536,7 +1578,8 @@ export type IngredientUncheckedUpdateWithoutUnitConversionsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1560,8 +1603,9 @@ export type IngredientCreateWithoutRecipesInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitCreateNestedManyWithoutIngredientInput
@@ -1586,7 +1630,8 @@ export type IngredientUncheckedCreateWithoutRecipesInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitUncheckedCreateNestedManyWithoutIngredientInput
@@ -1626,8 +1671,9 @@ export type IngredientUpdateWithoutRecipesInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUpdateManyWithoutIngredientNestedInput
@@ -1652,7 +1698,8 @@ export type IngredientUncheckedUpdateWithoutRecipesInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1676,8 +1723,9 @@ export type IngredientCreateWithoutRecipeIngredientMemberAdjustmentsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitCreateNestedManyWithoutIngredientInput
@@ -1702,7 +1750,8 @@ export type IngredientUncheckedCreateWithoutRecipeIngredientMemberAdjustmentsInp
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   unitConversions?: Prisma.IngredientUnitUncheckedCreateNestedManyWithoutIngredientInput
@@ -1742,8 +1791,9 @@ export type IngredientUpdateWithoutRecipeIngredientMemberAdjustmentsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUpdateManyWithoutIngredientNestedInput
@@ -1768,7 +1818,8 @@ export type IngredientUncheckedUpdateWithoutRecipeIngredientMemberAdjustmentsInp
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1792,6 +1843,7 @@ export type IngredientCreateWithoutCategoryInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
@@ -1818,6 +1870,7 @@ export type IngredientUncheckedCreateWithoutCategoryInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1868,8 +1921,9 @@ export type IngredientCreateWithoutLogIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -1894,7 +1948,8 @@ export type IngredientUncheckedCreateWithoutLogIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -1934,8 +1989,9 @@ export type IngredientUpdateWithoutLogIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -1960,7 +2016,8 @@ export type IngredientUncheckedUpdateWithoutLogIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -1984,8 +2041,9 @@ export type IngredientCreateWithoutLogPresetIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -2010,7 +2068,8 @@ export type IngredientUncheckedCreateWithoutLogPresetIngredientsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -2050,8 +2109,9 @@ export type IngredientUpdateWithoutLogPresetIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -2076,7 +2136,8 @@ export type IngredientUncheckedUpdateWithoutLogPresetIngredientsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -2100,8 +2161,9 @@ export type IngredientCreateWithoutIngredientListsInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   user?: Prisma.UserCreateNestedOneWithoutIngredientsInput
-  category: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
+  category?: Prisma.IngredientCategoryCreateNestedOneWithoutIngredientsInput
   defaultUnit?: Prisma.UnitCreateNestedOneWithoutDefaultForIngredientsInput
   recipes?: Prisma.RecipeIngredientCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentCreateNestedManyWithoutIngredientInput
@@ -2126,7 +2188,8 @@ export type IngredientUncheckedCreateWithoutIngredientListsInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
   recipes?: Prisma.RecipeIngredientUncheckedCreateNestedManyWithoutIngredientInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedCreateNestedManyWithoutIngredientInput
@@ -2166,8 +2229,9 @@ export type IngredientUpdateWithoutIngredientListsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -2192,7 +2256,8 @@ export type IngredientUncheckedUpdateWithoutIngredientListsInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -2216,7 +2281,8 @@ export type IngredientCreateManyUserInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
   defaultUnitId?: string | null
 }
 
@@ -2232,7 +2298,8 @@ export type IngredientUpdateWithoutUserInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
@@ -2257,7 +2324,8 @@ export type IngredientUncheckedUpdateWithoutUserInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -2282,7 +2350,8 @@ export type IngredientUncheckedUpdateManyWithoutUserInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2299,7 +2368,8 @@ export type IngredientCreateManyDefaultUnitInput = {
   proteins: number
   fats: number
   carbs: number
-  categoryId: string
+  categoryId?: string | null
+  logOnly?: boolean
 }
 
 export type IngredientUpdateWithoutDefaultUnitInput = {
@@ -2314,8 +2384,9 @@ export type IngredientUpdateWithoutDefaultUnitInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
-  category?: Prisma.IngredientCategoryUpdateOneRequiredWithoutIngredientsNestedInput
+  category?: Prisma.IngredientCategoryUpdateOneWithoutIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUpdateManyWithoutIngredientNestedInput
@@ -2340,7 +2411,8 @@ export type IngredientUncheckedUpdateWithoutDefaultUnitInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
   unitConversions?: Prisma.IngredientUnitUncheckedUpdateManyWithoutIngredientNestedInput
@@ -2365,7 +2437,8 @@ export type IngredientUncheckedUpdateManyWithoutDefaultUnitInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type IngredientCreateManyCategoryInput = {
@@ -2381,6 +2454,7 @@ export type IngredientCreateManyCategoryInput = {
   proteins: number
   fats: number
   carbs: number
+  logOnly?: boolean
   defaultUnitId?: string | null
 }
 
@@ -2396,6 +2470,7 @@ export type IngredientUpdateWithoutCategoryInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   user?: Prisma.UserUpdateOneWithoutIngredientsNestedInput
   defaultUnit?: Prisma.UnitUpdateOneWithoutDefaultForIngredientsNestedInput
   recipes?: Prisma.RecipeIngredientUpdateManyWithoutIngredientNestedInput
@@ -2422,6 +2497,7 @@ export type IngredientUncheckedUpdateWithoutCategoryInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipes?: Prisma.RecipeIngredientUncheckedUpdateManyWithoutIngredientNestedInput
   recipeIngredientMemberAdjustments?: Prisma.RecipeIngredientMemberAdjustmentUncheckedUpdateManyWithoutIngredientNestedInput
@@ -2447,6 +2523,7 @@ export type IngredientUncheckedUpdateManyWithoutCategoryInput = {
   proteins?: Prisma.FloatFieldUpdateOperationsInput | number
   fats?: Prisma.FloatFieldUpdateOperationsInput | number
   carbs?: Prisma.FloatFieldUpdateOperationsInput | number
+  logOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2558,9 +2635,10 @@ export type IngredientSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   fats?: boolean
   carbs?: boolean
   categoryId?: boolean
+  logOnly?: boolean
   defaultUnitId?: boolean
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
   recipes?: boolean | Prisma.Ingredient$recipesArgs<ExtArgs>
   recipeIngredientMemberAdjustments?: boolean | Prisma.Ingredient$recipeIngredientMemberAdjustmentsArgs<ExtArgs>
@@ -2588,9 +2666,10 @@ export type IngredientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   fats?: boolean
   carbs?: boolean
   categoryId?: boolean
+  logOnly?: boolean
   defaultUnitId?: boolean
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
 }, ExtArgs["result"]["ingredient"]>
 
@@ -2608,9 +2687,10 @@ export type IngredientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   fats?: boolean
   carbs?: boolean
   categoryId?: boolean
+  logOnly?: boolean
   defaultUnitId?: boolean
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
 }, ExtArgs["result"]["ingredient"]>
 
@@ -2628,13 +2708,14 @@ export type IngredientSelectScalar = {
   fats?: boolean
   carbs?: boolean
   categoryId?: boolean
+  logOnly?: boolean
   defaultUnitId?: boolean
 }
 
-export type IngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "slug" | "icon" | "brand" | "descriptor" | "supermarketUrl" | "calories" | "proteins" | "fats" | "carbs" | "categoryId" | "defaultUnitId", ExtArgs["result"]["ingredient"]>
+export type IngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "slug" | "icon" | "brand" | "descriptor" | "supermarketUrl" | "calories" | "proteins" | "fats" | "carbs" | "categoryId" | "logOnly" | "defaultUnitId", ExtArgs["result"]["ingredient"]>
 export type IngredientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
   recipes?: boolean | Prisma.Ingredient$recipesArgs<ExtArgs>
   recipeIngredientMemberAdjustments?: boolean | Prisma.Ingredient$recipeIngredientMemberAdjustmentsArgs<ExtArgs>
@@ -2649,12 +2730,12 @@ export type IngredientInclude<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 export type IngredientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
 }
 export type IngredientIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Ingredient$userArgs<ExtArgs>
-  category?: boolean | Prisma.IngredientCategoryDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.Ingredient$categoryArgs<ExtArgs>
   defaultUnit?: boolean | Prisma.Ingredient$defaultUnitArgs<ExtArgs>
 }
 
@@ -2662,7 +2743,7 @@ export type $IngredientPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "Ingredient"
   objects: {
     user: Prisma.$UserPayload<ExtArgs> | null
-    category: Prisma.$IngredientCategoryPayload<ExtArgs>
+    category: Prisma.$IngredientCategoryPayload<ExtArgs> | null
     defaultUnit: Prisma.$UnitPayload<ExtArgs> | null
     recipes: Prisma.$RecipeIngredientPayload<ExtArgs>[]
     recipeIngredientMemberAdjustments: Prisma.$RecipeIngredientMemberAdjustmentPayload<ExtArgs>[]
@@ -2687,7 +2768,8 @@ export type $IngredientPayload<ExtArgs extends runtime.Types.Extensions.Internal
     proteins: number
     fats: number
     carbs: number
-    categoryId: string
+    categoryId: string | null
+    logOnly: boolean
     defaultUnitId: string | null
   }, ExtArgs["result"]["ingredient"]>
   composites: {}
@@ -3084,7 +3166,7 @@ readonly fields: IngredientFieldRefs;
 export interface Prisma__IngredientClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.Ingredient$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingredient$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  category<T extends Prisma.IngredientCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngredientCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__IngredientCategoryClient<runtime.Types.Result.GetResult<Prisma.$IngredientCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  category<T extends Prisma.Ingredient$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingredient$categoryArgs<ExtArgs>>): Prisma.Prisma__IngredientCategoryClient<runtime.Types.Result.GetResult<Prisma.$IngredientCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   defaultUnit<T extends Prisma.Ingredient$defaultUnitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingredient$defaultUnitArgs<ExtArgs>>): Prisma.Prisma__UnitClient<runtime.Types.Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recipes<T extends Prisma.Ingredient$recipesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingredient$recipesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipeIngredientMemberAdjustments<T extends Prisma.Ingredient$recipeIngredientMemberAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingredient$recipeIngredientMemberAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeIngredientMemberAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3137,6 +3219,7 @@ export interface IngredientFieldRefs {
   readonly fats: Prisma.FieldRef<"Ingredient", 'Float'>
   readonly carbs: Prisma.FieldRef<"Ingredient", 'Float'>
   readonly categoryId: Prisma.FieldRef<"Ingredient", 'String'>
+  readonly logOnly: Prisma.FieldRef<"Ingredient", 'Boolean'>
   readonly defaultUnitId: Prisma.FieldRef<"Ingredient", 'String'>
 }
     
@@ -3550,6 +3633,25 @@ export type Ingredient$userArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Ingredient.category
+ */
+export type Ingredient$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the IngredientCategory
+   */
+  select?: Prisma.IngredientCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the IngredientCategory
+   */
+  omit?: Prisma.IngredientCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IngredientCategoryInclude<ExtArgs> | null
+  where?: Prisma.IngredientCategoryWhereInput
 }
 
 /**

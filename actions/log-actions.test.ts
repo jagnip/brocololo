@@ -10,6 +10,7 @@ import {
   replaceMealSlotWithRecipe,
   updateLogRecipeIngredients,
   upsertLogSlot,
+  saveLogMeal,
 } from "@/lib/db/logs";
 import {
   addRecipeToLogAction,
@@ -21,7 +22,9 @@ import {
   removeLogDayAction,
   updateLogRecipeIngredientsAction,
   upsertLogSlotAction,
+  saveLogMealAction,
 } from "./log-actions";
+import { revalidatePath } from "next/cache";
 
 vi.mock("@/lib/db/logs", () => ({
   updateLogRecipeIngredients: vi.fn(),
@@ -34,6 +37,7 @@ vi.mock("@/lib/db/logs", () => ({
   deleteLogById: vi.fn(),
   getLogs: vi.fn(),
   moveLogSlot: vi.fn(),
+  saveLogMeal: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -47,6 +51,19 @@ vi.mock("@/lib/auth/session", () => ({
     email: null,
   }),
 }));
+
+describe("saveLogMealAction", () => {
+  it("validates rows and revalidates after an authenticated save", async () => {
+    vi.clearAllMocks();
+    const input = { familyMemberId: "member", dateKey: "2026-03-17", mealType: "LUNCH" as const, kind: "CUSTOM" as const, sourceRecipeId: null, planSlotId: null, customName: "Lunch", ingredients: [] };
+    expect((await saveLogMealAction({ ...input, ingredients: [{ ingredientId: "i", unitId: "g", amount: 0 }] })).type).toBe("error");
+    expect(saveLogMeal).not.toHaveBeenCalled();
+    vi.mocked(saveLogMeal).mockResolvedValueOnce({ logId: "log", entryId: "entry", mealId: "meal" });
+    expect(await saveLogMealAction(input)).toEqual({ type: "success", logId: "log", entryId: "entry", mealId: "meal" });
+    expect(saveLogMeal).toHaveBeenCalledWith("user-test", input);
+    expect(revalidatePath).toHaveBeenCalledWith("/log");
+  });
+});
 
 describe("moveLogSlotAction", () => {
   it("validates calendar dates and delegates authenticated moves", async () => {

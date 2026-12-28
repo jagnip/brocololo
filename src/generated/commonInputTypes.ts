@@ -443,6 +443,23 @@ export type EnumLogMealTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumLogMealTypeFilter<$PrismaModel>
 }
 
+export type EnumLogEntryRecipeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LogEntryRecipeKind | Prisma.EnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel> | $Enums.LogEntryRecipeKind
+}
+
+export type EnumLogEntryRecipeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LogEntryRecipeKind | Prisma.EnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLogEntryRecipeKindWithAggregatesFilter<$PrismaModel> | $Enums.LogEntryRecipeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel>
+}
+
 export type JsonFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -885,6 +902,23 @@ export type NestedEnumLogMealTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLogMealTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLogMealTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumLogEntryRecipeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LogEntryRecipeKind | Prisma.EnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel> | $Enums.LogEntryRecipeKind
+}
+
+export type NestedEnumLogEntryRecipeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LogEntryRecipeKind | Prisma.EnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LogEntryRecipeKind[] | Prisma.ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLogEntryRecipeKindWithAggregatesFilter<$PrismaModel> | $Enums.LogEntryRecipeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLogEntryRecipeKindFilter<$PrismaModel>
 }
 
 export type NestedJsonFilter<$PrismaModel = never> =

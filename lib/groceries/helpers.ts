@@ -17,7 +17,7 @@ type GroceryIngredientMeta = {
   icon: string | null;
   supermarketUrl: string | null;
   unitConversions: Array<{ unitId: string; gramsPerUnit: number }>;
-  category: { id: string; name: string; sortOrder: number };
+  category: { id: string; name: string; sortOrder: number } | null;
 };
 
 export type PlanSlotData = {
@@ -96,7 +96,7 @@ function toScaledIngredient(input: {
   unitsById: Map<string, { id: string; name: string }>;
 }): ScaledIngredient | null {
   const ingredient = input.catalog.get(input.ingredientId);
-  if (!ingredient) {
+  if (!ingredient?.category) {
     return null;
   }
   const unit = input.unitsById.get(input.unitId);
@@ -136,7 +136,7 @@ function mapCustomIngredients(slot: PlanSlotData): ScaledIngredient[] {
         ? null
         : row.ingredient.unitConversions.find((uc) => uc.unitId === unit.id);
 
-    if (row.amount == null || unit == null) {
+    if (row.amount == null || unit == null || !row.ingredient.category) {
       return [];
     }
 

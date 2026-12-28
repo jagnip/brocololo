@@ -74,6 +74,7 @@ export function createMockIngredient(overrides?: Partial<{
   return {
     id: defaultId,
     userId: null,
+    logOnly: false,
     name: 'Chicken Breast',
     brand: null,
     descriptor: null,

@@ -4862,6 +4862,7 @@ export const IngredientScalarFieldEnum = {
   fats: 'fats',
   carbs: 'carbs',
   categoryId: 'categoryId',
+  logOnly: 'logOnly',
   defaultUnitId: 'defaultUnitId'
 } as const
 
@@ -5033,6 +5034,7 @@ export const LogEntryRecipeScalarFieldEnum = {
   sourceRecipeId: 'sourceRecipeId',
   planSlotId: 'planSlotId',
   customName: 'customName',
+  kind: 'kind',
   position: 'position'
 } as const
 
@@ -5366,6 +5368,20 @@ export type EnumLogMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 export type ListEnumLogMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogMealType[]'>
     
 
+
+/**
+ * Reference to a field of type 'LogEntryRecipeKind'
+ */
+export type EnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind'>
+
+
+
+/**
+ * Reference to a field of type 'LogEntryRecipeKind[]'
+ */
+export type ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind[]'>
+
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -5577,4 +5593,3 @@ export type PrismaAction =
  * `PrismaClient` proxy available in interactive transactions.
  */
 export type TransactionClient = Omit<DefaultPrismaClient, runtime.ITXClientDenyList>
-
