@@ -160,7 +160,10 @@ export function LogRecipeCard({
           />
         ) : (
           // Shared placeholder keeps all recipe image fallbacks visually consistent.
-          <RecipeImagePlaceholder showLabel={false} />
+          <RecipeImagePlaceholder
+            showLabel={false}
+            variant={cardKind === "custom" ? "custom-meal" : "recipe"}
+          />
         )}
       </div>
 
