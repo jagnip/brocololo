@@ -251,7 +251,6 @@ const EMPTY_INGREDIENT_OPTIONS: LogIngredientOption[] = [];
 const EMPTY_PRESETS: LogPresetDefinition[] = [];
 const EMPTY_EXTRAS_SELECTIONS: ExtrasSelectionRow[] = [];
 const EMPTY_DELETED_PRESETS: DeletedPresetRef[] = [];
-const EMPTY_PRESETS: LogPresetDefinition[] = [];
 const EMPTY_PLANNED_MEALS_BY_SLOT_KEY: Record<
   string,
   { name: string; ingredients: EditableIngredientRow[] }
