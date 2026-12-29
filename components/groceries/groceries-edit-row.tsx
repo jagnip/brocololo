@@ -30,6 +30,7 @@ import {
   focusVisibleAmountInputInContainer,
 } from "@/lib/focus-input-after-layout";
 import { useIsXl } from "@/hooks/use-is-xl";
+import { renderIngredientSearchIcon } from "@/components/ingredients/ingredient-searchable-select-labels";
 import { getUnitDisplayName } from "@/lib/recipes/helpers";
 import { useSelectOpenOnTabFromAdjacent, markUnitSelectOpenOnAmountTab } from "@/lib/use-select-open-on-focus";
 import type {
@@ -266,6 +267,7 @@ function GroceriesEditRowComponent({
     options: resolvedIngredientOptions,
     renderLabel: renderIngredientDropdownLabel,
     renderTriggerLabel: renderIngredientTriggerLabel,
+    renderIcon: renderIngredientSearchIcon,
     value: row.ingredientId ?? (row.displayLabel.trim() ? freeTextOptionValue : null),
     onValueChange: (nextIngredientId: string | null) =>
       handleIngredientValueChange(nextIngredientId, freeTextOptionValue),

@@ -22,6 +22,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import { getDefaultUnitIdForIngredient } from "@/lib/ingredients/default-unit";
@@ -309,6 +310,7 @@ export function RecipeAddToLogForm({
                       options={ingredientSelectOptions}
                       renderLabel={renderIngredientDropdownLabel}
                       renderTriggerLabel={renderIngredientTriggerLabel}
+                      renderIcon={renderIngredientSearchIcon}
                       value={row.ingredientId}
                       onValueChange={(nextValue) => {
                         if (!nextValue) {

@@ -1,6 +1,7 @@
 "use client";
 
 import type { SearchableSelectOption } from "@/components/ui/searchable-select";
+import { IngredientIcon } from "@/components/ingredient-icon";
 import { IngredientNameLink } from "@/components/ingredients/ingredient-name-link";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,11 @@ export function ingredientsToSearchableSelectOptions(
       .filter(Boolean)
       .join(" "),
   }));
+}
+
+/** Leading icon for ingredient options, in both the dropdown rows and the closed trigger. */
+export function renderIngredientSearchIcon(option: SearchableSelectOption) {
+  return <IngredientIcon icon={option.icon ?? null} name="" size={16} />;
 }
 
 export function buildIngredientSearchSourceMap(
