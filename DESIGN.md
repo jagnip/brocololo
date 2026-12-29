@@ -45,7 +45,26 @@ Use semantic Tailwind roles backed by CSS variables: `background`, `foreground`,
 
 ## Typography
 
-Use `type-h1`, `type-h2`, `type-h3`, `type-body`, and `type-caption` presets. Headings establish task hierarchy; supporting descriptions use body text and muted foreground. Keep numerical nutrition values tabular.
+Use one preset per role from `app/globals.css`; do not set font size, weight, case or tracking locally.
+
+- `type-h2`: section heading, Quicksand. Pages have no in-page title, because the header names the page. `type-h3` is only for the sidebar wordmark.
+- `type-title`: card, row and empty-state titles, Quicksand.
+- `type-label`: group label over a cluster of rows, in sentence case with muted foreground.
+- `type-overline`: the eyebrow, the only uppercase style. Geist 11px, 600, 0.06em tracking, muted foreground. Use it for form field labels, matrix column headers and ingredient group headings.
+- `type-body`: body and form text. `type-caption`: meta and descriptions, muted. `type-metric`: headline numbers, tabular.
+
+Forms:
+
+- Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour.
+- Mark optional fields with the `optional` prop, never with "(optional)" in the text. Its sentence-case, muted caption marker is the only exception to the eyebrow.
+- Typed values, units after a control (meals, default portions, kcal) and person names use body text in foreground colour, not muted.
+- Placeholders are muted, regular weight, and only give examples ("e.g. Lidl, Tesco"). Never repeat the label ("Enter calories").
+- Field descriptions use `type-caption` muted.
+- Checkbox rows use a native `<label>` wrapping the Checkbox, not `Label`. Their selected state changes colour, never weight.
+- Errors colour the label destructive through `FormLabel`.
+- Nutrition readouts (kcal, fat, carbs, protein) use the outline Badge. Do not use the rose default badge for numbers.
+
+Keep numerical nutrition values tabular.
 
 Badges across the app inherit the Badge primitive's text-xs, semibold typography, including nested text and per-person ingredient shares. Do not override badge font size, weight, or line height locally. Preserve semantic variants, muted details, and tabular numerals where relevant. Do not introduce an icon-only badge variant.
 
@@ -91,7 +110,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 
 ## Components
 
-- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs.
+- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. The one approved exception is form typography: `Label`, `field`, `form`, `setting-grid-field` and `searchable-select` carry the Forms rules above.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.

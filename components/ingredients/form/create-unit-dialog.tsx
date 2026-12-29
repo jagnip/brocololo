@@ -81,7 +81,7 @@ export function CreateUnitDialog({
           </Button>
           {/* Keep confirmation explicit so accidental submits do not create units. */}
           <Button type="button" disabled={isCreating} onClick={onConfirmCreate}>
-            {isCreating ? "Creating..." : `Create "${normalizedUnitName}"`}
+            {isCreating ? "Creating…" : `Create "${normalizedUnitName}"`}
           </Button>
         </DialogFooter>
       </DialogContent>

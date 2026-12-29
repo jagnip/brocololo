@@ -3,6 +3,7 @@
 import { LogPersonSelectFromUrl } from "@/components/log/log-person-select";
 import { WeekPicker, type DateRangeValue } from "@/components/planner/date-range-picker";
 import { LogDayDatePicker } from "@/components/log/log-day-date-picker";
+import { LogWeekStrip } from "@/components/log/log-week-strip";
 import {
   Select,
   SelectContent,
@@ -26,6 +27,9 @@ type LogDayPersonToolbarControlsProps = {
   onSelectRange?: (range: DateRangeValue) => void;
 };
 
+/** Households up to this size get a one-tap segmented person switcher on the date-based Log. */
+const SEGMENTED_PERSON_LIMIT = 4;
+
 /** Day + person selectors shared by log header and meal-plan Track toolbar row. */
 export function LogDayPersonToolbarControls({
   days,
@@ -37,6 +41,21 @@ export function LogDayPersonToolbarControls({
   summaryRange,
   onSelectRange,
 }: LogDayPersonToolbarControlsProps) {
+  // Date-based Log, Day view: person on top, then the week strip (replaces the lone day picker).
+  if (useCalendarPicker && showDaySelector && !(summaryRange && onSelectRange)) {
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-item">
+        {familyMembers.length > 1 ? (
+          <LogPersonSelectFromUrl
+            familyMembers={familyMembers}
+            variant={familyMembers.length <= SEGMENTED_PERSON_LIMIT ? "segmented" : "select"}
+          />
+        ) : null}
+        <LogWeekStrip days={days} selectedDayKey={selectedDayKey} onSelectDay={onSelectDay} />
+      </div>
+    );
+  }
+
   return (
     <>
       {summaryRange && onSelectRange ? (
@@ -74,7 +93,12 @@ export function LogDayPersonToolbarControls({
         </div>
       ) : null}
       {familyMembers.length > 1 ? (
-        <LogPersonSelectFromUrl familyMembers={familyMembers} />
+        <LogPersonSelectFromUrl
+          familyMembers={familyMembers}
+          variant={
+            useCalendarPicker && familyMembers.length <= SEGMENTED_PERSON_LIMIT ? "segmented" : "select"
+          }
+        />
       ) : null}
     </>
   );

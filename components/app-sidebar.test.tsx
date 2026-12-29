@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTES } from "@/lib/constants";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -21,6 +21,16 @@ vi.mock("@/components/sidebar-user-menu", () => ({
 vi.mock("@/hooks/use-mobile", () => ({
   useIsMobile: () => false,
 }));
+
+// Collapsing enables the menu tooltips, whose Radix popper measures with ResizeObserver (absent in jsdom).
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+if (!globalThis.ResizeObserver) {
+  globalThis.ResizeObserver = ResizeObserverMock;
+}
 
 function renderSidebar() {
   return render(
@@ -90,5 +100,35 @@ describe("AppSidebar meal plan links", () => {
     expect(screen.getByRole("link", { name: "Rolling meals" })).toHaveAttribute("href", "/storage");
     expect(screen.getByRole("link", { name: "Rolling meals" })).toHaveAttribute("data-active", "true");
     expect(screen.getByRole("link", { name: "Meal plan" })).not.toHaveAttribute("data-active", "true");
+  });
+
+  it("groups history and library screens under their destinations", () => {
+    renderSidebar();
+
+    expect(screen.getByRole("link", { name: "All plans" })).toHaveAttribute("href", ROUTES.planAll);
+    expect(screen.getByRole("link", { name: "Past lists" })).toHaveAttribute("href", ROUTES.groceriesPast);
+    expect(screen.getByRole("link", { name: "Saved lists" })).toHaveAttribute("href", ROUTES.savedLists);
+    expect(screen.getByRole("link", { name: "Past lists" }).closest("li[data-sidebar='menu-item']")).toBe(
+      screen.getByRole("link", { name: "Groceries" }).closest("li[data-sidebar='menu-item']"),
+    );
+  });
+
+  it("highlights only the sub-item on a history screen", () => {
+    navigationState.pathname = ROUTES.groceriesPast;
+    renderSidebar();
+
+    expect(screen.getByRole("link", { name: "Past lists" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Groceries" })).not.toHaveAttribute("data-active", "true");
+  });
+});
+
+describe("AppSidebar footer", () => {
+  it("pairs the wordmark with a collapse toggle that flips to expand", () => {
+    renderSidebar();
+
+    expect(screen.getAllByText("Turniply").length).toBeGreaterThan(1);
+    // fireEvent: a plain click, without the hover that would open the tooltip popper.
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
   });
 });

@@ -329,7 +329,7 @@ export function SearchableSelect({
             className={cn(
               // bg-card (--card) is pure white; bg-transparent showed the rose-tinted page bg through.
               "w-full justify-between px-3 text-foreground",
-              !selectedOption && "text-muted-foreground",
+              !selectedOption && "font-normal text-muted-foreground",
               readOnly && "cursor-default",
               className,
             )}

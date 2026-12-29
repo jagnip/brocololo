@@ -58,7 +58,7 @@ export function GroceriesEditLibraryRow({
           <IngredientNameLink
             name={ingredientName}
             slug={ingredientSlug}
-            className={pageVariant ? "truncate text-base font-medium text-foreground" : "truncate text-sm leading-none text-foreground"}
+            className={pageVariant ? "truncate type-title text-foreground" : "truncate type-body text-foreground"}
           />
           <IngredientSupermarketLinkButton
             href={ingredientSupermarketUrl}
@@ -66,7 +66,7 @@ export function GroceriesEditLibraryRow({
           />
         </div>
         {descriptor ? (
-          <div className="truncate text-xs text-muted-foreground">{descriptor}</div>
+          <div className="truncate type-caption text-muted-foreground">{descriptor}</div>
         ) : null}
         </div>
       </div>

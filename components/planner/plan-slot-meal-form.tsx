@@ -296,7 +296,7 @@ export function PlanSlotMealForm({
       />
       {activeTab === "repository" && selectedRecipe ? (
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-label text-muted-foreground">
             Extra portions
           </span>
           <QuantityStepper
@@ -335,8 +335,8 @@ export function PlanSlotMealForm({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 border-b px-4 py-4 text-left md:px-6 md:py-5">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{subtitle}</p>
+        <h2 className="type-h2">{title}</h2>
+        <p className="type-body text-muted-foreground">{subtitle}</p>
       </div>
 
       <Tabs
@@ -415,7 +415,7 @@ export function PlanSlotMealForm({
       <DialogFooter className="shrink-0 flex-col items-stretch gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-end md:px-6">
         {/* Only render when there is a recipe change — empty nbsp was leaving a gap above the buttons on mobile. */}
         {changeSummary ? (
-          <p className="text-sm text-foreground sm:mr-auto">{changeSummary}</p>
+          <p className="type-body text-foreground sm:mr-auto">{changeSummary}</p>
         ) : null}
         {/* Mobile: equal-width Cancel / Save; desktop: compact button group. */}
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
@@ -432,7 +432,7 @@ export function PlanSlotMealForm({
             onClick={handleSave}
             disabled={isSaving || !canSave}
           >
-            {isSaving ? "Saving..." : saveLabel}
+            {isSaving ? "Saving…" : saveLabel}
           </Button>
         </div>
       </DialogFooter>

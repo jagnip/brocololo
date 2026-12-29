@@ -75,7 +75,7 @@ export function CookingForStripe({
 
       {/* Plan hand-off banner — clears as soon as the user edits Meals. */}
       {isPlanCookSessionActive ? (
-        <div className="mb-item flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+        <div className="mb-item flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 type-body">
           <span className="text-muted-foreground">{planBanner}</span>
           <Button
             type="button"

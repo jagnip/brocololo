@@ -13,7 +13,7 @@ type SettingGridFieldProps = {
   tooltipAriaLabel?: string;
 };
 
-/** Grid cell: uppercase label on top, control underneath. */
+/** Grid cell: eyebrow label on top, control underneath. */
 export function SettingGridField({
   label,
   children,
@@ -76,7 +76,7 @@ export function SettingGridNumber({
         aria-label={ariaLabel}
       />
       {suffix ? (
-        <span className="text-sm text-muted-foreground">{suffix}</span>
+        <span className="type-body text-foreground">{suffix}</span>
       ) : null}
     </div>
   );
@@ -119,10 +119,9 @@ export function SettingGridCheckbox({
       />
       <span
         className={cn(
-          "text-sm",
-          isChecked
-            ? "font-semibold text-foreground"
-            : "font-normal text-muted-foreground",
+          // Constant weight: toggling changes colour only, so the row never reflows.
+          "type-body font-medium",
+          isChecked ? "text-foreground" : "text-muted-foreground",
         )}
       >
         {label}

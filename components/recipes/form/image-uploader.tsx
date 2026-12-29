@@ -34,7 +34,7 @@ export function ImageUploader({
           variant="outline"
           disabled={uploadingIndexes.size > 0}
         >
-          {uploadingIndexes.size > 0 ? "Uploading..." : "Upload images"}
+          {uploadingIndexes.size > 0 ? "Uploading…" : "Upload images"}
         </Button>
       </div>
 
@@ -97,13 +97,13 @@ export function ImageUploader({
 {/* 
                   {isUploading && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <div className="text-white text-sm">Uploading...</div>
+                      <div className="text-white type-body">Uploading…</div>
                     </div>
                   )} */}
 
                   {error && (
                     <div className="absolute inset-0 flex items-center justify-center bg-destructive/50">
-                      <div className="px-2 text-center text-xs text-primary-foreground">
+                      <div className="px-2 text-center type-caption text-primary-foreground">
                         {error}
                       </div>
                     </div>
@@ -117,7 +117,7 @@ export function ImageUploader({
 
       {/* NEW: Global error message */}
       {Object.keys(errors).length > 0 && (
-        <p className="text-sm text-destructive">
+        <p className="type-body text-destructive">
           Some images failed to upload. Please try again.
         </p>
       )}

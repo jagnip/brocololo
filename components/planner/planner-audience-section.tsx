@@ -6,7 +6,6 @@ import {
 } from "@/components/ui/segmented-filter-button";
 import { FormField } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
-import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import {
   mergeDailyAudienceByDate,
   type AudienceGroups,
@@ -173,13 +172,13 @@ export function PlannerAudienceSection({
         <div className="flex flex-col gap-4">
           {hasWeekdays ? (
             <div className="flex flex-col gap-1">
-              <Subheader className="text-sm">Weekdays</Subheader>
+              <h4 className="type-label text-muted-foreground">Weekdays</h4>
               <div>{renderGroupedMatrix("weekday")}</div>
             </div>
           ) : null}
           {hasWeekend ? (
             <div className="flex flex-col gap-1">
-              <Subheader className="text-sm">Weekends</Subheader>
+              <h4 className="type-label text-muted-foreground">Weekends</h4>
               <div>{renderGroupedMatrix("weekend")}</div>
             </div>
           ) : null}
@@ -188,9 +187,9 @@ export function PlannerAudienceSection({
         <div className="flex flex-col gap-4">
           {fields.map((fieldItem, index) => (
             <div key={fieldItem.id} className="flex flex-col gap-1">
-              <Subheader className="text-sm">
+              <h4 className="type-label text-muted-foreground">
                 {getDayLabel(new Date(fieldItem.date))}
-              </Subheader>
+              </h4>
               <div>{renderDailyMatrix(index)}</div>
             </div>
           ))}

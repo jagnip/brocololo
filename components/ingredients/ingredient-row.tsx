@@ -27,7 +27,7 @@ export function IngredientRow({ ingredient, isAdmin }: IngredientRowProps) {
           <IngredientIcon icon={ingredient.icon} name={ingredient.name} size={28} />
           {/* Identity row wraps so descriptor/brand/category badge fit on small screens. */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-item">
-            <p className="min-w-0 truncate font-medium">
+            <p className="min-w-0 truncate type-title">
               {title.name}
               {combinedMeta ? (
                 <span className="text-muted-foreground"> {combinedMeta}</span>

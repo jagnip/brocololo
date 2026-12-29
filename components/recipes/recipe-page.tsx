@@ -1,4 +1,5 @@
 "use client";
+import { NotebookPen } from "lucide-react";
 
 import { Badge } from "../ui/badge";
 import { ImageGallery } from "./image-gallery";
@@ -124,6 +125,7 @@ export default function RecipePage({
               onClick: () => setIsAddToLogOpen(true),
               variant: "outline" as const,
               size: "default" as const,
+              icon: <NotebookPen />,
             },
           ],
       overflowMenu: {

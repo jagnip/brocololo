@@ -44,8 +44,20 @@ export type TopbarConfig = {
   breadcrumbs?: BreadcrumbsItem[];
   /** When set, shown immediately after the breadcrumb trail in the app header. */
   leftContent?: ReactNode;
+  /**
+   * Views of this page (e.g. `ViewTabs`): a sub-bar row under the header's main row, so the
+   * switch reads as part of the page rather than a peer of its title.
+   */
+  subNav?: ReactNode;
   badge?: TopbarBadgeConfig;
   rightContent?: ReactNode;
+  /**
+   * Mobile back button target. Omit to use the nearest linked breadcrumb ancestor;
+   * `null` marks a tab root (no back button, large title).
+   */
+  back?: { label: string; href: string } | null;
+  /** Mobile header title when it should differ from the breadcrumb leaf. */
+  title?: string;
 };
 
 type TopbarContextValue = {

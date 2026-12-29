@@ -5,10 +5,11 @@ import {
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppSidebarSkeleton } from "@/components/app-sidebar-skeleton";
+import { AppTabBar } from "@/components/app-tab-bar";
 import { AppTopbar } from "@/components/app-topbar";
 import { TopbarProvider } from "@/components/context/topbar-context";
 
-/** Room for nested Meal plan labels (“Manage plan”) without truncate. */
+/** Room for the grouped nav labels and their sub-items without truncation. */
 const APP_SIDEBAR_WIDTH = "13rem";
 
 export function AppSidebarContainer({
@@ -39,6 +40,10 @@ export function AppSidebarContainer({
           >
             {children}
           </div>
+          {/* Mobile bottom navigation; the sidebar takes over from md up. */}
+          <Suspense fallback={null}>
+            <AppTabBar />
+          </Suspense>
         </SidebarInset>
       </TopbarProvider>
     </SidebarProvider>

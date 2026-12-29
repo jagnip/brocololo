@@ -71,7 +71,7 @@ export function renderIngredientSearchDropdownLabel(
         <span className="truncate font-normal text-foreground">{option.label}</span>
       )}
       {secondaryParts.length > 0 ? (
-        <span className="truncate text-xs leading-snug text-muted-foreground">
+        <span className="truncate type-caption text-muted-foreground">
           {secondaryParts.join(" · ")}
         </span>
       ) : null}

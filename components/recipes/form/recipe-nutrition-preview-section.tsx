@@ -65,7 +65,7 @@ export function RecipeNutritionPreviewSection({
             <NutritionPersonSummaryRow
               personLabel={row.label}
               caloriesArea={
-                <Badge variant="default">
+                <Badge variant="outline">
                   {roundNutritionCalories(row.nutrition.calories)} kcal
                 </Badge>
               }

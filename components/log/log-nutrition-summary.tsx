@@ -14,10 +14,10 @@ export function LogNutritionSummary({ label, metrics }: LogNutritionSummaryProps
             key={metric.label}
             className="border-border px-4 py-4 even:border-l [&:nth-child(-n+2)]:border-b sm:border-b-0 sm:border-l sm:first:border-l-0"
           >
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="type-caption text-muted-foreground">
               {metric.label}
             </p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">
+            <p className="mt-tight type-metric">
               {metric.value}
             </p>
           </div>

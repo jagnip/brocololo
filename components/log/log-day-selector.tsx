@@ -32,8 +32,8 @@ export function LogDaySelector({
             type="button"
             className={
               isActive
-                ? "h-8 rounded-md bg-foreground px-3 text-xs text-background"
-                : "h-8 rounded-md border px-3 text-xs text-muted-foreground"
+                ? "h-8 rounded-md bg-foreground px-3 type-caption text-background"
+                : "h-8 rounded-md border px-3 type-caption text-muted-foreground"
             }
             onClick={() => onSelectDay(day.dateKey)}
           >
@@ -48,7 +48,7 @@ export function LogDaySelector({
         disabled={isAddingDay || !logId}
         onClick={onAddDay}
       >
-        {isAddingDay ? "Adding..." : "Add day"}
+        {isAddingDay ? "Adding…" : "Add day"}
       </Button>
     </div>
   );

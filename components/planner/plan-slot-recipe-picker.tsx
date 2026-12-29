@@ -82,7 +82,7 @@ export function PlanSlotRecipePicker({
           >
             <FieldGroup>
               <SearchIcon aria-hidden className="size-4 text-muted-foreground" />
-              <SearchFieldInput placeholder="Search recipes by name..." />
+              <SearchFieldInput placeholder="Search recipes by name…" />
               <SearchFieldClear>
                 <XIcon aria-hidden className="size-4" />
               </SearchFieldClear>

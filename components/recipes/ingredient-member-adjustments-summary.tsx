@@ -118,7 +118,7 @@ export function IngredientMemberAdjustmentsSummary({
   return (
     // Soft inset panel — same surface as IngredientNotePanel (secondary badge card).
     <div className="rounded-md bg-secondary p-nest space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="type-label text-muted-foreground">
         Personal substitutions
       </p>
 

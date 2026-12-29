@@ -1,16 +1,19 @@
 import { notFound } from "next/navigation";
-import { getPlanSummaryById, getRecentPlansCached } from "@/lib/db/planner";
+import { List, Refrigerator } from "lucide-react";
+import { getPlanSummaryById, getPlansCached } from "@/lib/db/planner";
+import { resolveCurrentPlanFromList } from "@/lib/planner/resolve-current-plan";
+import { MobileSectionLinks } from "@/components/mobile-section-links";
+import { ROUTES } from "@/lib/constants";
 import { formatDateRangeLabel } from "@/lib/format-date-range-label";
 import { PlanDetailTopbarConfig } from "@/components/planner/plan-detail-topbar-config";
-import { mapPlansToSwitcherOptions } from "@/lib/planner/plan-switcher-options";
 import { requireUser } from "@/lib/auth/session";
 
 /** Server entry from `app/plan/[planId]/layout.tsx` so the top bar persists across plan switches. */
 export async function PlanTopbar({ planId, surface = "plan" }: { planId: string; surface?: "plan" | "log" }) {
   const { id: userId } = await requireUser();
-  const [current, recentPlans] = await Promise.all([
+  const [current, allPlans] = await Promise.all([
     getPlanSummaryById(userId, planId),
-    getRecentPlansCached(userId),
+    getPlansCached(userId),
   ]);
   if (!current) notFound();
 
@@ -19,16 +22,24 @@ export async function PlanTopbar({ planId, surface = "plan" }: { planId: string;
     new Date(current.endDate),
   );
 
-  const planOptions = recentPlans.some((plan) => plan.id === planId)
-    ? mapPlansToSwitcherOptions(recentPlans)
-    : [];
+  // The plan the Plan tab opens on is the tab root: no back button, shortcuts to its sub-screens on mobile.
+  const isTabRoot = resolveCurrentPlanFromList(allPlans)?.id === planId;
 
   return (
-    <PlanDetailTopbarConfig
-      planId={planId}
-      planDateRangeLabel={planDateRangeLabel}
-      planOptions={planOptions}
-      surface={surface}
-    />
+    <>
+      <PlanDetailTopbarConfig
+        planDateRangeLabel={planDateRangeLabel}
+        surface={surface}
+        isTabRoot={isTabRoot}
+      />
+      {surface === "plan" && isTabRoot ? (
+        <MobileSectionLinks
+          links={[
+            { href: ROUTES.planAll, label: "All plans", icon: <List /> },
+            { href: ROUTES.storage, label: "Rolling meals", icon: <Refrigerator /> },
+          ]}
+        />
+      ) : null}
+    </>
   );
 }

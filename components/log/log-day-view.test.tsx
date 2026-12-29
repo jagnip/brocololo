@@ -1259,7 +1259,7 @@ describe("LogDayView", () => {
       expect(toastErrorMock).toHaveBeenCalledWith("Failed to update log slot"),
     );
     expect(screen.getByRole("spinbutton")).toHaveValue(75);
-    // The button reads "Saving..." until the transition settles after the toast.
+    // The button reads "Saving…" until the transition settles after the toast.
     await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
   });
 
@@ -1708,7 +1708,7 @@ describe("LogDayView", () => {
     expect(ingredientCombobox).toBeDefined();
     await user.click(ingredientCombobox!);
     await user.type(
-      screen.getByPlaceholderText("Search ingredient..."),
+      screen.getByPlaceholderText("Search ingredient…"),
       "cottage chee",
     );
 
@@ -1772,7 +1772,7 @@ describe("LogDayView", () => {
     expect(ingredientCombobox).toBeDefined();
     await user.click(ingredientCombobox!);
     await user.type(
-      screen.getByPlaceholderText("Search ingredient..."),
+      screen.getByPlaceholderText("Search ingredient…"),
       "cottage chee",
     );
     expect(screen.queryByText('Create "cottage chee"')).not.toBeInTheDocument();

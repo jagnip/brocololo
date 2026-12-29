@@ -196,7 +196,7 @@ export function RecipeAddToLogDialogContainer({
               availableDateKeys={normalizedAvailableLogDateKeys}
             />
             {!selectedDateAllowed ? (
-              <p className="text-xs text-destructive">
+              <p className="type-caption text-destructive">
                 Pick one of the generated log dates.
               </p>
             ) : null}

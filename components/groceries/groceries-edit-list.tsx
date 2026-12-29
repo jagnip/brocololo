@@ -784,7 +784,7 @@ export function GroceriesEditList({
         },
         {
           id: "save-groceries",
-          label: isPending ? "Saving groceries..." : "Save groceries",
+          label: isPending ? "Saving groceries…" : "Save groceries",
           onClick: () => {
             startTransition(async () => {
               const result = await saveShoppingListEditsAction({

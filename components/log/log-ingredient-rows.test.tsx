@@ -88,9 +88,9 @@ describe("LogIngredientRows", () => {
       />,
     );
 
-    await user.click(screen.getByText("Select ingredient..."));
+    await user.click(screen.getByText("Select ingredient…"));
     await user.type(
-      screen.getByPlaceholderText("Search ingredient..."),
+      screen.getByPlaceholderText("Search ingredient…"),
       "Organic extra-long rolled oats",
     );
     await user.click(screen.getByText("Organic extra-long rolled oats"));

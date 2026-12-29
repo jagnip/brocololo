@@ -555,7 +555,7 @@ describe("RecipePage nutrition integration", () => {
     const addToLogDialog = screen.getByRole("dialog");
     const [ingredientCombobox] = within(addToLogDialog).getAllByRole("combobox");
     await user.click(ingredientCombobox);
-    await user.type(screen.getByPlaceholderText("Search ingredient..."), "cottage chee");
+    await user.type(screen.getByPlaceholderText("Search ingredient…"), "cottage chee");
 
     const createOption = await screen.findByText('Create "cottage chee"');
     await user.click(createOption);

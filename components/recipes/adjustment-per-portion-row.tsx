@@ -315,8 +315,8 @@ export function AdjustmentPerPortionRow({
             if (!next || isSkipped) return;
             onChange({ ingredientId: next });
           }}
-          placeholder="Select ingredient..."
-          searchPlaceholder="Search ingredients..."
+          placeholder="Select ingredient…"
+          searchPlaceholder="Search ingredients…"
           emptyLabel="No ingredient found."
           allowClear={false}
           disabled={isSkipped}
@@ -390,7 +390,7 @@ export function AdjustmentPerPortionRow({
           {displayAmountError ? (
             <p
               id={`amount-error-${adjustment.familyMemberId}`}
-              className="text-destructive text-sm"
+              className="text-destructive type-body"
             >
               {displayAmountError}
             </p>

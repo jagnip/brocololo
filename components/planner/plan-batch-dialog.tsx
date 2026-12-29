@@ -54,7 +54,7 @@ export function PlanBatchDialog({
         </div>
         <div className={cn("min-h-0 flex-1 overflow-y-auto", canEditStorage && "grid md:grid-cols-[42%_58%]")}>
         <section className="min-w-0 px-4 py-4 md:px-6 md:py-5" aria-labelledby="batch-plan-heading">
-          <h3 id="batch-plan-heading" className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 id="batch-plan-heading" className="mb-2 type-label text-muted-foreground">
             In this plan
           </h3>
           {scheduledCombinations.map((combination, index) => (
@@ -62,10 +62,10 @@ export function PlanBatchDialog({
               key={`${combination.memberIds.join(",")}-${index}`}
               className="flex flex-wrap items-center gap-2 border-b py-3 first:pt-0 last:border-b-0 last:pb-0"
             >
-              <span className="text-sm">
+              <span className="type-body">
                 {combination.count} {combination.count === 1 ? "meal" : "meals"} for
               </span>
-              <span className="text-sm text-muted-foreground">
+              <span className="type-body text-muted-foreground">
                 {familyMembers
                   .filter((member) => combination.memberIds.includes(member.id))
                   .map((member, memberIndex) => getFamilyMemberLabel(member, memberIndex))
@@ -77,12 +77,12 @@ export function PlanBatchDialog({
         {canEditStorage ? (
           <section className="min-w-0 space-y-3 border-t px-4 py-4 md:border-l md:border-t-0 md:px-6 md:py-5" aria-labelledby="batch-storage-heading">
             <div className="flex items-start gap-3">
-              <h3 id="batch-storage-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Storage</h3>
+              <h3 id="batch-storage-heading" className="type-label text-muted-foreground">Storage</h3>
               <Button type="button" variant="outline" size="icon" className="-translate-y-2.5" aria-label="Add storage meals" onClick={() => setStorageRows((rows) => [...rows, { count: 1, cookingFamilyMemberIds: familyMembers.map((member) => member.id) }])}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            {storageRows.length === 0 ? <p className="text-sm text-muted-foreground">No meals in storage.</p> : null}
+            {storageRows.length === 0 ? <p className="type-body text-muted-foreground">No meals in storage.</p> : null}
             {storageRows.map((row, index) => (
               <MealCombinationRow
                 key={index}

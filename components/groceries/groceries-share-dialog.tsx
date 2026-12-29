@@ -123,7 +123,7 @@ export function GroceriesShareDialog({
               className="font-mono text-xs"
             />
             {expiryLabel ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="type-body text-muted-foreground">
                 Expires {expiryLabel}
               </p>
             ) : null}

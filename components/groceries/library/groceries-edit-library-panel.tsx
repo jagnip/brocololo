@@ -350,7 +350,7 @@ export function GroceriesEditLibraryPanel({
     <div className={cn("flex flex-col gap-4", !isPageChrome && "lg:min-h-0 lg:flex-1")}>
         {showHeader && !isPageChrome ? (
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold tracking-tight">Lists</h2>
+            <h2 className="type-label text-muted-foreground">Lists</h2>
             <Button
               type="button"
               variant="outline"
@@ -367,8 +367,8 @@ export function GroceriesEditLibraryPanel({
         {lists.length === 0 ? (
           // Empty-library state: nudge the user to create their first list.
           <div className="rounded-lg border border-dashed border-border bg-card p-4 text-center">
-            <p className="text-sm font-medium">No lists yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="type-title">No lists yet</p>
+            <p className="mt-1 type-caption text-muted-foreground">
               Create a list to save ingredients you add often.
             </p>
             <Button
@@ -385,6 +385,25 @@ export function GroceriesEditLibraryPanel({
         ) : (
           <>
             {/* Switcher + active-list management buttons. Page chrome moves these to the top bar. */}
+            {/* Page chrome: list picker only (rename/delete/add live in the top bar). */}
+            {isPageChrome && lists.length > 1 ? (
+              <Select
+                value={activeListId ?? undefined}
+                onValueChange={(value) => setActiveListId(value)}
+                allowInlineClear={false}
+              >
+                <SelectTrigger aria-label="Saved list" className="w-full min-w-0 lg:w-96">
+                  <SelectValue placeholder="Select a list" />
+                </SelectTrigger>
+                <SelectContent>
+                  {lists.map((list) => (
+                    <SelectItem key={list.id} value={list.id}>
+                      {list.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
             {!isPageChrome ? (
             <div className="flex items-center gap-2">
               <Select
@@ -452,7 +471,7 @@ export function GroceriesEditLibraryPanel({
               if (!nextIngredientId) return;
                 handleAddIngredientToList(nextIngredientId.startsWith("shopping-item:") ? nextIngredientId : `ingredient:${nextIngredientId}`);
               }}
-              placeholder="Add items..."
+              placeholder="Add items…"
               searchPlaceholder="Search"
               emptyLabel="No item found."
               allowClear={false}
@@ -478,17 +497,14 @@ export function GroceriesEditLibraryPanel({
               data-testid="ingredient-list-items"
             >
             {groupedActiveItems.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="type-caption text-muted-foreground">
                 Add items from the search above to populate this list.
               </p>
             ) : (
               <div className={cn(isPageChrome ? "space-y-8" : "space-y-4")}>
                 {groupedActiveItems.map((section) => (
                   <section key={section.categoryId} className={cn(isPageChrome ? "space-y-3" : "space-y-1")}>
-                    <h3 className={cn(
-                      "text-xs font-semibold uppercase tracking-wide text-muted-foreground",
-                      isPageChrome && "text-base normal-case tracking-tight text-foreground",
-                    )}>
+                    <h3 className="type-label text-muted-foreground">
                       {section.categoryName}
                     </h3>
                     <ul className={cn(isPageChrome ? "space-y-1" : "divide-y divide-border")}>
@@ -590,9 +606,7 @@ export function GroceriesEditLibraryPanel({
     return (
       <div className={cn("min-w-0", className)} aria-label={panelLabel}>
         <SavedListsTopbar
-          lists={lists}
-          activeListId={activeList?.id ?? null}
-          onActiveListChange={setActiveListId}
+          hasActiveList={activeList != null}
           onCreate={openCreateDialog}
           onRename={openRenameDialog}
           onDelete={openDeleteDialog}

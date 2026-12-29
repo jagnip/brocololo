@@ -41,7 +41,7 @@ export function SlotAudienceSelect({
             className="h-9 gap-1 px-2.5"
             aria-label={`Cooking for ${selectedCount} ${selectedCount === 1 ? "person" : "people"}`}
           >
-            <span className="text-sm font-medium tabular-nums">{selectedCount}</span>
+            <span className="type-body font-medium tabular-nums">{selectedCount}</span>
             <User className="h-4 w-4" aria-hidden />
           </Button>
         </PopoverTrigger>

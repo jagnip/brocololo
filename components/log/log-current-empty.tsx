@@ -15,12 +15,12 @@ export function LogCurrentEmpty() {
             />
             <h1
               id="log-empty-heading"
-              className="text-lg font-semibold tracking-tight"
+              className="type-h2"
             >
               No logs yet
             </h1>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="type-body text-muted-foreground">
             Logs are created automatically when you save a new planner plan.
           </p>
         </div>

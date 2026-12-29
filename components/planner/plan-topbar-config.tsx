@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { TopbarConfigController } from "@/components/topbar-config";
 import { ROUTES } from "@/lib/constants";
 import type { TopbarActionConfig } from "@/components/context/topbar-context";
@@ -12,6 +13,7 @@ export const PLAN_TOPBAR_ACTIONS: TopbarActionConfig[] = [
     variant: "outline",
     size: "default",
     ariaLabel: "Create plan",
+    icon: <Plus />,
   },
 ];
 

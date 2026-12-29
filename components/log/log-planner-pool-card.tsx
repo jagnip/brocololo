@@ -55,12 +55,12 @@ export function LogPlannerPoolCard({ item }: LogPlannerPoolCardProps) {
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3">
 
         <p
-          className="truncate text-sm font-medium leading-snug text-foreground"
+          className="truncate type-title text-foreground"
           title={item.title}
         >
           {item.title}
         </p>
-        <Badge variant="outline" className="w-fit text-xs tabular-nums">
+        <Badge variant="outline" className="w-fit type-caption tabular-nums">
           x{item.count}
         </Badge>
       </div>

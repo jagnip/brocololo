@@ -18,6 +18,8 @@ type LabelProps = React.ComponentProps<typeof LabelPrimitive.Root> & {
   tooltipContentClassName?: string;
   /** `help` shows a ? icon; `info` is the default. */
   tooltipIcon?: "info" | "help";
+  /** Appends a muted sentence-case "optional" marker; accessible name stays "Label (optional)". */
+  optional?: boolean;
 };
 
 function Label({
@@ -26,6 +28,8 @@ function Label({
   tooltipAriaLabel = "Show field guidance",
   tooltipContentClassName,
   tooltipIcon = "info",
+  optional = false,
+  children,
   ...props
 }: LabelProps) {
   const TooltipIcon = tooltipIcon === "help" ? CircleHelp : Info;
@@ -33,11 +37,22 @@ function Label({
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        "flex items-center gap-2 text-xs tracking-wide uppercase text-muted-foreground font-semibold leading-none select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex items-center gap-2 type-overline text-muted-foreground select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {optional ? (
+        <>
+          {" "}
+          {/* Eyebrow exception: the marker stays sentence case and regular weight so it reads as a note, not part of the label. */}
+          <span className="ms-1 type-caption normal-case text-muted-foreground">
+            <span className="sr-only">(</span>optional<span className="sr-only">)</span>
+          </span>
+        </>
+      ) : null}
+    </LabelPrimitive.Root>
   );
 
   if (!tooltip) {

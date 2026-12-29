@@ -74,7 +74,7 @@ function SortableCategoryRow({ category, disabled, isLast }: SortableCategoryRow
       >
         <GripVertical className="h-4 w-4" aria-hidden />
       </Button>
-      <span className="min-w-0 flex-1 text-sm font-medium">{category.name}</span>
+      <span className="min-w-0 flex-1 type-body font-medium">{category.name}</span>
     </div>
   );
 }

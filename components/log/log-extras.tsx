@@ -21,7 +21,7 @@ type LogExtrasProps = {
 };
 
 const MENU_ROW =
-  "flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground";
+  "flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left type-body outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground";
 
 /**
  * Extras: one chip per selected preset (name, minus, count, plus) for logging repeats outside
@@ -110,7 +110,7 @@ export function LogExtras({
             <div
               key={chip.presetId}
               // Outline Button surface, so chips and the sliders button read as one control family.
-              className="flex h-9 min-w-0 max-w-full items-center gap-1 rounded-md border border-border bg-sidebar pl-3 pr-0.5 text-sm font-medium text-secondary-foreground shadow-xs"
+              className="flex h-9 min-w-0 max-w-full items-center gap-1 rounded-md border border-border bg-sidebar pl-3 pr-0.5 type-body font-medium text-secondary-foreground shadow-xs"
             >
               <span
                 className="mr-1 min-w-0 max-w-48 truncate"

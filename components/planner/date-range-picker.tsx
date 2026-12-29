@@ -130,13 +130,13 @@ export function WeekPicker({
         {compact ? (
           "Date range"
         ) : (
-          <Label className="pb-1 text-xs text-muted-foreground">Plan for</Label>
+          <Label className="pb-1">Plan for</Label>
         )}
       </AriaLabel>
       <div className="flex">
         <Group className={cn(dateInputStyle, "relative w-full min-w-0 pe-9")}>
           {!hasSelectedRange ? (
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center type-body text-muted-foreground">
               Select dates
             </span>
           ) : null}

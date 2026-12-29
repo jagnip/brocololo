@@ -186,7 +186,7 @@ export function LogPresetsDialog({
                 {presets.map((preset) => (
                   <li key={preset.id} className="group/row flex items-center justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
                     <div className="min-w-0">
-                      <p className="font-medium">{preset.name}</p>
+                      <p className="type-title">{preset.name}</p>
                       <p className="type-caption text-muted-foreground">{summarizeLogPreset(preset, ingredientOptions)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">

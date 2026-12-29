@@ -126,15 +126,26 @@
   --type-body-weight: 400;
   --type-body-tracking: 0em;
   --type-body-relaxed-line-height: 1.625rem;
-  --type-overline-size: 0.65rem;
+  /* Role presets: group label (Geist), item title (Quicksand), metric value (Geist, fixed-width digits). */
+  --type-label-size: 0.875rem;
+  --type-label-line-height: 1.25rem;
+  --type-label-weight: 600;
+  --type-title-size: 1rem;
+  --type-title-line-height: 1.5rem;
+  --type-title-weight: 600;
+  --type-metric-size: 1.125rem;
+  --type-metric-line-height: 1.5rem;
+  --type-metric-weight: 600;
+  /* 11px floor: the smallest readable size, reserved for uppercase/micro tokens. */
+  --type-overline-size: 0.6875rem;
   --type-overline-line-height: 1rem;
-  --type-overline-weight: 800;
-  --type-overline-tracking: 0.1em;
+  --type-overline-weight: 600;
+  --type-overline-tracking: 0.06em;
   --type-caption-size: 0.75rem;
   --type-caption-line-height: 1rem;
   --type-caption-weight: 400;
   --type-caption-tracking: 0em;
-  --type-micro-size: 0.625rem;
+  --type-micro-size: 0.6875rem;
   --type-micro-line-height: 1;
   --type-micro-weight: 500;
   --type-micro-tracking: 0em;
@@ -291,8 +302,17 @@
 }
 
 @layer base {
+  html {
+    /* Never fake a bold/italic the font files don't have (Quicksand ships 600/700 only). */
+    font-synthesis: none;
+    /* Underlines: ~1.5px, clear of descenders (line-through on checked groceries shares the thickness). */
+    text-underline-offset: 0.2em;
+  }
+
   * {
     @apply border-border outline-ring/50;
+    text-decoration-thickness: 0.09em;
+    text-decoration-skip-ink: auto;
     /* Firefox: thin thumb, transparent track. */
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -319,6 +339,9 @@
 
   body {
     @apply bg-background text-foreground;
+    /* Unstyled text renders as body copy (14px), not the browser's 16px. */
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line-height);
     /* Marketing/auth still scroll on body; the (main) shell uses [data-app-scroll]. */
     overflow-y: auto;
     scrollbar-gutter: stable;
@@ -328,22 +351,24 @@
 /* Page title utility. Used for top-level headers like `PageHeader` titles. */
 @utility type-h1 {
   font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  text-wrap: balance;
   font-size: var(--type-h1-size);
   line-height: var(--type-h1-line-height);
   font-weight: var(--type-h1-weight);
   letter-spacing: var(--type-h1-tracking);
 }
 
-/* Section heading utility. Used in recipe detail sections (Ingredients, Instructions, Notes, Nutrition). */
+/* Section heading: every page section (Cooked and stored, Usuals, Ingredients, Quick add…). */
 @utility type-h2 {
   font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  text-wrap: balance;
   font-size: var(--type-h2-size);
   line-height: var(--type-h2-line-height);
   font-weight: var(--type-h2-weight);
   letter-spacing: var(--type-h2-tracking);
 }
 
-/* Card/subsection heading utility. Used in recipe cards and recipe empty states. */
+/* Brand wordmark only (sidebar footer). Content uses type-h2 (sections) and type-title (cards). */
 @utility type-h3 {
   font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
   font-size: var(--type-h3-size);
@@ -352,7 +377,35 @@
   letter-spacing: var(--type-h3-tracking);
 }
 
-/* Default body copy utility. Used for most recipe detail/body text across cards and lists. */
+/* Group label: a heading over a cluster of rows (From earlier plans, month names, grocery categories). Pair with text-muted-foreground. */
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  letter-spacing: 0em;
+}
+
+/* Item title: every card and row title, including recipe cards and empty-state titles. */
+@utility type-title {
+  font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line-height);
+  font-weight: var(--type-title-weight);
+  letter-spacing: 0em;
+}
+
+/* Metric value: nutrition totals and other headline numbers. */
+@utility type-metric {
+  font-family: var(--font-sans);
+  font-size: var(--type-metric-size);
+  line-height: var(--type-metric-line-height);
+  font-weight: var(--type-metric-weight);
+  letter-spacing: 0em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Body copy: descriptions, form text, list details. Also the page default. */
 @utility type-body {
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
@@ -364,13 +417,14 @@
 /* Relaxed body copy utility (more line-height). Used in long-form empty-state/help text. */
 @utility type-body-relaxed {
   font-family: var(--font-sans);
+  text-wrap: pretty;
   font-size: var(--type-body-size);
   line-height: var(--type-body-relaxed-line-height);
   font-weight: var(--type-body-weight);
   letter-spacing: var(--type-body-tracking);
 }
 
-/* Small uppercase label utility. Used for metadata labels in recipe detail (e.g. per-person context labels). */
+/* Eyebrow: the one uppercase style. Every form field label (Label primitive), matrix column header and ingredient group heading. Pair with text-muted-foreground. */
 @utility type-overline {
   font-family: var(--font-sans);
   font-size: var(--type-overline-size);
@@ -380,7 +434,7 @@
   text-transform: uppercase;
 }
 
-/* Compact caption utility. Used for supporting secondary text in dense UI blocks. */
+/* Meta: counts, dates, audiences, helper lines. Pair with text-muted-foreground. */
 @utility type-caption {
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
@@ -518,5 +572,17 @@
 
   [data-log-food-group] {
     break-inside: avoid;
+  }
+}
+
+/*
+ * iOS Safari zooms into any focused field under 16px. Primitives in components/ui set 14px, so
+ * touch devices get 16px here (unlayered, so it beats utility classes). Fine pointers keep 14px.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 1rem;
   }
 }

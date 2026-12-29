@@ -37,10 +37,14 @@ export const ROUTES = {
   /** Left nav “Planner” — opens today’s plan (or latest), like Log → current log. */
   planCurrent: "/plan/current",
   planCreate: "/plan/create",
+  /** Every saved plan, newest first (Plan tab history). */
+  planAll: "/plan/all",
   planView: (planId: string) => `/plan/${planId}`,
   storage: "/storage",
   groceries: "/groceries",
   savedLists: "/saved-lists",
+  /** Every grocery list, one per plan (Groceries tab history). */
+  groceriesPast: "/groceries/past",
   /** Left nav “Groceries” — opens today’s plan list (or latest), like Plan → current. */
   groceriesCurrent: "/groceries/current",
   groceriesView: (planId: string) => `/groceries/${planId}`,
@@ -53,6 +57,8 @@ export const ROUTES = {
   logPlanView: (planId: string) => `/log/plan/${planId}`,
   logView: (logId: string) => `/log/${logId}`,
   settings: "/settings",
+  /** Mobile More tab: Catalog, Settings, account. */
+  more: "/more",
 } as const;
 
 /** Server-side guard against abuse; not shown as a product limit in UI. */

@@ -111,7 +111,7 @@ export function IngredientPortionsHeader({
                       increaseLabel="Increase portions"
                     />
                   </FormControl>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="type-body text-foreground">
                     default portions
                   </span>
                 </div>
@@ -129,7 +129,6 @@ export function IngredientPortionsHeader({
         render={({ field }) => (
           <FormItem>
             <FormLabel
-              className="text-muted-foreground"
               tooltip="Relative to 1 default portion. Example: ×2 = twice that amount for this person."
               tooltipAriaLabel="Show portion adjustment guidance"
             >

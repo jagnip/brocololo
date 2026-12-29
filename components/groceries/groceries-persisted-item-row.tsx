@@ -162,7 +162,7 @@ export function GroceriesPersistedItemRow({
                 </div>
                 <div
                   className={cn(
-                    "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground",
+                    "flex flex-wrap items-center gap-x-2 gap-y-1 type-body text-muted-foreground",
                     showPurchasedStyle && "line-through",
                   )}
                 >
@@ -202,7 +202,7 @@ export function GroceriesPersistedItemRow({
           </div>
 
           {hasMeta ? (
-            <div className="space-y-1 border-t border-border bg-card px-nest py-2 text-sm">
+            <div className="space-y-1 border-t border-border bg-card px-nest py-2 type-body">
               {row.additionalInfo ? (
                 <p
                   className={cn(

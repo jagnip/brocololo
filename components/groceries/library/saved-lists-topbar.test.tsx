@@ -7,6 +7,9 @@ function TopbarProbe() {
   const { config } = useTopbar();
   return (
     <div>
+      <output data-testid="crumbs">
+        {config?.breadcrumbs?.map((crumb) => crumb.label).join(" › ")}
+      </output>
       <div data-testid="left">{config?.leftContent}</div>
       <output data-testid="actions">
         {config?.actions.map((action) => action.label).join(",")}
@@ -18,13 +21,11 @@ function TopbarProbe() {
   );
 }
 
-function renderTopbar(lists: Array<{ id: string; name: string }>, activeListId: string | null) {
+function renderTopbar(hasActiveList: boolean) {
   return render(
     <TopbarProvider>
       <SavedListsTopbar
-        lists={lists}
-        activeListId={activeListId}
-        onActiveListChange={vi.fn()}
+        hasActiveList={hasActiveList}
         onCreate={vi.fn()}
         onRename={vi.fn()}
         onDelete={vi.fn()}
@@ -35,34 +36,20 @@ function renderTopbar(lists: Array<{ id: string; name: string }>, activeListId: 
 }
 
 describe("SavedListsTopbar", () => {
-  it("shows the active list as a switchable crumb with list actions", () => {
-    renderTopbar(
-      [
-        { id: "essentials", name: "Essentials for N" },
-        { id: "party", name: "Party" },
-      ],
-      "essentials",
-    );
+  it("shows a static trail with list actions, without a picker", () => {
+    renderTopbar(true);
 
-    expect(screen.getByTestId("left")).toHaveTextContent("List library");
-    expect(screen.getByRole("combobox", { name: "Switch saved list" })).toHaveTextContent(
-      "Essentials for N",
-    );
+    expect(screen.getByTestId("crumbs")).toHaveTextContent(/^Groceries › Saved lists$/);
+    expect(screen.getByTestId("left")).toBeEmptyDOMElement();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByTestId("actions")).toHaveTextContent(/^Add list$/);
     expect(screen.getByTestId("menu")).toHaveTextContent(/^Rename list,Delete list$/);
   });
 
-  it("shows a single list as static text", () => {
-    renderTopbar([{ id: "essentials", name: "Essentials for N" }], "essentials");
-
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.getByTestId("left")).toHaveTextContent("Essentials for N");
-  });
-
   it("offers only Add list when there are no lists", () => {
-    renderTopbar([], null);
+    renderTopbar(false);
 
-    expect(screen.getByTestId("left")).toHaveTextContent("List library");
+    expect(screen.getByTestId("crumbs")).toHaveTextContent(/^Groceries › Saved lists$/);
     expect(screen.getByTestId("actions")).toHaveTextContent(/^Add list$/);
     expect(screen.getByTestId("menu")).toBeEmptyDOMElement();
   });

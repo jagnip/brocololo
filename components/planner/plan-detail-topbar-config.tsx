@@ -5,22 +5,20 @@ import { TopbarConfigController } from "@/components/topbar-config";
 import { ROUTES } from "@/lib/constants";
 import { PLAN_TOPBAR_ACTIONS } from "@/components/planner/plan-topbar-config";
 import { usePlanTopbarState } from "@/components/planner/plan-topbar-state-context";
-import type { BreadcrumbSelectOption } from "@/components/ui/breadcrumb-select";
 import { Pencil } from "lucide-react";
 
 type PlanDetailTopbarConfigProps = {
-  planId: string;
   planDateRangeLabel: string;
-  planOptions: BreadcrumbSelectOption[];
   surface?: "plan" | "log";
+  /** The plan the Plan tab opens on (mobile: no back button). */
+  isTabRoot?: boolean;
 };
 
-/** Plan detail: Create plan + overflow actions; plan switcher lives on the leaf breadcrumb. */
+/** Plan detail: Create plan + overflow actions. The date crumb is static; other plans live in All plans. */
 export function PlanDetailTopbarConfig({
-  planId,
   planDateRangeLabel,
-  planOptions,
   surface = "plan",
+  isTabRoot = false,
 }: PlanDetailTopbarConfigProps) {
   const { state } = usePlanTopbarState();
 
@@ -71,22 +69,19 @@ export function PlanDetailTopbarConfig({
           },
         ],
       },
+      back: surface === "plan" && isTabRoot ? null : undefined,
       breadcrumbs: [
         { label: surface === "log" ? "Log" : "Meal plan", href: surface === "log" ? ROUTES.logCurrent : ROUTES.planCurrent },
-        planOptions.length > 1
-          ? {
-              label: planDateRangeLabel,
-              select: { kind: surface, options: planOptions, currentId: planId },
-            }
-          : { label: planDateRangeLabel },
+        // Other plans are reached through All plans, so that's where back leads.
+        ...(surface === "plan" && !isTabRoot ? [{ label: "All plans", href: ROUTES.planAll }] : []),
+        { label: planDateRangeLabel },
       ],
     }),
     [
       generateGroceryLabel,
+      isTabRoot,
       surface,
       planDateRangeLabel,
-      planId,
-      planOptions,
       state.isDeleteDisabled,
       state.isDeleting,
       state.isEditDatesDisabled,

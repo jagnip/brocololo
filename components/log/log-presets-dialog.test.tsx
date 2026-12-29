@@ -96,8 +96,8 @@ describe("LogPresetsDialog", () => {
 
     await user.click(screen.getByRole("button", { name: "New usual" }));
     await user.type(screen.getByLabelText("Usual name"), "Morning coffee");
-    await user.click(screen.getByText("Select ingredient..."));
-    await user.type(screen.getByPlaceholderText("Search ingredient..."), "Coffee");
+    await user.click(screen.getByText("Select ingredient…"));
+    await user.type(screen.getByPlaceholderText("Search ingredient…"), "Coffee");
     await user.click(screen.getByText("Coffee"));
     await user.type(screen.getByRole("spinbutton"), "5");
     await user.click(screen.getByRole("button", { name: "Save usual" }));

@@ -47,8 +47,8 @@ vi.mock("@/components/ui/select", () => ({
 }));
 
 const planOptions = [
-  { id: "plan-1", label: "Mar 1 - Mar 7" },
-  { id: "plan-2", label: "Mar 8 - Mar 14" },
+  { id: "plan-1", label: "Mar 1 – Mar 7" },
+  { id: "plan-2", label: "Mar 8 – Mar 14" },
 ];
 
 describe("PlanSwitcherSelect", () => {
@@ -153,14 +153,14 @@ describe("PlanSwitcherSelect", () => {
       <PlanSwitcherSelect
         variant="breadcrumb"
         kind="plan"
-        label="Mar 1 - Mar 7"
-        options={[{ id: "plan-1", label: "Mar 1 - Mar 7" }]}
+        label="Mar 1 – Mar 7"
+        options={[{ id: "plan-1", label: "Mar 1 – Mar 7" }]}
         currentId="plan-1"
         ariaLabel="Switch meal plan"
       />,
     );
 
-    expect(screen.getByText("Mar 1 - Mar 7")).toBeInTheDocument();
+    expect(screen.getByText("Mar 1 – Mar 7")).toBeInTheDocument();
     expect(screen.queryByLabelText("plan-switcher-select")).not.toBeInTheDocument();
   });
 
@@ -169,7 +169,7 @@ describe("PlanSwitcherSelect", () => {
       <PlanSwitcherSelect
         variant="default"
         kind="plan"
-        options={[{ id: "plan-1", label: "Mar 1 - Mar 7" }]}
+        options={[{ id: "plan-1", label: "Mar 1 – Mar 7" }]}
         currentId="plan-1"
         ariaLabel="Switch meal plan"
       />,

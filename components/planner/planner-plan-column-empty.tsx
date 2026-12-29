@@ -38,10 +38,10 @@ export function PlannerPlanColumnEmpty({
             <Plus className="size-3" />
           )}
         </span>
-        <p className="max-w-sm text-sm font-medium leading-snug text-foreground">
+        <p className="max-w-sm type-title text-foreground">
           {title}
         </p>
-        <span className="max-w-sm text-xs text-muted-foreground">{subtitle}</span>
+        <span className="max-w-sm type-caption text-muted-foreground">{subtitle}</span>
       </div>
     </Card>
   );

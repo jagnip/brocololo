@@ -184,8 +184,8 @@ export function LogIngredientRows({
                   );
                   amountInputs.current.get(row.key)?.focus();
                 }}
-                placeholder="Select ingredient..."
-                searchPlaceholder="Search ingredient..."
+                placeholder="Select ingredient…"
+                searchPlaceholder="Search ingredient…"
                 emptyLabel="No ingredient found."
                 allowClear
                 clearLabel="Clear ingredient"

@@ -51,7 +51,7 @@ export function LogPool({ items, hasPlan }: LogPlannerPoolProps) {
         <CollapsibleContent>
           {/* md–2xl: four columns (¼ width) when pool is full-width; 2xl sidebar stacks one column. */}
           {items.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border bg-card p-3 text-xs text-muted-foreground">
+            <div className="rounded-md border border-dashed border-border bg-card p-3 type-caption text-muted-foreground">
               {hasPlan ? "No planner meals left in pool." : "There is no plan for this day."}
             </div>
           ) : (

@@ -54,7 +54,7 @@ export function RecipeCardBody({
       </div>
       <CardHeader className="flex-1 px-card-x py-card-y">
         <div className="min-w-0">
-          <h3 className="truncate type-h3" title={recipe.name}>
+          <h3 className="truncate type-title" title={recipe.name}>
             {recipe.name}
           </h3>
           {nameFooter}
@@ -65,7 +65,6 @@ export function RecipeCardBody({
                 <Badge
                   key={category.id}
                   variant={getProteinBadgeVariant(category.slug)}
-                  className="text-xs"
                 >
                   {category.name}
                 </Badge>

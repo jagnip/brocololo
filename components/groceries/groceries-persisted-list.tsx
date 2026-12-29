@@ -248,7 +248,7 @@ export function GroceriesPersistedList({
         {showAllDone ? <GroceriesAllDoneState /> : null}
         {sections.map((section) => (
           <section key={section.title} className="space-y-3">
-            <h2 className="text-base font-semibold tracking-tight text-foreground">
+            <h2 className="type-label text-muted-foreground">
               {section.title}
             </h2>
             {/* Row spacing lives on each <li> so exit animation can collapse margin too. */}

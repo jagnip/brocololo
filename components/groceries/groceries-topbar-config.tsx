@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Pencil } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { GroceriesShareDialog } from "@/components/groceries/groceries-share-dialog";
 import { useGroceriesTopbarState } from "@/components/groceries/groceries-topbar-state-context";
@@ -9,10 +10,12 @@ import { ROUTES } from "@/lib/constants";
 
 type GroceriesTopbarConfigProps = {
   planId: string;
-  /** Same label as plan switcher / groceries list (e.g. "Jan 3 - Jan 9"). */
+  /** Same label as plan switcher / groceries list (e.g. "Jan 3 – Jan 9"). */
   planDateRangeLabel: string;
   /** True when the persisted list exists and has at least one item (matches prior “Edit groceries” gate). */
   canEdit: boolean;
+  /** The list the Groceries tab opens on (mobile: no back button). */
+  isTabRoot?: boolean;
 };
 
 /** Registers groceries top bar: plan switcher on view breadcrumb + Edit + overflow actions. */
@@ -20,6 +23,7 @@ export function GroceriesTopbarConfig({
   planId,
   planDateRangeLabel,
   canEdit,
+  isTabRoot = false,
 }: GroceriesTopbarConfigProps) {
   const pathname = usePathname();
   const isEditRoute = pathname.endsWith("/edit");
@@ -37,6 +41,7 @@ export function GroceriesTopbarConfig({
               href: ROUTES.groceriesEdit(planId),
               variant: "outline" as const,
               size: "default" as const,
+              icon: <Pencil />,
             },
           ]
         : [];
@@ -73,9 +78,12 @@ export function GroceriesTopbarConfig({
             ],
           };
 
+    // Older lists are reached through Past lists, so that's where back leads.
+    const pastCrumb = isTabRoot ? [] : [{ label: "Past lists", href: ROUTES.groceriesPast }];
     const breadcrumbs = isEditRoute
       ? [
           { label: "Groceries", href: ROUTES.groceriesCurrent },
+          ...pastCrumb,
           {
             label: planDateRangeLabel,
             href: ROUTES.groceriesView(planId),
@@ -84,12 +92,14 @@ export function GroceriesTopbarConfig({
         ]
       : [
           { label: "Groceries", href: ROUTES.groceriesCurrent },
+          ...pastCrumb,
           {
             label: planDateRangeLabel,
           },
         ];
 
     return {
+      back: !isEditRoute && isTabRoot ? null : undefined,
       breadcrumbs,
       actions,
       overflowMenu,
@@ -97,6 +107,7 @@ export function GroceriesTopbarConfig({
   }, [
     canEdit,
     isEditRoute,
+    isTabRoot,
     planDateRangeLabel,
     planId,
     state.isDeleteDisabled,

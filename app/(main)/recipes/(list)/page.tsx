@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { Suspense } from "react";
 import RecipeGridContainer from "@/components/recipes/grid-container";
 import { RecipesListFiltersPersistence } from "@/components/recipes/recipes-list-filters-persistence";
@@ -32,7 +33,7 @@ export default async function Page({ searchParams }: RecipesPageProps) {
       <TopbarConfigController
         config={{
           breadcrumbs: [{ label: "My recipes" }],
-          leftContent: <RecipeViewSwitcher />,
+          subNav: <RecipeViewSwitcher />,
           actions: [
             {
               id: "create-recipe",
@@ -40,6 +41,7 @@ export default async function Page({ searchParams }: RecipesPageProps) {
               href: ROUTES.recipeCreate,
               variant: "outline",
               size: "default",
+              icon: <Plus />,
             },
           ],
         }}

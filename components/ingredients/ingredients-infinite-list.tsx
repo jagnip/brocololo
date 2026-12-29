@@ -143,7 +143,7 @@ export function IngredientsInfiniteList({
           ))}
 
           {items.length === 0 && (
-            <li className="rounded-md border border-border bg-card p-nest text-sm text-muted-foreground">
+            <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">
               No ingredients found.
             </li>
           )}
@@ -152,7 +152,7 @@ export function IngredientsInfiniteList({
 
       <div ref={sentinelRef} aria-hidden="true" className="h-1" />
 
-      <div aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
+      <div aria-live="polite" className="min-h-5 type-body text-muted-foreground">
         {isLoading ? (
           <span className="flex justify-center py-4">
             {/* Center the automatic loading indicator without adding visible text. */}

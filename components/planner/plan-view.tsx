@@ -427,7 +427,7 @@ export function PlanView({
           >
             {/* title = column-level Subheader; subtext = under "Meal plan for …". */}
             {dayLabelVariant === "subtext" ? (
-              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+              <h3 className="type-label text-muted-foreground">
                 {formatDayLabel(date)}
               </h3>
             ) : (

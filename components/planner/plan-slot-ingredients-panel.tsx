@@ -127,7 +127,7 @@ function RecipeIngredientList({
 
   if (lines.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="type-body text-muted-foreground">
         No ingredients for the selected eaters.
       </p>
     );
@@ -138,7 +138,7 @@ function RecipeIngredientList({
       {lines.map((line) => (
         <li
           key={line.key}
-          className="flex items-baseline justify-between gap-3 py-2 text-sm"
+          className="flex items-baseline justify-between gap-3 py-2 type-body"
         >
           <span className="min-w-0 truncate text-foreground">{line.name}</span>
           <span className="shrink-0 tabular-nums text-muted-foreground">
@@ -281,8 +281,8 @@ function CustomIngredientEditor({
                         ),
                       );
                     }}
-                    placeholder="Select ingredient..."
-                    searchPlaceholder="Search ingredient..."
+                    placeholder="Select ingredient…"
+                    searchPlaceholder="Search ingredient…"
                     emptyLabel="No ingredient found."
                     allowClear
                     clearLabel="Clear ingredient"
@@ -395,7 +395,7 @@ function IngredientsBody(props: PlanSlotIngredientsPanelProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="type-label text-muted-foreground">
           Ingredients for this meal
         </p>
         {batchBadge}
@@ -480,7 +480,7 @@ export function PlanSlotIngredientsPanel(props: PlanSlotIngredientsPanelProps) {
 
   return (
     <Collapsible className="group/ingredients border-t">
-      <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-medium text-foreground hover:bg-muted/40 md:px-6">
+      <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left type-body font-medium text-foreground hover:bg-muted/40 md:px-6">
         <span>
           <IngredientsSheetTitle
             lineCount={lineCount}

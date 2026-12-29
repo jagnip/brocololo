@@ -57,10 +57,10 @@ export function LogSlots({
           >
             <Plus className="size-3" />
           </span>
-          <p className="text-sm font-medium leading-snug text-foreground">
+          <p className="type-title text-foreground">
             {slot.label}
           </p>
-          <span className="text-xs text-muted-foreground">Drag to add</span>
+          <span className="type-caption text-muted-foreground">Drag to add</span>
         </button>
       </Card>
     );

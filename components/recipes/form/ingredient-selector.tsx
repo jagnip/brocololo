@@ -880,8 +880,8 @@ export function IngredientSelector({
                       initialName: typedName,
                     });
                   }}
-                  placeholder="Select ingredient..."
-                  searchPlaceholder="Search ingredients..."
+                  placeholder="Select ingredient…"
+                  searchPlaceholder="Search ingredients…"
                   emptyLabel="No ingredient found."
                   allowClear
                   clearLabel="Clear ingredient"
@@ -1086,7 +1086,8 @@ export function IngredientSelector({
                   }
                   renameGroup(lane.groupTempKey, event.target.value);
                 }}
-              placeholder="Enter group name"
+                aria-label="Group name"
+                placeholder="Group name"
                 className="min-w-0 max-w-full flex-1"
               />
               {lane.groupTempKey ? (
@@ -1109,7 +1110,7 @@ export function IngredientSelector({
               ) : null}
             </div>
           ) : (
-            <h4 className="text-sm font-semibold">{lane.title}</h4>
+            <h4 className="type-label text-muted-foreground">{lane.title}</h4>
           )}
         </div>
 

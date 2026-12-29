@@ -19,7 +19,7 @@ export function ShoppingItemsList({ items }: { items: ShoppingItems }) {
             <div className="flex min-w-0 flex-1 items-start gap-item md:items-center">
               <IngredientIcon icon={item.icon} name={item.name} size={28} />
               <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-item">
-                <p className="min-w-0 truncate font-medium">
+                <p className="min-w-0 truncate type-title">
                   {item.name}
                   {metadata ? <span className="text-muted-foreground"> ({metadata})</span> : null}
                 </p>
@@ -43,7 +43,7 @@ export function ShoppingItemsList({ items }: { items: ShoppingItems }) {
           </li>
         );
       })}
-      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest text-sm text-muted-foreground">No shopping items found.</li> : null}
+      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">No shopping items found.</li> : null}
     </ul>
   );
 }
