@@ -92,6 +92,7 @@ Wait for approval. Redraw only the icons the user rejects, and re-run steps 2.8â
 ## 4. Ship
 
 1. Copy only the approved planned files into `public/icons/ingredients/`. Before copying, diff the list against the plan. Never overwrite an original outside the plan.
+   - Before copying, check each filename against `public/icons/ingredients/`. If a file already exists, never overwrite it without explicit user permission. Name the file, say whether it is an original or a section 7 icon, and show the old and new icons side by side. Wait for a yes. Why: an overwrite replaces what every ingredient using that file displays, and a plan that assumed a redraw can be wrong about whether the old file was an original.
 2. Run `npm run lint-dev && npm run typecheck`.
 3. Commit on a branch, never `main`. Open a PR, wait for checks, merge, and wait for the `Production â€“ brocololo` deployment to succeed.
 4. Request each new file from `https://www.turniply.com/icons/ingredients/<file>` and confirm it returns 200. Why: a DB row pointing at a file that isn't deployed yet shows the fallback icon.
