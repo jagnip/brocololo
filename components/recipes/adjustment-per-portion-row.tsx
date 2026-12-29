@@ -315,8 +315,8 @@ export function AdjustmentPerPortionRow({
             if (!next || isSkipped) return;
             onChange({ ingredientId: next });
           }}
-          placeholder="Select ingredient..."
-          searchPlaceholder="Search ingredients..."
+          placeholder="Select ingredient…"
+          searchPlaceholder="Search ingredients…"
           emptyLabel="No ingredient found."
           allowClear={false}
           disabled={isSkipped}
@@ -337,7 +337,7 @@ export function AdjustmentPerPortionRow({
         {autoHint ? (
           <div
             className={cn(
-              "flex h-9 shrink-0 flex-wrap items-center gap-1 type-body tabular-nums",
+              "flex h-9 pointer-coarse:h-11 shrink-0 flex-wrap items-center gap-1 type-body tabular-nums",
               strikeAutoHint && "text-muted-foreground line-through",
             )}
             aria-hidden
@@ -388,7 +388,7 @@ export function AdjustmentPerPortionRow({
           {displayAmountError ? (
             <p
               id={`amount-error-${adjustment.familyMemberId}`}
-              className="text-destructive text-sm"
+              className="text-destructive type-body"
             >
               {displayAmountError}
             </p>

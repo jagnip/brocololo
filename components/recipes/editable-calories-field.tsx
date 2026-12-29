@@ -58,7 +58,7 @@ export function EditableCaloriesField({
           hasTarget && "border-ring",
         )}
       />
-      <span className="type-body text-muted-foreground" aria-hidden="true">
+      <span className="type-body text-foreground" aria-hidden="true">
         kcal
       </span>
     </div>

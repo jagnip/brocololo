@@ -35,7 +35,7 @@ export function RecipeGridEmpty({
         <IngredientIcon icon="sausage.svg" name="" size={28} />
       </div>
       <div className="space-y-cozy">
-        <p className="type-h3 text-foreground">{heading}</p>
+        <p className="type-title text-foreground">{heading}</p>
         <p className="max-w-sm type-body-relaxed text-muted-foreground">{description}</p>
       </div>
     </div>

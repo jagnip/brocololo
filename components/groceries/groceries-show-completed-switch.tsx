@@ -14,7 +14,7 @@ export function GroceriesShowCompletedSwitch({
 }: GroceriesShowCompletedSwitchProps) {
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span className="text-sm text-foreground">Completed</span>
+      <span className="type-body text-foreground">Completed</span>
       <Tabs
         value={checked ? "show" : "hide"}
         onValueChange={(value) => {

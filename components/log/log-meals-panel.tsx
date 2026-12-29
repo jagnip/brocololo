@@ -63,7 +63,6 @@ const MACRO_KEYS = [
   ["proteins", "g protein"],
 ] as const;
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 /** `crypto.randomUUID` only exists on HTTPS or localhost; a phone on the LAN dev server has neither. */
 function rowKey() {
@@ -180,7 +179,7 @@ function MealRow({
           }
         }}
       >
-        <div className="flex min-w-0 items-center gap-item p-nest">
+        <div className="flex min-h-14 min-w-0 items-center gap-item p-nest">
           <span className="relative size-8 shrink-0 overflow-hidden rounded-sm">
             {meal.imageUrl && meal.cardKind !== "custom" ? (
               <Image src={meal.imageUrl} alt="" width={32} height={32} className="size-8 object-cover" />
@@ -188,7 +187,7 @@ function MealRow({
               <RecipeImagePlaceholder showLabel={false} variant="custom-meal" />
             )}
           </span>
-          <span className="min-w-0 flex-1 truncate type-body font-medium" title={meal.title}>
+          <span className="min-w-0 flex-1 truncate type-title" title={meal.title}>
             {meal.title}
           </span>
           {/*
@@ -292,7 +291,7 @@ function SlotCard({
         </div>
       </div>
       {slot.recipes.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="space-y-item">
           {slot.recipes.map((meal) => (
             <MealRow
               key={meal.id}
@@ -318,7 +317,7 @@ function SlotCard({
           >
             <Plus className="size-3" />
           </span>
-          <span className="text-xs text-muted-foreground">Drag to add</span>
+          <span className="type-caption text-muted-foreground">Drag to add</span>
         </button>
       )}
     </Card>
@@ -501,7 +500,7 @@ function MealEditor({
         Add ingredient
       </Button>
       <Button type="button" className="w-full" onClick={handleSave} disabled={saveDisabled}>
-        {saving ? "Saving..." : "Save"}
+        {saving ? "Saving…" : "Save"}
       </Button>
     </div>
   ) : (
@@ -510,7 +509,7 @@ function MealEditor({
         Add ingredient
       </Button>
       <Button type="button" className="w-full sm:w-auto" onClick={handleSave} disabled={saveDisabled}>
-        {saving ? "Saving..." : "Save"}
+        {saving ? "Saving…" : "Save"}
       </Button>
     </div>
   );
@@ -539,7 +538,7 @@ function MealEditor({
         <div className="space-y-2 border-b px-4 py-4 text-left md:px-6 md:py-6">
           {draft.kind === "CUSTOM" ? (
             <>
-              <Label htmlFor="log-meal-name">Meal name (optional)</Label>
+              <Label htmlFor="log-meal-name" optional>Meal name</Label>
               <Input
                 id="log-meal-name"
                 value={name}
@@ -549,7 +548,7 @@ function MealEditor({
             </>
           ) : (
             <>
-              <p className={SECTION_LABEL}>Recipe</p>
+              <Label>Recipe</Label>
               <p className="truncate type-body font-medium" title={draft.title}>
                 {draft.title}
               </p>
@@ -968,9 +967,9 @@ export function LogMealsPanel({
         : "";
 
   return (
-    <div className="flex min-h-0 flex-col gap-y-2 lg:grid lg:grid-cols-5 lg:content-start lg:gap-x-2 lg:gap-y-2">
+    <div className="flex min-h-0 flex-col gap-item lg:grid lg:grid-cols-5 lg:content-start">
       <div className="lg:col-span-2">
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 sm:gap-2 lg:grid-cols-1 lg:gap-2">
+        <div className="grid items-stretch gap-item sm:grid-cols-2 lg:grid-cols-1">
           {day.slots.map((slot) => (
             <LogSlotDropZone key={slot.mealType} dateKey={day.dateKey} mealType={slot.mealType} entryId={slot.entryId}>
               {(isOver) => (

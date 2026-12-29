@@ -455,8 +455,8 @@ export default function RecipeForm({
   const isEditMode = Boolean(recipe);
   const topbarSubmitLabel = isSubmitting
     ? isEditMode
-      ? "Updating..."
-      : "Creating..."
+      ? "Updating…"
+      : "Creating…"
     : isEditMode
       ? "Update recipe"
       : "Create recipe";
@@ -563,7 +563,6 @@ export default function RecipeForm({
                             type="number"
                             min={0}
                             // Keep explicit prompt text for blank numeric input.
-                            placeholder="Enter hands on time"
                             // Keep controlled input behavior while still allowing an empty state.
                             value={(field.value as number | undefined) ?? ""}
                             onChange={(event) =>
@@ -590,7 +589,6 @@ export default function RecipeForm({
                             type="number"
                             min={0}
                             // Keep explicit prompt text for blank numeric input.
-                            placeholder="Enter total time"
                             // Keep controlled input behavior while still allowing an empty state.
                             value={(field.value as number | undefined) ?? ""}
                             onChange={(event) =>
@@ -611,7 +609,7 @@ export default function RecipeForm({
                 name="images"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Photos (optional)</FormLabel>
+                    <FormLabel optional>Photos</FormLabel>
                     <FormControl>
                       <ImageUploader
                         value={
@@ -643,7 +641,7 @@ export default function RecipeForm({
                 name="mealOccasionCategoryIds"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Meals (optional)</FormLabel>
+                    <FormLabel optional>Meals</FormLabel>
                     <FormControl>
                       <MultipleSelector
                         value={mealOccasionOptions.filter((option) =>
@@ -655,7 +653,7 @@ export default function RecipeForm({
                         defaultOptions={mealOccasionOptions}
                         placeholder="Select meals"
                         emptyIndicator={
-                          <p className="text-center text-sm text-muted-foreground">
+                          <p className="text-center type-body text-muted-foreground">
                             No meal occasions found.
                           </p>
                         }
@@ -670,14 +668,14 @@ export default function RecipeForm({
                 name="proteinCategoryId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Protein (optional)</FormLabel>
+                    <FormLabel optional>Protein</FormLabel>
                     <FormControl>
                       <SearchableSelect
                         options={proteinOptions}
                         value={field.value}
                         onValueChange={(next) => field.onChange(next)}
                         placeholder="Select protein"
-                        searchPlaceholder="Search proteins..."
+                        searchPlaceholder="Search proteins…"
                         emptyLabel="No protein found."
                         allowClear
                         clearLabel="Clear protein"
@@ -693,14 +691,14 @@ export default function RecipeForm({
                 name="typeCategoryId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Recipe type (optional)</FormLabel>
+                    <FormLabel optional>Recipe type</FormLabel>
                     <FormControl>
                       <SearchableSelect
                         options={recipeTypeOptions}
                         value={field.value}
                         onValueChange={(next) => field.onChange(next)}
                         placeholder="Select recipe type"
-                        searchPlaceholder="Search recipe types..."
+                        searchPlaceholder="Search recipe types…"
                         emptyLabel="No recipe type found."
                         allowClear
                         clearLabel="Clear recipe type"
@@ -745,7 +743,7 @@ export default function RecipeForm({
                             aria-label="Number of meals to plan for"
                           />
                         </FormControl>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="type-body text-foreground">
                           meals
                         </span>
                       </div>
@@ -828,10 +826,10 @@ export default function RecipeForm({
                       const value = field.value?.find((row) => row.familyMemberId === member.id)?.preference ?? "NEUTRAL";
                       return (
                         <div key={member.id} className="contents">
-                          <span className="min-w-0 text-sm break-words">{name}</span>
+                          <span className="min-w-0 type-body break-words">{name}</span>
                           <SegmentedControl
                             aria-label={`${name} recipe preference`}
-                            className="[&_[role=radio]]:size-9 [&_[role=radio]]:min-w-0 [&_[role=radio]]:px-0"
+                            className="[&_[role=radio]]:size-9 pointer-coarse:[&_[role=radio]]:size-11 [&_[role=radio]]:min-w-0 [&_[role=radio]]:px-0"
                             onKeyDown={(event) => {
                               const radios = Array.from(
                                 event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]"),
@@ -1014,7 +1012,7 @@ export default function RecipeForm({
                 render={({ field }) => (
                   <FormItem>
                     {/* Optional field marker keeps label-level guidance consistent. */}
-                    <FormLabel>Notes (optional)</FormLabel>
+                    <FormLabel optional>Notes</FormLabel>
                     <FormControl>
                       <Textarea {...field} />
                     </FormControl>

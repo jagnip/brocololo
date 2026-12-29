@@ -10,16 +10,16 @@ type ShoppingItems = Awaited<ReturnType<typeof getShoppingItems>>;
 
 export function ShoppingItemsList({ items }: { items: ShoppingItems }) {
   return (
-    <ul className="flex flex-col gap-tight group-has-[[data-pending='true']]:animate-pulse">
+    <ul className="flex flex-col gap-item group-has-[[data-pending='true']]:animate-pulse">
       {items.map((item) => {
         const metadata = [item.descriptor, item.brand].filter(Boolean).join(", ");
         const amount = item.defaultAmount == null ? null : `${item.defaultAmount}${item.defaultUnit ? ` ${item.defaultUnit.name}` : ""}`;
         return (
-          <li key={item.id} className="group/row flex items-start justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40 md:items-center">
+          <li key={item.id} className="group/row flex min-h-14 items-start justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40 md:items-center">
             <div className="flex min-w-0 flex-1 items-start gap-item md:items-center">
               <IngredientIcon icon={item.icon} name={item.name} size={28} />
               <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-item">
-                <p className="min-w-0 truncate font-medium">
+                <p className="min-w-0 truncate type-title">
                   {item.name}
                   {metadata ? <span className="text-muted-foreground"> ({metadata})</span> : null}
                 </p>
@@ -43,7 +43,7 @@ export function ShoppingItemsList({ items }: { items: ShoppingItems }) {
           </li>
         );
       })}
-      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest text-sm text-muted-foreground">No shopping items found.</li> : null}
+      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">No shopping items found.</li> : null}
     </ul>
   );
 }

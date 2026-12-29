@@ -61,14 +61,14 @@ export function StorageList({ lots, familyMembers }: StorageListProps) {
 
   return (
     <section aria-labelledby="stored-meals-heading" className="space-y-item">
-      <h2 id="stored-meals-heading" className="type-h3">Cooked and stored</h2>
+      <h2 id="stored-meals-heading" className="type-h2">Cooked and stored</h2>
       {lots.length === 0 ? (
         <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true">
             <Refrigerator />
           </div>
           <div className="space-y-cozy">
-            <p className="type-h3 text-foreground">No cooked meals in storage</p>
+            <p className="type-title text-foreground">No cooked meals in storage</p>
             <p className="max-w-sm type-body-relaxed text-muted-foreground">Cooked meals available for a future plan will appear here</p>
           </div>
         </div>
@@ -77,9 +77,9 @@ export function StorageList({ lots, familyMembers }: StorageListProps) {
         {lots.map((lot) => {
           const audience = lot.audience.map((member) => member.name).join(", ");
           return (
-            <li key={lot.id} className="group/row flex items-center gap-comfort rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
+            <li key={lot.id} className="group/row flex min-h-14 items-center gap-comfort rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
               <div className="min-w-0 flex-1">
-                <p className="min-w-0 truncate font-medium" title={lot.recipe.name}>{lot.recipe.name}</p>
+                <p className="min-w-0 truncate type-title" title={lot.recipe.name}>{lot.recipe.name}</p>
                 <p className="mt-tight type-caption text-muted-foreground">
                   {lot.count} {lot.count === 1 ? "meal" : "meals"} · {cookedDateFormatter.format(lot.cookedAt)} · for {audience || "your household"}
                 </p>
@@ -139,14 +139,14 @@ function AdjustDialog({ dialog, familyMembers, onClose }: {
           <DialogTitle>Adjust {dialog.lot.recipe.name}</DialogTitle>
           <DialogDescription>Adjust the number of cooked meals and who they are for.</DialogDescription>
         </DialogHeader>
-        <label className="grid gap-tight text-sm font-medium">
+        <label className="grid gap-tight type-body font-medium">
           Meals available
           <Input type="number" min={0} max={99} value={count} onChange={(event) => setCount(event.target.value)} disabled={isPending} />
         </label>
         <fieldset className="grid gap-item">
-          <legend className="text-sm font-medium">Cooked for</legend>
+          <legend className="type-body font-medium">Cooked for</legend>
           {familyMembers.map((member) => (
-            <label key={member.id} className="flex items-center gap-item text-sm">
+            <label key={member.id} className="flex items-center gap-item type-body">
               <Checkbox checked={audienceIds.includes(member.id)} disabled={isPending} onCheckedChange={(checked) => setAudienceIds((current) => checked === true ? [...new Set([...current, member.id])] : current.filter((id) => id !== member.id))} />
               {member.name || "Unnamed person"}
             </label>
@@ -154,7 +154,7 @@ function AdjustDialog({ dialog, familyMembers, onClose }: {
         </fieldset>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
-          <Button type="button" onClick={save} disabled={!isValid || isPending}>{isPending ? "Saving..." : "Save"}</Button>
+          <Button type="button" onClick={save} disabled={!isValid || isPending}>{isPending ? "Saving…" : "Save"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -180,14 +180,14 @@ function RemoveDialog({ dialog, isPending, onClose, onConfirm }: {
             This records meals that are no longer available.
           </DialogDescription>
         </DialogHeader>
-        <label className="grid gap-tight text-sm font-medium">
+        <label className="grid gap-tight type-body font-medium">
           Meals
           <Input type="number" min={1} max={dialog.lot.count} value={quantity} onChange={(event) => setQuantity(event.target.value)} disabled={isPending} />
         </label>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
           <Button type="button" variant="destructive" onClick={() => onConfirm(dialog.lot, parsedQuantity)} disabled={!isValid || isPending}>
-            {isPending ? "Saving..." : "Discard meals"}
+            {isPending ? "Saving…" : "Discard meals"}
           </Button>
         </DialogFooter>
       </DialogContent>

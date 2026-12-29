@@ -373,7 +373,7 @@ export default function IngredientForm({
               },
               {
                 id: "create-ingredient-submit",
-                label: isSubmitting ? "Creating..." : "Create ingredient",
+                label: isSubmitting ? "Creating…" : "Create ingredient",
                 variant: "default" as const,
                 size: "default" as const,
                 onClick: handleTopbarCreateClick,
@@ -394,7 +394,7 @@ export default function IngredientForm({
               },
               {
                 id: "update-ingredient-submit",
-                label: isSubmitting ? "Editing..." : "Update ingredient",
+                label: isSubmitting ? "Editing…" : "Update ingredient",
                 variant: "default" as const,
                 size: "default" as const,
                 onClick: handleTopbarUpdateClick,
@@ -433,7 +433,7 @@ export default function IngredientForm({
       >
         {/* Page routes rely on the shell / document title; dialog mode keeps an in-flow h1 for a11y. */}
         {mode === "dialog" ? (
-          <h1 className="text-2xl font-semibold">
+          <h1 className="type-h2">
             {ingredient ? "Edit ingredient" : "Create ingredient"}
           </h1>
         ) : null}
@@ -477,7 +477,7 @@ export default function IngredientForm({
             render={({ field }) => (
               <FormItem className={mode === "page" ? "lg:col-span-1" : ""}>
                 {/* Descriptor stores qualifier text; brackets are added only when displayed. */}
-                <FormLabel>Description (optional)</FormLabel>
+                <FormLabel optional>Description</FormLabel>
                 <FormControl>
                   <Input
                     value={field.value ?? ""}
@@ -497,7 +497,7 @@ export default function IngredientForm({
                 name="brand"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Brand (optional)</FormLabel>
+                    <FormLabel optional>Brand</FormLabel>
                     <FormControl>
                       <Input
                         value={field.value ?? ""}
@@ -543,7 +543,7 @@ export default function IngredientForm({
               name="brand"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Brand (optional)</FormLabel>
+                  <FormLabel optional>Brand</FormLabel>
                   <FormControl>
                     <Input
                       value={field.value ?? ""}
@@ -594,7 +594,7 @@ export default function IngredientForm({
               <FormItem
                 className={mode === "page" ? "md:col-span-1 lg:col-span-1" : "md:col-span-1"}
               >
-                <FormLabel>Icon (optional)</FormLabel>
+                <FormLabel optional>Icon</FormLabel>
                 <FormControl>
                   <IconPicker
                     value={(field.value as string | null) ?? null}
@@ -623,7 +623,6 @@ export default function IngredientForm({
                     min={0}
                     step="0.01" // Allow entering nutrition values with two decimal places.
                     // Keep explicit prompt text for blank numeric input.
-                    placeholder="Enter calories"
                     // Keep controlled input behavior while still allowing an empty state.
                     value={(field.value as number | undefined) ?? ""}
                     onChange={(event) =>
@@ -650,7 +649,6 @@ export default function IngredientForm({
                     min={0}
                     step="0.01" // Allow entering nutrition values with two decimal places.
                     // Keep explicit prompt text for blank numeric input.
-                    placeholder="Enter fats"
                     // Keep controlled input behavior while still allowing an empty state.
                     value={(field.value as number | undefined) ?? ""}
                     onChange={(event) =>
@@ -677,7 +675,6 @@ export default function IngredientForm({
                     min={0}
                     step="0.01" // Allow entering nutrition values with two decimal places.
                     // Keep explicit prompt text for blank numeric input.
-                    placeholder="Enter carbs"
                     // Keep controlled input behavior while still allowing an empty state.
                     value={(field.value as number | undefined) ?? ""}
                     onChange={(event) =>
@@ -704,7 +701,6 @@ export default function IngredientForm({
                     min={0}
                     step="0.01" // Allow entering nutrition values with two decimal places.
                     // Keep explicit prompt text for blank numeric input.
-                    placeholder="Enter proteins"
                     // Keep controlled input behavior while still allowing an empty state.
                     value={(field.value as number | undefined) ?? ""}
                     onChange={(event) =>
@@ -927,7 +923,7 @@ export default function IngredientForm({
               name="supermarketUrl"
               render={({ field }) => (
                 <FormItem className="md:col-span-2 lg:col-span-2">
-                  <FormLabel>Supermarket URL (optional)</FormLabel>
+                  <FormLabel optional>Supermarket URL</FormLabel>
                   <FormControl>
                     <Input
                       value={field.value ?? ""}
@@ -945,7 +941,7 @@ export default function IngredientForm({
               name="groceryAdditionalInfo"
               render={({ field }) => (
                 <FormItem className="lg:col-span-1">
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel optional>Notes</FormLabel>
                   <FormControl>
                     <Input
                       value={field.value ?? ""}
@@ -963,7 +959,7 @@ export default function IngredientForm({
               name="grocerySubstitutionNote"
               render={({ field }) => (
                 <FormItem className="lg:col-span-1">
-                  <FormLabel>Substitutions (optional)</FormLabel>
+                  <FormLabel optional>Substitutions</FormLabel>
                   <FormControl>
                     <Input
                       value={field.value ?? ""}
@@ -1058,8 +1054,8 @@ export default function IngredientForm({
               >
                 {isSubmitting
                   ? ingredient
-                    ? "Editing..."
-                    : "Creating..."
+                    ? "Editing…"
+                    : "Creating…"
                   : ingredient
                     ? "Update ingredient"
                     : "Create ingredient"}

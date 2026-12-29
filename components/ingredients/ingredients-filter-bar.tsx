@@ -76,7 +76,7 @@ export function IngredientsFilterBar({
           setOptimisticCategory(next);
         }}
         placeholder="Category"
-        searchPlaceholder="Search categories..."
+        searchPlaceholder="Search categories…"
         emptyLabel="No category found."
         allowClear
         clearLabel="Clear category filter"

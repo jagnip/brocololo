@@ -534,6 +534,7 @@ export async function stopRollingMeals(userId: string, input: StopRollingMealsIn
       const current = stoppedRemainders.get(key);
       stoppedRemainders.set(key, { planId: unit.currentPlanId, count: (current?.count ?? 0) + 1 });
     }
+    const storageChanges: { id: string; count: number }[] = [];
     for (const [key, remainder] of stoppedRemainders) {
       const batchId = key.slice(remainder.planId.length + 1);
       const rows = await tx.planBatchStorageRow.findMany({ where: { planBatch: { id: batchId, planId: remainder.planId } },
@@ -543,15 +544,21 @@ export async function stopRollingMeals(userId: string, input: StopRollingMealsIn
         if (!remaining) break;
         const next = row.count - Math.min(row.count, remaining);
         remaining -= row.count - next;
-        if (next) await tx.planBatchStorageRow.update({ where: { id: row.id }, data: { count: next } });
-        else await tx.planBatchStorageRow.delete({ where: { id: row.id } });
+        storageChanges.push({ id: row.id, count: next });
       }
       if (remaining) return { type: "conflict" as const };
+    }
+    for (const change of storageChanges) {
+      if (change.count) await tx.planBatchStorageRow.update({ where: { id: change.id }, data: { count: change.count } });
+      else await tx.planBatchStorageRow.delete({ where: { id: change.id } });
+    }
+    for (const remainder of stoppedRemainders.values()) {
       await tx.plan.update({ where: { id: remainder.planId }, data: { version: { increment: 1 } } });
     }
     await tx.rollingMealUnit.updateMany({ where: { id: { in: input.unitIds }, entryId: entry.id, state: "PENDING" },
       data: { state: "STOPPED", eligible: false, completedAt: new Date() } });
-    await refreshEntries(tx, [entry.id]);
-    return { type: "success" as const };
+    const count = await tx.rollingMealUnit.count({ where: { entryId: entry.id, state: "PENDING", eligible: true } });
+    const updated = await tx.rollingMealEntry.update({ where: { id: entry.id }, data: { count, version: { increment: 1 } }, select: { version: true } });
+    return { type: "success" as const, version: updated.version };
   });
 }

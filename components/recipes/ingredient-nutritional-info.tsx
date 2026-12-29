@@ -30,7 +30,7 @@ export function IngredientNutritionalInfo({
     <div className="mt-1 rounded-md border border-border bg-card p-2">
       <div className="overflow-x-auto">
         {/* Keep layout table-like so the three macro perspectives are easy to compare. */}
-        <table className="w-full table-fixed text-xs">
+        <table className="w-full table-fixed type-caption tabular-nums">
           <thead>
             <tr className="text-left align-top">
               <th className="w-20 font-medium text-muted-foreground pr-2">Macro</th>

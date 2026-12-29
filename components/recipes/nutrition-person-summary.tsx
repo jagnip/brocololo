@@ -63,8 +63,8 @@ export function NutritionPersonSummaryRow({
         <span
           className={
             tone === "dark"
-              ? "w-[52px] shrink-0 type-body leading-4 text-slate-400"
-              : "w-[52px] shrink-0 type-body leading-4 text-muted-foreground"
+              ? "w-[52px] shrink-0 type-title text-slate-400"
+              : "w-[52px] shrink-0 type-title text-foreground"
           }
         >
           {personLabel}

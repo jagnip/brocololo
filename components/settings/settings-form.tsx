@@ -12,6 +12,7 @@ import {
 } from "@/actions/family-member-actions";
 import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import { TopbarConfigController } from "@/components/topbar-config";
+import { ROUTES } from "@/lib/constants";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -74,6 +75,8 @@ export function SettingsForm({ initialMembers }: SettingsFormProps) {
   const topbarConfig = useMemo(
     () => ({
       breadcrumbs: [{ label: "Settings" }],
+      // Settings lives under the mobile More tab.
+      back: { label: "More", href: ROUTES.more },
       actions: [],
     }),
     [],

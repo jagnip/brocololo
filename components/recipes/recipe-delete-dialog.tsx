@@ -65,7 +65,7 @@ export function RecipeDeleteDialog({
             disabled={isDeleting}
             onClick={onConfirmDelete}
           >
-            {isDeleting ? "Deleting..." : "Delete permanently"}
+            {isDeleting ? "Deleting…" : "Delete permanently"}
           </Button>
         </DialogFooter>
       </DialogContent>

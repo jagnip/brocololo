@@ -58,7 +58,7 @@ function CheckboxWithLabel({
         htmlFor={checkboxId}
         className={cn(
           // Chip-style toggle matches SegmentedFilterButton (e.g. Weekdays & weekends).
-          "inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium normal-case tracking-normal text-foreground select-none focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+          "inline-flex h-9 pointer-coarse:h-11 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium normal-case tracking-normal text-foreground select-none focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
           getSegmentedFilterSurfaceClassName(isChecked),
           disabled && "pointer-events-none opacity-50",
           labelClassName,

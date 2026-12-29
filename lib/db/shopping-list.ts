@@ -1114,3 +1114,35 @@ export async function updateShoppingListItems(input: {
     { timeout: 15_000 },
   );
 }
+
+/** Every grocery list the user has, with its plan dates and item count (Groceries → Past lists). */
+export async function getShoppingListHistory(userId: string) {
+  const lists = await prisma.shoppingList.findMany({
+    where: { plan: { userId } },
+    select: {
+      planId: true,
+      plan: { select: { startDate: true, endDate: true, createdAt: true } },
+      _count: { select: { items: true } },
+    },
+    orderBy: { plan: { createdAt: "desc" } },
+  });
+  return lists.map((list) => ({
+    id: list.planId,
+    startDate: list.plan.startDate,
+    endDate: list.plan.endDate,
+    itemCount: list._count.items,
+  }));
+}
+
+/**
+ * The plan the Groceries tab opens: the newest grocery list's plan, else the newest plan.
+ * Shared by `/groceries/current` and the groceries header so both agree on the tab root.
+ */
+export async function getCurrentGroceriesPlanId(userId: string, newestPlanId: string | null) {
+  const newestList = await prisma.shoppingList.findFirst({
+    where: { plan: { userId } },
+    orderBy: { createdAt: "desc" },
+    select: { planId: true },
+  });
+  return newestList?.planId ?? newestPlanId;
+}

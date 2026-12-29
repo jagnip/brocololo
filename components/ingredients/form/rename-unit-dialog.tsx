@@ -73,18 +73,18 @@ export function RenameUnitDialog({
             key={unit?.id ?? "unit-rename-input"}
             defaultValue={unit?.name ?? ""}
             ref={nameInputRef}
-            placeholder="Enter singular name, e.g. piece"
+            placeholder="e.g. piece"
             disabled={isRenaming}
           />
         </div>
         {/* Optional plural keeps unit wording correct for amounts > 1. */}
         <div className="space-y-2">
-          <Label>Plural name (optional)</Label>
+          <Label optional>Plural name</Label>
           <Input
             key={`${unit?.id ?? "unit-rename-input"}-plural`}
             defaultValue={unit?.namePlural ?? ""}
             ref={pluralInputRef}
-            placeholder="Enter plural, e.g. pieces"
+            placeholder="e.g. pieces"
             disabled={isRenaming}
           />
         </div>
@@ -100,7 +100,7 @@ export function RenameUnitDialog({
           </Button>
           {/* Keep rename confirmation explicit for global label updates. */}
           <Button type="button" disabled={isRenaming} onClick={onConfirmRename}>
-            {isRenaming ? "Saving..." : "Save"}
+            {isRenaming ? "Saving…" : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>

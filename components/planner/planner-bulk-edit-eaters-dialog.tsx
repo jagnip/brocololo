@@ -108,9 +108,9 @@ export function PlannerBulkEditEatersDialog({
         {initialExtraPortions !== undefined ? (
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium">Extra portions</p>
+              <p className="type-body font-medium">Extra portions</p>
               {initialExtraPortions === null ? (
-                <p className="text-xs text-muted-foreground">Mixed values stay unchanged until adjusted.</p>
+                <p className="type-caption text-muted-foreground">Mixed values stay unchanged until adjusted.</p>
               ) : null}
             </div>
             <QuantityStepper

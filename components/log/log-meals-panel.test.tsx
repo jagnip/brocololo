@@ -48,8 +48,8 @@ describe("LogMealsPanel", () => {
       await user.click(screen.getByRole("button", { name: "Add to lunch" }));
       await user.click(screen.getByText("New custom meal (Custom lunch)"));
       await user.click(screen.getByRole("button", { name: "Add ingredient" }));
-      expect(screen.getByPlaceholderText("Search ingredient...")).toHaveFocus();
-      await user.type(screen.getByPlaceholderText("Search ingredient..."), "Pho");
+      expect(screen.getByPlaceholderText("Search ingredient…")).toHaveFocus();
+      await user.type(screen.getByPlaceholderText("Search ingredient…"), "Pho");
       await user.click(screen.getByText('Create "Pho"'));
     }
     await user.click(screen.getByRole("checkbox", { name: /Save to Catalog/ }));
@@ -148,8 +148,8 @@ describe("LogMealsPanel", () => {
     await user.click(screen.getByRole("button", { name: "Add to lunch" }));
     await user.click(screen.getByText("New custom meal (Custom lunch)"));
     await user.click(screen.getByRole("button", { name: "Add ingredient" }));
-    expect(screen.getByPlaceholderText("Search ingredient...")).toHaveFocus();
-    await user.type(screen.getByPlaceholderText("Search ingredient..."), "Pho");
+    expect(screen.getByPlaceholderText("Search ingredient…")).toHaveFocus();
+    await user.type(screen.getByPlaceholderText("Search ingredient…"), "Pho");
     await user.click(screen.getByText('Create "Pho"'));
     expect(screen.getByRole("checkbox", { name: /Save to Catalog/ })).not.toBeChecked();
     // The name is already typed, so the dialog opens on calories.

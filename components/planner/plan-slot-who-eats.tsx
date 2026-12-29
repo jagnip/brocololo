@@ -29,7 +29,7 @@ export function PlanSlotWhoEats({
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="type-label text-muted-foreground">
         Cooking for
       </p>
       <div

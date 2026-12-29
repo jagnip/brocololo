@@ -16,7 +16,7 @@ export function GroceriesPlanSkeleton() {
             <Skeleton className="h-6 w-40" />
             <ul className="flex flex-col">
               {Array.from({ length: 3 }).map((_, rowIndex) => (
-                <li key={rowIndex} className="mb-tight">
+                <li key={rowIndex} className="mb-item">
                   <div className="rounded-md border border-border bg-card p-nest">
                     <div className="flex items-start gap-3">
                       <Skeleton className="size-8 rounded-md" />

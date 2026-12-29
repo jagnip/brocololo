@@ -75,7 +75,7 @@ export function GroceriesEditCategorySection({
       data-category-id={categoryId}
       className="scroll-mt-28 space-y-3"
     >
-      <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
+      <h2 className="type-label text-muted-foreground">{title}</h2>
       <div className="space-y-2">
         {rows.map((row) => (
           <GroceriesEditRow

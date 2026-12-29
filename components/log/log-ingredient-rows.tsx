@@ -234,8 +234,8 @@ export function LogIngredientRows({
           onCreateOption: onCreateIngredient
             ? (typedName: string) => onCreateIngredient(row.key, typedName)
             : undefined,
-          placeholder: "Select ingredient...",
-          searchPlaceholder: "Search ingredient...",
+          placeholder: "Select ingredient…",
+          searchPlaceholder: "Search ingredient…",
           emptyLabel: "No ingredient found.",
           allowClear: true,
           clearLabel: "Clear ingredient",

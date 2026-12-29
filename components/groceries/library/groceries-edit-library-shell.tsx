@@ -89,7 +89,7 @@ function LibraryShellHeader({
     >
       <div className="flex items-center gap-1.5">
         {showTitle ? (
-          <h2 className="text-sm font-semibold tracking-tight">Lists</h2>
+          <h2 className="type-body font-semibold tracking-tight">Lists</h2>
         ) : null}
         {collapseControl}
       </div>

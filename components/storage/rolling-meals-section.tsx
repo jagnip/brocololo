@@ -14,7 +14,7 @@ type Selection = { type: "adjust" | "stop"; meal: PlannedStorageRow };
 
 function formatRange(startDate: Date, endDate: Date) {
   const format = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
-  return `${format.format(new Date(startDate))} - ${format.format(new Date(endDate))}`;
+  return `${format.format(new Date(startDate))} – ${format.format(new Date(endDate))}`;
 }
 
 export function RollingMealsSection({ meals }: { meals: PlannedStorageMeals }) {
@@ -63,14 +63,14 @@ export function RollingMealsSection({ meals }: { meals: PlannedStorageMeals }) {
   }
 
   return <section aria-labelledby="planned-meals-heading" className="space-y-item">
-    <h2 id="planned-meals-heading" className="type-h3">Planned, not cooked</h2>
+    <h2 id="planned-meals-heading" className="type-h2">Planned, not cooked</h2>
     {!hasMeals ? <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><CookingPot /></div>
-      <div className="space-y-cozy"><p className="type-h3 text-foreground">No pending meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Meals you still need to cook will appear here.</p></div>
+      <div className="space-y-cozy"><p className="type-title text-foreground">No pending meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Meals you still need to cook will appear here.</p></div>
     </div> : groups.filter((group) => group.rows.length > 0).map((group) => <div key={group.key} className="space-y-item">
-      <h3 className="type-body font-medium text-foreground">{group.title}</h3>
-      <ul aria-label={group.title} className="space-y-item">{group.rows.map((meal) => <li key={`${group.key}:${meal.id}`} className="flex items-center gap-comfort rounded-md border border-border bg-card p-nest">
-        <div className="min-w-0 flex-1"><p className="min-w-0 truncate font-medium" title={meal.name}>{meal.name}</p><p className="mt-tight type-caption text-muted-foreground">{meal.count} {meal.count === 1 ? "meal" : "meals"}</p></div>
+      <h3 className="type-label text-muted-foreground">{group.title}</h3>
+      <ul aria-label={group.title} className="space-y-item">{group.rows.map((meal) => <li key={`${group.key}:${meal.id}`} className="flex min-h-14 items-center gap-comfort rounded-md border border-border bg-card p-nest">
+        <div className="min-w-0 flex-1"><p className="min-w-0 truncate type-title" title={meal.name}>{meal.name}</p><p className="mt-tight type-caption text-muted-foreground">{meal.count} {meal.count === 1 ? "meal" : "meals"}</p></div>
         <div className="flex shrink-0 items-center gap-tight">
           {meal.unassignedCount > 0 ? <Button type="button" variant="outline" size="icon-sm" onClick={() => open("adjust", meal)} aria-label={`Adjust ${meal.name}`} title="Adjust unassigned portions"><Pencil className="h-4 w-4" /></Button> : null}
           <Button type="button" variant="outline" onClick={() => open("stop", meal)}>Stop rolling</Button>
@@ -81,9 +81,9 @@ export function RollingMealsSection({ meals }: { meals: PlannedStorageMeals }) {
       <DialogTitle>{selection.type === "stop" ? `Stop rolling ${selection.meal.name}?` : `Adjust ${selection.meal.name}`}</DialogTitle>
       <DialogDescription>{selection.type === "stop" ? "These portions will stay in your saved plan. They will not be offered in future plans." : "Only portions not in a plan can be changed here."}</DialogDescription>
     </DialogHeader>
-    {selection.type === "stop" && selection.meal.unitIds.length > 1 ? <div className="space-y-tight"><label className="flex items-center gap-tight text-sm font-medium"><Checkbox checked={unitIds.length === selection.meal.unitIds.length} onCheckedChange={(checked) => setUnitIds(checked ? selection.meal.unitIds : [])} disabled={pending} />All portions</label>{selection.meal.unitIds.map((id, index) => <label key={id} className="flex items-center gap-tight text-sm"><Checkbox checked={unitIds.includes(id)} onCheckedChange={(checked) => setUnitIds((current) => checked ? [...current, id] : current.filter((value) => value !== id))} disabled={pending} />Portion {index + 1}</label>)}</div> : null}
-    {selection.type === "adjust" ? <label className="grid gap-tight text-sm font-medium">Unassigned portions<Input type="number" min={0} max={selection.meal.unassignedCount} value={value} onChange={(event) => setValue(event.target.value)} disabled={pending} /></label> : null}
-    {error ? <p role="alert" className="type-body text-destructive">{error}</p> : null}<DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => setSelection(null)}>Cancel</Button><Button type="button" variant={selection.type === "stop" ? "outline" : "default"} disabled={!valid || pending} onClick={save}>{pending ? "Saving..." : selection.type === "stop" ? "Stop rolling" : "Save"}</Button></DialogFooter>
+    {selection.type === "stop" && selection.meal.unitIds.length > 1 ? <div className="space-y-tight"><label className="flex items-center gap-tight type-body font-medium"><Checkbox checked={unitIds.length === selection.meal.unitIds.length} onCheckedChange={(checked) => setUnitIds(checked ? selection.meal.unitIds : [])} disabled={pending} />All portions</label>{selection.meal.unitIds.map((id, index) => <label key={id} className="flex items-center gap-tight type-body"><Checkbox checked={unitIds.includes(id)} onCheckedChange={(checked) => setUnitIds((current) => checked ? [...current, id] : current.filter((value) => value !== id))} disabled={pending} />Portion {index + 1}</label>)}</div> : null}
+    {selection.type === "adjust" ? <label className="grid gap-tight type-body font-medium">Unassigned portions<Input type="number" min={0} max={selection.meal.unassignedCount} value={value} onChange={(event) => setValue(event.target.value)} disabled={pending} /></label> : null}
+    {error ? <p role="alert" className="type-body text-destructive">{error}</p> : null}<DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => setSelection(null)}>Cancel</Button><Button type="button" variant={selection.type === "stop" ? "outline" : "default"} disabled={!valid || pending} onClick={save}>{pending ? "Saving…" : selection.type === "stop" ? "Stop rolling" : "Save"}</Button></DialogFooter>
     </DialogContent></Dialog> : null}
   </section>;
 }

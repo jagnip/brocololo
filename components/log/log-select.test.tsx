@@ -57,15 +57,15 @@ describe("LogSelect", () => {
   it("navigates to the selected log and preserves query string", async () => {
     const user = userEvent.setup();
     const logs = [
-      { id: "log-a", label: "Jan 1 - Jan 7" },
-      { id: "log-b", label: "Feb 1 - Feb 7" },
+      { id: "log-a", label: "Jan 1 – Jan 7" },
+      { id: "log-b", label: "Feb 1 – Feb 7" },
     ];
 
     render(<LogSelect logs={logs} currentLogId="log-a" />);
 
     await user.click(screen.getByRole("combobox"));
     const option = await waitFor(() =>
-      screen.getByRole("option", { name: /Feb 1 - Feb 7/ }),
+      screen.getByRole("option", { name: /Feb 1 – Feb 7/ }),
     );
     await user.click(option);
 
@@ -79,15 +79,15 @@ describe("LogSelect", () => {
     searchParamsStore.params = new URLSearchParams();
 
     const logs = [
-      { id: "log-a", label: "Jan 1 - Jan 7" },
-      { id: "log-b", label: "Feb 1 - Feb 7" },
+      { id: "log-a", label: "Jan 1 – Jan 7" },
+      { id: "log-b", label: "Feb 1 – Feb 7" },
     ];
 
     render(<LogSelect logs={logs} currentLogId="log-a" />);
 
     await user.click(screen.getByRole("combobox"));
     const option = await waitFor(() =>
-      screen.getByRole("option", { name: /Feb 1 - Feb 7/ }),
+      screen.getByRole("option", { name: /Feb 1 – Feb 7/ }),
     );
     await user.click(option);
 

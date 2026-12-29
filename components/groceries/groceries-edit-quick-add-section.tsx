@@ -412,7 +412,7 @@ export function GroceriesEditQuickAddSection({
       value={categorySelectValue}
       onValueChange={handleCategoryChange}
       placeholder="Category"
-      searchPlaceholder="Search categories..."
+      searchPlaceholder="Search categories…"
       emptyLabel="No category found."
       disabled={categorySelectDisabled}
       readOnly={categorySelectReadOnly}
@@ -545,7 +545,7 @@ export function GroceriesEditQuickAddSection({
       <NutritionPersonCard variant="spotlight">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold tracking-tight">Quick add</h2>
+            <h2 className="type-h2">Quick add</h2>
             {addItemButton}
           </div>
 

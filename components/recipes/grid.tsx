@@ -10,7 +10,7 @@ export type RecipeGridProps = {
 
 export default function RecipeGrid({ recipes, archived, hasFilters }: RecipeGridProps) {
   return (
-    <div className="group-has-[[data-pending='true']]:animate-pulse px-gutter pb-gutter w-full grid grid-cols-1 gap-block sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+    <div className="group-has-[[data-pending='true']]:animate-pulse px-gutter pb-gutter w-full grid grid-cols-1 gap-item sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {recipes.length === 0 ? (
         <RecipeGridEmpty archived={archived} hasFilters={hasFilters} />
       ) : (

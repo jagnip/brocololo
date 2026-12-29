@@ -13,7 +13,7 @@ type SettingGridFieldProps = {
   tooltipAriaLabel?: string;
 };
 
-/** Grid cell: uppercase label on top, control underneath. */
+/** Grid cell: eyebrow label on top, control underneath. */
 export function SettingGridField({
   label,
   children,
@@ -76,7 +76,7 @@ export function SettingGridNumber({
         aria-label={ariaLabel}
       />
       {suffix ? (
-        <span className="text-sm text-muted-foreground">{suffix}</span>
+        <span className="type-body text-foreground">{suffix}</span>
       ) : null}
     </div>
   );
@@ -106,7 +106,7 @@ export function SettingGridCheckbox({
     // Whole row toggles the checkbox — label wraps control + text.
     <label
       className={cn(
-        "inline-flex h-9 cursor-pointer items-center gap-2 select-none",
+        "inline-flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2 select-none",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
@@ -119,10 +119,9 @@ export function SettingGridCheckbox({
       />
       <span
         className={cn(
-          "text-sm",
-          isChecked
-            ? "font-semibold text-foreground"
-            : "font-normal text-muted-foreground",
+          // Constant weight: toggling changes colour only, so the row never reflows.
+          "type-body font-medium",
+          isChecked ? "text-foreground" : "text-muted-foreground",
         )}
       >
         {label}
@@ -149,7 +148,7 @@ export function SettingGridSwitch({
   ...props
 }: SettingGridSwitchProps) {
   return (
-    <div className={cn("flex h-9 items-center", className)}>
+    <div className={cn("flex h-9 pointer-coarse:h-11 items-center", className)}>
       <Switch
         size={size}
         checked={checked}

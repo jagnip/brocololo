@@ -84,7 +84,7 @@ export function LogDuplicateEntryDialog({
               availableDateKeys={availableDateKeys}
             />
             {!selectedDateAllowed ? (
-              <p className="text-xs text-destructive">
+              <p className="type-caption text-destructive">
                 Pick one of the existing log dates in the current range.
               </p>
             ) : null}
@@ -135,7 +135,7 @@ export function LogDuplicateEntryDialog({
               onSubmit({ targetDay, targetMealType: targetMealType as LogMealType });
             }}
           >
-            {isSubmitting ? "Duplicating..." : "Duplicate entry"}
+            {isSubmitting ? "Duplicating…" : "Duplicate entry"}
           </Button>
         </DialogFooter>
       </DialogContent>

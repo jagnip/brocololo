@@ -47,7 +47,7 @@ export function SegmentedControl<T extends string | boolean | number>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-9 min-w-[4.5rem] flex-1 px-3 text-sm font-medium transition-colors outline-none focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "h-9 pointer-coarse:h-11 min-w-[4.5rem] flex-1 px-3 text-sm font-medium transition-colors outline-none focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring/50",
               index > 0 && "border-l border-border",
               selected
                 ? "bg-accent text-accent-foreground"

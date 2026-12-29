@@ -66,7 +66,7 @@ export function IngredientDeleteDialog({
             disabled={isDeleting}
             onClick={onConfirmDelete}
           >
-            {isDeleting ? "Deleting..." : "Yes, delete"}
+            {isDeleting ? "Deleting…" : "Yes, delete"}
           </Button>
         </DialogFooter>
       </DialogContent>

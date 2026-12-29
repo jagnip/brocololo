@@ -17,8 +17,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   useSearchParams: () => searchParams,
 }));
+const setSaving = vi.fn();
 vi.mock("@/components/context/topbar-context", () => ({
-  useTopbar: () => ({ isLogFilterPending: false }),
+  useTopbar: () => ({ isLogFilterPending: false, setSaving }),
 }));
 vi.mock("@/components/planner/plan-topbar-state-context", () => ({
   usePlanTopbarState: () => ({ setState, resetState }),
@@ -127,13 +128,15 @@ describe("separate planning and logging surfaces", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("keeps saving feedback without the removed header", () => {
+  it("reports plan autosave to the header instead of an in-page status line", () => {
     render(<PlannerLogSharedShell {...props} />);
     const editorProps = planEditor.mock.calls.at(-1)![0];
     act(() => editorProps.onSaveStatusChange(true));
-    expect(screen.getByRole("status")).toHaveTextContent("Saving plan");
-    act(() => editorProps.onSaveStatusChange(false));
+    expect(setSaving).toHaveBeenLastCalledWith("plan", true);
+    // No in-flow status line, so saving can't shift the page.
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    act(() => editorProps.onSaveStatusChange(false));
+    expect(setSaving).toHaveBeenLastCalledWith("plan", false);
   });
 
   it("keeps Log filters and view controls without the removed header", () => {

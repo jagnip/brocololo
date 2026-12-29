@@ -60,7 +60,7 @@ export function LogMealPicker({
               </CommandItem>
             ))}
             {recipes.length === 0 ? (
-              <p role="status" className="py-6 text-center text-sm">No recipe found.</p>
+              <p role="status" className="py-6 text-center type-body">No recipe found.</p>
             ) : null}
           </CommandGroup>
         </CommandList>

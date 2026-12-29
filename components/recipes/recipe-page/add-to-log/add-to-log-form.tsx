@@ -268,8 +268,8 @@ export function RecipeAddToLogForm({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         <div className="px-4 py-4 md:px-6 md:py-6 border-b text-left">
-          <h2 className="text-2xl font-semibold">{title}</h2>
-          <p className="text-muted-foreground text-sm">{subtitle}</p>
+          <h2 className="type-h2">{title}</h2>
+          <p className="text-muted-foreground type-body">{subtitle}</p>
           {contextControls ? (
             <div className="mt-4">{contextControls}</div>
           ) : null}
@@ -277,10 +277,10 @@ export function RecipeAddToLogForm({
 
         <section className="px-4 py-4 md:px-6 md:py-6 border-b">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="default">{macros.calories.toFixed(0)} kcal</Badge>
-            <Badge variant="default">{macros.fats.toFixed(1)}g fat</Badge>
-            <Badge variant="default">{macros.carbs.toFixed(1)}g carbs</Badge>
-            <Badge variant="default">
+            <Badge variant="outline">{macros.calories.toFixed(0)} kcal</Badge>
+            <Badge variant="outline">{macros.fats.toFixed(1)}g fat</Badge>
+            <Badge variant="outline">{macros.carbs.toFixed(1)}g carbs</Badge>
+            <Badge variant="outline">
               {macros.proteins.toFixed(1)}g protein
             </Badge>
           </div>
@@ -288,7 +288,7 @@ export function RecipeAddToLogForm({
 
         <section className="px-4 py-4 md:px-6 md:py-6 border-b flex flex-col gap-2">
           {rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="type-body text-muted-foreground">
               No ingredients were prefilled for this recipe. You can add rows manually or save without ingredients.
             </p>
           ) : null}
@@ -355,8 +355,8 @@ export function RecipeAddToLogForm({
                           ),
                         );
                       }}
-                      placeholder="Select ingredient..."
-                      searchPlaceholder="Search ingredient..."
+                      placeholder="Select ingredient…"
+                      searchPlaceholder="Search ingredient…"
                       emptyLabel="No ingredient found."
                       allowClear
                       clearLabel="Clear ingredient"
@@ -457,7 +457,7 @@ export function RecipeAddToLogForm({
           onClick={handleSave}
           disabled={isSaving || (requireDirtyToSave && !hasUnsavedChanges)}
         >
-          {isSaving ? "Saving..." : saveLabel}
+          {isSaving ? "Saving…" : saveLabel}
         </Button>
       </DialogFooter>
     </div>

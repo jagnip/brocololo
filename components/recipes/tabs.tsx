@@ -14,7 +14,7 @@ import {
 import { useScrollDirection } from "./use-scroll-direction";
 import { useOptimistic, useTransition } from "react";
 import { TIME_OPTIONS } from "@/lib/recipes/time-filter-options";
-import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
+import { ViewTabs } from "@/components/view-tabs";
 
 export function RecipeTabs({
   mealOccasionCategories,
@@ -121,7 +121,7 @@ export function RecipeTabs({
             setOptimisticProtein(next);
           }}
           placeholder="Protein"
-          searchPlaceholder="Search proteins..."
+          searchPlaceholder="Search proteins…"
           emptyLabel="No protein found."
           allowClear
           clearLabel="Clear protein filter"
@@ -139,7 +139,7 @@ export function RecipeTabs({
             setOptimisticType(next);
           }}
           placeholder="Type"
-          searchPlaceholder="Search recipe types..."
+          searchPlaceholder="Search recipe types…"
           emptyLabel="No type found."
           allowClear
           clearLabel="Clear type filter"
@@ -169,7 +169,7 @@ export function RecipeTabs({
         </div>
 
         <SearchInput
-          placeholder="Search recipes by name..."
+          placeholder="Search recipes by name…"
           className="col-span-2 w-full md:col-span-2 lg:col-span-2"
         />
       </div>
@@ -181,11 +181,11 @@ export function RecipeViewSwitcher() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const selectedView = searchParams.get("view") === "archived" ? "archived" : "active";
+  const selectedView: "active" | "archived" = searchParams.get("view") === "archived" ? "archived" : "active";
   const [isPending, startTransition] = useTransition();
   const [optimisticView, setOptimisticView] = useOptimistic(selectedView);
 
-  function setView(nextValue: string) {
+  function setView(nextValue: "active" | "archived") {
     const params = new URLSearchParams(searchParams.toString());
     if (nextValue === "archived") {
       params.set("view", "archived");
@@ -201,16 +201,15 @@ export function RecipeViewSwitcher() {
   }
 
   return (
-    <Tabs
+    <ViewTabs
+      aria-label="Recipe view"
       value={optimisticView}
       onValueChange={setView}
-      data-pending={isPending}
-      className="shrink-0"
-    >
-      <TabsList aria-label="Recipe view">
-        <TabsTrigger value="active">Active</TabsTrigger>
-        <TabsTrigger value="archived">Archived</TabsTrigger>
-      </TabsList>
-    </Tabs>
+      pending={isPending}
+      options={[
+        { value: "active", label: "Active" },
+        { value: "archived", label: "Archived" },
+      ]}
+    />
   );
 }

@@ -174,7 +174,7 @@ export function ShoppingItemForm({
               name="descriptor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel optional>Description</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -187,7 +187,7 @@ export function ShoppingItemForm({
               name="brand"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Brand (optional)</FormLabel>
+                  <FormLabel optional>Brand</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -224,7 +224,7 @@ export function ShoppingItemForm({
               name="icon"
               render={({ field }) => (
                 <FormItem role="group" aria-label="Icon (optional)">
-                  <FormLabel>Icon (optional)</FormLabel>
+                  <FormLabel optional>Icon</FormLabel>
                   <FormControl>
                     <IconPicker
                       value={field.value ?? null}
@@ -242,7 +242,7 @@ export function ShoppingItemForm({
               name="defaultAmount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default amount (optional)</FormLabel>
+                  <FormLabel optional>Default amount</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -266,7 +266,7 @@ export function ShoppingItemForm({
               name="defaultUnitId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default unit (optional)</FormLabel>
+                  <FormLabel optional>Default unit</FormLabel>
                   <Select
                     value={field.value ?? ""}
                     onValueChange={(next) =>
@@ -298,7 +298,7 @@ export function ShoppingItemForm({
             name="supermarketUrl"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Supermarket URL (optional)</FormLabel>
+                <FormLabel optional>Supermarket URL</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -320,7 +320,7 @@ export function ShoppingItemForm({
               name="additionalInfo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel optional>Notes</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -333,7 +333,7 @@ export function ShoppingItemForm({
               name="substitutionNote"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Substitutions (optional)</FormLabel>
+                  <FormLabel optional>Substitutions</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -377,7 +377,7 @@ export function ShoppingItemForm({
               aria-busy={isSubmitting}
             >
               {isSubmitting
-                ? "Saving..."
+                ? "Saving…"
                 : item
                   ? "Update shopping item"
                   : "Create shopping item"}

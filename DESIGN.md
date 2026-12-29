@@ -1,43 +1,493 @@
 ---
-name: Turniply
-description: Existing meal planning and food logging interface
-colors:
-  primary: "oklch(0.72 0.165 13.4)"
-  background: "oklch(0.992 0.008 350)"
-  foreground: "oklch(0.372 0.044 257.3)"
-  card: "oklch(1 0 0)"
-  muted-foreground: "oklch(0.554 0.046 257.4)"
-  border: "oklch(0.941 0.024 12.4)"
-typography:
-  heading:
-    fontFamily: Quicksand
-    fontSize: 1.875rem
-    fontWeight: 700
-    lineHeight: 2.25rem
-    letterSpacing: -0.02em
-  body:
-    fontFamily: Geist
-    fontSize: 0.875rem
-    fontWeight: 400
-    lineHeight: 1.25rem
-rounded:
-  sm: 0.375rem
-  md: 0.5rem
-  lg: 0.625rem
-spacing:
-  tight: 0.25rem
-  item: 0.5rem
-  comfort: 0.75rem
-  block: 1rem
-  empty-x: 1.5rem
-  empty-y: 3.5rem
+{
+  "name": "Turniply",
+  "description": "Existing meal planning and food logging interface",
+  "colors": {
+    "primary": "var(--primary)",
+    "background": "var(--background)",
+    "foreground": "var(--foreground)",
+    "card": "var(--card)",
+    "muted-foreground": "var(--muted-foreground)",
+    "border": "var(--border)"
+  },
+  "typography": {
+    "heading": {
+      "fontFamily": "var(--font-display)",
+      "fontSize": "var(--type-h1-size)",
+      "fontWeight": "var(--type-h1-weight)",
+      "lineHeight": "var(--type-h1-line-height)",
+      "letterSpacing": "var(--type-h1-tracking)"
+    },
+    "body": {
+      "fontFamily": "var(--font-sans)",
+      "fontSize": "var(--type-body-size)",
+      "fontWeight": "var(--type-body-weight)",
+      "lineHeight": "var(--type-body-line-height)"
+    }
+  },
+  "rounded": {
+    "sm": "var(--radius-sm)",
+    "md": "var(--radius-md)",
+    "lg": "var(--radius-lg)"
+  },
+  "spacing": {
+    "tight": "var(--spacing-tight)",
+    "item": "var(--spacing-item)",
+    "comfort": "var(--spacing-comfort)",
+    "block": "var(--spacing-block)",
+    "empty-x": "var(--spacing-empty-x)",
+    "empty-y": "var(--spacing-empty-y)"
+  },
+  "theme": {
+    "blocks": [
+      {
+        "selector": "@theme inline",
+        "groups": [
+          {
+            "description": "Existing Tailwind aliases for semantic colors, font families, and radius utilities.",
+            "use": "Expose the referenced runtime variables through the existing Tailwind utility names.",
+            "status": "documented",
+            "declarations": {
+              "--color-background": "var(--background)",
+              "--color-foreground": "var(--foreground)",
+              "--font-sans": "var(--font-geist-sans)",
+              "--font-mono": "var(--font-geist-mono)",
+              "--font-display": "var(--font-quicksand)",
+              "--color-sidebar-ring": "var(--sidebar-ring)",
+              "--color-sidebar-border": "var(--sidebar-border)",
+              "--color-sidebar-accent-foreground": "var(--sidebar-accent-foreground)",
+              "--color-sidebar-accent": "var(--sidebar-accent)",
+              "--color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
+              "--color-sidebar-primary": "var(--sidebar-primary)",
+              "--color-sidebar-foreground": "var(--sidebar-foreground)",
+              "--color-sidebar": "var(--sidebar)",
+              "--color-chart-5": "var(--chart-5)",
+              "--color-chart-4": "var(--chart-4)",
+              "--color-chart-3": "var(--chart-3)",
+              "--color-chart-2": "var(--chart-2)",
+              "--color-chart-1": "var(--chart-1)",
+              "--color-muted-chart-5": "var(--muted-chart-5)",
+              "--color-muted-chart-4": "var(--muted-chart-4)",
+              "--color-muted-chart-3": "var(--muted-chart-3)",
+              "--color-muted-chart-2": "var(--muted-chart-2)",
+              "--color-muted-chart-1": "var(--muted-chart-1)",
+              "--color-portion-chart-8": "var(--portion-chart-8)",
+              "--color-portion-chart-7": "var(--portion-chart-7)",
+              "--color-portion-chart-6": "var(--portion-chart-6)",
+              "--color-portion-chart-5": "var(--portion-chart-5)",
+              "--color-portion-chart-4": "var(--portion-chart-4)",
+              "--color-portion-chart-3": "var(--portion-chart-3)",
+              "--color-portion-chart-2": "var(--portion-chart-2)",
+              "--color-portion-chart-1": "var(--portion-chart-1)",
+              "--color-ring": "var(--ring)",
+              "--color-input": "var(--input)",
+              "--color-border": "var(--border)",
+              "--color-destructive": "var(--destructive)",
+              "--color-destructive-foreground": "var(--destructive-foreground)",
+              "--color-accent-foreground": "var(--accent-foreground)",
+              "--color-accent": "var(--accent)",
+              "--color-muted-foreground": "var(--muted-foreground)",
+              "--color-muted": "var(--muted)",
+              "--color-secondary-foreground": "var(--secondary-foreground)",
+              "--color-secondary": "var(--secondary)",
+              "--color-primary-foreground": "var(--primary-foreground)",
+              "--color-primary": "var(--primary)",
+              "--color-popover-foreground": "var(--popover-foreground)",
+              "--color-popover": "var(--popover)",
+              "--color-card-foreground": "var(--card-foreground)",
+              "--color-card": "var(--card)",
+              "--color-premium": "var(--premium)",
+              "--color-premium-foreground": "var(--premium-foreground)",
+              "--color-category-produce": "var(--category-produce)",
+              "--color-category-produce-foreground": "var(--category-produce-foreground)",
+              "--color-category-dairy": "var(--category-dairy)",
+              "--color-category-dairy-foreground": "var(--category-dairy-foreground)",
+              "--color-category-dinner": "var(--category-dinner)",
+              "--color-category-dinner-foreground": "var(--category-dinner-foreground)",
+              "--color-category-lunch": "var(--category-lunch)",
+              "--color-category-lunch-foreground": "var(--category-lunch-foreground)",
+              "--color-category-protein-poultry": "var(--category-protein-poultry)",
+              "--color-category-protein-poultry-foreground": "var(--category-protein-poultry-foreground)",
+              "--color-category-protein-fish": "var(--category-protein-fish)",
+              "--color-category-protein-fish-foreground": "var(--category-protein-fish-foreground)",
+              "--color-category-protein-red-meat": "var(--category-protein-red-meat)",
+              "--color-category-protein-red-meat-foreground": "var(--category-protein-red-meat-foreground)",
+              "--color-category-protein-vegetarian": "var(--category-protein-vegetarian)",
+              "--color-category-protein-vegetarian-foreground": "var(--category-protein-vegetarian-foreground)",
+              "--radius-sm": "calc(var(--radius) - 4px)",
+              "--radius-md": "calc(var(--radius) - 2px)",
+              "--radius-lg": "var(--radius)",
+              "--radius-xl": "calc(var(--radius) + 4px)",
+              "--radius-2xl": "calc(var(--radius) + 8px)",
+              "--radius-3xl": "calc(var(--radius) + 12px)",
+              "--radius-4xl": "calc(var(--radius) + 16px)"
+            }
+          },
+          {
+            "description": "Spacing — recipes list + recipe detail primitives (described by UI element).",
+            "use": "Spacing — recipes list + recipe detail primitives (described by UI element).",
+            "status": "documented",
+            "comment": "Spacing — recipes list + recipe detail primitives (described by UI element).",
+            "declarations": {
+              "--spacing-gutter": "1rem",
+              "--spacing-block": "1rem",
+              "--spacing-item": "0.5rem",
+              "--spacing-tight": "0.25rem",
+              "--spacing-comfort": "0.75rem",
+              "--spacing-cozy": "0.375rem",
+              "--spacing-nest": "0.5rem",
+              "--spacing-sheet": "1rem",
+              "--spacing-card-x": "1rem",
+              "--spacing-card-y": "0.75rem",
+              "--spacing-empty-x": "1.5rem",
+              "--spacing-empty-y": "3.5rem"
+            }
+          },
+          {
+            "description": "Rose-tinted elevation shadows (NomNom mockup pattern).",
+            "use": "Rose-tinted elevation shadows (NomNom mockup pattern).",
+            "status": "documented",
+            "comment": "Rose-tinted elevation shadows (NomNom mockup pattern).",
+            "declarations": {
+              "--shadow-rose-sm": "0 1px 2px 0 color-mix(in oklch, var(--rose-100) 60%, transparent)",
+              "--shadow-rose-md": "0 4px 6px -1px color-mix(in oklch, var(--rose-100) 70%, transparent)",
+              "--shadow-rose-lg": "0 10px 15px -3px color-mix(in oklch, var(--rose-100) 80%, transparent)",
+              "--shadow-rose-xl": "0 20px 25px -5px color-mix(in oklch, var(--rose-100) 90%, transparent)"
+            }
+          }
+        ]
+      },
+      {
+        "selector": ":root",
+        "groups": [
+          {
+            "description": "NomNom brand palette — rose primary, slate neutrals, warm canvas. Slightly desaturated vs original: softer chips/buttons (mockup “6 items” reference).",
+            "use": "NomNom brand palette — rose primary, slate neutrals, warm canvas. Slightly desaturated vs original: softer chips/buttons (mockup “6 items” reference).",
+            "status": "documented",
+            "comment": "NomNom brand palette — rose primary, slate neutrals, warm canvas. Slightly desaturated vs original: softer chips/buttons (mockup “6 items” reference).",
+            "declarations": {
+              "--rose-50": "oklch(0.969 0.012 12.4)",
+              "--rose-100": "oklch(0.941 0.024 12.4)",
+              "--rose-300": "oklch(0.815 0.098 11.6)",
+              "--rose-400": "oklch(0.72 0.165 13.4)",
+              "--rose-500": "oklch(0.67 0.2 15)"
+            }
+          },
+          {
+            "description": "Typography presets — Quicksand display headings, bolder scale per mockup.",
+            "use": "Existing type-h1 page titles, type-h2 section headings, type-h3 sidebar wordmark, and type-body/type-body-relaxed copy utilities in app/globals.css.",
+            "status": "documented",
+            "comment": "Typography presets — Quicksand display headings, bolder scale per mockup.",
+            "declarations": {
+              "--type-h1-size": "1.875rem",
+              "--type-h1-line-height": "2.25rem",
+              "--type-h1-weight": "700",
+              "--type-h1-tracking": "-0.02em",
+              "--type-h2-size": "1.25rem",
+              "--type-h2-line-height": "1.75rem",
+              "--type-h2-weight": "700",
+              "--type-h2-tracking": "-0.01em",
+              "--type-h3-size": "1.125rem",
+              "--type-h3-line-height": "1.5rem",
+              "--type-h3-weight": "700",
+              "--type-h3-tracking": "0em",
+              "--type-body-size": "0.875rem",
+              "--type-body-line-height": "1.25rem",
+              "--type-body-weight": "400",
+              "--type-body-tracking": "0em",
+              "--type-body-relaxed-line-height": "1.625rem"
+            }
+          },
+          {
+            "description": "Role presets: group label (Geist), item title (Quicksand), metric value (Geist, fixed-width digits).",
+            "use": "Role presets: group label (Geist), item title (Quicksand), metric value (Geist, fixed-width digits).",
+            "status": "documented",
+            "comment": "Role presets: group label (Geist), item title (Quicksand), metric value (Geist, fixed-width digits).",
+            "declarations": {
+              "--type-label-size": "0.875rem",
+              "--type-label-line-height": "1.25rem",
+              "--type-label-weight": "600",
+              "--type-title-size": "1rem",
+              "--type-title-line-height": "1.5rem",
+              "--type-title-weight": "600",
+              "--type-metric-size": "1.125rem",
+              "--type-metric-line-height": "1.5rem",
+              "--type-metric-weight": "600"
+            }
+          },
+          {
+            "description": "11px floor: the smallest readable size, reserved for uppercase/micro tokens.",
+            "use": "Existing type-overline field labels and column headings, type-caption metadata and helper lines, and type-micro compact instruction-step labels in app/globals.css.",
+            "status": "documented",
+            "comment": "11px floor: the smallest readable size, reserved for uppercase/micro tokens.",
+            "declarations": {
+              "--type-overline-size": "0.6875rem",
+              "--type-overline-line-height": "1rem",
+              "--type-overline-weight": "600",
+              "--type-overline-tracking": "0.06em",
+              "--type-caption-size": "0.75rem",
+              "--type-caption-line-height": "1rem",
+              "--type-caption-weight": "400",
+              "--type-caption-tracking": "0em",
+              "--type-micro-size": "0.6875rem",
+              "--type-micro-line-height": "1",
+              "--type-micro-weight": "500",
+              "--type-micro-tracking": "0em"
+            }
+          },
+          {
+            "description": "Existing runtime tokens.",
+            "use": "Preserve existing consumers; detailed per-role usage is unresolved.",
+            "status": "unresolved",
+            "declarations": {
+              "--radius": "0.625rem",
+              "--background": "oklch(0.992 0.008 350)",
+              "--foreground": "oklch(0.372 0.044 257.3)",
+              "--card": "oklch(1 0 0)",
+              "--card-foreground": "oklch(0.279 0.041 260.3)",
+              "--popover": "oklch(1 0 0)",
+              "--popover-foreground": "oklch(0.279 0.041 260.3)",
+              "--primary": "var(--rose-400)",
+              "--primary-foreground": "oklch(1 0 0)"
+            }
+          },
+          {
+            "description": "Neutral controls plus existing muted and accent color pairs.",
+            "use": "Secondary supplies buttons, selects, and outline labels; detailed muted/accent role guidance is unresolved.",
+            "status": "unresolved",
+            "comment": "Neutral chip — used by buttons, selects, outline labels (not badges).",
+            "declarations": {
+              "--secondary": "oklch(0.962 0.004 247.9)",
+              "--secondary-foreground": "oklch(0.52 0.042 257.4)",
+              "--muted": "oklch(0.984 0.003 247.9)",
+              "--muted-foreground": "oklch(0.554 0.046 257.4)",
+              "--accent": "var(--rose-50)",
+              "--accent-foreground": "var(--rose-500)"
+            }
+          },
+          {
+            "description": "Muted crimson — hue shifted from rose primary (~13) so delete/error stays distinct from CTAs.",
+            "use": "Muted crimson — hue shifted from rose primary (~13) so delete/error stays distinct from CTAs.",
+            "status": "documented",
+            "comment": "Muted crimson — hue shifted from rose primary (~13) so delete/error stays distinct from CTAs.",
+            "declarations": {
+              "--destructive": "oklch(0.60 0.13 25)",
+              "--destructive-foreground": "oklch(1 0 0)"
+            }
+          },
+          {
+            "description": "Structural/form borders plus existing chart and sidebar color values.",
+            "use": "Structural and form borders share rose-100; detailed chart-series and sidebar role guidance is unresolved.",
+            "status": "unresolved",
+            "comment": "All structural + form borders share rose-100.",
+            "declarations": {
+              "--border": "var(--rose-100)",
+              "--input": "var(--border)",
+              "--ring": "var(--rose-100)",
+              "--chart-1": "oklch(0.646 0.222 41.116)",
+              "--chart-2": "oklch(0.6 0.118 184.704)",
+              "--chart-3": "oklch(0.398 0.07 227.392)",
+              "--chart-4": "oklch(0.828 0.189 84.429)",
+              "--chart-5": "oklch(0.769 0.188 70.08)",
+              "--muted-chart-1": "color-mix(in oklch, var(--chart-1) 88%, var(--muted) 12%)",
+              "--muted-chart-2": "color-mix(in oklch, var(--chart-2) 88%, var(--muted) 12%)",
+              "--muted-chart-3": "color-mix(in oklch, var(--chart-3) 88%, var(--muted) 12%)",
+              "--muted-chart-4": "color-mix(in oklch, var(--chart-4) 88%, var(--muted) 12%)",
+              "--muted-chart-5": "color-mix(in oklch, var(--chart-5) 88%, var(--muted) 12%)",
+              "--sidebar": "oklch(1 0 0)",
+              "--sidebar-foreground": "oklch(0.372 0.044 257.3)",
+              "--sidebar-primary": "var(--rose-400)",
+              "--sidebar-primary-foreground": "oklch(1 0 0)",
+              "--sidebar-accent": "var(--rose-50)",
+              "--sidebar-accent-foreground": "var(--rose-500)",
+              "--sidebar-border": "var(--border)",
+              "--sidebar-ring": "var(--rose-100)"
+            }
+          },
+          {
+            "description": "Premium / violet promo surfaces (mockup sidebar upsell).",
+            "use": "Premium / violet promo surfaces (mockup sidebar upsell).",
+            "status": "documented",
+            "comment": "Premium / violet promo surfaces (mockup sidebar upsell).",
+            "declarations": {
+              "--premium": "oklch(0.969 0.016 293.8)",
+              "--premium-foreground": "oklch(0.491 0.27 292.6)"
+            }
+          },
+          {
+            "description": "Meal / category accent colors — semantic, not brand primary.",
+            "use": "Meal / category accent colors — semantic, not brand primary.",
+            "status": "documented",
+            "comment": "Meal / category accent colors — semantic, not brand primary.",
+            "declarations": {
+              "--category-produce": "oklch(0.962 0.044 156.7)",
+              "--category-produce-foreground": "oklch(0.527 0.154 150.1)",
+              "--category-dairy": "oklch(0.969 0.016 293.8)",
+              "--category-dairy-foreground": "oklch(0.606 0.25 292.7)",
+              "--category-dinner": "oklch(0.954 0.038 75.2)",
+              "--category-dinner-foreground": "oklch(0.646 0.222 41.1)",
+              "--category-lunch": "oklch(0.932 0.032 255.6)",
+              "--category-lunch-foreground": "oklch(0.546 0.245 262.9)"
+            }
+          },
+          {
+            "description": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
+            "use": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
+            "status": "documented",
+            "comment": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
+            "declarations": {
+              "--category-protein-red-meat": "var(--rose-50)",
+              "--category-protein-red-meat-foreground": "var(--rose-500)",
+              "--category-protein-vegetarian": "oklch(0.96 0.04 155)",
+              "--category-protein-vegetarian-foreground": "oklch(0.52 0.14 150)",
+              "--category-protein-poultry": "oklch(0.96 0.04 95)",
+              "--category-protein-poultry-foreground": "oklch(0.55 0.12 85)",
+              "--category-protein-fish": "oklch(0.94 0.03 250)",
+              "--category-protein-fish-foreground": "oklch(0.5 0.12 250)"
+            }
+          },
+          {
+            "description": "Portion split chart — NomNom hues at chart-tuned lightness (not badge fills/text).",
+            "use": "Portion split chart — NomNom hues at chart-tuned lightness (not badge fills/text).",
+            "status": "documented",
+            "comment": "Portion split chart — NomNom hues at chart-tuned lightness (not badge fills/text).",
+            "declarations": {
+              "--portion-chart-1": "oklch(0.74 0.15 13)",
+              "--portion-chart-2": "oklch(0.72 0.12 250)",
+              "--portion-chart-3": "oklch(0.74 0.13 150)",
+              "--portion-chart-4": "oklch(0.77 0.13 88)",
+              "--portion-chart-5": "oklch(0.73 0.14 293)",
+              "--portion-chart-6": "oklch(0.75 0.14 41)",
+              "--portion-chart-7": "oklch(0.73 0.11 195)",
+              "--portion-chart-8": "oklch(0.74 0.13 330)"
+            }
+          },
+          {
+            "description": "Scrollbars — thin, muted chrome in the same family as borders (never loud).",
+            "use": "Scrollbars — thin, muted chrome in the same family as borders (never loud).",
+            "status": "documented",
+            "comment": "Scrollbars — thin, muted chrome in the same family as borders (never loud).",
+            "declarations": {
+              "--scrollbar-size": "6px",
+              "--scrollbar-thumb": "color-mix(in oklch, var(--muted-foreground) 28%, transparent)",
+              "--scrollbar-thumb-hover": "color-mix(in oklch, var(--muted-foreground) 48%, transparent)",
+              "--scrollbar-track": "transparent"
+            }
+          }
+        ]
+      },
+      {
+        "selector": ".dark",
+        "groups": [
+          {
+            "description": "Dark-mode values for the same runtime roles as :root; inherited tokens remain unchanged.",
+            "use": "Preserve existing consumers; detailed per-role usage is unresolved.",
+            "status": "unresolved",
+            "declarations": {
+              "--background": "oklch(0.18 0.02 260)",
+              "--foreground": "oklch(0.984 0.003 247.9)",
+              "--card": "oklch(0.22 0.025 260)",
+              "--card-foreground": "oklch(0.984 0.003 247.9)",
+              "--popover": "oklch(0.22 0.025 260)",
+              "--popover-foreground": "oklch(0.984 0.003 247.9)",
+              "--primary": "var(--rose-400)",
+              "--primary-foreground": "oklch(1 0 0)",
+              "--secondary": "oklch(0.26 0.03 260)",
+              "--secondary-foreground": "oklch(0.72 0.04 256.8)",
+              "--muted": "oklch(0.28 0.03 260)",
+              "--muted-foreground": "oklch(0.704 0.04 256.8)",
+              "--accent": "oklch(0.32 0.04 15)",
+              "--accent-foreground": "var(--rose-400)"
+            }
+          },
+          {
+            "description": "Slightly lighter crimson for dark surfaces; still redder than rose primary.",
+            "use": "Slightly lighter crimson for dark surfaces; still redder than rose primary.",
+            "status": "documented",
+            "comment": "Slightly lighter crimson for dark surfaces; still redder than rose primary.",
+            "declarations": {
+              "--destructive": "oklch(0.70 0.10 25)",
+              "--destructive-foreground": "oklch(0.98 0.01 25)"
+            }
+          },
+          {
+            "description": "Dark-mode borders, focus ring, chart, sidebar, premium, and category overrides.",
+            "use": "Preserve the corresponding light-mode roles and existing dark border opacity; detailed per-role guidance is unresolved.",
+            "status": "unresolved",
+            "comment": "rose-100 at one shared opacity for every border token in dark mode.",
+            "declarations": {
+              "--border": "oklch(0.941 0.024 12.4 / 20%)",
+              "--input": "var(--border)",
+              "--ring": "oklch(0.45 0.08 15)",
+              "--chart-1": "oklch(0.488 0.243 264.376)",
+              "--chart-2": "oklch(0.696 0.17 162.48)",
+              "--chart-3": "oklch(0.769 0.188 70.08)",
+              "--chart-4": "oklch(0.627 0.265 303.9)",
+              "--chart-5": "oklch(0.645 0.246 16.439)",
+              "--muted-chart-1": "color-mix(in oklch, var(--chart-1) 88%, var(--muted) 12%)",
+              "--muted-chart-2": "color-mix(in oklch, var(--chart-2) 88%, var(--muted) 12%)",
+              "--muted-chart-3": "color-mix(in oklch, var(--chart-3) 88%, var(--muted) 12%)",
+              "--muted-chart-4": "color-mix(in oklch, var(--chart-4) 88%, var(--muted) 12%)",
+              "--muted-chart-5": "color-mix(in oklch, var(--chart-5) 88%, var(--muted) 12%)",
+              "--sidebar": "oklch(0.22 0.025 260)",
+              "--sidebar-foreground": "oklch(0.984 0.003 247.9)",
+              "--sidebar-primary": "var(--rose-400)",
+              "--sidebar-primary-foreground": "oklch(1 0 0)",
+              "--sidebar-accent": "oklch(0.32 0.04 15)",
+              "--sidebar-accent-foreground": "var(--rose-400)",
+              "--sidebar-border": "var(--border)",
+              "--sidebar-ring": "oklch(0.45 0.08 15)",
+              "--premium": "oklch(0.28 0.06 293)",
+              "--premium-foreground": "oklch(0.75 0.15 293)",
+              "--category-produce": "oklch(0.28 0.05 156)",
+              "--category-produce-foreground": "oklch(0.75 0.12 156)",
+              "--category-dairy": "oklch(0.28 0.06 293)",
+              "--category-dairy-foreground": "oklch(0.75 0.15 293)",
+              "--category-dinner": "oklch(0.28 0.05 75)",
+              "--category-dinner-foreground": "oklch(0.75 0.12 75)",
+              "--category-lunch": "oklch(0.28 0.05 255)",
+              "--category-lunch-foreground": "oklch(0.75 0.12 255)",
+              "--category-protein-red-meat": "oklch(0.32 0.04 15)",
+              "--category-protein-red-meat-foreground": "var(--rose-400)",
+              "--category-protein-vegetarian": "oklch(0.28 0.05 155)",
+              "--category-protein-vegetarian-foreground": "oklch(0.75 0.12 150)",
+              "--category-protein-poultry": "oklch(0.28 0.05 95)",
+              "--category-protein-poultry-foreground": "oklch(0.75 0.12 95)",
+              "--category-protein-fish": "oklch(0.28 0.05 250)",
+              "--category-protein-fish-foreground": "oklch(0.75 0.12 250)"
+            }
+          },
+          {
+            "description": "Dark-mode values for the same runtime roles as :root; inherited tokens remain unchanged.",
+            "use": "Preserve existing consumers; detailed per-role usage is unresolved.",
+            "status": "unresolved",
+            "declarations": {
+              "--portion-chart-1": "oklch(0.62 0.15 13)",
+              "--portion-chart-2": "oklch(0.60 0.12 250)",
+              "--portion-chart-3": "oklch(0.62 0.13 150)",
+              "--portion-chart-4": "oklch(0.65 0.13 88)",
+              "--portion-chart-5": "oklch(0.61 0.14 293)",
+              "--portion-chart-6": "oklch(0.63 0.14 41)",
+              "--portion-chart-7": "oklch(0.61 0.11 195)",
+              "--portion-chart-8": "oklch(0.62 0.13 330)"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ---
 
 # Turniply Design System
 
+## Start Here
+
+For every new screen or UI change, follow [the build workflow](docs/design-system-build.md), then consult [component contracts](docs/design-system-components.md) and [product patterns](docs/design-system-patterns.md). Machine-readable contracts for all 43 primitive modules live in `design-system/`, outside the immutable primitive folder. The [audit](docs/design-system-review.md) records existing debt and unresolved decisions; observed legacy code is not permission to repeat a violation. `npm run design:check` verifies contracts, tokens and generated-theme parity. Appearance is preserved, not redesigned.
+
 ## Overview
 
-Preserve the incumbent visual identity: rose accents, light canvas, slate text, rounded controls, Quicksand headings, and Geist body text. This document records the existing system in `app/globals.css`, not a new visual direction. CSS remains the source for theme-specific values, including dark mode.
+Preserve the incumbent visual identity: rose accents, light canvas, slate text, rounded controls, Quicksand headings, and Geist body text. The frontmatter token data is authoritative for all runtime theme values, including dark mode; `scripts/ds-theme.ts` generates `app/theme.generated.css` without changing the existing visual direction.
 
 ## Colors
 
@@ -45,17 +495,36 @@ Use semantic Tailwind roles backed by CSS variables: `background`, `foreground`,
 
 ## Typography
 
-Use `type-h1`, `type-h2`, `type-h3`, `type-body`, and `type-caption` presets. Headings establish task hierarchy; supporting descriptions use body text and muted foreground. Keep numerical nutrition values tabular.
+Use one preset per role from `app/globals.css`; do not set font size, weight, case or tracking locally.
+
+- `type-h2`: section heading, Quicksand. Pages have no in-page title, because the header names the page. `type-h3` is only for the sidebar wordmark.
+- `type-title`: card, row and empty-state titles, Quicksand.
+- `type-label`: group label over a cluster of rows, in sentence case with muted foreground.
+- `type-overline`: the eyebrow, the only uppercase style. Geist 11px, 600, 0.06em tracking, muted foreground. Use it for form field labels, matrix column headers and ingredient group headings.
+- `type-body`: body and form text. `type-caption`: meta and descriptions, muted. `type-metric`: headline numbers, tabular.
+
+Forms:
+
+- Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour.
+- Mark optional fields with the `optional` prop, never with "(optional)" in the text. Its sentence-case, muted caption marker is the only exception to the eyebrow.
+- Typed values, units after a control (meals, default portions, kcal) and person names use body text in foreground colour, not muted.
+- Placeholders are muted, regular weight, and only give examples ("e.g. Lidl, Tesco"). Never repeat the label ("Enter calories").
+- Field descriptions use `type-caption` muted.
+- Checkbox rows use a native `<label>` wrapping the Checkbox, not `Label`. Their selected state changes colour, never weight.
+- Errors colour the label destructive through `FormLabel`.
+- Nutrition readouts (kcal, fat, carbs, protein) use the outline Badge. Do not use the rose default badge for numbers.
+
+Keep numerical nutrition values tabular.
 
 Badges across the app inherit the Badge primitive's text-xs, semibold typography, including nested text and per-person ingredient shares. Do not override badge font size, weight, or line height locally. Preserve semantic variants, muted details, and tabular numerals where relevant. Do not introduce an icon-only badge variant.
 
 ## Layout
 
-Use the existing `page-container` and Tailwind spacing scale (one unit = 0.25rem), plus named spacing tokens above. Existing layouts use wrapping flex controls and responsive meal grids. Mobile navigation uses the sidebar sheet; desktop supports expanded and icon-only navigation.
+Use the existing `page-container` and Tailwind spacing scale (one unit = 0.25rem), plus named spacing tokens above. Existing layouts use wrapping flex controls and responsive meal grids. Mobile uses the five-tab shell with hierarchical back links; desktop supports expanded and icon-only sidebar navigation. More always opens its Catalog/Settings choice page. Reuse `MobileSectionLinks` for existing secondary shortcuts and `TopbarConfigController` for header content.
 
 Meal Plan and Log are peer destinations. Meal Plan owns household meal editing, dates, deletion, and grocery generation. Log owns person/day selection and actual intake, independent of a plan. Log uses Day and weekly Summary views; matching planned meals are optional suggestions, never recorded intake. Breadcrumbs identify the destination; omit duplicate page titles, descriptions, and counterpart buttons. Use the sidebar to move between destinations. Do not duplicate navigation as Manage/Track tabs.
 
-Rolling meals remains at `/storage` and is labeled Rolling meals in navigation and breadcrumbs. Show independent Cooked and stored and Planned, not cooked sections with matching responsive list cards. Planned meals are grouped as From your latest plan, From earlier plans, and only when required Not in a plan. Place the meal name above its meal count; a meal is one planned occurrence regardless of audience size. Cooked cards append `Cooked for` and comma-separated audience names. Omit occasion, custom, date, and source labels. Expose a visible outlined Stop rolling action on each planned card; it prevents selected meals from being suggested in future plans without changing saved plan slots or completion state. Keep Adjust only for unassigned meals.
+Rolling meals remains at `/storage` and is labeled Rolling meals in navigation and breadcrumbs. Show cooked and planned meals together in a responsive ledger with status badges, meal counts and audience avatars. A meal is one planned occurrence regardless of audience size. Show up to three avatars and a +N control for the remaining names; use household-wide initials and identify people by ID. Desktop shows source information, row actions, selection checkboxes and Select all. Mobile omits the source and uses thumbnail or long-press selection, a contextual header and floating Select all. Bulk removal discards cooked inventory and stops planned meals from rolling; explain both effects before confirmation. Adjust is available only where its mutation can safely target the selected quantity.
 
 Meal Plan's cooking checklist sits above the unchanged daily planner. Group unique meals under Breakfast, Lunch, and Dinner, with three columns on desktop and stacked groups on mobile. Rows contain only a Checkbox, small thumbnail, meal name, and planned-slot count. Group counts show unique meals left to cook; partially checked meals count until all matching slots are checked. Omit an overall heading, progress count, helper text, row subtitles, and Reset/Hide controls. Checking a row updates all matching slots in the current plan; partial completion uses an indeterminate checkbox. Checked rows stay in place with muted text and grayscale thumbnails. Reuse the existing daily-card checked state without changing card markup or styling.
 
@@ -73,7 +542,9 @@ Recipe detail's People module replaces the Nutrition section beside the photos, 
 
 ## Elevation & Depth
 
-Planner cards use the dedicated metadata rail layout: image with selection and batch/Storage overlays, then a muted rail with New, Rolled over, or Already cooked on the left and the recipe time badge on the right. Already cooked takes precedence. This replaces the previous inline meal-description status pattern. Populated cards omit meal occasion and show household names in household order plus +N extra portions directly below the title. Custom meals show their named audience and New, without a time badge or extras. Cards, including empty slots, share the same height; titles and audiences allow two lines, supporting ingredient content scrolls within available space, and actions remain bottom-aligned. Preserve existing checked states and actions.
+Rolling meals selected rows use the accent surface, with the border-color surface on hover only. Keyboard focus stays on the focused control's existing ring; do not apply the stronger hover tint through focus-within, because checkbox focus remains after a pointer click. The steady selected tint keeps selection visible when the pointer leaves. Outline and action-emphasis hover alternatives were rejected in favor of Tint in the rolling-meals prototype.
+
+Planner cards use the dedicated metadata rail layout: image with selection and batch/Storage overlays, then a muted rail with New, Rolled over, or Already cooked on the left and the recipe time badge on the right. Already cooked takes precedence. This replaces the previous inline meal-description status pattern. Populated cards omit meal occasion and show household names in household order plus +N extra portions directly below the title. Custom meals show their named audience and New, without a time badge or extras. Cards, including empty slots, share the same height; titles truncate to one line, audiences may wrap independently, supporting ingredient content scrolls within available space, and actions remain bottom-aligned. Preserve existing checked states and actions.
 
 Preserve existing `shadow-xs` and rose-tinted `shadow-rose-sm/md/lg/xl` tokens from `app/globals.css`. Do not add decorative elevation to page headers.
 
@@ -91,7 +562,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 
 ## Components
 
-- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs.
+- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. The one approved exception is form typography: `Label`, `field`, `form`, `setting-grid-field` and `searchable-select` carry the Forms rules above.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.
@@ -105,9 +576,9 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `Catalog`: one destination with identical Ingredients and Shopping items tabs, composed with the existing Tabs primitive. Both views share filters, list-row structure, spacing, states, and responsive behavior; only their data and domain-specific metadata differ. The stable Catalog action is `Create item`, which offers Ingredient and Shopping item choices.
 - Recipe repository lifecycle: My recipes defaults to Active and exposes an Archived peer view using the existing Tabs primitive while preserving filters. Archiving is immediate and reversible from recipe detail. Archived recipes remain viewable and editable but cannot be selected for new planning or logging. Permanent deletion is only available for archived recipes and is blocked when a plan or log references the recipe.
 
-Reuse these components; compose primitives rather than modifying `components/ui/`. Preserve their hover, focus, disabled, loading, and error patterns. Display saving feedback next to the page task.
+Reuse these components; compose primitives rather than modifying `components/ui/`. Preserve their hover, focus, disabled, loading, and error patterns. Display saving feedback next to the page task. Background saves with no Save button (Meal Plan, Log, ticking grocery items, Saved lists) show `TopbarSaveStatus` in the header beside the page actions: a reserved 20px slot with a spinner while saving and a check for 1.5s after, plus "Saving…" / "Saved" text on desktop. Pages opt in with `TopbarConfig.autosave`. Never insert an in-flow status line, which shifts the page. Lists loading new results pulse in place, and explicit Save buttons change their own label to "Saving…".
 
-Plan, Log, and Groceries switchers show only the five newest created plans. Older plans remain stored and accessible by direct link; their date range is a static breadcrumb until the all-plans page is introduced.
+Existing plan switchers keep their product-specific limits. Plan and Groceries expose history through their current All plans and Past lists destinations; reuse those routes rather than introducing a competing history pattern. Log remains a person/day journal, not plan management.
 
 ## Do's and Don'ts
 

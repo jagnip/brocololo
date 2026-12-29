@@ -148,7 +148,7 @@ export function PlannerSlotDragOverlayPreview({
           />
         )}
       </div>
-      <p className="truncate px-card-x py-card-y text-sm font-medium leading-snug">
+      <p className="truncate px-card-x py-card-y type-title">
         {title}
       </p>
     </Card>

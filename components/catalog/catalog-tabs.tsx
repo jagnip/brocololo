@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ViewTabs } from "@/components/view-tabs";
 
 export function CatalogTabs() {
   const pathname = usePathname();
@@ -9,7 +9,7 @@ export function CatalogTabs() {
   const searchParams = useSearchParams();
   const value = searchParams.get("view") === "shopping-items" ? "shopping-items" : "ingredients";
 
-  function changeView(next: string) {
+  function changeView(next: "ingredients" | "shopping-items") {
     const params = new URLSearchParams(searchParams.toString());
     // Categories belong to the active item type; do not carry them into another tab.
     params.delete("category");
@@ -24,11 +24,14 @@ export function CatalogTabs() {
   }
 
   return (
-    <Tabs value={value} onValueChange={changeView} className="shrink-0">
-      <TabsList aria-label="Catalog type">
-        <TabsTrigger value="ingredients">Ingredients</TabsTrigger>
-        <TabsTrigger value="shopping-items">Shopping items</TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <ViewTabs
+      aria-label="Catalog type"
+      value={value}
+      onValueChange={changeView}
+      options={[
+        { value: "ingredients", label: "Ingredients" },
+        { value: "shopping-items", label: "Shopping items" },
+      ]}
+    />
   );
 }

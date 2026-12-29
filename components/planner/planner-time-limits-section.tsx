@@ -8,7 +8,6 @@ import {
 import { FormField } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import type { MealTimeLimits } from "@/lib/constants";
 import type { TimeLimitGroups } from "@/lib/planner/time-limit-mapping";
 import type {
@@ -438,8 +437,7 @@ export function PlannerTimeLimitsSection({
         <div className="flex flex-col gap-4">
           {hasWeekdays ? (
             <div className="flex flex-col gap-1">
-              {/* Recipe-like section subtitle, smaller than Subheader. */}
-              <Subheader className="text-sm">Weekdays</Subheader>
+              <h4 className="type-label text-muted-foreground">Weekdays</h4>
               {/* No inner frame/padding around breakfast/lunch/dinner rows. */}
               <div>
                 {renderGroupedMatrix("weekday")}
@@ -448,7 +446,7 @@ export function PlannerTimeLimitsSection({
           ) : null}
           {hasWeekend ? (
             <div className="flex flex-col gap-1">
-              <Subheader className="text-sm">Weekends</Subheader>
+              <h4 className="type-label text-muted-foreground">Weekends</h4>
               {/* No inner frame/padding around breakfast/lunch/dinner rows. */}
               <div>
                 {renderGroupedMatrix("weekend")}
@@ -460,9 +458,9 @@ export function PlannerTimeLimitsSection({
         <div className="flex flex-col gap-4">
           {fields.map((fieldItem, index) => (
             <div key={fieldItem.id} className="flex flex-col gap-1">
-              <Subheader className="text-sm">
+              <h4 className="type-label text-muted-foreground">
                 {getDayLabel(new Date(fieldItem.date))}
-              </Subheader>
+              </h4>
               {/* No inner frame/padding around breakfast/lunch/dinner rows. */}
               <div>
                 {renderDailyMatrix(index)}

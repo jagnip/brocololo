@@ -96,7 +96,7 @@ export function PlannerBulkActionsFooter({
     >
       {/* Count on the left; actions + Done grouped on the right. */}
       <div className="page-container flex w-full items-center justify-between gap-4 py-0!">
-        <p className="shrink-0 text-sm font-medium tracking-tight">
+        <p className="shrink-0 type-body font-medium tracking-tight">
           {selectedCount} {slotLabel} selected
         </p>
 

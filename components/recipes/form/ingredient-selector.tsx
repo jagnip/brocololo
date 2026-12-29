@@ -108,7 +108,7 @@ export const INGREDIENT_ROW_LAYOUT_CLASSES = {
   buttonsRow:
     "flex shrink-0 items-center gap-2 @lg/ingredient-form-row:ml-auto",
   // Bigger handle improves drag start reliability on mouse/touch.
-  dragHandle: "size-9 shrink-0 touch-none cursor-grab active:cursor-grabbing",
+  dragHandle: "size-9 pointer-coarse:size-11 shrink-0 touch-none cursor-grab active:cursor-grabbing",
   // < @lg: share the amount/unit row (flex-1). @lg+: fixed compact widths.
   amountInput:
     "min-w-0 flex-1 tabular-nums @lg/ingredient-form-row:w-24 @lg/ingredient-form-row:flex-none",
@@ -880,8 +880,8 @@ export function IngredientSelector({
                       initialName: typedName,
                     });
                   }}
-                  placeholder="Select ingredient..."
-                  searchPlaceholder="Search ingredients..."
+                  placeholder="Select ingredient…"
+                  searchPlaceholder="Search ingredients…"
                   emptyLabel="No ingredient found."
                   allowClear
                   clearLabel="Clear ingredient"
@@ -954,7 +954,7 @@ export function IngredientSelector({
 
                 {/* Always reserve width so filling amount/unit doesn’t shift the row. */}
                 <span
-                  className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap type-body tabular-nums text-muted-foreground"
+                  className="flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1 whitespace-nowrap type-body tabular-nums text-muted-foreground"
                   aria-hidden={!showPerPortionHelper}
                   aria-label={
                     showPerPortionHelper
@@ -1080,7 +1080,8 @@ export function IngredientSelector({
                   }
                   renameGroup(lane.groupTempKey, event.target.value);
                 }}
-              placeholder="Enter group name"
+                aria-label="Group name"
+                placeholder="Group name"
                 className="min-w-0 max-w-full flex-1"
               />
               {lane.groupTempKey ? (
@@ -1103,7 +1104,7 @@ export function IngredientSelector({
               ) : null}
             </div>
           ) : (
-            <h4 className="text-sm font-semibold">{lane.title}</h4>
+            <h4 className="type-label text-muted-foreground">{lane.title}</h4>
           )}
         </div>
 

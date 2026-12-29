@@ -2,7 +2,6 @@
 
 import { LogNutritionSummary } from "./log-nutrition-summary";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import type { LogDayData } from "@/lib/log/view-model";
 import { getLogDayStatistics, getLogPeriodStatistics } from "@/lib/log/statistics";
 
@@ -68,7 +67,7 @@ export function LogPlanSummary({
         </div>
 
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-rose-sm">
-          <Label className="flex min-h-11 cursor-pointer gap-3 border-b border-border px-4 py-3 text-sm normal-case tracking-normal text-foreground print:hidden">
+          <label className="flex min-h-11 cursor-pointer gap-3 border-b border-border px-4 py-3 type-body text-foreground select-none print:hidden">
             <Checkbox
               aria-label="Select all days"
               disabled={disabled || days.length === 0}
@@ -89,9 +88,9 @@ export function LogPlanSummary({
               }}
             />
             Select all days
-          </Label>
+          </label>
           <div
-            className="hidden grid-cols-5 gap-4 border-b border-border bg-muted px-4 py-2 text-xs font-medium text-muted-foreground sm:grid"
+            className="hidden grid-cols-5 gap-4 border-b border-border bg-muted px-4 py-2 type-caption font-medium text-muted-foreground sm:grid"
             aria-hidden="true"
           >
             <span>Date</span>
@@ -108,7 +107,7 @@ export function LogPlanSummary({
                 data-log-summary-row
                 data-selected={!excludedDayKeys.has(day.day.dateKey)}
               >
-                <Label className="col-span-2 flex cursor-pointer gap-3 text-sm font-medium normal-case tracking-normal text-foreground sm:col-span-1">
+                <label className="col-span-2 flex cursor-pointer gap-3 type-body font-medium text-foreground select-none sm:col-span-1">
                   <Checkbox
                     className="print:hidden"
                     aria-label={`Include ${formatReportDate(day.day.date)}`}
@@ -125,31 +124,31 @@ export function LogPlanSummary({
                     {formatReportDate(day.day.date)}
                     {day.hasEntries ? null : <span className="sr-only"> (no entries)</span>}
                   </span>
-                </Label>
+                </label>
                 {day.hasEntries ? (
                   <>
-                    <p className="text-sm tabular-nums sm:text-right">
-                      <span className="block text-xs text-muted-foreground sm:hidden">Calories</span>
+                    <p className="type-body tabular-nums sm:text-right">
+                      <span className="block type-caption text-muted-foreground sm:hidden">Calories</span>
                       {day.calories.toFixed(0)} kcal
                     </p>
-                    <p className="text-sm tabular-nums sm:text-right">
-                      <span className="block text-xs text-muted-foreground sm:hidden">Fat</span>
+                    <p className="type-body tabular-nums sm:text-right">
+                      <span className="block type-caption text-muted-foreground sm:hidden">Fat</span>
                       {day.fats.toFixed(1)} g
                     </p>
-                    <p className="text-sm tabular-nums sm:text-right">
-                      <span className="block text-xs text-muted-foreground sm:hidden">Carbs</span>
+                    <p className="type-body tabular-nums sm:text-right">
+                      <span className="block type-caption text-muted-foreground sm:hidden">Carbs</span>
                       {day.carbs.toFixed(1)} g
                     </p>
-                    <p className="text-sm tabular-nums sm:text-right">
-                      <span className="block text-xs text-muted-foreground sm:hidden">Protein</span>
+                    <p className="type-body tabular-nums sm:text-right">
+                      <span className="block type-caption text-muted-foreground sm:hidden">Protein</span>
                       {day.proteins.toFixed(1)} g
                     </p>
                   </>
                 ) : (
                   // Empty day: em dashes keep the columns aligned without a text label.
                   ["Calories", "Fat", "Carbs", "Protein"].map((label) => (
-                    <p key={label} className="text-sm text-muted-foreground tabular-nums sm:text-right">
-                      <span className="block text-xs sm:hidden">{label}</span>
+                    <p key={label} className="type-body text-muted-foreground tabular-nums sm:text-right">
+                      <span className="block type-caption sm:hidden">{label}</span>
                       <span aria-hidden="true">—</span>
                     </p>
                   ))
@@ -175,11 +174,11 @@ export function LogPlanSummary({
             </h3>
             {day.slots.filter((slot) => slot.recipes.length > 0).map((slot) => (
               <section key={slot.mealType} className="space-y-3">
-                <h4 className="type-h3" data-log-food-heading>{slot.label}</h4>
+                <h4 className="type-label text-muted-foreground" data-log-food-heading>{slot.label}</h4>
                 {slot.recipes.map((recipe) => (
                   <div key={recipe.id} className="space-y-2" data-log-food-group>
                     {recipe.entryRecipeId != null ? (
-                      <h5 className="text-sm font-semibold" data-log-food-heading>
+                      <h5 className="type-title" data-log-food-heading>
                         {recipe.title}
                         {recipe.cardKind === "removed" ? (
                           <span className="ml-2 font-normal text-muted-foreground">Original recipe unavailable</span>
@@ -194,7 +193,7 @@ export function LogPlanSummary({
                         {recipe.ingredients.map((ingredient, index) => (
                           <li
                             key={`${ingredient.ingredientId}-${ingredient.unitId}-${index}`}
-                            className="flex items-baseline justify-between gap-4 border-b border-border py-2 text-sm last:border-b-0"
+                            className="flex items-baseline justify-between gap-4 border-b border-border py-2 type-body last:border-b-0"
                             data-log-summary-row
                           >
                             <span>{ingredient.ingredientName ?? "Ingredient unavailable"}</span>
@@ -206,7 +205,7 @@ export function LogPlanSummary({
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-muted-foreground">No ingredient details recorded.</p>
+                      <p className="type-body text-muted-foreground">No ingredient details recorded.</p>
                     )}
                   </div>
                 ))}
@@ -216,7 +215,7 @@ export function LogPlanSummary({
               ?.filter((consumption) => consumption.count > 0)
               .map((consumption) => (
                 <section key={`${consumption.presetId}-${consumption.presetRevision}`} className="space-y-2" data-log-food-group>
-                  <h4 className="type-h3" data-log-food-heading>
+                  <h4 className="type-label text-muted-foreground" data-log-food-heading>
                     {consumption.snapshot.name}
                     <span className="ml-2 font-normal text-muted-foreground">{consumption.count} count</span>
                   </h4>
@@ -229,7 +228,7 @@ export function LogPlanSummary({
               ))}
           </section>
         ))}
-        {!hasLoggedDays ? <p className="text-sm text-muted-foreground">No food entries recorded.</p> : null}
+        {!hasLoggedDays ? <p className="type-body text-muted-foreground">No food entries recorded.</p> : null}
       </section>
     </article>
   );

@@ -28,7 +28,7 @@ export function IngredientNotePanel({
         className,
       )}
     >
-      <p className="mb-tight text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="mb-tight type-label text-muted-foreground">
         Note
       </p>
       {mode === "edit" ? (

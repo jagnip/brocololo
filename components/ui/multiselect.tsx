@@ -461,7 +461,7 @@ const MultipleSelector = React.forwardRef<
           className={cn(
             // Keep control height aligned with standard text inputs in forms.
             // min-w-0 so badge chips wrap inside narrow columns instead of forcing horizontal scroll.
-            "flex min-h-9 min-w-0 w-full items-center justify-between rounded-md border border-input bg-card px-2 py-1 text-sm shadow-xs ring-offset-background transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+            "flex min-h-9 pointer-coarse:min-h-11 min-w-0 w-full items-center justify-between rounded-md border border-input bg-card px-2 py-1 text-sm shadow-xs ring-offset-background transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
             {
               "cursor-text": !disabled && selected.length !== 0,
             },
@@ -472,7 +472,8 @@ const MultipleSelector = React.forwardRef<
             inputRef?.current?.focus();
           }}
         >
-          <div className="relative flex min-w-0 flex-1 flex-wrap gap-1">
+          {/* items-center: chips and the input share one centre line (the 16px touch input is taller than a 20px chip). */}
+          <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {selected.map((option) => {
               return (
                 <Badge
@@ -537,7 +538,7 @@ const MultipleSelector = React.forwardRef<
                   : placeholder
               }
               className={cn(
-                "min-w-0 flex-1 self-baseline bg-transparent outline-none placeholder:text-muted-foreground",
+                "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
                 {
                   // Keep placeholder fully visible when no chips are selected.
                   "w-full":

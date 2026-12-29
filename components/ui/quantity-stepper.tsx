@@ -100,7 +100,7 @@ export const QuantityStepper = React.forwardRef<
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           disabled={disabled}
-          // Match default control height (h-9) used by outline buttons / person chips.
+          // Match default control height (h-9, 44px on touch via Input) used by outline buttons / person chips.
           className="h-9 w-14 text-center tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           value={numericValue ?? ""}
           onChange={(event) => {

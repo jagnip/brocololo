@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -84,16 +83,16 @@ export function GroceryMealSelectionDialog({
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] sm:p-6">
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 py-8 type-body text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
               Loading meals…
             </div>
           ) : meals.length === 0 ? (
-            <p className="py-4 text-sm text-muted-foreground">
+            <p className="py-4 type-body text-muted-foreground">
               No ingredients to buy. Add meals with ingredients to this plan.
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-item sm:grid-cols-2">
               {meals.map((meal) => {
                 const key = groceryMealOptionKey(meal);
                 const checkboxId = `${selectionId}-${key}`;
@@ -117,9 +116,10 @@ export function GroceryMealSelectionDialog({
                         isGenerating && "pointer-events-none opacity-50",
                       )}
                     >
-                      <Label
+                      {/* Native label: a checkbox row, not an eyebrow field label. */}
+                      <label
                         htmlFor={checkboxId}
-                        className="flex h-full min-w-0 cursor-pointer items-start gap-3 p-4 font-normal normal-case tracking-normal text-foreground"
+                        className="flex h-full min-w-0 cursor-pointer items-start gap-3 p-4 text-foreground select-none"
                       >
                         <Checkbox
                           id={checkboxId}
@@ -131,12 +131,12 @@ export function GroceryMealSelectionDialog({
                         />
                         <span className="min-w-0 flex-1 space-y-1">
                           <span className="flex items-start justify-between gap-2">
-                            <span className="min-w-0 flex-1 break-words type-body font-medium">{meal.name}</span>
+                            <span className="min-w-0 flex-1 break-words type-title">{meal.name}</span>
                             {status ? <Badge variant="secondary" className="shrink-0 text-muted-foreground">{status}</Badge> : null}
                           </span>
                           <span className="block type-caption tabular-nums text-muted-foreground">{quantities}</span>
                         </span>
-                      </Label>
+                      </label>
                     </Card>
                   </li>
                 );
@@ -165,7 +165,7 @@ export function GroceryMealSelectionDialog({
         </DialogFooter>
 
         {!hasSelection && meals.length > 0 && !isLoading ? (
-          <p className="shrink-0 px-4 pb-4 text-center text-xs text-muted-foreground sm:px-6">
+          <p className="shrink-0 px-4 pb-4 text-center type-caption text-muted-foreground sm:px-6">
             Select at least one meal to generate a grocery list.
           </p>
         ) : null}

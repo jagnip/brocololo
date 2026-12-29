@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils"
 
 const labelVariants = cva([
-  "text-sm font-medium leading-none",
+  "type-overline text-muted-foreground",
   /* Disabled */
   "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-70",
   /* Invalid */
@@ -30,7 +30,7 @@ const Label = ({ className, ...props }: AriaLabelProps) => (
 function FormDescription({ className, ...props }: AriaTextProps) {
   return (
     <AriaText
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("type-caption text-muted-foreground", className)}
       {...props}
       slot="description"
     />
@@ -50,7 +50,7 @@ const fieldGroupVariants = cva("", {
   variants: {
     variant: {
       default: [
-        "relative flex h-9 w-full items-center overflow-hidden rounded-md border border-input bg-card px-3 py-2 text-sm shadow-xs ring-offset-background transition-shadow",
+        "relative flex h-9 pointer-coarse:h-11 w-full items-center overflow-hidden rounded-md border border-input bg-card px-3 py-2 text-sm shadow-xs ring-offset-background transition-shadow",
         /* Focus Within */
         "data-[focus-within]:outline-none data-[focus-within]:ring-2 data-[focus-within]:ring-ring data-[focus-within]:ring-offset-2",
         /* Disabled */

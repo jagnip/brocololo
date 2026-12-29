@@ -14,8 +14,9 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ViewTabs } from "@/components/view-tabs";
 import { Printer } from "lucide-react";
-import { useTopbar } from "@/components/context/topbar-context";
+import { useReportSaving, useTopbar } from "@/components/context/topbar-context";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
 import { LogMealType } from "@/src/generated/enums";
@@ -79,6 +80,11 @@ import { LOG_POINTER_SENSOR_OPTIONS } from "./log-recipe-card";
 const MISSING_LOG_CONTEXT_MESSAGE = "Missing log context for this action";
 const SLOT_NOT_READY_MESSAGE = "This slot isn't set up for this day yet";
 type LogViewMode = "day" | "summary";
+
+const LOG_VIEW_OPTIONS = [
+  { value: "day", label: "Day" },
+  { value: "summary", label: "Summary" },
+] as const satisfies ReadonlyArray<{ value: LogViewMode; label: string }>;
 
 type IngredientFormDependencies = {
   categories: Array<{ id: string; name: string }>;
@@ -419,6 +425,7 @@ export function LogDayViewController({
     onSaveStatusChange?.(isLogActionPending);
     return () => onSaveStatusChange?.(false);
   }, [isLogActionPending, onSaveStatusChange]);
+  useReportSaving("log", isLogActionPending);
 
   useEffect(() => {
     setLocalDays(days);
@@ -1420,7 +1427,14 @@ export function LogDayViewController({
     }
 
     return {
-      viewSwitcher: (
+      viewSwitcher: calendarNavigation ? (
+        <ViewTabs
+          aria-label="Log view"
+          value={viewMode}
+          onValueChange={handleViewModeChange}
+          options={LOG_VIEW_OPTIONS}
+        />
+      ) : (
         <Tabs
           value={viewMode}
           onValueChange={(value) => {
@@ -1437,7 +1451,13 @@ export function LogDayViewController({
         </Tabs>
       ),
       filters: (
-      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+      <div
+        className={cn(
+          "flex min-w-0 flex-wrap items-center justify-end gap-2",
+          // Day view on the date-based Log: the week strip spans the content width.
+          calendarNavigation && viewMode === "day" && "w-full",
+        )}
+      >
         <LogDayPersonToolbarControls
           days={visibleDays}
           selectedDayKey={selectedDayKey ?? ""}
@@ -1484,11 +1504,12 @@ export function LogDayViewController({
   const viewSwitcher = toolbarControls?.viewSwitcher;
   useEffect(() => {
     if (!calendarNavigation) return;
-    // Date-based Log: Day/Summary sits beside the "Log" breadcrumb, not in the lower toolbar.
+    // Date-based Log: Day/Summary is the header sub-bar, not part of the lower toolbar.
     setConfig({
       breadcrumbs: [{ label: "Log" }],
       actions: [],
-      leftContent: viewSwitcher,
+      subNav: viewSwitcher,
+      autosave: true,
     });
     return () => clearConfig();
   }, [calendarNavigation, clearConfig, setConfig, viewSwitcher]);
@@ -1607,8 +1628,8 @@ export function LogDayViewController({
         className="rounded-lg border border-border bg-card p-6 space-y-3 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}
       >
-        <h2 className="text-lg font-medium">No log entries in selected range</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="type-title">No log entries in selected range</h2>
+        <p className="type-body text-muted-foreground">
           Adjust the shared date range or switch family member.
         </p>
       </section>

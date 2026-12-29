@@ -180,7 +180,7 @@ export function LogRecipeCard({
         {slug && !onClick ? (
           <Link
             href={ROUTES.recipe(slug)}
-            className="min-w-0 truncate text-sm font-medium leading-snug hover:underline"
+            className="min-w-0 truncate type-title hover:underline"
             title={title}
             onClick={(e) => e.stopPropagation()}
           >
@@ -188,7 +188,7 @@ export function LogRecipeCard({
           </Link>
         ) : (
           <p
-            className="truncate text-sm font-medium leading-snug text-foreground"
+            className="truncate type-title text-foreground"
             title={title}
           >
             {title}

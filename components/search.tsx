@@ -22,7 +22,7 @@ type SearchInputProps = {
 };
 
 export function SearchInput({
-  placeholder = "Search...",
+  placeholder = "Search…",
   queryParam = "q",
   debounceMs = 300,
   className,

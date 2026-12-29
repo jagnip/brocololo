@@ -16,7 +16,7 @@ beforeEach(() => vi.resetAllMocks());
 describe("RollingMealsSection", () => {
   it("shows latest-plan portions without misleading assignment totals", () => {
     render(<RollingMealsSection meals={meals} />);
-    expect(screen.getByText("From your latest plan · Nov 23 - Nov 29")).toBeInTheDocument();
+    expect(screen.getByText("From your latest plan · Nov 23 – Nov 29")).toBeInTheDocument();
     expect(screen.getByText("2 meals")).toBeInTheDocument();
     expect(screen.queryByText(/unassigned|in plans/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Stop rolling" })).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe("RollingMealsSection", () => {
 
   it("stops only selected portions", async () => {
     const user = userEvent.setup();
-    vi.mocked(stopRollingMealsAction).mockResolvedValue({ type: "success" });
+    vi.mocked(stopRollingMealsAction).mockResolvedValue({ type: "success", version: 3 });
     render(<RollingMealsSection meals={meals} />);
     await user.click(screen.getByRole("button", { name: "Stop rolling" }));
     const dialog = screen.getByRole("dialog", { name: "Stop rolling Soup?" });

@@ -128,7 +128,7 @@ export function PlannerSlotCard({
     </p>
   );
   const metadataRail = (
-    <div className="flex h-10 shrink-0 items-center justify-between gap-2 bg-muted px-card-x text-xs text-muted-foreground">
+    <div className="flex h-10 shrink-0 items-center justify-between gap-2 bg-muted px-card-x type-caption text-muted-foreground">
       <span>{recipe && slot.alreadyCooked ? "Already cooked" : slot.isRolledOver ? "Rolled over" : "New"}</span>
       {recipe ? (
         <Badge variant="outline" className="shrink-0 tabular-nums">
@@ -271,10 +271,10 @@ export function PlannerSlotCard({
               >
                 <span className="text-base leading-none">+</span>
               </span>
-              <p className="text-sm font-medium leading-snug text-foreground">
+              <p className="type-title text-foreground">
                 {mealLabel}
               </p>
-              <span className="text-xs text-muted-foreground">Add meal</span>
+              <span className="type-caption text-muted-foreground">Add meal</span>
             </Button>
           ) : null}
         </div>
@@ -325,7 +325,7 @@ export function PlannerSlotCard({
           <CardHeader className="flex min-h-0 flex-1 flex-col gap-0 px-card-x py-card-y">
             <div className="flex min-h-0 w-full flex-1 flex-col">
               <div>
-                <h3 className="truncate type-h3" title={customMeal.name}>
+                <h3 className="truncate type-title" title={customMeal.name}>
                   {customMeal.name}
                 </h3>
                 {audience}
@@ -438,7 +438,7 @@ export function PlannerSlotCard({
               <div className="min-w-0 flex-1">
                 <Link
                   href={recipeCookingHref ?? ROUTES.recipe(recipe!.slug)}
-                  className="block min-w-0 truncate type-h3 hover:underline underline-offset-2"
+                  className="block min-w-0 truncate type-title hover:underline underline-offset-2"
                   title={recipe!.name}
                   onClick={(event) => event.stopPropagation()}
                 >
@@ -451,7 +451,7 @@ export function PlannerSlotCard({
               {fridgeMatchIngredients &&
                 fridgeMatchIngredients.length > 0 &&
                 fridgeMatchIngredients.map((name) => (
-                  <Badge key={name} variant="produce" className="text-xs">
+                  <Badge key={name} variant="produce">
                     {name}
                   </Badge>
                 ))}

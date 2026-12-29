@@ -128,7 +128,7 @@ export function PlannerRollingRecipesSection({
           ]}
           placeholder="Select meals"
           emptyIndicator={
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center type-body text-muted-foreground">
                No meals found.
             </p>
           }
@@ -146,7 +146,7 @@ export function PlannerRollingRecipesSection({
              <div key={key} className="space-y-2 py-3">
                 <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{label}</span>
+                  <span className="block truncate type-body">{label}</span>
                   {sourceLabel ? <span className="block type-caption text-muted-foreground">{sourceLabel}</span> : null}
                 </div>
               <Input
@@ -183,12 +183,12 @@ export function PlannerRollingRecipesSection({
                     : "w-20"
                 }
               />
-              <span className="type-body whitespace-nowrap text-muted-foreground">
+              <span className="type-body whitespace-nowrap text-foreground">
                 meals
               </span>
               </div>
                {entry.kind !== "custom" && recipe?.isBatchRecipe ? (
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex items-center gap-2 type-body">
                   <Checkbox
                      aria-label={`Already cooked ${recipe.name}`}
                      checked={entry.alreadyCooked ?? false}
@@ -228,7 +228,7 @@ export function PlannerRollingRecipesSection({
                 }))}
                 placeholder="Select ingredients"
                 emptyIndicator={
-                  <p className="text-center text-sm text-muted-foreground">
+                  <p className="text-center type-body text-muted-foreground">
                     No ingredients found.
                   </p>
                 }

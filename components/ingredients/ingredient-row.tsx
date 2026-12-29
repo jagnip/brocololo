@@ -19,7 +19,7 @@ export function IngredientRow({ ingredient, isAdmin }: IngredientRowProps) {
   const combinedMeta = metaParts.length > 0 ? `(${metaParts.join(", ")})` : null;
 
   return (
-    <li className="group/row flex flex-col gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
+    <li className="group/row flex min-h-14 flex-col justify-center gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
       {/* Top row: identity/meta (left) + nutrition (md+ right). */}
       <div className="flex items-start justify-between gap-item md:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-item md:items-center">
@@ -27,7 +27,7 @@ export function IngredientRow({ ingredient, isAdmin }: IngredientRowProps) {
           <IngredientIcon icon={ingredient.icon} name={ingredient.name} size={28} />
           {/* Identity row wraps so descriptor/brand/category badge fit on small screens. */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-item">
-            <p className="min-w-0 truncate font-medium">
+            <p className="min-w-0 truncate type-title">
               {title.name}
               {combinedMeta ? (
                 <span className="text-muted-foreground"> {combinedMeta}</span>

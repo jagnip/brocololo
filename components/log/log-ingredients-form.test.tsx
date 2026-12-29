@@ -63,8 +63,8 @@ describe("LogIngredientsForm", () => {
       await user.click(screen.getByRole("button", { name: "Add ingredient" }));
       const inputs = screen.getAllByRole("spinbutton");
       expect(inputs[1]).not.toHaveFocus();
-      await user.click(screen.getAllByText("Select ingredient...")[1]!);
-      await user.type(screen.getByPlaceholderText("Search ingredient..."), "Oats");
+      await user.click(screen.getAllByText("Select ingredient…")[1]!);
+      await user.type(screen.getByPlaceholderText("Search ingredient…"), "Oats");
 
       if (selection === "keyboard") {
         await user.keyboard("{Enter}");
@@ -77,7 +77,7 @@ describe("LogIngredientsForm", () => {
       expect(inputs[1]).toHaveValue(75);
       expect(inputs[0]).toHaveValue(null);
       expect(
-        screen.queryByPlaceholderText("Search ingredient..."),
+        screen.queryByPlaceholderText("Search ingredient…"),
       ).not.toBeInTheDocument();
     },
   );

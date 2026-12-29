@@ -428,13 +428,13 @@ export function PlanView({
           >
             {/* title = column-level Subheader; subtext = under "Meal plan for …". */}
             {dayLabelVariant === "subtext" ? (
-              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+              <h3 className="type-label text-muted-foreground">
                 {formatDayLabel(date)}
               </h3>
             ) : (
               <Subheader>{formatDayLabel(date)}</Subheader>
             )}
-            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-1 gap-item sm:grid-cols-2 lg:grid-cols-3">
               {breakfast && <div>{renderSlot(breakfast)}</div>}
               {lunch && <div>{renderSlot(lunch)}</div>}
               {dinner && <div>{renderSlot(dinner)}</div>}

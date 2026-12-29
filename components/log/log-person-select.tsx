@@ -9,12 +9,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTopbar } from "@/components/context/topbar-context";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
 
 type LogPersonSelectProps = {
   value: string;
   familyMembers: FamilyMemberRow[];
+  /** `segmented`: every person visible, one tap to switch (small households only). */
+  variant?: "select" | "segmented";
 };
 
 /**
@@ -23,8 +26,10 @@ type LogPersonSelectProps = {
  */
 export function LogPersonSelectFromUrl({
   familyMembers,
+  variant,
 }: {
   familyMembers: FamilyMemberRow[];
+  variant?: LogPersonSelectProps["variant"];
 }) {
   const searchParams = useSearchParams();
   const raw = searchParams.get("memberId");
@@ -33,10 +38,10 @@ export function LogPersonSelectFromUrl({
   const value = familyMembers.some((member) => member.id === raw)
     ? raw!
     : fallback;
-  return <LogPersonSelect value={value} familyMembers={familyMembers} />;
+  return <LogPersonSelect value={value} familyMembers={familyMembers} variant={variant} />;
 }
 
-export function LogPersonSelect({ value, familyMembers }: LogPersonSelectProps) {
+export function LogPersonSelect({ value, familyMembers, variant = "select" }: LogPersonSelectProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -60,6 +65,24 @@ export function LogPersonSelect({ value, familyMembers }: LogPersonSelectProps) 
     });
   };
 
+  const memberLabel = (member: FamilyMemberRow, index: number) =>
+    member.name.trim() || (member.isSelf ? "You" : `Family member ${index}`);
+
+  if (variant === "segmented") {
+    return (
+      <SegmentedControl
+        aria-label="Log person"
+        value={optimisticMemberId}
+        onChange={handleValueChange}
+        options={familyMembers.map((member, index) => ({
+          value: member.id,
+          label: <span className="block truncate">{memberLabel(member, index)}</span>,
+        }))}
+        className="w-full min-w-0 md:w-auto"
+      />
+    );
+  }
+
   return (
     <Select
       value={optimisticMemberId}
@@ -73,8 +96,7 @@ export function LogPersonSelect({ value, familyMembers }: LogPersonSelectProps) 
       <SelectContent>
         {familyMembers.map((member, index) => (
           <SelectItem key={member.id} value={member.id}>
-            {member.name.trim() ||
-              (member.isSelf ? "You" : `Family member ${index}`)}
+            {memberLabel(member, index)}
           </SelectItem>
         ))}
       </SelectContent>

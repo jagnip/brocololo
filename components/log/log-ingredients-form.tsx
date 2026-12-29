@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   LogIngredientRows,
@@ -189,9 +190,7 @@ export function LogIngredientsForm({
           {/* Same inset as macros + ingredients sections; avoid extra top margin now that the page header is gone. */}
           <div className="border-b px-4 py-4 text-left md:px-6 md:py-6">
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Recipe (optional)
-              </p>
+              <Label optional>Recipe</Label>
               <SearchableSelect
                 options={recipeOptions.map((recipe) => ({
                   value: recipe.id,
@@ -199,8 +198,8 @@ export function LogIngredientsForm({
                 }))}
                 value={selectedRecipeId}
                 onValueChange={onSelectedRecipeIdChange}
-                placeholder="Select a recipe..."
-                searchPlaceholder="Search recipe..."
+                placeholder="Select a recipe…"
+                searchPlaceholder="Search recipe…"
                 emptyLabel="No recipe found."
                 allowClear
                 clearLabel="Clear recipe"
@@ -210,14 +209,14 @@ export function LogIngredientsForm({
 
           <section className="px-4 py-4 md:px-6 md:py-6 border-b">
             <div className="flex flex-wrap gap-2">
-              <Badge variant="default">
+              <Badge variant="outline">
                 {macros.calories.toFixed(0)} kcal
               </Badge>
-              <Badge variant="default">{macros.fats.toFixed(1)}g fat</Badge>
-              <Badge variant="default">
+              <Badge variant="outline">{macros.fats.toFixed(1)}g fat</Badge>
+              <Badge variant="outline">
                 {macros.carbs.toFixed(1)}g carbs
               </Badge>
-              <Badge variant="default">
+              <Badge variant="outline">
                 {macros.proteins.toFixed(1)}g protein
               </Badge>
             </div>
@@ -265,7 +264,7 @@ export function LogIngredientsForm({
                 onClick={handleSave}
                 disabled={isSaving || !hasUnsavedChanges}
               >
-                {isSaving ? "Saving..." : saveLabel}
+                {isSaving ? "Saving…" : saveLabel}
               </Button>
             </div>
           </section>

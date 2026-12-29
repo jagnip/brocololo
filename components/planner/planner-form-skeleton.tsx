@@ -58,7 +58,7 @@ export function PlannerFormSkeleton() {
             <article key={dayIndex} className="space-y-2">
               {/* Day subtext (smaller than column title) */}
               <Skeleton className="h-4 w-36 rounded-md" />
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+              <div className="grid gap-item sm:grid-cols-2 md:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, slotIndex) => (
                   <Skeleton key={slotIndex} className="h-28 w-full rounded-lg" />
                 ))}
