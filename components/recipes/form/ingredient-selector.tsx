@@ -26,9 +26,9 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
-import { IngredientIcon } from "@/components/ingredient-icon";
 import { getUnitDisplayName, formatIngredientAmount } from "@/lib/recipes/helpers";
 import {
   getDefaultUnitIdForIngredient as resolveDefaultUnitIdForIngredient,
@@ -885,13 +885,7 @@ export function IngredientSelector({
                   emptyLabel="No ingredient found."
                   allowClear
                   clearLabel="Clear ingredient"
-                  renderIcon={(option) => (
-                    <IngredientIcon
-                      icon={option.icon ?? null}
-                      name={option.label}
-                      size={16}
-                    />
-                  )}
+                  renderIcon={renderIngredientSearchIcon}
                   actionAriaLabel="Edit ingredient"
                   actionIcon={<Pencil className="h-4 w-4" />}
                   actionDisabled={!item.ingredientId}

@@ -42,6 +42,24 @@ describe("GroceriesEditLibraryRow", () => {
     expect(link).toHaveAttribute("href", "https://shop.example/banana");
   });
 
+  it("shows the ingredient icon in the side panel and the page variant", () => {
+    const { rerender } = render(
+      <GroceriesEditLibraryRow {...baseProps} ingredientIcon="banana.svg" />,
+    );
+    expect(screen.getByRole("img", { name: "Banana" })).toHaveAttribute(
+      "src",
+      "/icons/ingredients/banana.svg",
+    );
+
+    rerender(
+      <GroceriesEditLibraryRow {...baseProps} ingredientIcon="banana.svg" pageVariant />,
+    );
+    expect(screen.getByRole("img", { name: "Banana" })).toHaveAttribute(
+      "src",
+      "/icons/ingredients/banana.svg",
+    );
+  });
+
   it("opens overflow menu with edit and remove actions", async () => {
     const user = userEvent.setup();
     render(<GroceriesEditLibraryRow {...baseProps} />);

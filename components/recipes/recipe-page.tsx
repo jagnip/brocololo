@@ -76,6 +76,7 @@ export default function RecipePage({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: { name: ingredient.category?.name ?? "" },
         defaultUnitId: ingredient.defaultUnitId,
         calories: ingredient.calories,
