@@ -43,7 +43,7 @@ Why: the review sheet is the approval point. Asking earlier makes the user do wo
 
 ## 2. Draw
 
-Delegate drawing to Opus 5.5 subagents in the background, with at most 10 icons per subagent. On a ChatGPT subscription, use Astra 6.2. Use Sonnet, or Terra 6.1, for everything else. If a model is unavailable, say so. Never claim a model was used if it wasn't.
+Delegate drawing to Astra 6.2 subagents in the background, with at most 10 icons per subagent. Always use Astra 6.2 for drawing; do not use Opus or Sol unless the user asks for it. Use Sonnet, or Terra 6.1, for everything else. If a model is unavailable, say so. Never claim a model was used if it wasn't.
 
 Why: in the December 2026 model test, Sonnet's hand-drawn shapes came out plainer, so drawing needs the strongest model. Ten icons per subagent leaves room in its context for references, renders and 2 revision passes.
 
