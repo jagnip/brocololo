@@ -17,7 +17,7 @@ export function getGroceryRowPatchForLinkedIngredient(ingredient: GroceriesEditI
 
   return {
     ingredientId: ingredient.id,
-    ingredientCategoryId: ingredient.categoryId,
+    ...(ingredient.categoryId ? { ingredientCategoryId: ingredient.categoryId } : {}),
     displayLabel: ingredient.name,
     unitId,
     amount,
@@ -36,7 +36,7 @@ export function getQuickAddDraftForIngredient(
     ingredientId: patch.ingredientId,
     shoppingItemId: null,
     displayLabel: patch.displayLabel,
-    ingredientCategoryId: patch.ingredientCategoryId,
+    ingredientCategoryId: patch.ingredientCategoryId ?? null,
     amount: patch.amount,
     unitId: patch.unitId,
     additionalInfo: patch.additionalInfo,

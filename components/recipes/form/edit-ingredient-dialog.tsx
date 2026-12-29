@@ -44,7 +44,7 @@ export function EditIngredientDialog({
       >
         <IngredientForm
           mode="dialog"
-          ingredient={ingredient}
+          ingredient={{ ...ingredient, categoryId: ingredient.categoryId ?? "" }}
           isAdmin={isAdmin}
           categories={categories}
           units={units}

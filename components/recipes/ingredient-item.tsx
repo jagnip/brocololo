@@ -17,6 +17,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import {
@@ -478,9 +479,7 @@ export function IngredientItem({
                 emptyLabel="No ingredient found."
                 allowClear={false}
                 className="min-w-0 w-full flex-1 @lg/ingredient-row:min-w-48 font-normal"
-                renderIcon={(option) => (
-                  <IngredientIcon icon={option.icon ?? null} name={option.label} />
-                )}
+                renderIcon={renderIngredientSearchIcon}
               />
             </div>
           )}

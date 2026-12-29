@@ -493,6 +493,7 @@ export const IngredientScalarFieldEnum = {
   fats: 'fats',
   carbs: 'carbs',
   categoryId: 'categoryId',
+  logOnly: 'logOnly',
   defaultUnitId: 'defaultUnitId'
 } as const
 
@@ -664,6 +665,7 @@ export const LogEntryRecipeScalarFieldEnum = {
   sourceRecipeId: 'sourceRecipeId',
   planSlotId: 'planSlotId',
   customName: 'customName',
+  kind: 'kind',
   position: 'position'
 } as const
 

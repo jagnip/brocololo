@@ -16,7 +16,7 @@ import { LogDayViewController } from "@/components/log/log-day-view";
 import { getIngredientFormDependencies } from "@/components/ingredients/form/form-dependencies";
 import { requireUser } from "@/lib/auth/session";
 import { ensureSelfFamilyMember } from "@/lib/db/family-members";
-import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
+import { ingredientsToLogIngredientOptions, referencedLogOnlyIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
 import { ensurePrimaryJournalId, getLogExtrasData, getLogPresetConsumptions, listLogPresets } from "@/lib/db/log-presets";
 
 const MEAL_LABELS = {
@@ -98,6 +98,7 @@ export async function LogPage({ memberId: rawMemberId, day, view, from, to }: Lo
     })),
     entries,
   });
+  const referencedLogOnly = referencedLogOnlyIngredientOptions(entries, ingredientFormDependencies.units, ingredientFormDependencies.gramsUnitId);
 
   return (
     <LogDayViewController
@@ -121,7 +122,7 @@ export async function LogPage({ memberId: rawMemberId, day, view, from, to }: Lo
         familyMemberId: selectedFamilyMember.id,
         familyMembers,
       })}
-      ingredientOptions={ingredientsToLogIngredientOptions(ingredients)}
+      ingredientOptions={[...ingredientsToLogIngredientOptions(ingredients), ...referencedLogOnly]}
       presets={presets}
       extrasSelections={extrasData.selections}
       deletedPresets={extrasData.deleted}

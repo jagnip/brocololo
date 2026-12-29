@@ -11,6 +11,8 @@ import type { LogSlotData } from "@/lib/log/view-model";
 import { cn } from "@/lib/utils";
 import { RecipeImagePlaceholder } from "@/components/recipes/recipe-image-placeholder";
 
+export const LOG_POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 8 } };
+
 type LogRecipeCardProps = {
   dragSource?: {
     entryId: string;
@@ -100,7 +102,7 @@ export function LogRecipeCard({
       }}
     >
       {hasActions ? (
-        <div onPointerDown={(event) => event.stopPropagation()} className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
+        <div onPointerDown={(event) => event.stopPropagation()} className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1 transition-opacity duration-150 [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:opacity-0 group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
           {onCopy ? (
             <Button
               type="button"
@@ -158,7 +160,10 @@ export function LogRecipeCard({
           />
         ) : (
           // Shared placeholder keeps all recipe image fallbacks visually consistent.
-          <RecipeImagePlaceholder showLabel={false} />
+          <RecipeImagePlaceholder
+            showLabel={false}
+            variant={cardKind === "custom" ? "custom-meal" : "recipe"}
+          />
         )}
       </div>
 

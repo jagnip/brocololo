@@ -15,6 +15,7 @@ function makeIngredient(overrides?: {
   return {
     id: "ingredient-1",
     userId: null,
+    logOnly: false,
     slug: "tomato",
     name: "Tomato",
     brand: null,

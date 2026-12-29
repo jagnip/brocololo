@@ -26,6 +26,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import { getDefaultUnitIdForIngredient } from "@/lib/ingredients/default-unit";
@@ -174,6 +175,7 @@ function CustomIngredientEditor({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: ingredient.category ?? null,
       })),
     [ingredientOptions],
@@ -238,6 +240,7 @@ function CustomIngredientEditor({
                     options={ingredientSelectOptions}
                     renderLabel={renderIngredientDropdownLabel}
                     renderTriggerLabel={renderIngredientTriggerLabel}
+                    renderIcon={renderIngredientSearchIcon}
                     value={row.ingredientId}
                     onValueChange={(nextValue) => {
                       if (!nextValue) {

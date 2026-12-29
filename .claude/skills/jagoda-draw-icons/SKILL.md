@@ -1,6 +1,6 @@
 ---
-name: draw-icons
-description: Create ingredient or household icons as hand-written SVG matching the original Turniply set, then ship them and point prod ingredients at them. Use when the user names items that need an icon or a better icon ("make an icon for matcha", "/draw-icons tofu, soft drink").
+name: jagoda-draw-icons
+description: Create ingredient or household icons as hand-written SVG matching the original Turniply set, then ship them and point prod ingredients at them. Use when the user names items that need an icon or a better icon ("make an icon for matcha", "/jagoda-draw-icons tofu, soft drink").
 ---
 
 # Ingredient icons
@@ -43,7 +43,7 @@ Why: the review sheet is the approval point. Asking earlier makes the user do wo
 
 ## 2. Draw
 
-Delegate drawing to Opus 5.5 subagents in the background, with at most 10 icons per subagent. On a ChatGPT subscription, use Astra 6.2. Use Sonnet, or Terra 6.1, for everything else. If a model is unavailable, say so. Never claim a model was used if it wasn't.
+Delegate drawing to Astra 6.2 subagents in the background, with at most 10 icons per subagent. Always use Astra 6.2 for drawing; do not use Opus or Sol unless the user asks for it. Use Sonnet, or Terra 6.1, for everything else. If a model is unavailable, say so. Never claim a model was used if it wasn't.
 
 Why: in the December 2026 model test, Sonnet's hand-drawn shapes came out plainer, so drawing needs the strongest model. Ten icons per subagent leaves room in its context for references, renders and 2 revision passes.
 
@@ -92,6 +92,7 @@ Wait for approval. Redraw only the icons the user rejects, and re-run steps 2.8â
 ## 4. Ship
 
 1. Copy only the approved planned files into `public/icons/ingredients/`. Before copying, diff the list against the plan. Never overwrite an original outside the plan.
+   - Before copying, check each filename against `public/icons/ingredients/`. If a file already exists, never overwrite it without explicit user permission. Name the file, say whether it is an original or a section 7 icon, and show the old and new icons side by side. Wait for a yes. Why: an overwrite replaces what every ingredient using that file displays, and a plan that assumed a redraw can be wrong about whether the old file was an original.
 2. Run `npm run lint-dev && npm run typecheck`.
 3. Commit on a branch, never `main`. Open a PR, wait for checks, merge, and wait for the `Production â€“ brocololo` deployment to succeed.
 4. Request each new file from `https://www.turniply.com/icons/ingredients/<file>` and confirm it returns 200. Why: a DB row pointing at a file that isn't deployed yet shows the fallback icon.

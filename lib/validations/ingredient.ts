@@ -165,6 +165,20 @@ export function makeIngredientSchema(gramsUnitId: string) {
   });
 }
 
+/**
+ * Name and per-100 g nutrition only, with the Catalog form's own rules and messages.
+ * For ingredients that live only in a log entry.
+ */
+export const logOnlyIngredientSchema = ingredientBaseSchema.pick({
+  name: true,
+  calories: true,
+  fats: true,
+  carbs: true,
+  proteins: true,
+});
+
+export type LogOnlyIngredientFormValues = z.input<typeof logOnlyIngredientSchema>;
+
 export type IngredientFormValues = z.input<typeof ingredientBaseSchema>;
 export type IngredientPayload = z.infer<typeof ingredientBaseSchema>;
 

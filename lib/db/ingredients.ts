@@ -25,6 +25,13 @@ const ingredientListInclude = {
   groceryIngredient: true,
 } as const;
 
+function requireCatalogCategory<T extends { categoryId: string | null; category: object | null }>(ingredient: T): T & { categoryId: string; category: NonNullable<T["category"]> } {
+  if (ingredient.categoryId == null || ingredient.category == null) {
+    throw new Error("CATALOG_INGREDIENT_CATEGORY_MISSING");
+  }
+  return ingredient as T & { categoryId: string; category: NonNullable<T["category"]> };
+}
+
 export async function getIngredientCustomizationMap(
   userId: string,
   ingredientIds: string[],
@@ -87,6 +94,7 @@ export async function getIngredientById(ingredientId: string) {
       id: true,
       userId: true,
       slug: true,
+      logOnly: true,
     },
   });
 }
@@ -103,7 +111,7 @@ export async function getIngredients(userId: string) {
     ingredients.filter((row) => row.userId === null).map((row) => row.id),
   );
 
-  return mergeIngredientsForUser(userId, ingredients, customizationMap);
+  return mergeIngredientsForUser(userId, ingredients.map(requireCatalogCategory), customizationMap);
 }
 
 type GetIngredientsPageInput = {
@@ -182,7 +190,7 @@ export async function getIngredientsPage({
   const totalPages = Math.max(1, Math.ceil(total / safePageSize));
 
   return {
-    items: mergeIngredientsForUser(userId, items, customizationMap),
+    items: mergeIngredientsForUser(userId, items.map(requireCatalogCategory), customizationMap),
     total,
     page: safePage,
     pageSize: safePageSize,
@@ -197,6 +205,7 @@ export async function getIngredientBySlug(userId: string, slug: string) {
   const ingredient = await prisma.ingredient.findFirst({
     where: {
       slug,
+      logOnly: false,
       OR: [{ userId: null }, { userId }],
     },
     include: {
@@ -229,7 +238,17 @@ export async function getIngredientBySlug(userId: string, slug: string) {
         })
       : null;
 
-  return resolveIngredientForUser(ingredient, customization);
+  return resolveIngredientForUser(requireCatalogCategory(ingredient), customization);
+}
+
+export async function getIngredientForEdit(userId: string, ingredientId: string) {
+  const ingredient = await prisma.ingredient.findFirst({
+    where: { id: ingredientId, OR: [{ userId: null, logOnly: false }, { userId }] },
+    include: ingredientListInclude,
+  });
+  if (!ingredient) return null;
+  const customizations = await getIngredientCustomizationMap(userId, ingredient.userId === null ? [ingredient.id] : []);
+  return resolveIngredientForUser(ingredient, customizations.get(ingredient.id));
 }
 
 export async function getIngredientCategories(
@@ -268,6 +287,34 @@ export async function getGramsUnit() {
     where: { name: "g" },
     select: { id: true, name: true },
   });
+}
+
+export async function createLogOnlyIngredient(userId: string, data: { name: string; calories: number; fats: number; carbs: number; proteins: number }) {
+  return prisma.$transaction(async (tx) => {
+    const units = await tx.unit.findMany({ where: { name: { in: ["g", "ml"] } } });
+    const grams = units.find((unit) => unit.name === "g");
+    const millilitres = units.find((unit) => unit.name === "ml");
+    if (!grams || !millilitres) throw new Error("LOG_ONLY_UNITS_MISSING");
+    return tx.ingredient.create({
+      data: {
+        ...data,
+        userId,
+        logOnly: true,
+        slug: `log-only-${crypto.randomUUID()}`,
+        defaultUnitId: grams.id,
+        unitConversions: { create: [grams, millilitres].map((unit) => ({ unitId: unit.id, gramsPerUnit: 1 })) },
+      },
+      select: { id: true, defaultUnitId: true },
+    });
+  });
+}
+
+export async function updateLogOnlyIngredient(userId: string, ingredientId: string, data: { name: string; calories: number; fats: number; carbs: number; proteins: number }) {
+  const result = await prisma.ingredient.updateMany({
+    where: { id: ingredientId, userId, logOnly: true },
+    data,
+  });
+  return result.count === 1;
 }
 
 export async function findIngredientIdentityDuplicate(input: {
@@ -476,7 +523,7 @@ export async function isIngredientReferencedByActiveLogPreset(ingredientId: stri
 export async function updateIngredient(
   ingredientId: string,
   data: IngredientPayload & { slug: string },
-  options: { gramsUnitId: string },
+  options: { gramsUnitId: string; promoteForUserId?: string },
 ) {
   const {
     unitConversions,
@@ -488,8 +535,11 @@ export async function updateIngredient(
   return prisma.$transaction(async (tx) => {
     const existingIngredient = await tx.ingredient.findUnique({
       where: { id: ingredientId },
-      select: { userId: true },
+      select: { userId: true, logOnly: true },
     });
+    if (options.promoteForUserId && (!existingIngredient?.logOnly || existingIngredient.userId !== options.promoteForUserId)) {
+      throw new Error("LOG_ONLY_INGREDIENT_NOT_FOUND");
+    }
     const isGlobal = existingIngredient?.userId === null;
     const substitutionsAllowed = isGlobal
       ? false
@@ -513,6 +563,15 @@ export async function updateIngredient(
     };
 
     if (removedUnitIds.length > 0) {
+      const affectedLogIngredients = await tx.logIngredient.findMany({
+        where: { ingredientId, unitId: { in: removedUnitIds } },
+        select: { id: true, unitId: true, amount: true },
+      });
+      const gramsPerUnit = new Map(removedConversions.map((conversion) => [conversion.unitId, conversion.gramsPerUnit]));
+      await Promise.all(affectedLogIngredients.map((row) => tx.logIngredient.update({
+        where: { id: row.id },
+        data: { unitId: options.gramsUnitId, amount: row.amount == null ? null : row.amount * (row.unitId == null ? 1 : gramsPerUnit.get(row.unitId) ?? 1) },
+      })));
       const affectedRecipeIngredients = await tx.recipeIngredient.findMany({
         where: {
           ingredientId,
@@ -561,6 +620,7 @@ export async function updateIngredient(
       where: { id: ingredientId },
       data: {
         ...ingredientData,
+        ...(options.promoteForUserId ? { logOnly: false } : {}),
         supermarketUrl: isGlobal ? null : ingredientData.supermarketUrl,
       },
     });

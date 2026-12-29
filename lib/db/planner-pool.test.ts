@@ -8,6 +8,7 @@ import {
 import {
   clearLogEntryAssignment,
   placePlannerPoolItemInEntry,
+  saveLogMeal,
 } from "./logs";
 
 vi.mock("./index", () => ({
@@ -261,6 +262,7 @@ describe("getPlannerPoolItemsForPlan", () => {
           planSlotId: "slot-1",
           position: 0,
           entryId: "entry-1",
+          kind: "RECIPE",
           sourceRecipeId: null,
           customName: null,
         },
@@ -281,6 +283,52 @@ describe("getPlannerPoolItemsForPlan", () => {
     expect(poolForA).toHaveLength(0);
     expect(poolForB).toHaveLength(1);
     expect(poolForB[0]?.planSlotId).toBe("slot-1");
+  });
+
+  it("removes recipe-picker saves from only the logging member's pool in FIFO order", async () => {
+    const links: Array<{ planSlotId: string | null; familyMemberId: string }> = [];
+    const slots = ["slot-oldest", "slot-next"];
+    const findLinks = vi.fn(async ({ where }: { where: { planSlot: { planId: string }; entry: { familyMemberId: string } } }) =>
+      where.planSlot.planId === "plan-1" ? links.filter((link) => link.familyMemberId === where.entry.familyMemberId) : [],
+    );
+    const tx = {
+      $queryRaw: vi.fn(),
+      familyMember: { findFirst: vi.fn().mockResolvedValue({ id: "fm-a" }) },
+      logEntry: { findMany: vi.fn().mockResolvedValue([{ logId: "log-1" }]), upsert: vi.fn().mockResolvedValue({ id: "entry-1" }) },
+      recipe: { findFirst: vi.fn().mockResolvedValue({ id: "recipe-1" }) },
+      ingredient: { findMany: vi.fn().mockResolvedValue([]) },
+      plan: { findFirst: vi.fn().mockResolvedValue({ id: "plan-1" }) },
+      planSlot: { findFirst: vi.fn(async ({ where }: { where: { id?: { notIn: string[] } } }) => {
+        const id = slots.find((slot) => !where.id?.notIn.includes(slot));
+        return id ? { id } : null;
+      }) },
+      logEntryRecipe: {
+        findMany: findLinks,
+        aggregate: vi.fn().mockResolvedValue({ _max: { position: null } }),
+        create: vi.fn(async ({ data }: { data: { planSlotId: string | null } }) => {
+          links.push({ planSlotId: data.planSlotId, familyMemberId: "fm-a" });
+          return { id: `meal-${links.length}` };
+        }),
+      },
+    };
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) => (callback as (client: unknown) => Promise<unknown>)(tx) as never);
+    vi.mocked(prisma.logEntryRecipe.findMany).mockImplementation(findLinks as never);
+    vi.mocked(prisma.plan.findFirst).mockResolvedValue({
+      audienceMembers: [{ familyMemberId: "fm-a" }, { familyMemberId: "fm-b" }],
+      slots: slots.map((id) => makePlanSlot({ id, recipeName: "Pasta" })),
+    } as never);
+    const pool = (familyMemberId: string) => getPlannerPoolItemsForPlan({ userId: "user-1", planId: "plan-1", familyMemberId });
+    const meal = { familyMemberId: "fm-a", dateKey: "2026-03-17", mealType: "LUNCH" as const, kind: "RECIPE" as const, sourceRecipeId: "recipe-1", planSlotId: null, customName: null, ingredients: [] };
+
+    expect((await pool("fm-a")).map((item) => item.planSlotId)).toEqual(slots);
+    await saveLogMeal("user-1", meal);
+    expect(links[0]?.planSlotId).toBe("slot-oldest");
+    expect((await pool("fm-a")).map((item) => item.planSlotId)).toEqual(["slot-next"]);
+    expect((await pool("fm-b")).map((item) => item.planSlotId)).toEqual(slots);
+    await saveLogMeal("user-1", meal);
+    expect(links[1]?.planSlotId).toBe("slot-next");
+    expect(await pool("fm-a")).toEqual([]);
+    expect((await pool("fm-b")).map((item) => item.planSlotId)).toEqual(slots);
   });
 
   it("hides slots the selected person is not assigned to eat", async () => {
@@ -364,11 +412,14 @@ describe("placePlannerPoolItemInEntry", () => {
     vi.clearAllMocks();
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       callback({
+        $queryRaw: vi.fn(),
         log: { findFirst: logFindFirst },
+        recipe: { findFirst: vi.fn().mockResolvedValue({ id: "recipe-1" }) },
         logEntry: { findFirst: logEntryFindFirst },
         planSlot: { findFirst: planSlotFindFirst },
         logEntryRecipe: {
           findFirst: logEntryRecipeFindFirst,
+          aggregate: vi.fn().mockResolvedValue({ _max: { position: 2 } }),
           deleteMany: logEntryRecipeDeleteMany,
           create: logEntryRecipeCreate,
         },
@@ -382,7 +433,7 @@ describe("placePlannerPoolItemInEntry", () => {
 
     logFindFirst.mockResolvedValue({ id: "log-1", planId: "plan-1" });
     logEntryFindFirst.mockResolvedValue({ id: "entry-a" });
-    planSlotFindFirst.mockResolvedValue({ id: "slot-1", used: false });
+    planSlotFindFirst.mockResolvedValue({ id: "slot-1", used: false, recipeId: "recipe-1", customName: null });
     logEntryRecipeFindFirst.mockResolvedValue(null);
     logEntryRecipeCreate.mockResolvedValue({ id: "er-1" });
     logIngredientDeleteMany.mockResolvedValue({ count: 0 });
@@ -406,9 +457,12 @@ describe("placePlannerPoolItemInEntry", () => {
         data: expect.objectContaining({
           planSlotId: "slot-1",
           entryId: "entry-a",
+          position: 3,
         }),
       }),
     );
+    expect(logEntryRecipeDeleteMany).not.toHaveBeenCalled();
+    expect(logIngredientDeleteMany).not.toHaveBeenCalled();
   });
 });
 
@@ -423,9 +477,10 @@ describe("clearLogEntryAssignment", () => {
     vi.clearAllMocks();
     vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
       callback({
+        $queryRaw: vi.fn(),
         log: { findFirst: logFindFirst },
         logEntry: { findFirst: logEntryFindFirst },
-        logIngredient: { deleteMany: logIngredientDeleteMany },
+        logIngredient: { findMany: vi.fn().mockResolvedValue([]), deleteMany: logIngredientDeleteMany },
         logEntryRecipe: { deleteMany: logEntryRecipeDeleteMany },
         planSlot: { updateMany: planSlotUpdateMany },
       } as never),

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LogMealType } from "@/src/generated/enums";
+import { logOnlyIngredientSchema } from "@/lib/validations/ingredient";
 
 export const logIngredientEditorRowSchema = z.object({
   ingredientId: z.string().min(1, { message: "Ingredient is required" }),
@@ -154,3 +155,44 @@ export const removeLogDaySchema = z.object({
 });
 
 export type RemoveLogDayInput = z.infer<typeof removeLogDaySchema>;
+
+const mealLocationSchema = z.object({
+  familyMemberId: z.string().min(1),
+  dateKey: z.iso.date(),
+  mealType: z.enum(LogMealType),
+});
+
+export const saveLogMealSchema = mealLocationSchema.extend({
+  mealId: z.string().min(1).optional(),
+  kind: z.enum(["RECIPE", "CUSTOM"]),
+  sourceRecipeId: z.string().min(1).nullable(),
+  planSlotId: z.string().min(1).nullable(),
+  customName: z.string().trim().max(200).nullable().transform((name) => name || null),
+  ingredients: z.array(logIngredientEditorRowSchema).max(200),
+  draftIngredients: z.array(z.object({ id: z.string().min(1), values: logOnlyIngredientSchema })).max(200).optional(),
+}).refine((meal) => meal.kind === "RECIPE" ? meal.customName === null : meal.sourceRecipeId === null, {
+  message: "Invalid meal kind",
+}).refine((meal) => {
+  const drafts = meal.draftIngredients ?? [];
+  return new Set(drafts.map((draft) => draft.id)).size === drafts.length && drafts.every((draft) => meal.ingredients.some((row) => row.ingredientId === draft.id));
+}, {
+  message: "Invalid draft ingredients",
+});
+
+export const removeLogMealSchema = z.object({
+  mealId: z.string().min(1),
+  familyMemberId: z.string().min(1),
+});
+
+export const moveLogMealSchema = removeLogMealSchema.extend({
+  targetMealType: z.enum(LogMealType),
+});
+
+export const duplicateLogMealSchema = moveLogMealSchema.extend({
+  targetDateKey: z.iso.date(),
+});
+
+export type SaveLogMealInput = z.infer<typeof saveLogMealSchema>;
+export type RemoveLogMealInput = z.infer<typeof removeLogMealSchema>;
+export type MoveLogMealInput = z.infer<typeof moveLogMealSchema>;
+export type DuplicateLogMealInput = z.infer<typeof duplicateLogMealSchema>;

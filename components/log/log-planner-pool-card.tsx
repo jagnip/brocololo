@@ -48,7 +48,11 @@ export function LogPlannerPoolCard({ item }: LogPlannerPoolCardProps) {
           />
         ) : (
           // Reuse the same fallback used by other recipe image surfaces.
-          <RecipeImagePlaceholder showLabel={false} />
+          // Custom meals have no source recipe.
+          <RecipeImagePlaceholder
+            showLabel={false}
+            variant={item.sourceRecipeId === null ? "custom-meal" : "recipe"}
+          />
         )}
       </div>
 

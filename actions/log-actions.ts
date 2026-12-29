@@ -16,6 +16,10 @@ import {
   updateLogRecipeIngredients,
   upsertLogSlot,
   upsertLogSlotForDate,
+  saveLogMeal,
+  removeLogMeal,
+  moveLogMeal,
+  duplicateLogMeal,
 } from "@/lib/db/logs";
 import {
   addRecipeToLogSchema,
@@ -40,12 +44,80 @@ import {
   type UpsertLogSlotForDateInput,
   updateLogRecipeIngredientsSchema,
   type UpdateLogRecipeIngredientsInput,
+  saveLogMealSchema,
+  removeLogMealSchema,
+  moveLogMealSchema,
+  duplicateLogMealSchema,
+  type SaveLogMealInput,
+  type RemoveLogMealInput,
+  type MoveLogMealInput,
+  type DuplicateLogMealInput,
 } from "@/lib/validations/log";
 import { requireUser } from "@/lib/auth/session";
 
 function revalidateLog(logId: string) {
   revalidatePath(ROUTES.logView(logId));
   revalidatePath("/log/plan/[planId]", "page");
+}
+
+export async function saveLogMealAction(input: SaveLogMealInput) {
+  const parsed = saveLogMealSchema.safeParse(input);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  try {
+    const { id } = await requireUser();
+    const result = await saveLogMeal(id, parsed.data);
+    revalidateLog(result.logId);
+    revalidatePath(ROUTES.log);
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error saving meal", error);
+    return { type: "error" as const, message: "Failed to save meal" };
+  }
+}
+
+export async function removeLogMealAction(input: RemoveLogMealInput) {
+  const parsed = removeLogMealSchema.safeParse(input);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  try {
+    const { id } = await requireUser();
+    const result = await removeLogMeal(id, parsed.data);
+    revalidateLog(result.logId);
+    revalidatePath(ROUTES.log);
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error removing meal", error);
+    return { type: "error" as const, message: "Failed to remove meal" };
+  }
+}
+
+export async function moveLogMealAction(input: MoveLogMealInput) {
+  const parsed = moveLogMealSchema.safeParse(input);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  try {
+    const { id } = await requireUser();
+    const result = await moveLogMeal(id, parsed.data);
+    revalidateLog(result.logId);
+    revalidatePath(ROUTES.log);
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error moving meal", error);
+    return { type: "error" as const, message: "Failed to move meal" };
+  }
+}
+
+export async function duplicateLogMealAction(input: DuplicateLogMealInput) {
+  const parsed = duplicateLogMealSchema.safeParse(input);
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  try {
+    const { id } = await requireUser();
+    const result = await duplicateLogMeal(id, parsed.data);
+    revalidateLog(result.logId);
+    revalidatePath(ROUTES.log);
+    return { type: "success" as const, ...result };
+  } catch (error) {
+    console.error("Error duplicating meal", error);
+    return { type: "error" as const, message: "Failed to duplicate meal" };
+  }
 }
 
 export async function updateLogRecipeIngredientsAction(
@@ -121,6 +193,9 @@ export async function upsertLogSlotAction(input: UpsertLogSlotInput) {
     await upsertLogSlot(userId, parsed.data);
   } catch (error) {
     console.error("Error updating log slot", error);
+    if (error instanceof Error && error.message === "LOG_SLOT_NOT_EMPTY") {
+      return { type: "error" as const, message: "This slot already contains a meal. Edit the meal instead." };
+    }
     return {
       type: "error" as const,
       message: "Failed to update log slot",
@@ -143,6 +218,9 @@ export async function upsertLogSlotForDateAction(input: UpsertLogSlotForDateInpu
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error updating log slot", error);
+    if (error instanceof Error && error.message === "LOG_SLOT_NOT_EMPTY") {
+      return { type: "error" as const, message: "This slot already contains a meal. Edit the meal instead." };
+    }
     if (error instanceof Error && error.message === "PLANLESS_LOG_REQUIRES_MIGRATION") {
       return { type: "error" as const, message: "Logging without a plan requires a database update. Your entry was not saved." };
     }

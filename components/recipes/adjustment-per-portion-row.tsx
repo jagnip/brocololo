@@ -3,11 +3,11 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { IngredientIcon } from "@/components/ingredient-icon";
 import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import { Button } from "@/components/ui/button";
@@ -321,9 +321,7 @@ export function AdjustmentPerPortionRow({
           allowClear={false}
           disabled={isSkipped}
           className="min-w-0 flex-1"
-          renderIcon={(option) => (
-            <IngredientIcon icon={option.icon ?? null} name={option.label} size={16} />
-          )}
+          renderIcon={renderIngredientSearchIcon}
           actionAriaLabel="Edit ingredient"
           actionIcon={<Pencil className="h-4 w-4" />}
           actionDisabled={isSkipped || !activeIngredientId || !onEditIngredient}

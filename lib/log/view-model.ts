@@ -21,6 +21,7 @@ type LogIngredientRow = {
   ingredient: {
     id: string;
     name: string;
+    logOnly?: boolean;
     calories: number;
     proteins: number;
     fats: number;
@@ -33,6 +34,7 @@ type LogIngredientRow = {
 };
 
 type LogRecipeRow = {
+  kind?: "RECIPE" | "CUSTOM";
   customName?: string | null;
   id: string;
   /** Set when this row came from dragging a planner-pool card (reserves a plan slot). */
@@ -88,6 +90,7 @@ export type LogRecipeCardData = {
   ingredients?: Array<{
     ingredientId: string | null;
     ingredientName: string | null;
+    source?: "catalog" | "log-only";
     unitId: string | null;
     unitName: string | null;
     amount: number | null;
@@ -244,8 +247,10 @@ export function buildLogDays(
         (ingredient) => ingredient.entryRecipeId === recipe.id,
       );
       const macros = toRecipeMacros(linkedIngredients);
-      const customName = recipe.customName ?? recipe.planSlot?.customName ?? null;
-      const isPlannedCustom = recipe.sourceRecipe == null && customName != null;
+      const customName = recipe.kind === "CUSTOM"
+        ? recipe.customName ?? null
+        : recipe.customName ?? recipe.planSlot?.customName ?? null;
+      const isCustom = recipe.kind === "CUSTOM" || (recipe.kind == null && recipe.sourceRecipe == null && customName != null);
 
       return {
         id: recipe.id,
@@ -259,19 +264,14 @@ export function buildLogDays(
             ? plannerMealTypeToLogMealType(recipe.planSlot.mealType)
             : undefined,
         sourceRecipeId: recipe.sourceRecipe?.id ?? null,
-        planIdeaCustomName: isPlannedCustom
+        planIdeaCustomName: isCustom
           ? customName
           : null,
         mealLabel: LOG_MEAL_LABELS[entry.mealType],
-        cardKind: recipe.sourceRecipe
-          ? "recipe"
-          : isPlannedCustom
-            ? "custom"
-            : "removed",
-        title: recipe.sourceRecipe?.name
-          ?? (isPlannedCustom
-            ? customName ?? "Custom meal"
-            : "Recipe removed"),
+        cardKind: isCustom ? "custom" : recipe.sourceRecipe ? "recipe" : "removed",
+        title: isCustom
+          ? customName ?? `Custom ${LOG_MEAL_LABELS[entry.mealType].toLowerCase()}`
+          : recipe.sourceRecipe?.name ?? "Recipe removed",
         slug: recipe.sourceRecipe?.slug ?? null,
         // Keep image selection consistent with recipe cards/details.
         imageUrl: getRecipeDisplayImageUrl(recipe.sourceRecipe?.images),
@@ -279,38 +279,13 @@ export function buildLogDays(
         ingredients: linkedIngredients.map((ingredient) => ({
           ingredientId: ingredient.ingredient?.id ?? null,
           ingredientName: ingredient.ingredient?.name ?? null,
+          source: ingredient.ingredient?.logOnly ? "log-only" : "catalog",
           unitId: ingredient.unit?.id ?? null,
           unitName: ingredient.unit?.name ?? null,
           amount: ingredient.amount ?? null,
         })),
       };
     });
-
-    const customIngredients = entry.ingredients.filter(
-      (ingredient) => ingredient.entryRecipeId == null,
-    );
-    if (customIngredients.length > 0) {
-      const customMacros = toRecipeMacros(customIngredients);
-      recipeCards.unshift({
-        id: `custom-${entry.id}`,
-        entryId: entry.id,
-        entryRecipeId: null,
-        sourceRecipeId: null,
-        mealLabel: LOG_MEAL_LABELS[entry.mealType],
-        cardKind: "custom",
-        title: `Custom ${LOG_MEAL_LABELS[entry.mealType].toLowerCase()}`,
-        slug: null,
-        imageUrl: null,
-        ...customMacros,
-        ingredients: customIngredients.map((ingredient) => ({
-          ingredientId: ingredient.ingredient?.id ?? null,
-          ingredientName: ingredient.ingredient?.name ?? null,
-          unitId: ingredient.unit?.id ?? null,
-          unitName: ingredient.unit?.name ?? null,
-          amount: ingredient.amount ?? null,
-        })),
-      });
-    }
 
     if (day.slots[entry.mealType].entryId) {
       throw new Error("LOG_DATE_PARTITION_CONFLICT");

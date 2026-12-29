@@ -14,7 +14,8 @@ import { planHasShoppingList } from "@/lib/db/shopping-list";
 import { requireUser } from "@/lib/auth/session";
 import { ensureSelfFamilyMember } from "@/lib/db/family-members";
 import { filterFamilyMembersToPlanAudience } from "@/lib/planner/plan-audience";
-import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
+import { ingredientsToLogIngredientOptions, referencedLogOnlyIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
+import { getIngredientFormDependencies } from "@/components/ingredients/form/form-dependencies";
 import {
   resolveTrackDayKey,
   toDateKey,
@@ -142,12 +143,13 @@ export async function PlannerLogCombinedPage({
       initialRows: { ingredientId: string; unitId: string; amount: number }[];
     }>;
     ingredientOptions: LogIngredientOption[];
+    ingredientFormDependencies: Awaited<ReturnType<typeof getIngredientFormDependencies>>;
     presets: Awaited<ReturnType<typeof listLogPresets>>;
     extrasData: Awaited<ReturnType<typeof getLogExtrasData>>;
   } | null = null;
 
   if (log) {
-    const [presetConsumptions, presets, extrasData, poolItemsRaw] = await Promise.all([
+    const [presetConsumptions, presets, extrasData, poolItemsRaw, ingredientFormDependencies] = await Promise.all([
       getLogPresetConsumptions(userId, { logId: log.id, familyMemberId: selectedFamilyMember.id }),
       listLogPresets(userId),
       getLogExtrasData(userId, selectedFamilyMember.id),
@@ -156,6 +158,7 @@ export async function PlannerLogCombinedPage({
         planId,
         familyMemberId: selectedFamilyMember.id,
       }),
+      getIngredientFormDependencies(),
     ]);
     const days = buildLogDays(
       log.entries,
@@ -186,24 +189,10 @@ export async function PlannerLogCombinedPage({
       familyMembers,
     });
 
-    const ingredientOptionsForLog = ingredients.map((ingredient) => ({
-      id: ingredient.id,
-      name: ingredient.name,
-      brand: ingredient.brand,
-      descriptor: ingredient.descriptor,
-      category: { name: ingredient.category.name },
-      defaultUnitId: ingredient.defaultUnitId,
-      calories: ingredient.calories,
-      proteins: ingredient.proteins,
-      fats: ingredient.fats,
-      carbs: ingredient.carbs,
-      unitConversions: ingredient.unitConversions.map((conversion) => ({
-        unitId: conversion.unitId,
-        gramsPerUnit: conversion.gramsPerUnit,
-        unitName: conversion.unit.name,
-        unitNamePlural: conversion.unit.namePlural ?? null,
-      })),
-    }));
+    const ingredientOptionsForLog = [
+      ...ingredientOptions,
+      ...referencedLogOnlyIngredientOptions(log.entries, ingredientFormDependencies.units, ingredientFormDependencies.gramsUnitId),
+    ];
 
     logData = {
       logId: log.id,
@@ -211,6 +200,7 @@ export async function PlannerLogCombinedPage({
       plannerPool,
       recipeOptions,
       ingredientOptions: ingredientOptionsForLog,
+      ingredientFormDependencies,
       presets,
       extrasData,
     };

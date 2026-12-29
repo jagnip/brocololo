@@ -34,7 +34,7 @@ export function IngredientRow({ ingredient, isAdmin }: IngredientRowProps) {
               ) : null}
             </p>
             {/* Category uses secondary treatment per latest visual direction. */}
-            <Badge variant="secondary">{ingredient.category.name}</Badge>
+            {ingredient.category && <Badge variant="secondary">{ingredient.category.name}</Badge>}
             {/* Edit + delete stay inline after the category badge on the left. */}
             <IngredientRowActions ingredient={ingredient} isAdmin={isAdmin} />
           </div>

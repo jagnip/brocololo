@@ -39,6 +39,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
   type IngredientSearchSelectSource,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
@@ -220,7 +221,7 @@ export function GroceriesEditLibraryPanel({
         categoryId: category.id,
         categoryName: category.name,
         items: ingredientsInList
-          .filter((ingredient) => ingredient.category.id === category.id)
+          .filter((ingredient) => ingredient.category?.id === category.id)
           .sort((a, b) => a.name.localeCompare(b.name)),
       }))
       .filter((section) => section.items.length > 0);
@@ -486,6 +487,7 @@ export function GroceriesEditLibraryPanel({
                   linkable: false,
                 })
               }
+              renderIcon={renderIngredientSearchIcon}
             />
 
             {/* Body: ingredients in the active list, grouped by category. */}

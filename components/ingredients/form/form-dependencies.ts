@@ -8,12 +8,15 @@ import {
 import { getUnits } from "@/lib/db/units";
 import { requireUser } from "@/lib/auth/session";
 
+// App placeholders that live beside ingredient icons but must not be picked for ingredients.
+const NON_INGREDIENT_ICONS = new Set(["fallback.svg", "custom-meal.svg"]);
+
 export async function getIngredientIconOptions() {
   const iconDirectory = path.join(process.cwd(), "public", "icons", "ingredients");
   const files = await readdir(iconDirectory);
 
   return files
-    .filter((file) => file.endsWith(".svg") && file !== "fallback.svg")
+    .filter((file) => file.endsWith(".svg") && !NON_INGREDIENT_ICONS.has(file))
     .sort((a, b) => a.localeCompare(b));
 }
 

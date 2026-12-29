@@ -50,9 +50,12 @@ export function GroceriesEditLibraryRow({
     <div className="flex items-center gap-2 py-1.5">
       {/* Name links to ingredient edit; descriptor stays muted below. */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {pageVariant ? (
-          <IngredientIcon icon={ingredientIcon ?? null} name={ingredientName} size={28} />
-        ) : null}
+        {/* Smaller in the side panel, where rows are denser than on the Saved lists page. */}
+        <IngredientIcon
+          icon={ingredientIcon ?? null}
+          name={ingredientName}
+          size={pageVariant ? 28 : 20}
+        />
         <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1">
           <IngredientNameLink

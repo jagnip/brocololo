@@ -7,6 +7,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
   type IngredientSearchSelectSource,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
@@ -368,6 +369,7 @@ export function GroceriesEditQuickAddSection({
     options: resolvedIngredientOptions,
     renderLabel: renderIngredientDropdownLabel,
     renderTriggerLabel: renderIngredientTriggerLabel,
+    renderIcon: renderIngredientSearchIcon,
     value: ingredientSelectValue,
     onValueChange: handleIngredientValueChange,
     onCreateOption: handleCreateFreeTextOption,

@@ -48,6 +48,7 @@ function makeRecipeRow(ingredientId: string, supermarketUrl: string | null) {
     ingredient: {
       id: ingredientId,
       userId: null,
+      logOnly: false,
       name: "Tomato",
       slug: "tomato",
       supermarketUrl,

@@ -319,7 +319,7 @@ export function PlannerSlotCard({
             elevated: true,
           })}
           <div className="relative h-44 w-full shrink-0 overflow-hidden">
-            <RecipeImagePlaceholder showLabel={false} iconSize="lg" />
+            <RecipeImagePlaceholder showLabel={false} iconSize="lg" variant="custom-meal" />
           </div>
           {metadataRail}
           <CardHeader className="flex min-h-0 flex-1 flex-col gap-0 px-card-x py-card-y">

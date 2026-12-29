@@ -218,6 +218,7 @@ export function GroceriesEditList({
     const sourcesByCategoryId = new Map<string, IngredientSearchSelectSource[]>();
 
     for (const ingredient of localIngredients) {
+      if (!ingredient.category) continue;
       const bucket = sourcesByCategoryId.get(ingredient.category.id) ?? [];
       bucket.push({
         id: ingredient.id,

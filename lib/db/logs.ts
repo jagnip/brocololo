@@ -23,7 +23,149 @@ import type {
   UpsertLogSlotInput,
   UpsertLogSlotForDateInput,
   UpdateLogRecipeIngredientsInput,
+  SaveLogMealInput,
+  RemoveLogMealInput,
+  MoveLogMealInput,
+  DuplicateLogMealInput,
 } from "@/lib/validations/log";
+
+async function cleanupMealIngredients(tx: Prisma.TransactionClient, userId: string, ingredientIds: string[]) {
+  if (ingredientIds.length === 0) return;
+  await tx.ingredient.deleteMany({
+    where: { id: { in: ingredientIds }, userId, logOnly: true, logIngredients: { none: {} } },
+  });
+}
+
+async function ingredientIdsForEntries(tx: Prisma.TransactionClient, where: Prisma.LogIngredientWhereInput) {
+  const rows = await tx.logIngredient.findMany({ where, select: { ingredientId: true } });
+  return rows.flatMap((row) => row.ingredientId ? [row.ingredientId] : []);
+}
+
+async function assertEmptyLogSlot(tx: Prisma.TransactionClient, entryId: string) {
+  if (await tx.logEntryRecipe.findFirst({ where: { entryId }, select: { id: true } })) {
+    throw new Error("LOG_SLOT_NOT_EMPTY");
+  }
+}
+
+async function assertOwnedRecipe(tx: Prisma.TransactionClient, userId: string, recipeId: string | null) {
+  if (recipeId && !await tx.recipe.findFirst({ where: { id: recipeId, userId }, select: { id: true } })) {
+    throw new Error("RECIPE_NOT_FOUND");
+  }
+}
+
+async function getOwnedMeal(tx: Prisma.TransactionClient, userId: string, input: RemoveLogMealInput) {
+  const meal = await tx.logEntryRecipe.findFirst({
+    where: { id: input.mealId, entry: { familyMemberId: input.familyMemberId, familyMember: { userId }, log: { userId } } },
+    include: { entry: true, ingredients: { include: { ingredient: { include: { unitConversions: true } } } } },
+  });
+  if (!meal) throw new Error("MEAL_NOT_FOUND");
+  return meal;
+}
+
+export async function saveLogMeal(userId: string, input: SaveLogMealInput) {
+  return withLogWriteTransaction(async (tx, legacySchema) => {
+    const date = utcCalendarDateForLogEntry(input.dateKey);
+    const { logId, entryId } = await resolveWritableLogEntryTx({ tx, userId, familyMemberId: input.familyMemberId, date, mealType: input.mealType, legacySchema });
+    const existing = input.mealId ? await getOwnedMeal(tx, userId, { mealId: input.mealId, familyMemberId: input.familyMemberId }) : null;
+    if (existing && existing.entryId !== entryId) throw new Error("MEAL_NOT_FOUND");
+    if (existing && (existing.kind !== input.kind || existing.sourceRecipeId !== input.sourceRecipeId || existing.planSlotId !== input.planSlotId)) throw new Error("MEAL_IDENTITY_CHANGED");
+    if (!existing && input.kind === "RECIPE") {
+      if (!input.sourceRecipeId) throw new Error("RECIPE_NOT_FOUND");
+      await assertOwnedRecipe(tx, userId, input.sourceRecipeId);
+    }
+    const draftIds = new Map<string, string>();
+    if (input.draftIngredients?.length) {
+      const units = await tx.unit.findMany({ where: { name: { in: ["g", "ml"] } } });
+      const grams = units.find((unit) => unit.name === "g");
+      const millilitres = units.find((unit) => unit.name === "ml");
+      if (!grams || !millilitres) throw new Error("LOG_ONLY_UNITS_MISSING");
+      for (const draft of input.draftIngredients) {
+        if (draftIds.has(draft.id) || !input.ingredients.some((row) => row.ingredientId === draft.id)) throw new Error("INVALID_DRAFT_INGREDIENT");
+        if (input.ingredients.some((row) => row.ingredientId === draft.id && row.unitId !== grams.id && row.unitId !== millilitres.id)) throw new Error("UNIT_NOT_ALLOWED_FOR_INGREDIENT");
+        const created = await tx.ingredient.create({ data: { ...draft.values, userId, logOnly: true, slug: `log-only-${randomUUID()}`, defaultUnitId: grams.id, unitConversions: { create: [grams, millilitres].map((unit) => ({ unitId: unit.id, gramsPerUnit: 1 })) } }, select: { id: true } });
+        draftIds.set(draft.id, created.id);
+      }
+    }
+    const ids = [...new Set(input.ingredients.map((row) => row.ingredientId).filter((id) => !draftIds.has(id)))];
+    const ingredients = await tx.ingredient.findMany({
+      where: { id: { in: ids }, OR: [{ userId: null, logOnly: false }, { userId }] },
+      select: { id: true, logOnly: true, logIngredients: { select: { entryRecipeId: true } }, unitConversions: { select: { unitId: true } } },
+    });
+    for (const row of input.ingredients) {
+      if (draftIds.has(row.ingredientId)) continue;
+      const ingredient = ingredients.find((item) => item.id === row.ingredientId);
+      if (!ingredient || (ingredient.logOnly && ingredient.logIngredients.some((item) => item.entryRecipeId !== existing?.id))) throw new Error("INGREDIENT_NOT_FOUND");
+      if (!ingredient.unitConversions.some((conversion) => conversion.unitId === row.unitId)) throw new Error("UNIT_NOT_ALLOWED_FOR_INGREDIENT");
+    }
+    let mealId = existing?.id;
+    if (!mealId) {
+      let planSlotId: string | null = null;
+      if (input.planSlotId) {
+        const slot = await tx.planSlot.findFirst({ where: { id: input.planSlotId, plan: { userId } }, select: { id: true, recipeId: true, customName: true } });
+        if (!slot || slot.recipeId !== input.sourceRecipeId || (input.kind === "CUSTOM" && !slot.customName)) throw new Error("PLAN_SLOT_NOT_FOUND");
+      }
+      if (input.planSlotId || input.kind === "RECIPE") {
+        planSlotId = await resolvePlanSlotForDateTx({ tx, userId, date, mealType: input.mealType, familyMemberId: input.familyMemberId, recipeId: input.sourceRecipeId, planIdeaCustomName: input.customName, planSlotId: input.planSlotId });
+      }
+      const position = (await tx.logEntryRecipe.aggregate({ where: { entryId }, _max: { position: true } }))._max.position;
+      mealId = (await tx.logEntryRecipe.create({ data: { entryId, kind: input.kind, sourceRecipeId: input.sourceRecipeId, planSlotId, customName: input.customName, position: (position ?? -1) + 1 }, select: { id: true } })).id;
+    } else {
+      await tx.logEntryRecipe.update({ where: { id: mealId }, data: { customName: input.customName } });
+      await tx.logIngredient.deleteMany({ where: { entryRecipeId: mealId } });
+    }
+    if (input.ingredients.length) await tx.logIngredient.createMany({ data: input.ingredients.map((row) => ({ ...row, ingredientId: draftIds.get(row.ingredientId) ?? row.ingredientId, entryId, entryRecipeId: mealId })) });
+    await cleanupMealIngredients(tx, userId, existing?.ingredients.flatMap((row) => row.ingredientId ? [row.ingredientId] : []) ?? []);
+    return { logId, entryId, mealId };
+  });
+}
+
+export async function removeLogMeal(userId: string, input: RemoveLogMealInput) {
+  return withLogWriteTransaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
+    const meal = await getOwnedMeal(tx, userId, input);
+    await tx.logEntryRecipe.delete({ where: { id: meal.id } });
+    await cleanupMealIngredients(tx, userId, meal.ingredients.flatMap((row) => row.ingredientId ? [row.ingredientId] : []));
+    return { logId: meal.entry.logId };
+  });
+}
+
+export async function moveLogMeal(userId: string, input: MoveLogMealInput) {
+  return withLogWriteTransaction(async (tx, legacySchema) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
+    const meal = await getOwnedMeal(tx, userId, input);
+    if (meal.entry.mealType === input.targetMealType) return { logId: meal.entry.logId, entryId: meal.entryId, mealId: meal.id };
+    const target = await resolveWritableLogEntryTx({ tx, userId, familyMemberId: input.familyMemberId, date: meal.entry.date, mealType: input.targetMealType, legacySchema });
+    const position = (await tx.logEntryRecipe.aggregate({ where: { entryId: target.entryId }, _max: { position: true } }))._max.position;
+    await tx.logEntryRecipe.update({ where: { id: meal.id }, data: { entryId: target.entryId, position: (position ?? -1) + 1 } });
+    await tx.logIngredient.updateMany({ where: { entryRecipeId: meal.id }, data: { entryId: target.entryId } });
+    return { ...target, mealId: meal.id };
+  });
+}
+
+export async function duplicateLogMeal(userId: string, input: DuplicateLogMealInput) {
+  return withLogWriteTransaction(async (tx, legacySchema) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
+    const meal = await getOwnedMeal(tx, userId, input);
+    const target = await resolveWritableLogEntryTx({ tx, userId, familyMemberId: input.familyMemberId, date: utcCalendarDateForLogEntry(input.targetDateKey), mealType: input.targetMealType, legacySchema });
+    const position = (await tx.logEntryRecipe.aggregate({ where: { entryId: target.entryId }, _max: { position: true } }))._max.position;
+    const copy = await tx.logEntryRecipe.create({ data: { entryId: target.entryId, kind: meal.kind, sourceRecipeId: meal.sourceRecipeId, customName: meal.customName, position: (position ?? -1) + 1 }, select: { id: true } });
+    const copies = new Map<string, string>();
+    for (const row of meal.ingredients) {
+      let ingredientId = row.ingredientId;
+      if (row.ingredient?.logOnly) {
+        ingredientId = copies.get(row.ingredient.id) ?? null;
+        if (!ingredientId) {
+          const ingredient = row.ingredient;
+          const created = await tx.ingredient.create({ data: { userId, logOnly: true, name: ingredient.name, slug: ingredient.slug, calories: ingredient.calories, proteins: ingredient.proteins, fats: ingredient.fats, carbs: ingredient.carbs, defaultUnitId: ingredient.defaultUnitId, unitConversions: { create: ingredient.unitConversions.map(({ unitId, gramsPerUnit }) => ({ unitId, gramsPerUnit })) } }, select: { id: true } });
+          ingredientId = created.id;
+          copies.set(ingredient.id, ingredientId);
+        }
+      }
+      await tx.logIngredient.create({ data: { entryId: target.entryId, entryRecipeId: copy.id, ingredientId, unitId: row.unitId, amount: row.amount } });
+    }
+    return { ...target, mealId: copy.id };
+  });
+}
 
 export async function getLogs(userId: string) {
   return prisma.log.findMany({
@@ -63,15 +205,18 @@ export function findLogContainingDate(
 }
 
 export async function deleteLogById(userId: string, logId: string) {
-  const owned = await prisma.log.findFirst({
-    where: { id: logId, userId },
-    select: { id: true },
-  });
-  if (!owned) {
-    throw new Error("LOG_NOT_FOUND");
-  }
-  await prisma.log.delete({
-    where: { id: logId },
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
+    const owned = await tx.log.findFirst({
+      where: { id: logId, userId },
+      select: { id: true },
+    });
+    if (!owned) {
+      throw new Error("LOG_NOT_FOUND");
+    }
+    const ids = await ingredientIdsForEntries(tx, { entry: { logId } });
+    await tx.log.delete({ where: { id: logId } });
+    await cleanupMealIngredients(tx, userId, ids);
   });
 }
 
@@ -162,6 +307,7 @@ export async function getLogById(
             select: {
               id: true,
               position: true,
+              kind: true,
               planSlotId: true,
               customName: true,
               planSlot: {
@@ -197,6 +343,7 @@ export async function getLogById(
                 select: {
                   id: true,
                   name: true,
+                  logOnly: true,
                   calories: true,
                   proteins: true,
                   fats: true,
@@ -255,6 +402,7 @@ export async function getLogWeek(input: {
         select: {
           id: true,
           position: true,
+          kind: true,
           planSlotId: true,
           customName: true,
           planSlot: {
@@ -280,6 +428,7 @@ export async function getLogWeek(input: {
             select: {
               id: true,
               name: true,
+              logOnly: true,
               calories: true,
               proteins: true,
               fats: true,
@@ -465,6 +614,7 @@ export async function removeLogDay(input: {
   force?: boolean;
 }): Promise<RemoveLogDayResult> {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${input.userId} FOR NO KEY UPDATE`;
     const logWithPlan = await tx.log.findFirst({
       where: { id: input.logId, userId: input.userId },
       select: { planId: true, plan: { select: { version: true } } },
@@ -529,12 +679,14 @@ export async function removeLogDay(input: {
     });
     if (claimed.count !== 1) throw new Error("PLAN_VERSION_CONFLICT");
 
+    const removedIngredientIds = await ingredientIdsForEntries(tx, { entry: { logId: input.logId, date: targetDate } });
     await tx.logEntry.deleteMany({
       where: {
         logId: input.logId,
         date: targetDate,
       },
     });
+    await cleanupMealIngredients(tx, input.userId, removedIngredientIds);
     await tx.logPresetConsumption.deleteMany({
       where: { logId: input.logId, date: targetDate },
     });
@@ -580,8 +732,9 @@ export async function updateLogRecipeIngredients(
   input: UpdateLogRecipeIngredientsInput,
 ) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const ownedLog = await tx.log.findFirst({
-      where: { id: input.logId, plan: { userId } },
+      where: { id: input.logId, userId },
       select: { id: true, planId: true },
     });
     if (!ownedLog) {
@@ -613,7 +766,8 @@ export async function updateLogRecipeIngredients(
       throw new Error("ENTRY_RECIPE_NOT_FOUND");
     }
 
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients, input.entryRecipeId);
+    const removedIngredientIds = await ingredientIdsForEntries(tx, { entryRecipeId: input.entryRecipeId });
 
     await tx.logIngredient.deleteMany({
       where: {
@@ -633,11 +787,13 @@ export async function updateLogRecipeIngredients(
         })),
       });
     }
+    await cleanupMealIngredients(tx, userId, removedIngredientIds);
   });
 }
 
 export async function upsertLogSlot(userId: string, input: UpsertLogSlotInput) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const ownedLog = await tx.log.findFirst({
       where: { id: input.logId, plan: { userId } },
       select: { id: true, planId: true },
@@ -662,19 +818,9 @@ export async function upsertLogSlot(userId: string, input: UpsertLogSlotInput) {
     if (!ownedLog.planId) throw new Error("LOG_HAS_NO_PLAN");
     const log = { planId: ownedLog.planId };
 
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
-
-    await tx.logIngredient.deleteMany({
-      where: {
-        entryId: input.entryId,
-      },
-    });
-
-    await tx.logEntryRecipe.deleteMany({
-      where: {
-        entryId: input.entryId,
-      },
-    });
+    await assertOwnedRecipe(tx, userId, input.recipeId);
+    await assertEmptyLogSlot(tx, input.entryId);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients);
 
     let nextEntryRecipeId: string | null = null;
     const skipPlanSlotReservation = entry.mealType === LogMealType.SNACK;
@@ -724,6 +870,7 @@ export async function upsertLogSlot(userId: string, input: UpsertLogSlotInput) {
         data: {
           entryId: input.entryId,
           sourceRecipeId: null,
+          kind: "CUSTOM",
           customName: input.planIdeaCustomName,
           planSlotId: reservedPlanSlotId ?? undefined,
           position: 0,
@@ -733,11 +880,15 @@ export async function upsertLogSlot(userId: string, input: UpsertLogSlotInput) {
       nextEntryRecipeId = createdRecipe.id;
     }
 
-    if (input.ingredients.length > 0) {
+    if (input.ingredients.length > 0 && !nextEntryRecipeId) {
+      nextEntryRecipeId = (await tx.logEntryRecipe.create({ data: { entryId: input.entryId, kind: "CUSTOM", position: 0 }, select: { id: true } })).id;
+    }
+    if (input.ingredients.length > 0 && nextEntryRecipeId) {
+      const entryRecipeId = nextEntryRecipeId;
       await tx.logIngredient.createMany({
         data: input.ingredients.map((row) => ({
           entryId: input.entryId,
-          entryRecipeId: nextEntryRecipeId,
+          entryRecipeId,
           ingredientId: row.ingredientId,
           amount: row.amount,
           unitId: row.unitId,
@@ -752,7 +903,6 @@ export async function upsertLogSlotForDate(
   input: UpsertLogSlotForDateInput,
 ) {
   return withLogWriteTransaction(async (tx, legacySchema) => {
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
     const { logId, entryId } = await resolveWritableLogEntryTx({
       tx,
       userId,
@@ -761,8 +911,9 @@ export async function upsertLogSlotForDate(
       mealType: input.mealType,
       legacySchema,
     });
-    await tx.logIngredient.deleteMany({ where: { entryId } });
-    await tx.logEntryRecipe.deleteMany({ where: { entryId } });
+    await assertOwnedRecipe(tx, userId, input.recipeId);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients);
+    await assertEmptyLogSlot(tx, entryId);
 
     let entryRecipeId: string | null = null;
     if (input.recipeId || input.planIdeaCustomName) {
@@ -780,6 +931,7 @@ export async function upsertLogSlotForDate(
         data: {
           entryId,
           sourceRecipeId: input.recipeId ?? undefined,
+          kind: input.recipeId ? "RECIPE" : "CUSTOM",
           customName: input.recipeId ? null : input.planIdeaCustomName,
           planSlotId: planSlotId ?? undefined,
           position: 0,
@@ -788,11 +940,15 @@ export async function upsertLogSlotForDate(
       });
       entryRecipeId = recipe.id;
     }
-    if (input.ingredients.length > 0) {
+    if (input.ingredients.length > 0 && !entryRecipeId) {
+      entryRecipeId = (await tx.logEntryRecipe.create({ data: { entryId, kind: "CUSTOM", position: 0 }, select: { id: true } })).id;
+    }
+    if (input.ingredients.length > 0 && entryRecipeId) {
+      const mealId = entryRecipeId;
       await tx.logIngredient.createMany({
         data: input.ingredients.map((row) => ({
           entryId,
-          entryRecipeId,
+          entryRecipeId: mealId,
           ingredientId: row.ingredientId,
           amount: row.amount,
           unitId: row.unitId,
@@ -808,6 +964,7 @@ export async function placePlannerPoolItemInEntry(
   input: PlacePlannerPoolItemInput,
 ) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const ownedLog = await tx.log.findFirst({
       where: { id: input.logId, plan: { userId } },
       select: { id: true, planId: true },
@@ -832,19 +989,8 @@ export async function placePlannerPoolItemInEntry(
     if (!ownedLog.planId) throw new Error("LOG_HAS_NO_PLAN");
     const log = { planId: ownedLog.planId };
 
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
-
-    await tx.logIngredient.deleteMany({
-      where: {
-        entryId: input.entryId,
-      },
-    });
-
-    await tx.logEntryRecipe.deleteMany({
-      where: {
-        entryId: input.entryId,
-      },
-    });
+    await assertOwnedRecipe(tx, userId, input.sourceRecipeId);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients);
 
     await assertPlanSlotAvailableForMemberTx({
       tx,
@@ -855,17 +1001,20 @@ export async function placePlannerPoolItemInEntry(
 
     const planSlot = await tx.planSlot.findFirst({
       where: { id: input.planSlotId, planId: log.planId },
-      select: { customName: true },
+      select: { customName: true, recipeId: true },
     });
+    if (!planSlot || planSlot.recipeId !== input.sourceRecipeId || (!planSlot.recipeId && !planSlot.customName)) throw new Error("PLAN_SLOT_NOT_FOUND");
+    const position = (await tx.logEntryRecipe.aggregate({ where: { entryId: input.entryId }, _max: { position: true } }))._max.position;
 
     // Link pool placements via LogEntryRecipe; per-person visibility is derived from planSlotId.
     const entryRecipe = await tx.logEntryRecipe.create({
       data: {
         entryId: input.entryId,
         sourceRecipeId: input.sourceRecipeId,
+        kind: input.sourceRecipeId ? "RECIPE" : "CUSTOM",
         customName: input.sourceRecipeId ? null : planSlot?.customName,
         planSlotId: input.planSlotId,
-        position: 0,
+        position: (position ?? -1) + 1,
       },
       select: { id: true },
     });
@@ -889,6 +1038,7 @@ export async function clearLogEntryAssignment(
   input: ClearLogEntryAssignmentInput,
 ) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const ownedLog = await tx.log.findFirst({
       where: { id: input.logId, plan: { userId } },
       select: { id: true },
@@ -910,6 +1060,7 @@ export async function clearLogEntryAssignment(
       throw new Error("LOG_ENTRY_NOT_FOUND");
     }
 
+    const removedIngredientIds = await ingredientIdsForEntries(tx, { entryId: input.entryId });
     await tx.logIngredient.deleteMany({
       where: {
         entryId: input.entryId,
@@ -921,6 +1072,7 @@ export async function clearLogEntryAssignment(
         entryId: input.entryId,
       },
     });
+    await cleanupMealIngredients(tx, userId, removedIngredientIds);
   });
 }
 
@@ -933,6 +1085,7 @@ export async function clearLogSlotForDate(
   input: ClearLogSlotForDateInput,
 ) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const entry = await tx.logEntry.findFirst({
       where: {
         familyMemberId: input.familyMemberId,
@@ -944,8 +1097,10 @@ export async function clearLogSlotForDate(
     });
     // Nothing recorded for this slot: already clear.
     if (!entry) return;
+    const removedIngredientIds = await ingredientIdsForEntries(tx, { entryId: entry.id });
     await tx.logIngredient.deleteMany({ where: { entryId: entry.id } });
     await tx.logEntryRecipe.deleteMany({ where: { entryId: entry.id } });
+    await cleanupMealIngredients(tx, userId, removedIngredientIds);
   });
 }
 
@@ -954,6 +1109,7 @@ export async function duplicateLogEntryToDay(
   input: DuplicateLogEntryInput,
 ) {
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
     const ownedLog = await tx.log.findFirst({
       where: { id: input.logId, plan: { userId } },
       select: { id: true, planId: true },
@@ -991,19 +1147,9 @@ export async function duplicateLogEntryToDay(
     if (!ownedLog.planId) throw new Error("LOG_HAS_NO_PLAN");
     const log = { planId: ownedLog.planId };
 
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
-
-    await tx.logIngredient.deleteMany({
-      where: {
-        entryId: targetEntry.id,
-      },
-    });
-
-    await tx.logEntryRecipe.deleteMany({
-      where: {
-        entryId: targetEntry.id,
-      },
-    });
+    await assertOwnedRecipe(tx, userId, input.sourceRecipeId);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients);
+    const position = (await tx.logEntryRecipe.aggregate({ where: { entryId: targetEntry.id }, _max: { position: true } }))._max.position;
 
     let reservedPlanSlotId: string | null = null;
     if (input.sourceRecipeId) {
@@ -1025,18 +1171,22 @@ export async function duplicateLogEntryToDay(
           entryId: targetEntry.id,
           sourceRecipeId: input.sourceRecipeId,
           planSlotId: reservedPlanSlotId ?? undefined,
-          position: 0,
+          position: (position ?? -1) + 1,
         },
         select: { id: true },
       });
       targetEntryRecipeId = targetRecipe.id;
     }
 
-    if (input.ingredients.length > 0) {
+    if (input.ingredients.length > 0 && !targetEntryRecipeId) {
+      targetEntryRecipeId = (await tx.logEntryRecipe.create({ data: { entryId: targetEntry.id, kind: "CUSTOM", position: (position ?? -1) + 1 }, select: { id: true } })).id;
+    }
+    if (input.ingredients.length > 0 && targetEntryRecipeId) {
+      const entryRecipeId = targetEntryRecipeId;
       await tx.logIngredient.createMany({
         data: input.ingredients.map((row) => ({
           entryId: targetEntry.id,
-          entryRecipeId: targetEntryRecipeId,
+          entryRecipeId,
           ingredientId: row.ingredientId,
           amount: row.amount,
           unitId: row.unitId,
@@ -1108,13 +1258,17 @@ export async function moveLogSlot(userId: string, input: MoveLogSlotInput) {
 
 async function assertIngredientRowsHaveSupportedUnits(
   tx: Prisma.TransactionClient,
+  userId: string,
   rows: Array<{ ingredientId: string; unitId: string }>,
+  mealId?: string,
 ) {
   const ingredientIds = [...new Set(rows.map((row) => row.ingredientId))];
   const ingredients = await tx.ingredient.findMany({
-    where: { id: { in: ingredientIds } },
+    where: { id: { in: ingredientIds }, OR: [{ userId: null, logOnly: false }, { userId }] },
     select: {
       id: true,
+      logOnly: true,
+      logIngredients: { select: { entryRecipeId: true } },
       unitConversions: {
         select: {
           unitId: true,
@@ -1128,7 +1282,7 @@ async function assertIngredientRowsHaveSupportedUnits(
 
   for (const row of rows) {
     const ingredient = ingredientById.get(row.ingredientId);
-    if (!ingredient) {
+    if (!ingredient || (ingredient.logOnly && ingredient.logIngredients.some((item) => item.entryRecipeId !== mealId))) {
       throw new Error("INGREDIENT_NOT_FOUND");
     }
 
@@ -1330,7 +1484,6 @@ export async function replaceMealSlotWithRecipe(
   return withLogWriteTransaction(async (tx, legacySchema) => {
     const date = utcCalendarDateForLogEntry(input.date);
 
-    await assertIngredientRowsHaveSupportedUnits(tx, input.ingredients);
     const { logId, entryId } = await resolveWritableLogEntryTx({
       tx,
       userId,
@@ -1339,17 +1492,10 @@ export async function replaceMealSlotWithRecipe(
       mealType: input.mealType,
       legacySchema,
     });
+    await assertOwnedRecipe(tx, userId, input.recipeId);
+    await assertIngredientRowsHaveSupportedUnits(tx, userId, input.ingredients);
 
-    await tx.logIngredient.deleteMany({
-      where: {
-        entryId,
-      },
-    });
-    await tx.logEntryRecipe.deleteMany({
-      where: {
-        entryId,
-      },
-    });
+    const position = (await tx.logEntryRecipe.aggregate({ where: { entryId }, _max: { position: true } }))._max.position;
 
     // Recipe-page logging still consumes the oldest unused planned meal on plan days.
     const planSlotId = await resolvePlanSlotForDateTx({
@@ -1368,7 +1514,7 @@ export async function replaceMealSlotWithRecipe(
         entryId,
         sourceRecipeId: input.recipeId,
         planSlotId: planSlotId ?? undefined,
-        position: 0,
+        position: (position ?? -1) + 1,
       },
       select: {
         id: true,
