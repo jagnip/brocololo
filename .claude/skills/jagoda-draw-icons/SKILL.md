@@ -1,6 +1,6 @@
 ---
-name: draw-icons
-description: Create ingredient or household icons as hand-written SVG matching the original Turniply set, then ship them and point prod ingredients at them. Use when the user names items that need an icon or a better icon ("make an icon for matcha", "/draw-icons tofu, soft drink").
+name: jagoda-draw-icons
+description: Create ingredient or household icons as hand-written SVG matching the original Turniply set, then ship them and point prod ingredients at them. Use when the user names items that need an icon or a better icon ("make an icon for matcha", "/jagoda-draw-icons tofu, soft drink").
 ---
 
 # Ingredient icons
