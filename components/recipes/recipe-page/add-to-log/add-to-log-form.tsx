@@ -190,6 +190,7 @@ export function RecipeAddToLogForm({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: ingredient.category ?? null,
       })),
     [localIngredientOptions],

@@ -32,6 +32,8 @@ export type LogIngredientOption = {
   name: string;
   brand: string | null;
   descriptor?: string | null;
+  /** Icon filename; shown beside the name in ingredient selectors. */
+  icon?: string | null;
   /** Used by ingredient SearchableSelect dropdown (category · descriptor · brand). */
   category?: { name: string } | null;
   defaultUnitId: string | null;
@@ -106,6 +108,7 @@ export function LogIngredientRows({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: ingredient.category ?? null,
       })),
     [localIngredientOptions],

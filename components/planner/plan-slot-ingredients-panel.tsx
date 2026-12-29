@@ -175,6 +175,7 @@ function CustomIngredientEditor({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: ingredient.category ?? null,
       })),
     [ingredientOptions],
