@@ -65,8 +65,11 @@ const MACRO_KEYS = [
 
 const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
+/** `crypto.randomUUID` only exists on HTTPS or localhost; a phone on the LAN dev server has neither. */
 function rowKey() {
-  return crypto.randomUUID();
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `row-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
 function defaultCustomName(label: string) {
@@ -328,7 +331,7 @@ function MealEditor({
   options,
   excludedIds,
   ingredientForm,
-  viewportHeight,
+  viewport,
   pinActions,
   saving,
   onSave,
@@ -339,7 +342,7 @@ function MealEditor({
   options: LogIngredientOption[];
   excludedIds: ReadonlySet<string>;
   ingredientForm?: IngredientFormDeps;
-  viewportHeight?: number;
+  viewport?: { height: number; bottomInset: number } | null;
   /** In the sheet, keep the action row visible above the keyboard. */
   pinActions: boolean;
   saving: boolean;
@@ -352,6 +355,8 @@ function MealEditor({
   const [extraOptions, setExtraOptions] = useState<LogIngredientOption[]>([]);
   const [staged, setStaged] = useState(new Map<string, IngredientDraft>());
   const [dialog, setDialog] = useState<{ rowKey: string | null; target: IngredientDialogTarget } | null>(null);
+  const [autoOpenRowKey, setAutoOpenRowKey] = useState<string | null>(null);
+  const focusProxyRef = useRef<HTMLInputElement>(null);
   const [promotedIds, setPromotedIds] = useState(new Set<string>());
   const [ingredientSaving, startIngredientSaving] = useTransition();
   const router = useRouter();
@@ -475,8 +480,16 @@ function MealEditor({
     onSave(name, rows, staged);
   };
 
-  const addIngredientRow = () =>
-    setRows((current) => [...current, { key: rowKey(), ingredientId: null, unitId: null, amount: null }]);
+  /**
+   * The new row's ingredient search opens and takes focus, ready to type. iOS only raises the keyboard
+   * for focus that happens inside the tap, so focus a hidden input now; the search takes over after.
+   */
+  const addIngredientRow = () => {
+    const key = rowKey();
+    if (pinActions) focusProxyRef.current?.focus({ preventScroll: true });
+    setRows((current) => [...current, { key, ingredientId: null, unitId: null, amount: null }]);
+    setAutoOpenRowKey(key);
+  };
 
   const saveDisabled = saving || ingredientSaving || draft.provisional === true || !changed;
 
@@ -561,12 +574,18 @@ function MealEditor({
             <LogIngredientRows
               rows={rows}
               ingredientOptions={allOptions}
+              autoOpenRowKey={autoOpenRowKey}
               searchExcludedIds={hiddenIds}
               onChange={setRows}
               rowError={showErrors ? getRowError : undefined}
               onCreateIngredient={
                 ingredientForm
-                  ? (key, typedName) => setDialog({ rowKey: key, target: { mode: "create", initialName: typedName } })
+                  ? (key, typedName) => {
+                      // Tapping Create opens a dialog that focuses calories; on iOS the keyboard only follows
+                      // focus that starts inside the tap, so focus the hidden input now and let the dialog take over.
+                      if (pinActions) focusProxyRef.current?.focus({ preventScroll: true });
+                      setDialog({ rowKey: key, target: { mode: "create", initialName: typedName } });
+                    }
                   : undefined
               }
               onEditIngredient={ingredientForm ? openIngredientEdit : undefined}
@@ -579,12 +598,19 @@ function MealEditor({
       </div>
 
       {pinActions ? <div className="shrink-0 border-t px-4 py-3">{actions}</div> : null}
+      <input
+        ref={focusProxyRef}
+        aria-hidden
+        tabIndex={-1}
+        className="pointer-events-none fixed left-0 top-0 size-px text-base opacity-0"
+      />
 
       {ingredientForm ? (
         <LogIngredientDialog
           target={dialog?.target ?? null}
           deps={ingredientForm}
-          maxHeight={viewportHeight}
+          maxHeight={viewport?.height}
+          centerY={viewport ? window.innerHeight - viewport.bottomInset - viewport.height / 2 : undefined}
           pending={ingredientSaving}
           onClose={() => setDialog(null)}
           onCatalogUpdated={(ingredient) => {
@@ -926,7 +952,7 @@ export function LogMealsPanel({
         options={ingredientOptions}
         excludedIds={excludedIds}
         ingredientForm={ingredientForm}
-        viewportHeight={viewport?.height}
+        viewport={viewport}
         pinActions={belowSm}
         saving={saving}
         onMacrosChange={setLiveMacros}
