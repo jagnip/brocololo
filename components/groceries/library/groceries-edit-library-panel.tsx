@@ -39,6 +39,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
   type IngredientSearchSelectSource,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
@@ -467,6 +468,7 @@ export function GroceriesEditLibraryPanel({
                   linkable: false,
                 })
               }
+              renderIcon={renderIngredientSearchIcon}
             />
 
             {/* Body: ingredients in the active list, grouped by category. */}

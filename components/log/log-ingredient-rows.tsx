@@ -20,6 +20,7 @@ import {
   buildIngredientSearchSourceMap,
   ingredientsToSearchableSelectOptions,
   renderIngredientSearchDropdownLabel,
+  renderIngredientSearchIcon,
   renderIngredientSearchTriggerLabel,
 } from "@/components/ingredients/ingredient-searchable-select-labels";
 import { getDefaultUnitIdForIngredient } from "@/lib/ingredients/default-unit";
@@ -31,6 +32,8 @@ export type LogIngredientOption = {
   name: string;
   brand: string | null;
   descriptor?: string | null;
+  /** Icon filename; shown beside the name in ingredient selectors. */
+  icon?: string | null;
   /** Used by ingredient SearchableSelect dropdown (category · descriptor · brand). */
   category?: { name: string } | null;
   defaultUnitId: string | null;
@@ -126,6 +129,7 @@ export function LogIngredientRows({
         name: ingredient.name,
         brand: ingredient.brand,
         descriptor: ingredient.descriptor,
+        icon: ingredient.icon,
         category: ingredient.category ?? null,
       })),
     [localIngredientOptions],
@@ -173,6 +177,7 @@ export function LogIngredientRows({
           options: rowSelectOptions,
           renderLabel: renderIngredientDropdownLabel,
           renderTriggerLabel: renderIngredientTriggerLabel,
+          renderIcon: renderIngredientSearchIcon,
           value: row.ingredientId,
           onValueChange: (nextValue: string | null) => {
             if (!nextValue) {
