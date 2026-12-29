@@ -72,7 +72,22 @@ type LogIngredientRowsProps = {
   canEditIngredient?: (ingredientId: string) => boolean;
   /** Options kept for display on rows that already use them, but never offered in search. */
   searchExcludedIds?: ReadonlySet<string>;
+  /** Opens this row's ingredient search (once per change), e.g. for a row the user just added. */
+  autoOpenRowKey?: string | null;
 };
+
+/** Scrolls the nearest scrolling ancestor so `element` sits mid-view; `scrollIntoView` is unreliable in iOS sheets. */
+function scrollIntoScroller(element: HTMLElement) {
+  let scroller: HTMLElement | null = element.parentElement;
+  while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) {
+    scroller = scroller.parentElement;
+  }
+  if (!scroller) return;
+  const box = scroller.getBoundingClientRect();
+  const target = element.getBoundingClientRect();
+  const top = scroller.scrollTop + (target.top - box.top) - (box.height - target.height) / 2;
+  scroller.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+}
 
 export function LogIngredientRows({
   rows,
@@ -84,8 +99,14 @@ export function LogIngredientRows({
   onEditIngredient,
   canEditIngredient,
   searchExcludedIds,
+  autoOpenRowKey = null,
 }: LogIngredientRowsProps) {
   const amountInputs = useRef(new Map<string, HTMLInputElement>());
+  const [openRowKey, setOpenRowKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (autoOpenRowKey) setOpenRowKey(autoOpenRowKey);
+  }, [autoOpenRowKey]);
   const [localIngredientOptions, setLocalIngredientOptions] =
     useState(ingredientOptions);
 
@@ -199,8 +220,17 @@ export function LogIngredientRows({
                   : item,
               ),
             );
-            amountInputs.current.get(row.key)?.focus();
+            const amountInput = amountInputs.current.get(row.key);
+            amountInput?.focus({ preventScroll: true });
+            if (amountInput) {
+              // The keyboard resizes the visible area after focus, so centre the field now and again once it settles.
+              requestAnimationFrame(() => scrollIntoScroller(amountInput));
+              window.setTimeout(() => scrollIntoScroller(amountInput), 350);
+            }
           },
+          open: openRowKey === row.key,
+          onOpenChange: (open: boolean) =>
+            setOpenRowKey((current) => (open ? row.key : current === row.key ? null : current)),
           onCreateOption: onCreateIngredient
             ? (typedName: string) => onCreateIngredient(row.key, typedName)
             : undefined,

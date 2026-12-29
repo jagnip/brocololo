@@ -1731,13 +1731,8 @@ describe("LogDayView", () => {
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );
-    const ingredientCombobox = screen
-      .getAllByRole("combobox")
-      .find((element) =>
-        element.textContent?.toLowerCase().includes("select ingredient"),
-      );
-    expect(ingredientCombobox).toBeDefined();
-    await user.click(ingredientCombobox!);
+    // Adding an ingredient opens its search, focused and ready to type.
+    expect(screen.getByPlaceholderText("Search ingredient...")).toHaveFocus();
     await user.type(
       screen.getByPlaceholderText("Search ingredient..."),
       "cottage chee",
@@ -1796,13 +1791,8 @@ describe("LogDayView", () => {
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );
-    const ingredientCombobox = screen
-      .getAllByRole("combobox")
-      .find((element) =>
-        element.textContent?.toLowerCase().includes("select ingredient"),
-      );
-    expect(ingredientCombobox).toBeDefined();
-    await user.click(ingredientCombobox!);
+    // Adding an ingredient opens its search, focused and ready to type.
+    expect(screen.getByPlaceholderText("Search ingredient...")).toHaveFocus();
     await user.type(
       screen.getByPlaceholderText("Search ingredient..."),
       "cottage chee",
