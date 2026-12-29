@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ViewTabs } from "@/components/view-tabs";
 import { Printer } from "lucide-react";
-import { useTopbar } from "@/components/context/topbar-context";
+import { useReportSaving, useTopbar } from "@/components/context/topbar-context";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
 import { LogMealType } from "@/src/generated/enums";
@@ -425,6 +425,7 @@ export function LogDayViewController({
     onSaveStatusChange?.(isLogActionPending);
     return () => onSaveStatusChange?.(false);
   }, [isLogActionPending, onSaveStatusChange]);
+  useReportSaving("log", isLogActionPending);
 
   useEffect(() => {
     setLocalDays(days);
@@ -1508,6 +1509,7 @@ export function LogDayViewController({
       breadcrumbs: [{ label: "Log" }],
       actions: [],
       subNav: viewSwitcher,
+      autosave: true,
     });
     return () => clearConfig();
   }, [calendarNavigation, clearConfig, setConfig, viewSwitcher]);

@@ -9,8 +9,8 @@ const inputVariants = cva(
     variants: {
       size: {
         // Keep 16px mobile text to prevent iOS Safari zoom-on-focus.
-        default: "h-9 text-sm",
-        sm: "h-8 text-sm",
+        default: "h-9 pointer-coarse:h-11 text-sm",
+        sm: "h-8 pointer-coarse:h-11 text-sm",
       },
     },
     defaultVariants: {

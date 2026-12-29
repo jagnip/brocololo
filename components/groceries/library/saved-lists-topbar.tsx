@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { TopbarConfig } from "@/components/context/topbar-context";
 import { TopbarConfigController } from "@/components/topbar-config";
 import { ROUTES } from "@/lib/constants";
@@ -23,6 +23,7 @@ export function SavedListsTopbar({
   const config = useMemo<TopbarConfig>(() => {
     return {
       title: "Saved lists",
+      autosave: true,
       back: { label: "Groceries", href: ROUTES.groceriesCurrent },
       // Static trail: the list itself is picked in the page, not in the breadcrumb.
       breadcrumbs: [
@@ -44,10 +45,11 @@ export function SavedListsTopbar({
         ? {
             ariaLabel: "Saved list actions",
             items: [
-              { id: "rename-saved-list", label: "Rename list", onSelect: onRename },
+              { id: "rename-saved-list", label: "Rename list", icon: <Pencil />, onSelect: onRename },
               {
                 id: "delete-saved-list",
                 label: "Delete list",
+                icon: <Trash2 />,
                 destructive: true,
                 onSelect: onDelete,
               },

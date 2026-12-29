@@ -78,7 +78,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
                 {remainingCount} {remainingCount === 1 ? "meal" : "meals"} left
               </span>
             </div>
-            <ul className="space-y-2">
+            <ul className="space-y-item">
               {items.map(([key, meal], index) => {
                 const cookedCount = meal.slots.filter((slot) => slot.used).length;
                 const checked = cookedCount === meal.slots.length
@@ -95,7 +95,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
                         onCheckedChange(meal.slots.map(getPlanSlotKey), checked !== true);
                       }}
                     >
-                      <div className="flex min-w-0 items-center gap-item p-nest font-normal normal-case tracking-normal text-foreground">
+                      <div className="flex min-h-14 min-w-0 items-center gap-item p-nest font-normal normal-case tracking-normal text-foreground">
                         <span className="relative flex shrink-0">
                           <Checkbox
                             id={checkboxId}
@@ -118,7 +118,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
                             />
                           )}
                         </span>
-                        <span className={cn("min-w-0 flex-1 break-words type-body font-medium", checked === true && "text-muted-foreground")}>
+                        <span className={cn("min-w-0 flex-1 break-words type-title", checked === true && "text-muted-foreground")}>
                           {meal.href ? (
                             <Link
                               href={meal.href}

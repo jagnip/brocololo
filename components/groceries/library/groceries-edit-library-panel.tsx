@@ -53,6 +53,7 @@ import { shoppingItemsToSearchSources } from "@/components/groceries/shopping-it
 import type { IngredientListWithItems } from "@/lib/db/ingredient-lists";
 import { GroceriesEditLibraryListDialog } from "@/components/groceries/library/groceries-edit-library-list-dialog";
 import { GroceriesEditLibraryRow } from "@/components/groceries/library/groceries-edit-library-row";
+import { useReportSaving } from "@/components/context/topbar-context";
 import { cn } from "@/lib/utils";
 
 export type GroceriesEditLibraryPanelChrome = "sidebar" | "embedded" | "page";
@@ -109,7 +110,8 @@ export function GroceriesEditLibraryPanel({
   chrome = "sidebar",
   createListOpenerRef,
 }: GroceriesEditLibraryPanelProps) {
-  const [, startTransition] = useTransition();
+  const [isSavingList, startTransition] = useTransition();
+  useReportSaving("saved-lists", isSavingList);
   const [activeListId, setActiveListId] = useState<string | null>(
     lists[0]?.id ?? null,
   );
@@ -509,11 +511,11 @@ export function GroceriesEditLibraryPanel({
                     <h3 className="type-label text-muted-foreground">
                       {section.categoryName}
                     </h3>
-                    <ul className={cn(isPageChrome ? "space-y-1" : "divide-y divide-border")}>
+                    <ul className={cn(isPageChrome ? "space-y-item" : "divide-y divide-border")}>
                       {section.items.map((ingredient) => (
                         <li
                            key={ingredient.sourceId}
-                          className={cn(isPageChrome && "group/row rounded-lg border bg-card px-3")}
+                          className={cn(isPageChrome && "group/row flex min-h-14 flex-col justify-center rounded-lg border bg-card px-3")}
                         >
                           <GroceriesEditLibraryRow
                              ingredientId={ingredient.sourceId}

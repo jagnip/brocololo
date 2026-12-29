@@ -9,7 +9,7 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => navigationState.pathname,
   useSearchParams: () => navigationState.searchParams,
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, prefetch: vi.fn() }),
 }));
 
 describe("AppTabBar", () => {
@@ -47,6 +47,30 @@ describe("AppTabBar", () => {
     render(<AppTabBar />);
     fireEvent.click(screen.getByRole("link", { name: "Plan" }));
     expect(push).toHaveBeenCalledWith(ROUTES.planAll);
+  });
+
+  it("opens More instead of restoring a previously visited Catalog screen", () => {
+    navigationState.pathname = ROUTES.catalog;
+    const { unmount } = render(<AppTabBar />);
+    unmount();
+
+    navigationState.pathname = ROUTES.recipes;
+    render(<AppTabBar />);
+    const more = screen.getByRole("link", { name: "More" });
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+    fireEvent(more, event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(more).toHaveAttribute("href", ROUTES.more);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("selects the tapped tab before the next screen loads", () => {
+    navigationState.pathname = ROUTES.recipes;
+    render(<AppTabBar />);
+    fireEvent.click(screen.getByRole("link", { name: "Log" }));
+    // Pathname hasn't changed yet (navigation pending), but the tapped tab is already selected.
+    expect(screen.getByRole("link", { name: "Log" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Recipes" })).not.toHaveAttribute("aria-current");
   });
 
   it("lets the active tab link go to its root", () => {

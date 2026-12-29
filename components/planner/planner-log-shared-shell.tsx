@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { useTopbar } from "@/components/context/topbar-context";
 import { type DateRangeValue } from "@/components/planner/date-range-picker";
 import { PlanDateRangeDialog } from "@/components/planner/plan-date-range-dialog";
@@ -110,19 +109,17 @@ export function PlannerLogSharedShell({
   const [trackToolbarControls, setTrackToolbarControls] =
     useState<LogToolbarControls | null>(null);
   const [isPlanSaving, setIsPlanSaving] = useState(false);
-  const [isLogSaving, setIsLogSaving] = useState(false);
-  const { isLogFilterPending } = useTopbar();
+  const { setSaving } = useTopbar();
   const { setState: setPlanTopbarState, resetState: resetPlanTopbarState } =
     usePlanTopbarState();
   const isTrackTab = initialTab === "log";
-  const showToolbarSpinner =
-    isPlanSaving ||
-    (isTrackTab && (isLogFilterPending || isLogSaving));
-  const pendingLabel = isPlanSaving
-    ? "Saving plan"
-    : isLogSaving
-      ? "Saving log"
-      : "Loading log";
+
+  // Plan autosave shows in the header (TopbarSaveStatus). Log saves report there themselves,
+  // and loading a log day pulses its content instead.
+  useEffect(() => {
+    setSaving("plan", isPlanSaving);
+    return () => setSaving("plan", false);
+  }, [isPlanSaving, setSaving]);
 
   const openMealSelectionDialog = useCallback(() => {
     setIsMealSelectionOpen(true);
@@ -319,12 +316,6 @@ export function PlannerLogSharedShell({
         </AlertDialogContent>
       </AlertDialog>
 
-      {showToolbarSpinner ? (
-        <div role="status" className="flex items-center gap-2 type-caption text-muted-foreground">
-          <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-          {pendingLabel}
-        </div>
-      ) : null}
       {isTrackTab && trackToolbarControls ? (
         <div className="flex min-w-0 flex-col items-start justify-between gap-2 sm:flex-row-reverse sm:flex-wrap sm:items-center">
           {trackToolbarControls.viewSwitcher}
@@ -366,7 +357,6 @@ export function PlannerLogSharedShell({
           allowDayManagement={false}
           hideDayPersonInHeader
           onRegisterToolbarControls={setTrackToolbarControls}
-          onSaveStatusChange={setIsLogSaving}
         />
       ) : (
         <section className="rounded-lg border border-border bg-card p-6">

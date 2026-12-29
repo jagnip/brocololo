@@ -77,7 +77,7 @@ export function StorageList({ lots, familyMembers }: StorageListProps) {
         {lots.map((lot) => {
           const audience = lot.audience.map((member) => member.name).join(", ");
           return (
-            <li key={lot.id} className="group/row flex items-center gap-comfort rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
+            <li key={lot.id} className="group/row flex min-h-14 items-center gap-comfort rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
               <div className="min-w-0 flex-1">
                 <p className="min-w-0 truncate type-title" title={lot.recipe.name}>{lot.recipe.name}</p>
                 <p className="mt-tight type-caption text-muted-foreground">

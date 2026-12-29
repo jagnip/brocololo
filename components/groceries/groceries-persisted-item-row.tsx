@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { setShoppingListItemPurchasedByShareAction } from "@/actions/shopping-list-share-actions";
 import { setShoppingListItemPurchasedAction } from "@/actions/shopping-list-actions";
 import { IngredientSupermarketLinkButton } from "@/components/groceries/ingredient-supermarket-link-button";
+import { useReportSaving } from "@/components/context/topbar-context";
 import { IngredientIcon } from "@/components/ingredient-icon";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -57,6 +58,7 @@ export function GroceriesPersistedItemRow({
 }: GroceriesPersistedItemRowProps & { shareToken?: string }) {
   const [isPending, startTransition] = useTransition();
   const [isPurchased, setIsPurchased] = useState(row.purchased);
+  useReportSaving(`grocery-item:${row.id}`, isPending);
 
   const ing = row.groceryIngredient?.ingredient;
   const recipeNames = useMemo(
@@ -99,7 +101,7 @@ export function GroceriesPersistedItemRow({
     // Grid row collapse (1fr → 0fr) animates height; max-h-0 cannot transition from auto.
     <li
       className={cn(
-        "mb-tight grid transition-[grid-template-rows,opacity,margin-bottom] duration-200 ease-out",
+        "mb-item grid transition-[grid-template-rows,opacity,margin-bottom] duration-200 ease-out",
         isAnimatingOut
           ? "pointer-events-none mb-0 opacity-0 grid-rows-[0fr]"
           : "grid-rows-[1fr]",
@@ -109,7 +111,7 @@ export function GroceriesPersistedItemRow({
         <div className="rounded-md border border-border bg-card transition-colors duration-200 hover:bg-muted/40">
           <div
             className={cn(
-              "flex items-start justify-between gap-3 p-nest",
+              "flex min-h-14 items-center justify-between gap-3 p-nest",
               !isPending && "cursor-pointer",
             )}
             role="button"
@@ -142,7 +144,7 @@ export function GroceriesPersistedItemRow({
                 >
                   <span
                     className={cn(
-                      "min-w-0 truncate font-medium",
+                      "min-w-0 truncate type-title",
                       showPurchasedStyle ? "text-muted-foreground" : "text-foreground",
                     )}
                   >

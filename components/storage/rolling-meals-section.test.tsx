@@ -31,7 +31,7 @@ describe("RollingMealsSection", () => {
 
   it("stops only selected portions", async () => {
     const user = userEvent.setup();
-    vi.mocked(stopRollingMealsAction).mockResolvedValue({ type: "success" });
+    vi.mocked(stopRollingMealsAction).mockResolvedValue({ type: "success", version: 3 });
     render(<RollingMealsSection meals={meals} />);
     await user.click(screen.getByRole("button", { name: "Stop rolling" }));
     const dialog = screen.getByRole("dialog", { name: "Stop rolling Soup?" });

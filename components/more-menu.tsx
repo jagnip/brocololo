@@ -8,7 +8,7 @@ import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const ROW_CLASS =
-  "flex min-h-12 w-full items-center gap-item rounded-md border border-border bg-card p-nest text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40 [&_svg]:size-5 [&_svg]:shrink-0";
+  "flex min-h-14 w-full items-center gap-item rounded-md border border-border bg-card p-nest text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40 [&_svg]:size-5 [&_svg]:shrink-0";
 
 function RowContent({ icon, title, detail, chevron }: { icon: ReactNode; title: string; detail?: string; chevron?: boolean }) {
   return (
@@ -31,7 +31,7 @@ export function MoreMenu() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ul className="flex flex-col gap-tight">
+      <ul className="hidden flex-col gap-item md:flex">
         <li>
           <Link href={ROUTES.catalog} className={ROW_CLASS}>
             <RowContent icon={<Apple />} title="Catalog" detail="Ingredients and shopping items" chevron />
@@ -48,7 +48,7 @@ export function MoreMenu() {
         <h2 id="more-account-heading" className="type-label text-muted-foreground">
           Account
         </h2>
-        <ul className="flex flex-col gap-tight">
+        <ul className="flex flex-col gap-item">
           <li>
             <button type="button" className={ROW_CLASS} onClick={() => clerk.openUserProfile()}>
               <RowContent icon={<UserCircle />} title="Manage account" detail={email} />

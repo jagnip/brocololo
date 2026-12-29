@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Prisma, RollingMealUnit } from "@/src/generated/client";
 import { prisma } from "./index";
 import {
-  adjustRollingMeal, deleteRollingPlanTx, discardRollingMealQuantity,
+  adjustRollingMeal, deleteRollingPlanTx, discardRollingMealQuantity, stopRollingMeals,
   ensureRollingLifecycleTx, listRollingMealQueue, RollingMigrationRequiredError, syncRollingPlanTx,
   listPlannedStorageMeals, reconcileRollingBatchRemaindersTx, verifyRollingBatchAssignmentsTx,
   type RollingPlanBatch, type RollingPlanSlot,
@@ -115,6 +115,15 @@ beforeEach(() => {
 });
 
 describe("lifecycle guard and reads", () => {
+  it("returns the committed entry version after stopping units", async () => {
+    await sync("p1", [slot("a")]);
+    const unit = units[0];
+    const version = groups[0].version;
+    tx.rollingMealUnit.findMany.mockResolvedValueOnce([unit]);
+    await expect(stopRollingMeals("u", { entryId: groups[0].id, expectedVersion: version, unitIds: [unit.id] }))
+      .resolves.toEqual({ type: "success", version: version + 1 });
+    expect(groups[0].version).toBe(version + 1);
+  });
   it("shows the planner total but adjusts only unassigned meals, not slots or batch remainders", async () => {
     await sync("p1", [slot("a", { batchGroupId: "b" }), slot("released"), slot("done", { used: true })], [batch(1)]);
     await sync("p1", [slot("a", { batchGroupId: "b" }), slot("done", { used: true })], [batch(1)]);

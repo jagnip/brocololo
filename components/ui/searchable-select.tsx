@@ -231,7 +231,7 @@ export function SearchableSelect({
     <ChevronsUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
   );
 
-  const triggerSizeClass = size === "sm" ? "min-h-8 text-sm" : "min-h-9 text-sm";
+  const triggerSizeClass = size === "sm" ? "min-h-8 pointer-coarse:min-h-11 text-sm" : "min-h-9 pointer-coarse:min-h-11 text-sm";
 
   React.useEffect(() => {
     if (!open) {

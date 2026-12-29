@@ -368,6 +368,64 @@ Couldn't check: live app screens (no browser tooling); Material 3 navigation bar
   - **Soft** (12px, 500, "· OPTIONAL" in caps): blurred the label and the optional marker together.
   - **Rhythm** (eyebrow with regraded form spacing): not chosen; spacing stays as it is.
 
+### Decision: the tab bar's selected tab is the sidebar's active tile (2026-12-29, from `/proto/tab-bar`)
+
+- Direction: **Sidebar tile**. The mobile tab bar uses the desktop sidebar's active item, so selection looks the same at every width. It is no longer shown by colour alone.
+- Bar: flush to the bottom, `bg-sidebar`, `border-t border-border`, tabs spaced `gap-tight p-tight`, safe-area padding below.
+- Selected tab: a `rounded-md` tile with `bg-sidebar-accent` (rose-50), `text-sidebar-accent-foreground` (rose-500), `ring-1 ring-sidebar-ring` (rose-100) and `shadow-sm`. Other tabs are `text-muted-foreground`. The style comes from `data-active`, next to `aria-current="page"`.
+- No press animation: the tab bar is tapped dozens of times a day.
+- Known gap: rose-500 on rose-50 is about 3:1. The sidebar and `SegmentedControl` share this pairing, so a fix belongs in the colour review, for all three at once.
+- Rejected:
+  - **Colour only** (the old bar): rose-400 at 2.6:1, and colour as the only signal.
+  - **Pill**, **Indicator**, **Filled** (round 1): did not match the app's own selection style.
+  - **Segmented** (the bar as a SegmentedControl): read as a form setting, not navigation.
+  - **Card dock** / **Floating dock** (a floating rounded card): liked, but it needs a new upward-shadow token and every element pinned to the bottom (bulk-actions bar, toasts) would have to clear it.
+
+### Decision: the mobile "…" sheet is a stack of outline Buttons (2026-12-29, from `/proto/action-sheet`)
+
+- Direction: **Outline**, built from the app's own `Button` instead of custom rows or cards.
+- Sheet: the shadcn `Drawer`, unchanged, with a visible drag handle (`bg-border`). The page title appears at the top as a `type-label` muted heading, so the sheet says what it acts on.
+- Actions: full-width `variant="outline"` Buttons, 44px tall on touch with normal button text, left-aligned, with 20px icons. They're buttons, not cards: no 56px row height, no Quicksand (tried and rejected). Every overflow item now has an icon, and the desktop "…" menu shows them too, links included.
+- Destructive actions come after a `Separator`, in `text-destructive`, the same grouping as the desktop menu.
+- Rejected:
+  - **Current**: tinted sheet, text-only rows, no title.
+  - **Titled list**, **Grouped cards**, **Rows** (More-page cards): more cards on screens already full of them.
+  - **Menu** (the desktop dropdown on mobile): no swipe to dismiss.
+  - **Dialog** (Dialog surface docked at the bottom): too heavy for 2–4 actions.
+  - **Ghost** (borderless Buttons and Cancel): too little separation between actions.
+  - **Grid** (two big tiles): breaks with 4+ actions, as on Groceries.
+
+### Decision: every control is 44px on touch screens (2026-12-29)
+
+- One control size per input type, set in the shared primitives with `pointer-coarse:` (Tailwind 4.1). Touch screens get 44px, mouse and trackpad keep 36px. It's keyed on the pointer, not the width, so an iPad gets touch sizes and a touchscreen laptop keeps desktop sizes.
+- Covered: every `Button` size (default, sm, lg, icon, icon-sm, icon-lg), `Input`, `SelectTrigger`, `SearchableSelect`, `MultipleSelector`, `SegmentedControl`, `TabsList`, the checkbox chip, `SettingGridField`, date fields, search and text fields, calendar cells, sidebar menu items, and menu rows (Select, DropdownMenu, Command and hand-rolled popover rows) at a 44px minimum.
+- Header chrome joins the same scale: the "…" trigger goes from 40 to 44px and sheet actions from 48 to 44px. The "+" was already 44px, so it now matches its neighbours. The tab bar stays at 56px.
+- A call site that sets its own height (`h-8`, `size-9`) still gets 44px on touch, because the primitive's `pointer-coarse:` rule comes later in the CSS. To opt out, a control nested inside another control passes its own `pointer-coarse:` size (the Log extras chip's +/- use `pointer-coarse:size-10` inside a 44px chip).
+- Rejected: **36px visuals with 44px invisible hit areas** (denser forms, but inputs can't take a pseudo-element hit area, so they'd stay at 36px); **shrinking the chrome to 36px** (header and sheet would be easier to mis-tap).
+- Cost: dense forms get longer on phones. Create plan is about 220px longer.
+
+### Decision: one gap and one minimum height for cards (2026-12-29)
+
+- The gap between sibling cards is `gap-item` (8px) on every screen size, for lists and card grids alike: the planner day grid, recipe grid, recipe picker, Log slots and pool, the Meal Plan checklist, Catalog, All plans, More, the section links, Rolling meals, stored meals, log presets, the grocery meal dialog, the grocery list, Saved lists, recipe ingredients, recipe People cards and batch storage rows. No per-breakpoint gap overrides. Gaps between sections (the 24px between checklist groups) are a separate step and stay as they are.
+- List cards (a bordered row with an icon or thumbnail, a title and an optional caption) are at least 56px tall (`min-h-14`), so they sit comfortably next to the 44px touch controls. Card structure, padding and borders are unchanged.
+- Card and row titles use `type-title` (Quicksand), including the checklist, Log meal cards, the grocery meal dialog, supermarket layout categories, grocery list items, recipe ingredients, People cards and the nutrition preview.
+- Rejected: **4px** (`gap-tight`, previously Catalog, All plans and More): bordered cards nearly touch and read as a double line. **16px** (previously the planner and recipe grids): different from the lists, and wasteful on a phone. **One grouped card with dividers** per list: the user kept separate cards.
+
+### Decision: background saves show a spinner in the header (2026-12-29, from `/proto/save-state`)
+
+- Direction: **Header**. `TopbarSaveStatus` sits left of the page actions in a reserved 20px slot: a spinner while saving, a check for 1.5s after. Desktop adds "Saving…" / "Saved". Pages opt in with `TopbarConfig.autosave`, and save sources report with `useReportSaving(source, saving)`.
+- Wired: Meal Plan autosave, Log actions, ticking grocery items, and Saved lists edits (which previously had no feedback at all).
+- Removed: the in-flow "Saving plan" / "Saving log" / "Loading log" line, which pushed the page down. Loading a Log day already pulses its content.
+- Kept: list pulse while filtered results load; "Saving…" labels on explicit Save buttons.
+- Rejected: **Current** (layout shift); **Reserved line** (20px always spent above the content); **Pill** (floats over content on every tick).
+
+### Decision: on mobile the primary action docks above the tab bar (2026-12-29, from `/proto/header-actions`)
+
+- Direction: **Split**. On mobile, a page's primary text action (filled, no icon: Save plan, Save groceries, Create/Save recipe, Create/Update ingredient) moves out of the header into `MobilePrimaryActionBar`, a full-width 44px Button above the tab bar. It sits in the shell's flow, so it never covers content. Secondary actions (Clear plan, Cancel) stay as header buttons, so the title fits.
+- Desktop is unchanged: all actions stay in the header.
+- Icon actions (the "+" on Meal Plan, Recipes, All plans) stay 44px icons in the header.
+- Rejected: **Compact** (36px header buttons, breaking the touch size); **Primary + …** (Clear plan buried in the sheet); **Text** (rose text is too weak for Save); **Bottom bar with everything else in "…"** (Clear plan two taps away).
+
 ## 9. Next steps
 
 1. Check the new shell on a real phone and on desktop.

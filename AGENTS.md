@@ -66,6 +66,7 @@ CONVENTIONS.md always wins over surrounding-code style. "The existing code doesn
 @DESIGN.md
 
 * DESIGN.md holds this project's design guidelines and tokens. Reference it before making any design decision. 
+- For every new screen or UI change, read `docs/design-system-build.md`; load `docs/design-system-components.md` for primitive choice and `docs/design-system-patterns.md` for shell, forms, selection, feedback and responsive composition. Run `npm run design:check` after UI edits and `npm run design:check -- --ci` before handoff. Generated theme values come from DESIGN.md; regenerate with `npm run design:theme` after approved token edits. OpenCode has no automatic post-edit hook in this setup, so these commands are mandatory rather than assumed automatic.
 * If we make a design decision together that isn't already captured in DESIGN.md, ask if you should add it there before moving on.
 - Component library (shadcn/ui) provides base components in `components/ui/`. Always check this folder before creating anything new — most needs are already covered by an existing primitive or a composition of two. Files in `components/ui/` are never edited. Custom variants/behavior are built as wrapper components in `components/` that compose the primitive.
 - Custom components MUST compose existing design system primitives where possible (e.g. a `SearchInput` wraps `Input` + `Button`, not a reimplementation of an input from scratch).
@@ -102,4 +103,3 @@ Fix any errors and lint before considering the task complete.
 
 * When writing to project memory, prefix files by type: - playbook_ — standard process for a task type - feedback_ — a correction I gave you (include Why + How to apply) - project_ — state of an ongoing initiative - reference_ — hard-won technical facts (CI access, env gotchas)
 * Memory is for process lessons only — how we should work (corrections, playbooks, gotchas), never what the feature does. Feature/domain knowledge belongs in code, ADRs, or PR descriptions. If a memory would describe how something works rather than how to work, don't write it — put it in a comment, ADR, or PR instead.
-

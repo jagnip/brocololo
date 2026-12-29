@@ -30,12 +30,12 @@ export function PlanHistoryList<T extends PlanHistorySource>({
           <h2 id={`plan-history-${group.key}`} className="type-label text-muted-foreground">
             {group.title}
           </h2>
-          <ul className="flex flex-col gap-tight">
+          <ul className="flex flex-col gap-item">
             {group.rows.map((row) => (
               <li key={row.plan.id}>
                 <Link
                   href={hrefFor(row.plan)}
-                  className="flex min-h-12 items-center justify-between gap-item rounded-md border border-border bg-card p-nest outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40"
+                  className="flex min-h-14 items-center justify-between gap-item rounded-md border border-border bg-card p-nest outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40"
                 >
                   <span className="flex min-w-0 flex-wrap items-center gap-item">
                     <span className="type-title tabular-nums text-foreground">{row.label}</span>

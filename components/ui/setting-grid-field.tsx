@@ -106,7 +106,7 @@ export function SettingGridCheckbox({
     // Whole row toggles the checkbox — label wraps control + text.
     <label
       className={cn(
-        "inline-flex h-9 cursor-pointer items-center gap-2 select-none",
+        "inline-flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2 select-none",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
@@ -148,7 +148,7 @@ export function SettingGridSwitch({
   ...props
 }: SettingGridSwitchProps) {
   return (
-    <div className={cn("flex h-9 items-center", className)}>
+    <div className={cn("flex h-9 pointer-coarse:h-11 items-center", className)}>
       <Switch
         size={size}
         checked={checked}

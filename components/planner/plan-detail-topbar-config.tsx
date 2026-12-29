@@ -5,7 +5,7 @@ import { TopbarConfigController } from "@/components/topbar-config";
 import { ROUTES } from "@/lib/constants";
 import { PLAN_TOPBAR_ACTIONS } from "@/components/planner/plan-topbar-config";
 import { usePlanTopbarState } from "@/components/planner/plan-topbar-state-context";
-import { Pencil } from "lucide-react";
+import { CalendarRange, Pencil, ShoppingCart, Trash2 } from "lucide-react";
 
 type PlanDetailTopbarConfigProps = {
   planDateRangeLabel: string;
@@ -47,12 +47,14 @@ export function PlanDetailTopbarConfig({
           {
             id: "edit-dates",
             label: "Edit dates",
+            icon: <CalendarRange />,
             disabled: state.isEditDatesDisabled,
             onSelect: state.onEditDates,
           },
           {
             id: "generate-grocery-list",
             label: generateGroceryLabel,
+            icon: <ShoppingCart />,
             disabled:
               state.isGenerateDisabled ||
               state.isGenerating ||
@@ -63,6 +65,7 @@ export function PlanDetailTopbarConfig({
           {
             id: "delete-plan",
             label: "Delete plan",
+            icon: <Trash2 />,
             destructive: true,
             disabled: state.isDeleteDisabled || state.isDeleting,
             onSelect: state.onDeletePlan,
@@ -70,6 +73,7 @@ export function PlanDetailTopbarConfig({
         ],
       },
       back: surface === "plan" && isTabRoot ? null : undefined,
+      autosave: true,
       breadcrumbs: [
         { label: surface === "log" ? "Log" : "Meal plan", href: surface === "log" ? ROUTES.logCurrent : ROUTES.planCurrent },
         // Other plans are reached through All plans, so that's where back leads.

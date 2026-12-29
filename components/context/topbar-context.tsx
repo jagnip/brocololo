@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { BreadcrumbsItem } from "@/components/ui/breadcrumbs";
 
@@ -58,6 +58,11 @@ export type TopbarConfig = {
   back?: { label: string; href: string } | null;
   /** Mobile header title when it should differ from the breadcrumb leaf. */
   title?: string;
+  /**
+   * The page saves in the background (no Save button). Reserves the header's save-status slot,
+   * so the spinner and "Saved" check appear without moving anything.
+   */
+  autosave?: boolean;
 };
 
 type TopbarContextValue = {
@@ -66,7 +71,35 @@ type TopbarContextValue = {
   clearConfig: () => void;
   isLogFilterPending: boolean;
   setLogFilterPending: (source: string, pending: boolean) => void;
+  /** A background save is in flight somewhere on the page (shown in the header). */
+  isSaving: boolean;
+  setSaving: (source: string, saving: boolean) => void;
 };
+
+/**
+ * The page's primary text action (filled, no icon), e.g. Save plan. On mobile it moves out of the
+ * header into `MobilePrimaryActionBar` above the tab bar; secondary actions stay in the header.
+ */
+export function getMobilePrimaryAction(actions: TopbarActionConfig[] | undefined) {
+  if (!actions) return null;
+  for (let i = actions.length - 1; i >= 0; i -= 1) {
+    const action = actions[i];
+    if (!action.icon && (action.variant ?? "default") === "default") return action;
+  }
+  return null;
+}
+
+/** Adds or removes one source from a set of in-flight sources, keeping the same object when nothing changes. */
+function toggleSource(prev: Record<string, boolean>, source: string, on: boolean) {
+  if (on) return prev[source] ? prev : { ...prev, [source]: true };
+  if (!(source in prev)) return prev;
+  const next = { ...prev };
+  delete next[source];
+  return next;
+}
+
+/** Bridges a page's cleanup → re-register gap; short so a route change shows its skeleton at once. */
+const TOPBAR_CLEAR_DELAY_MS = 100;
 
 const TopbarContext = createContext<TopbarContextValue | null>(null);
 
@@ -76,6 +109,7 @@ export function TopbarProvider({ children }: { children: ReactNode }) {
   const [logPendingSources, setLogPendingSources] = useState<
     Record<string, boolean>
   >({});
+  const [savingSources, setSavingSources] = useState<Record<string, boolean>>({});
 
   const setConfig = useCallback((next: TopbarConfig) => {
     // If a clear was scheduled by an outgoing route, cancel it so topbar stays stable.
@@ -87,28 +121,24 @@ export function TopbarProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearConfig = useCallback(() => {
-    // Hold previous config during route transitions so topbar doesn't flash skeletons.
+    // Hold the previous config only long enough to bridge the unmount → mount of one commit
+    // (pages re-register on every config change). Holding it longer shows the *previous* tab's
+    // header on the new route, then swaps to a skeleton once the hold expires.
     if (clearTimeoutRef.current != null) {
       window.clearTimeout(clearTimeoutRef.current);
     }
     clearTimeoutRef.current = window.setTimeout(() => {
       setConfigState(null);
       clearTimeoutRef.current = null;
-    }, 2000);
+    }, TOPBAR_CLEAR_DELAY_MS);
   }, []);
 
   const setLogFilterPending = useCallback((source: string, pending: boolean) => {
-    setLogPendingSources((prev) => {
-      if (pending) {
-        return { ...prev, [source]: true };
-      }
-      if (!(source in prev)) {
-        return prev;
-      }
-      const next = { ...prev };
-      delete next[source];
-      return next;
-    });
+    setLogPendingSources((prev) => toggleSource(prev, source, pending));
+  }, []);
+
+  const setSaving = useCallback((source: string, saving: boolean) => {
+    setSavingSources((prev) => toggleSource(prev, source, saving));
   }, []);
 
   const value = useMemo(
@@ -118,11 +148,26 @@ export function TopbarProvider({ children }: { children: ReactNode }) {
       clearConfig,
       isLogFilterPending: Object.keys(logPendingSources).length > 0,
       setLogFilterPending,
+      isSaving: Object.keys(savingSources).length > 0,
+      setSaving,
     }),
-    [config, setConfig, clearConfig, logPendingSources, setLogFilterPending],
+    [config, setConfig, clearConfig, logPendingSources, setLogFilterPending, savingSources, setSaving],
   );
 
   return <TopbarContext.Provider value={value}>{children}</TopbarContext.Provider>;
+}
+
+/**
+ * Reports a background save to the header's save status (`TopbarSaveStatus`). Safe outside the
+ * app shell (e.g. the public shared grocery list), where it does nothing.
+ */
+export function useReportSaving(source: string, saving: boolean) {
+  const setSaving = useContext(TopbarContext)?.setSaving;
+  useEffect(() => {
+    if (!setSaving) return;
+    setSaving(source, saving);
+    return () => setSaving(source, false);
+  }, [saving, setSaving, source]);
 }
 
 export function useTopbar() {

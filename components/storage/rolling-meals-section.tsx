@@ -69,7 +69,7 @@ export function RollingMealsSection({ meals }: { meals: PlannedStorageMeals }) {
       <div className="space-y-cozy"><p className="type-title text-foreground">No pending meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Meals you still need to cook will appear here.</p></div>
     </div> : groups.filter((group) => group.rows.length > 0).map((group) => <div key={group.key} className="space-y-item">
       <h3 className="type-label text-muted-foreground">{group.title}</h3>
-      <ul aria-label={group.title} className="space-y-item">{group.rows.map((meal) => <li key={`${group.key}:${meal.id}`} className="flex items-center gap-comfort rounded-md border border-border bg-card p-nest">
+      <ul aria-label={group.title} className="space-y-item">{group.rows.map((meal) => <li key={`${group.key}:${meal.id}`} className="flex min-h-14 items-center gap-comfort rounded-md border border-border bg-card p-nest">
         <div className="min-w-0 flex-1"><p className="min-w-0 truncate type-title" title={meal.name}>{meal.name}</p><p className="mt-tight type-caption text-muted-foreground">{meal.count} {meal.count === 1 ? "meal" : "meals"}</p></div>
         <div className="flex shrink-0 items-center gap-tight">
           {meal.unassignedCount > 0 ? <Button type="button" variant="outline" size="icon-sm" onClick={() => open("adjust", meal)} aria-label={`Adjust ${meal.name}`} title="Adjust unassigned portions"><Pencil className="h-4 w-4" /></Button> : null}

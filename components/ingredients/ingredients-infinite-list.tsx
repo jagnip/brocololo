@@ -133,7 +133,7 @@ export function IngredientsInfiniteList({
       {/* The sentinel + aria-live spinner stay outside so infinite-scroll loads don't double-pulse. */}
       <div className="group-has-[[data-pending='true']]:animate-pulse">
         {/* Match Grocery list's compact card rhythm. */}
-        <ul className="flex flex-col gap-tight">
+        <ul className="flex flex-col gap-item">
           {items.map((ingredient) => (
             <IngredientRow
               key={ingredient.id}

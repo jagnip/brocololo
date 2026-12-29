@@ -11,6 +11,9 @@
     "lint": "eslint",
     "lint-dev": "eslint --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "design:theme": "tsx scripts/ds-theme.ts",
+    "design:check": "tsx scripts/ds-validate.ts",
+    "design:baseline": "tsx scripts/ds-validate.ts --baseline",
     "test": "vitest",
     "migrate:ingredient-categories": "npx tsx prisma/migrate-ingredient-categories-prod.ts",
     "migrate:split-dairy-categories": "npx tsx prisma/migrate-split-dairy-categories.ts",
@@ -56,6 +59,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^4.1.3",
+    "@shadcn/lint": "^0.2.5",
     "@storybook/addon-a11y": "^10.1.10",
     "@storybook/addon-docs": "^10.1.10",
     "@storybook/addon-onboarding": "^10.1.10",

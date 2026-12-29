@@ -134,7 +134,7 @@ export function PlanSlotRecipePicker({
         {filteredRecipes.length === 0 ? (
           <RecipeGridEmpty />
         ) : (
-          <div className="grid grid-cols-1 gap-block sm:grid-cols-2 2xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-item sm:grid-cols-2 2xl:grid-cols-3">
             {filteredRecipes.map((recipe) => {
               const isSelected = recipe.id === selectedRecipeId;
 

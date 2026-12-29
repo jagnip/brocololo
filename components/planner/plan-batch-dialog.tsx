@@ -75,7 +75,7 @@ export function PlanBatchDialog({
           ))}
         </section>
         {canEditStorage ? (
-          <section className="min-w-0 space-y-3 border-t px-4 py-4 md:border-l md:border-t-0 md:px-6 md:py-5" aria-labelledby="batch-storage-heading">
+          <section className="min-w-0 space-y-item border-t px-4 py-4 md:border-l md:border-t-0 md:px-6 md:py-5" aria-labelledby="batch-storage-heading">
             <div className="flex items-start gap-3">
               <h3 id="batch-storage-heading" className="type-label text-muted-foreground">Storage</h3>
               <Button type="button" variant="outline" size="icon" className="-translate-y-2.5" aria-label="Add storage meals" onClick={() => setStorageRows((rows) => [...rows, { count: 1, cookingFamilyMemberIds: familyMembers.map((member) => member.id) }])}>

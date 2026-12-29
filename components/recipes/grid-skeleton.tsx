@@ -2,7 +2,7 @@ import { Skeleton } from "../ui/skeleton";
 
 export default function GridSkeleton() {
   return (
-    <div className="px-gutter pb-gutter w-full grid grid-cols-1 gap-block sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+    <div className="px-gutter pb-gutter w-full grid grid-cols-1 gap-item sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {Array.from({ length: 12 }).map((_, i) => (
         <div
           key={i}

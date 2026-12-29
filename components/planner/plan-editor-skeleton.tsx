@@ -13,7 +13,7 @@ export function PlanEditorSkeleton() {
               <Skeleton className="h-7 w-24 rounded-md" />
               <Skeleton className="h-4 w-12 rounded-md" />
             </div>
-            <ul className="space-y-2">
+            <ul className="space-y-item">
               {Array.from({ length: 3 }).map((__, rowIndex) => (
                 <li key={rowIndex}>
                   {/* Row: checkbox, size-8 thumbnail, name, slot count inside a bordered card. */}
@@ -36,7 +36,7 @@ export function PlanEditorSkeleton() {
         {Array.from({ length: 3 }).map((_, index) => (
           <article key={index} className="space-y-4">
             <Skeleton className="h-7 w-44 rounded-md" />
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className="grid gap-item sm:grid-cols-2 md:grid-cols-3">
               <Skeleton className="h-72 w-full rounded-lg" />
               <Skeleton className="h-72 w-full rounded-lg" />
               <Skeleton className="h-72 w-full rounded-lg" />

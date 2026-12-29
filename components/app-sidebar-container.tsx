@@ -7,6 +7,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AppSidebarSkeleton } from "@/components/app-sidebar-skeleton";
 import { AppTabBar } from "@/components/app-tab-bar";
 import { AppTopbar } from "@/components/app-topbar";
+import { MobilePrimaryActionBar } from "@/components/mobile-primary-action-bar";
 import { TopbarProvider } from "@/components/context/topbar-context";
 
 /** Room for the grouped nav labels and their sub-items without truncation. */
@@ -40,6 +41,8 @@ export function AppSidebarContainer({
           >
             {children}
           </div>
+          {/* Mobile: the page's primary action (e.g. Save plan) docks above the tab bar. */}
+          <MobilePrimaryActionBar />
           {/* Mobile bottom navigation; the sidebar takes over from md up. */}
           <Suspense fallback={null}>
             <AppTabBar />

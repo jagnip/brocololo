@@ -558,7 +558,7 @@ describe("LogDayView", () => {
     expect(screen.getByRole("button", { name: "Log day: Wednesday 18 Mar" })).toBeInTheDocument();
   });
 
-  it("puts the Day/Summary switcher beside the Log breadcrumb in the top bar", () => {
+  it("puts the Day/Summary switcher in the header sub-bar", () => {
     const day = { date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [] };
     renderLogDayView(
       <TestLogDayView days={[day]} calendarNavigation hideDayPersonInHeader allowDayManagement={false} />,
@@ -566,7 +566,8 @@ describe("LogDayView", () => {
 
     const config = setTopbarConfigMock.mock.calls.at(-1)?.[0];
     expect(config.breadcrumbs).toEqual([{ label: "Log" }]);
-    expect(config.leftContent).toBeTruthy();
+    expect(config.subNav).toBeTruthy();
+    expect(config.leftContent).toBeUndefined();
     // The lower toolbar no longer repeats the switcher.
     expect(screen.queryByRole("tab", { name: "Summary" })).not.toBeInTheDocument();
   });

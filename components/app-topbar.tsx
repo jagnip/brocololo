@@ -9,13 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTopbar } from "@/components/context/topbar-context";
 import { TopbarOverflowMenu } from "@/components/topbar-overflow-menu";
-import type { TopbarConfig } from "@/components/context/topbar-context";
+import { getMobilePrimaryAction, type TopbarConfig } from "@/components/context/topbar-context";
 import { resolveMobileBack, resolveMobileTitle } from "@/lib/navigation/app-tabs";
 import { cn } from "@/lib/utils";
 import {
   Breadcrumbs,
   type BreadcrumbsItem,
 } from "@/components/ui/breadcrumbs";
+import { TopbarSaveStatus } from "@/components/topbar-save-status";
 
 /** Routes where the shell expects a page to register top bar breadcrumbs (see TopbarConfig). */
 function pathnameExpectsBreadcrumbs(pathname: string): boolean {
@@ -105,9 +106,11 @@ export function AppTopbar() {
         Mobile: back · title · actions, with view controls wrapping to a second row.
         Desktop (md+): breadcrumbs · view controls · actions (the sidebar toggle lives in the sidebar footer).
       */}
-      <div className="flex flex-wrap items-center gap-x-1 px-2 md:h-14 md:flex-nowrap md:gap-2 md:px-4">
+      <div className="relative flex flex-wrap items-center gap-x-1 px-2 md:h-14 md:flex-nowrap md:gap-2 md:px-4">
         {mobileBack ? (
-          <Button asChild variant="ghost" className="h-11 max-w-2/5 shrink-0 gap-0.5 px-1 text-primary hover:text-primary md:hidden">
+          // No inline padding: with the 8px row padding and the chevron's own 8px inset,
+          // the glyph lands on the 16px gutter, mirroring the trailing button's edge.
+          <Button asChild variant="ghost" className="relative z-10 h-11 max-w-[30%] shrink-0 gap-0.5 px-0 has-[>svg]:px-0 text-primary hover:text-primary md:hidden">
             <Link href={mobileBack.href} aria-label={`Back to ${mobileBack.label}`}>
               <ChevronLeft className="size-6" aria-hidden />
               <span className="truncate type-body font-medium">{mobileBack.label}</span>
@@ -118,14 +121,13 @@ export function AppTopbar() {
           {showBreadcrumbSkeleton && !mobileTitle ? (
             <Skeleton className={cn("h-6 w-32 rounded-sm", mobileBack ? "mx-auto" : "ml-2")} />
           ) : (
-            <h1
-              className={cn(
-                "min-w-0 flex-1 truncate text-foreground",
-                mobileBack ? "text-center type-body font-semibold" : "px-2 type-h2 font-display",
-              )}
-            >
-              {mobileTitle}
-            </h1>
+            mobileBack ? (
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center justify-center">
+                <h1 className="w-2/5 truncate text-center type-body font-semibold text-foreground">{mobileTitle}</h1>
+              </div>
+            ) : (
+              <h1 className="min-w-0 flex-1 truncate px-2 type-h2 font-display text-foreground">{mobileTitle}</h1>
+            )
           )}
         </div>
         <div className="hidden min-w-0 shrink overflow-hidden md:block">
@@ -141,7 +143,8 @@ export function AppTopbar() {
             {config.leftContent}
           </div>
         ) : null}
-        <div className="ml-auto flex shrink-0 items-center justify-end gap-1 md:gap-2">
+        <div className="relative ml-auto flex shrink-0 items-center justify-end gap-1 md:gap-2">
+          {config?.autosave ? <TopbarSaveStatus /> : null}
           {shouldShowRecipeTopbarSkeleton ? (
             <>
               <Skeleton className="h-9 w-24 rounded-md" />
@@ -220,6 +223,17 @@ export function AppTopbar() {
  * (the label stays as the accessible name); text-only actions keep their label.
  */
 function TopbarActions({ config }: { config: TopbarConfig | null }) {
+  // Below md the primary text action lives in MobilePrimaryActionBar, not the header.
+  const mobilePrimary = getMobilePrimaryAction(config?.actions);
+  // The mobile header row has 8px padding, which suits ghost icons. A bordered text
+  // button at the trailing edge needs the 16px gutter so it lines up with the content.
+  const mobileTrailing = config?.overflowMenu
+    ? undefined
+    : config?.actions?.filter((action) => action !== mobilePrimary).at(-1);
+  const trailingNeedsGutter =
+    mobileTrailing !== undefined &&
+    !mobileTrailing.icon &&
+    (mobileTrailing.variant ?? "default") !== "ghost";
   return (
     <>
       {config?.badge ? (
@@ -240,7 +254,11 @@ function TopbarActions({ config }: { config: TopbarConfig | null }) {
         ) : (
           action.label
         );
-        const className = !iconOnly && action.icon ? "max-md:size-11 max-md:px-0" : undefined;
+        const className = cn(
+          !iconOnly && action.icon && "max-md:size-11 max-md:px-0",
+          action === mobilePrimary && "max-md:hidden",
+          action === mobileTrailing && trailingNeedsGutter && "max-md:mr-2",
+        ) || undefined;
 
         if (action.href) {
           return (
@@ -274,7 +292,12 @@ function TopbarActions({ config }: { config: TopbarConfig | null }) {
           </Button>
         );
       })}
-      {config?.overflowMenu ? <TopbarOverflowMenu config={config.overflowMenu} /> : null}
+      {config?.overflowMenu ? (
+        <TopbarOverflowMenu
+          config={config.overflowMenu}
+          title={resolveMobileTitle(config.breadcrumbs, config.title) ?? undefined}
+        />
+      ) : null}
     </>
   );
 }

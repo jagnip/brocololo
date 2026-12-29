@@ -60,7 +60,7 @@ export function FamilyMemberChecklist({
             type="button"
             disabled={disabled}
             className={cn(
-              "flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left type-body outline-hidden transition-colors",
+              "flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-left type-body outline-hidden transition-colors",
               "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
               isSelected && "bg-accent/60",
               disabled && "pointer-events-none opacity-50",

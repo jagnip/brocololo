@@ -18,12 +18,12 @@ export function MobileSectionLinks({ links }: { links: MobileSectionLink[] }) {
 
   return (
     <nav aria-label="More in this section" className="page-container pb-0 md:hidden">
-      <ul className="grid grid-cols-2 gap-tight">
+      <ul className="grid grid-cols-2 gap-item">
         {links.map(({ href, label, icon }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-12 items-center gap-item rounded-md border border-border bg-card p-nest outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40"
+              className="flex min-h-14 items-center gap-item rounded-md border border-border bg-card p-nest outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-muted/40"
             >
               <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-5">
                 {icon}

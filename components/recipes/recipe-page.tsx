@@ -1,5 +1,5 @@
 "use client";
-import { NotebookPen } from "lucide-react";
+import { Archive, ArchiveRestore, NotebookPen, Pencil, Trash2 } from "lucide-react";
 
 import { Badge } from "../ui/badge";
 import { ImageGallery } from "./image-gallery";
@@ -135,6 +135,7 @@ export default function RecipePage({
           {
             id: "edit-recipe",
             label: "Edit recipe",
+            icon: <Pencil />,
             href: ROUTES.recipeEdit(recipe.slug),
           },
           ...(isArchived
@@ -142,12 +143,14 @@ export default function RecipePage({
                 {
                   id: "unarchive-recipe",
                   label: "Unarchive recipe",
+                  icon: <ArchiveRestore />,
                   disabled: isArchivePending,
                   onSelect: () => setArchived(false),
                 },
                 {
                   id: "delete-recipe",
                   label: "Delete permanently",
+                  icon: <Trash2 />,
                   destructive: true,
                   onSelect: () => setIsDeleteOpen(true),
                 },
@@ -156,6 +159,7 @@ export default function RecipePage({
                 {
                   id: "archive-recipe",
                   label: "Archive recipe",
+                  icon: <Archive />,
                   disabled: isArchivePending,
                   onSelect: () => setArchived(true),
                 },

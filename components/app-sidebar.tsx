@@ -83,7 +83,7 @@ export function AppSidebar() {
                     <span>Meal plan</span>
                   </Link>
                 </SidebarMenuButton>
-                <SidebarMenuSub>
+                <SidebarMenuSub className="mt-0.5">
                   <SubLink href={ROUTES.planAll} isActive={isPlanAll} onClick={closeMobileSidebar}>All plans</SubLink>
                   <SubLink href={ROUTES.storage} isActive={isStorage} onClick={closeMobileSidebar}>Rolling meals</SubLink>
                 </SidebarMenuSub>
@@ -105,7 +105,7 @@ export function AppSidebar() {
                     <span>Groceries</span>
                   </Link>
                 </SidebarMenuButton>
-                <SidebarMenuSub>
+                <SidebarMenuSub className="mt-0.5">
                   <SubLink href={ROUTES.groceriesPast} isActive={isGroceriesPast} onClick={closeMobileSidebar}>Past lists</SubLink>
                   <SubLink href={ROUTES.savedLists} isActive={isSavedLists} onClick={closeMobileSidebar}>Saved lists</SubLink>
                 </SidebarMenuSub>

@@ -337,7 +337,7 @@ export function AdjustmentPerPortionRow({
         {autoHint ? (
           <div
             className={cn(
-              "flex h-9 shrink-0 flex-wrap items-center gap-1 type-body tabular-nums",
+              "flex h-9 pointer-coarse:h-11 shrink-0 flex-wrap items-center gap-1 type-body tabular-nums",
               strikeAutoHint && "text-muted-foreground line-through",
             )}
             aria-hidden

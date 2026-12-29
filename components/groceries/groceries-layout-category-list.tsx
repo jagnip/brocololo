@@ -57,7 +57,7 @@ function SortableCategoryRow({ category, disabled, isLast }: SortableCategoryRow
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-2 rounded-md border bg-card px-3 py-2",
+        "flex min-h-14 items-center gap-2 rounded-md border bg-card px-3 py-2",
         !isLast && "mb-item",
         isDragging && "opacity-60",
       )}
@@ -74,7 +74,7 @@ function SortableCategoryRow({ category, disabled, isLast }: SortableCategoryRow
       >
         <GripVertical className="h-4 w-4" aria-hidden />
       </Button>
-      <span className="min-w-0 flex-1 type-body font-medium">{category.name}</span>
+      <span className="min-w-0 flex-1 type-title">{category.name}</span>
     </div>
   );
 }

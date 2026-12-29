@@ -110,7 +110,7 @@ export function CookingForStripe({
         {/* Same row shell + chip-height content area as meal combinations. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-border bg-card p-nest">
           <div
-            className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2"
+            className="flex min-h-9 pointer-coarse:min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2"
             role="group"
             aria-label="Extra portions"
           >

@@ -829,7 +829,7 @@ export default function RecipeForm({
                           <span className="min-w-0 type-body break-words">{name}</span>
                           <SegmentedControl
                             aria-label={`${name} recipe preference`}
-                            className="[&_[role=radio]]:size-9 [&_[role=radio]]:min-w-0 [&_[role=radio]]:px-0"
+                            className="[&_[role=radio]]:size-9 pointer-coarse:[&_[role=radio]]:size-11 [&_[role=radio]]:min-w-0 [&_[role=radio]]:px-0"
                             onKeyDown={(event) => {
                               const radios = Array.from(
                                 event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]"),

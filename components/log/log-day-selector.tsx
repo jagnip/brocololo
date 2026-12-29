@@ -32,8 +32,8 @@ export function LogDaySelector({
             type="button"
             className={
               isActive
-                ? "h-8 rounded-md bg-foreground px-3 type-caption text-background"
-                : "h-8 rounded-md border px-3 type-caption text-muted-foreground"
+                ? "h-8 pointer-coarse:h-11 rounded-md bg-foreground px-3 type-caption text-background"
+                : "h-8 pointer-coarse:h-11 rounded-md border px-3 type-caption text-muted-foreground"
             }
             onClick={() => onSelectDay(day.dateKey)}
           >

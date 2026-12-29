@@ -378,7 +378,7 @@ export function IngredientItem({
     ) : null;
 
   return (
-    <li className="@container/ingredient-row flex flex-col gap-item rounded-md border border-border bg-card p-nest">
+    <li className="@container/ingredient-row flex min-h-14 flex-col justify-center gap-item rounded-md border border-border bg-card p-nest">
       <div
         className={cn(
           "gap-item",
@@ -392,7 +392,7 @@ export function IngredientItem({
             {/* Amount only when the recipe row has a quantity; unit-only keeps the Select. */}
             {canRenderAmount ? (
               isEditable ? (
-                <div className="w-16 h-8 flex items-center justify-center md:row-start-2 md:col-start-1">
+                <div className="w-16 h-8 pointer-coarse:h-11 flex items-center justify-center md:row-start-2 md:col-start-1">
                   <Input
                     ref={inputRef}
                     type="number"
@@ -409,7 +409,7 @@ export function IngredientItem({
                   />
                 </div>
               ) : (
-                <div className="w-16 min-w-16 h-8 flex items-center justify-center type-body leading-none text-center tabular-nums md:row-start-2 md:col-start-1">
+                <div className="w-16 min-w-16 h-8 pointer-coarse:h-11 flex items-center justify-center type-body leading-none text-center tabular-nums md:row-start-2 md:col-start-1">
                   {displayAmount}
                 </div>
               )
@@ -460,7 +460,7 @@ export function IngredientItem({
                 icon={ingredient.icon ?? null}
                 name={ingredientDisplayName}
               />
-              <span className="type-body truncate">{ingredientDisplayName}</span>
+              <span className="type-title truncate">{ingredientDisplayName}</span>
             </div>
           ) : (
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-item">

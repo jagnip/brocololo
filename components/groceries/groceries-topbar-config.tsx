@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Pencil } from "lucide-react";
+import { LayoutList, Pencil, Plus, Share, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { GroceriesShareDialog } from "@/components/groceries/groceries-share-dialog";
 import { useGroceriesTopbarState } from "@/components/groceries/groceries-topbar-state-context";
@@ -55,22 +55,26 @@ export function GroceriesTopbarConfig({
               {
                 id: "share-groceries",
                 label: "Share",
+                icon: <Share />,
                 onSelect: () => setShareOpen(true),
               },
               {
                 id: "edit-supermarket-layout",
                 label: "Edit supermarket layout",
+                icon: <LayoutList />,
                 disabled: state.isEditSupermarketLayoutDisabled,
                 onSelect: state.onEditSupermarketLayout,
               },
               {
                 id: "create-supermarket-layout",
                 label: "Create supermarket layout",
+                icon: <Plus />,
                 onSelect: state.onCreateSupermarketLayout,
               },
               {
                 id: "delete-groceries-list",
                 label: "Delete groceries list",
+                icon: <Trash2 />,
                 destructive: true,
                 disabled: state.isDeleteDisabled || state.isDeleting,
                 onSelect: state.onDeleteGroceriesList,
@@ -100,6 +104,8 @@ export function GroceriesTopbarConfig({
 
     return {
       back: !isEditRoute && isTabRoot ? null : undefined,
+      // Ticking items (view) and Saved lists edits (edit sidebar) save in the background.
+      autosave: true,
       breadcrumbs,
       actions,
       overflowMenu,

@@ -434,7 +434,7 @@ export function PlanView({
             ) : (
               <Subheader>{formatDayLabel(date)}</Subheader>
             )}
-            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-1 gap-item sm:grid-cols-2 lg:grid-cols-3">
               {breakfast && <div>{renderSlot(breakfast)}</div>}
               {lunch && <div>{renderSlot(lunch)}</div>}
               {dinner && <div>{renderSlot(dinner)}</div>}

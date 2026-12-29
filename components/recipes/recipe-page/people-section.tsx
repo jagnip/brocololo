@@ -62,7 +62,7 @@ export function PeopleSection() {
         </Button>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-item">
         {familyMembers.map((member, index) => {
           const name = member.name.trim() || (member.isSelf ? "You" : `Family member ${index}`);
           const row = nutritionRows.find((row) => row.familyMemberId === member.id);
@@ -80,7 +80,7 @@ export function PeopleSection() {
               className="gap-item rounded-md p-4 shadow-none transition-colors hover:bg-muted/40 focus-within:bg-muted/40"
             >
               <div className="flex flex-wrap items-center justify-between gap-item">
-                <span className="type-body min-w-0 break-words font-medium">{name}</span>
+                <span className="type-title min-w-0 break-words">{name}</span>
                 {preference !== "NEUTRAL" ? (
                   <Badge
                     variant="secondary"

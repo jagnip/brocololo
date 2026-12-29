@@ -2,6 +2,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// Design rules run through eslint.design.config.mjs + design:check so their
+// text/count baseline does not suppress or change ordinary lint diagnostics.
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
