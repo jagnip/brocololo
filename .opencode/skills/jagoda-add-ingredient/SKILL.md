@@ -11,7 +11,7 @@ Read `prisma/schema.prisma` and inspect comparable catalog records in the target
 
 Search for the ingredient by name, slug, category and product URL. Compare preparation states: fresh, frozen, dried, canned and brewed are distinct ingredients, not interchangeable duplicates. If the same ingredient already exists, propose updating that record or using it instead of creating a duplicate.
 
-Look up existing categories and units rather than inventing IDs. Check `public/icons/ingredients/` for a matching icon and report its exact filename. If no icon fits, state that and ask before creating an asset.
+Look up existing categories and units rather than inventing IDs. Check `public/icons/ingredients/` for a matching icon and report its exact filename. If no icon fits, state that and ask before creating an asset. Never overwrite an existing file in `public/icons/ingredients/` without explicit user permission, and ask before replacing any icon an existing ingredient already uses.
 
 Resolve ambiguous preparation before choosing nutrition or conversions. For example, ask whether black tea means dry tea/tea bags or a brewed drink: zero nutrition and a millilitre conversion describe the drink, not the dry product.
 
