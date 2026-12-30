@@ -275,7 +275,7 @@ export function GroceriesPersistedList({
         {sections.map((section) => (
           <section key={section.title} className="space-y-item">
             <h2 className="type-label text-muted-foreground">
-              {section.title} {section.rows.length}
+              {section.title} ({section.rows.length})
             </h2>
             {/* Row spacing lives on each <li> so exit animation can collapse margin too. */}
             <ul className="flex flex-col">

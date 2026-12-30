@@ -21,7 +21,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("SavedListDetail", () => {
   it("shows and filters saved items without a category even when absent from the catalog", () => {
     render(<SavedListDetail list={list} ingredients={ingredients} shoppingItems={[]} categories={categories} />);
-    expect(screen.getByRole("heading", { name: "Uncategorized 1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Uncategorized (1)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeEnabled();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "missing" } });
     expect(screen.getByRole("status")).toHaveTextContent("No items match");
