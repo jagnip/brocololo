@@ -66,6 +66,7 @@ model User {
   shoppingItemUserCustomizations ShoppingItemUserCustomization[]
   activeShoppingLayoutPresetId String?                       @map("active_shopping_layout_preset_id")
   activeShoppingLayoutPreset   ShoppingLayoutPreset?         @relation("user_active_shopping_layout_preset", fields: [activeShoppingLayoutPresetId], references: [id], onDelete: SetNull)
+  ownedShoppingLayoutPresets   ShoppingLayoutPreset[]        @relation("shopping_layout_preset_owner")
   logPresets                   LogPreset[]
 
   @@map("users")
@@ -158,11 +159,14 @@ model ShoppingLayoutPreset {
   id        String  @id @default(cuid())
   name      String
   isBuiltIn Boolean @default(false) @map("is_built_in")
+  ownerId   String? @map("owner_id")
 
+  owner              User?                          @relation("shopping_layout_preset_owner", fields: [ownerId], references: [id], onDelete: Cascade)
   categoryOrders     ShoppingLayoutPresetCategory[]
   listsUsingAsActive ShoppingList[]
   usersUsingAsActive User[]                         @relation("user_active_shopping_layout_preset")
 
+  @@index([ownerId])
   @@map("shopping_layout_presets")
 }
 

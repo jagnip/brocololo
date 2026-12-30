@@ -4634,7 +4634,8 @@ export type GroceryIngredientScalarFieldEnum = (typeof GroceryIngredientScalarFi
 export const ShoppingLayoutPresetScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  isBuiltIn: 'isBuiltIn'
+  isBuiltIn: 'isBuiltIn',
+  ownerId: 'ownerId'
 } as const
 
 export type ShoppingLayoutPresetScalarFieldEnum = (typeof ShoppingLayoutPresetScalarFieldEnum)[keyof typeof ShoppingLayoutPresetScalarFieldEnum]

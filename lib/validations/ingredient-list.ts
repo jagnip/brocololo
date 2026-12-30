@@ -17,6 +17,10 @@ export const createIngredientListSchema = z.object({
   name: trimmedRequiredName,
 });
 
+export const copyGroceryListSchema = createIngredientListSchema.extend({
+  planId: cuid,
+});
+
 export const renameIngredientListSchema = z.object({
   listId: cuid,
   name: trimmedRequiredName,

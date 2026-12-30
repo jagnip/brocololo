@@ -75,6 +75,8 @@ Other observed restyles are not automatically approved exceptions. For example, 
 
 ## Module Index
 
+`components/task-panel.tsx` is the shared responsive task-panel composition, built from Drawer and Sheet; it is not a primitive module and is not part of the primitive metadata array.
+
 Every compound export and public variant is enumerated in its metadata; the primary names below are entry points, not an incomplete JSX allowlist.
 
 | Module / Metadata Stem | Primary / Related Exports | Existing Job |

@@ -461,7 +461,7 @@ const MultipleSelector = React.forwardRef<
           className={cn(
             // Keep control height aligned with standard text inputs in forms.
             // min-w-0 so badge chips wrap inside narrow columns instead of forcing horizontal scroll.
-            "flex min-h-9 pointer-coarse:min-h-11 min-w-0 w-full items-center justify-between rounded-md border border-input bg-card px-2 py-1 text-sm shadow-xs ring-offset-background transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+            "flex min-h-9 pointer-coarse:min-h-11 min-w-0 w-full items-center justify-between rounded-md border border-input bg-card px-2 py-1 text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25",
             {
               "cursor-text": !disabled && selected.length !== 0,
             },

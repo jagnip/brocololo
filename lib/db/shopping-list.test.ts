@@ -36,6 +36,18 @@ describe("resolvePresetCategoryOrderIds", () => {
     expect(result).toEqual(["cat-dairy", "cat-veg", "cat-bakery", "cat-fruit"]);
   });
 
+  it("normalizes stale, duplicate, and unordered custom category rows on read", () => {
+    expect(resolvePresetCategoryOrderIds({
+      isBuiltIn: false,
+      categoryOrders: [
+        { ingredientCategoryId: "cat-veg", position: 3 },
+        { ingredientCategoryId: "removed", position: 0 },
+        { ingredientCategoryId: "cat-dairy", position: 1 },
+        { ingredientCategoryId: "cat-dairy", position: 2 },
+      ],
+    }, canonicalOrder)).toEqual(["cat-dairy", "cat-veg", "cat-bakery", "cat-fruit"]);
+  });
+
   it("falls back to canonical order when no preset is active", () => {
     const result = resolvePresetCategoryOrderIds(null, canonicalOrder);
     expect(result).toEqual(canonicalOrder);

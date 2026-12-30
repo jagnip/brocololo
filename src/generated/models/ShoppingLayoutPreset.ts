@@ -28,18 +28,21 @@ export type ShoppingLayoutPresetMinAggregateOutputType = {
   id: string | null
   name: string | null
   isBuiltIn: boolean | null
+  ownerId: string | null
 }
 
 export type ShoppingLayoutPresetMaxAggregateOutputType = {
   id: string | null
   name: string | null
   isBuiltIn: boolean | null
+  ownerId: string | null
 }
 
 export type ShoppingLayoutPresetCountAggregateOutputType = {
   id: number
   name: number
   isBuiltIn: number
+  ownerId: number
   _all: number
 }
 
@@ -48,18 +51,21 @@ export type ShoppingLayoutPresetMinAggregateInputType = {
   id?: true
   name?: true
   isBuiltIn?: true
+  ownerId?: true
 }
 
 export type ShoppingLayoutPresetMaxAggregateInputType = {
   id?: true
   name?: true
   isBuiltIn?: true
+  ownerId?: true
 }
 
 export type ShoppingLayoutPresetCountAggregateInputType = {
   id?: true
   name?: true
   isBuiltIn?: true
+  ownerId?: true
   _all?: true
 }
 
@@ -139,6 +145,7 @@ export type ShoppingLayoutPresetGroupByOutputType = {
   id: string
   name: string
   isBuiltIn: boolean
+  ownerId: string | null
   _count: ShoppingLayoutPresetCountAggregateOutputType | null
   _min: ShoppingLayoutPresetMinAggregateOutputType | null
   _max: ShoppingLayoutPresetMaxAggregateOutputType | null
@@ -166,6 +173,8 @@ export type ShoppingLayoutPresetWhereInput = {
   id?: Prisma.StringFilter<"ShoppingLayoutPreset"> | string
   name?: Prisma.StringFilter<"ShoppingLayoutPreset"> | string
   isBuiltIn?: Prisma.BoolFilter<"ShoppingLayoutPreset"> | boolean
+  ownerId?: Prisma.StringNullableFilter<"ShoppingLayoutPreset"> | string | null
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryListRelationFilter
   listsUsingAsActive?: Prisma.ShoppingListListRelationFilter
   usersUsingAsActive?: Prisma.UserListRelationFilter
@@ -175,6 +184,8 @@ export type ShoppingLayoutPresetOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isBuiltIn?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  owner?: Prisma.UserOrderByWithRelationInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryOrderByRelationAggregateInput
   listsUsingAsActive?: Prisma.ShoppingListOrderByRelationAggregateInput
   usersUsingAsActive?: Prisma.UserOrderByRelationAggregateInput
@@ -187,6 +198,8 @@ export type ShoppingLayoutPresetWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ShoppingLayoutPresetWhereInput | Prisma.ShoppingLayoutPresetWhereInput[]
   name?: Prisma.StringFilter<"ShoppingLayoutPreset"> | string
   isBuiltIn?: Prisma.BoolFilter<"ShoppingLayoutPreset"> | boolean
+  ownerId?: Prisma.StringNullableFilter<"ShoppingLayoutPreset"> | string | null
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryListRelationFilter
   listsUsingAsActive?: Prisma.ShoppingListListRelationFilter
   usersUsingAsActive?: Prisma.UserListRelationFilter
@@ -196,6 +209,7 @@ export type ShoppingLayoutPresetOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isBuiltIn?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ShoppingLayoutPresetCountOrderByAggregateInput
   _max?: Prisma.ShoppingLayoutPresetMaxOrderByAggregateInput
   _min?: Prisma.ShoppingLayoutPresetMinOrderByAggregateInput
@@ -208,12 +222,14 @@ export type ShoppingLayoutPresetScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ShoppingLayoutPreset"> | string
   name?: Prisma.StringWithAggregatesFilter<"ShoppingLayoutPreset"> | string
   isBuiltIn?: Prisma.BoolWithAggregatesFilter<"ShoppingLayoutPreset"> | boolean
+  ownerId?: Prisma.StringNullableWithAggregatesFilter<"ShoppingLayoutPreset"> | string | null
 }
 
 export type ShoppingLayoutPresetCreateInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedShoppingLayoutPresetsInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutPresetInput
   listsUsingAsActive?: Prisma.ShoppingListCreateNestedManyWithoutActiveLayoutPresetInput
   usersUsingAsActive?: Prisma.UserCreateNestedManyWithoutActiveShoppingLayoutPresetInput
@@ -223,6 +239,7 @@ export type ShoppingLayoutPresetUncheckedCreateInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  ownerId?: string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutPresetInput
   listsUsingAsActive?: Prisma.ShoppingListUncheckedCreateNestedManyWithoutActiveLayoutPresetInput
   usersUsingAsActive?: Prisma.UserUncheckedCreateNestedManyWithoutActiveShoppingLayoutPresetInput
@@ -232,6 +249,7 @@ export type ShoppingLayoutPresetUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutOwnedShoppingLayoutPresetsNestedInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutPresetNestedInput
   listsUsingAsActive?: Prisma.ShoppingListUpdateManyWithoutActiveLayoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
@@ -241,6 +259,7 @@ export type ShoppingLayoutPresetUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutPresetNestedInput
   listsUsingAsActive?: Prisma.ShoppingListUncheckedUpdateManyWithoutActiveLayoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
@@ -250,6 +269,7 @@ export type ShoppingLayoutPresetCreateManyInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  ownerId?: string | null
 }
 
 export type ShoppingLayoutPresetUpdateManyMutationInput = {
@@ -262,6 +282,7 @@ export type ShoppingLayoutPresetUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ShoppingLayoutPresetNullableScalarRelationFilter = {
@@ -269,22 +290,35 @@ export type ShoppingLayoutPresetNullableScalarRelationFilter = {
   isNot?: Prisma.ShoppingLayoutPresetWhereInput | null
 }
 
+export type ShoppingLayoutPresetListRelationFilter = {
+  every?: Prisma.ShoppingLayoutPresetWhereInput
+  some?: Prisma.ShoppingLayoutPresetWhereInput
+  none?: Prisma.ShoppingLayoutPresetWhereInput
+}
+
+export type ShoppingLayoutPresetOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type ShoppingLayoutPresetCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isBuiltIn?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
 }
 
 export type ShoppingLayoutPresetMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isBuiltIn?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
 }
 
 export type ShoppingLayoutPresetMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isBuiltIn?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
 }
 
 export type ShoppingLayoutPresetScalarRelationFilter = {
@@ -298,6 +332,20 @@ export type ShoppingLayoutPresetCreateNestedOneWithoutUsersUsingAsActiveInput = 
   connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput
 }
 
+export type ShoppingLayoutPresetCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput> | Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput[] | Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput | Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.ShoppingLayoutPresetCreateManyOwnerInputEnvelope
+  connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+}
+
+export type ShoppingLayoutPresetUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput> | Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput[] | Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput | Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.ShoppingLayoutPresetCreateManyOwnerInputEnvelope
+  connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+}
+
 export type ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput = {
   create?: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutUsersUsingAsActiveInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutUsersUsingAsActiveInput>
   connectOrCreate?: Prisma.ShoppingLayoutPresetCreateOrConnectWithoutUsersUsingAsActiveInput
@@ -306,6 +354,34 @@ export type ShoppingLayoutPresetUpdateOneWithoutUsersUsingAsActiveNestedInput = 
   delete?: Prisma.ShoppingLayoutPresetWhereInput | boolean
   connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ShoppingLayoutPresetUpdateToOneWithWhereWithoutUsersUsingAsActiveInput, Prisma.ShoppingLayoutPresetUpdateWithoutUsersUsingAsActiveInput>, Prisma.ShoppingLayoutPresetUncheckedUpdateWithoutUsersUsingAsActiveInput>
+}
+
+export type ShoppingLayoutPresetUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput> | Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput[] | Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput | Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.ShoppingLayoutPresetUpsertWithWhereUniqueWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.ShoppingLayoutPresetCreateManyOwnerInputEnvelope
+  set?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  disconnect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  delete?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  update?: Prisma.ShoppingLayoutPresetUpdateWithWhereUniqueWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.ShoppingLayoutPresetUpdateManyWithWhereWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.ShoppingLayoutPresetScalarWhereInput | Prisma.ShoppingLayoutPresetScalarWhereInput[]
+}
+
+export type ShoppingLayoutPresetUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput> | Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput[] | Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput | Prisma.ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.ShoppingLayoutPresetUpsertWithWhereUniqueWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.ShoppingLayoutPresetCreateManyOwnerInputEnvelope
+  set?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  disconnect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  delete?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  connect?: Prisma.ShoppingLayoutPresetWhereUniqueInput | Prisma.ShoppingLayoutPresetWhereUniqueInput[]
+  update?: Prisma.ShoppingLayoutPresetUpdateWithWhereUniqueWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.ShoppingLayoutPresetUpdateManyWithWhereWithoutOwnerInput | Prisma.ShoppingLayoutPresetUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.ShoppingLayoutPresetScalarWhereInput | Prisma.ShoppingLayoutPresetScalarWhereInput[]
 }
 
 export type ShoppingLayoutPresetCreateNestedOneWithoutCategoryOrdersInput = {
@@ -342,6 +418,7 @@ export type ShoppingLayoutPresetCreateWithoutUsersUsingAsActiveInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedShoppingLayoutPresetsInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutPresetInput
   listsUsingAsActive?: Prisma.ShoppingListCreateNestedManyWithoutActiveLayoutPresetInput
 }
@@ -350,6 +427,7 @@ export type ShoppingLayoutPresetUncheckedCreateWithoutUsersUsingAsActiveInput = 
   id?: string
   name: string
   isBuiltIn?: boolean
+  ownerId?: string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutPresetInput
   listsUsingAsActive?: Prisma.ShoppingListUncheckedCreateNestedManyWithoutActiveLayoutPresetInput
 }
@@ -357,6 +435,34 @@ export type ShoppingLayoutPresetUncheckedCreateWithoutUsersUsingAsActiveInput = 
 export type ShoppingLayoutPresetCreateOrConnectWithoutUsersUsingAsActiveInput = {
   where: Prisma.ShoppingLayoutPresetWhereUniqueInput
   create: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutUsersUsingAsActiveInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutUsersUsingAsActiveInput>
+}
+
+export type ShoppingLayoutPresetCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  isBuiltIn?: boolean
+  categoryOrders?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutPresetInput
+  listsUsingAsActive?: Prisma.ShoppingListCreateNestedManyWithoutActiveLayoutPresetInput
+  usersUsingAsActive?: Prisma.UserCreateNestedManyWithoutActiveShoppingLayoutPresetInput
+}
+
+export type ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  isBuiltIn?: boolean
+  categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutPresetInput
+  listsUsingAsActive?: Prisma.ShoppingListUncheckedCreateNestedManyWithoutActiveLayoutPresetInput
+  usersUsingAsActive?: Prisma.UserUncheckedCreateNestedManyWithoutActiveShoppingLayoutPresetInput
+}
+
+export type ShoppingLayoutPresetCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.ShoppingLayoutPresetWhereUniqueInput
+  create: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput>
+}
+
+export type ShoppingLayoutPresetCreateManyOwnerInputEnvelope = {
+  data: Prisma.ShoppingLayoutPresetCreateManyOwnerInput | Prisma.ShoppingLayoutPresetCreateManyOwnerInput[]
+  skipDuplicates?: boolean
 }
 
 export type ShoppingLayoutPresetUpsertWithoutUsersUsingAsActiveInput = {
@@ -374,6 +480,7 @@ export type ShoppingLayoutPresetUpdateWithoutUsersUsingAsActiveInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutOwnedShoppingLayoutPresetsNestedInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutPresetNestedInput
   listsUsingAsActive?: Prisma.ShoppingListUpdateManyWithoutActiveLayoutPresetNestedInput
 }
@@ -382,14 +489,42 @@ export type ShoppingLayoutPresetUncheckedUpdateWithoutUsersUsingAsActiveInput = 
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutPresetNestedInput
   listsUsingAsActive?: Prisma.ShoppingListUncheckedUpdateManyWithoutActiveLayoutPresetNestedInput
+}
+
+export type ShoppingLayoutPresetUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.ShoppingLayoutPresetWhereUniqueInput
+  update: Prisma.XOR<Prisma.ShoppingLayoutPresetUpdateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.ShoppingLayoutPresetCreateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedCreateWithoutOwnerInput>
+}
+
+export type ShoppingLayoutPresetUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.ShoppingLayoutPresetWhereUniqueInput
+  data: Prisma.XOR<Prisma.ShoppingLayoutPresetUpdateWithoutOwnerInput, Prisma.ShoppingLayoutPresetUncheckedUpdateWithoutOwnerInput>
+}
+
+export type ShoppingLayoutPresetUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.ShoppingLayoutPresetScalarWhereInput
+  data: Prisma.XOR<Prisma.ShoppingLayoutPresetUpdateManyMutationInput, Prisma.ShoppingLayoutPresetUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type ShoppingLayoutPresetScalarWhereInput = {
+  AND?: Prisma.ShoppingLayoutPresetScalarWhereInput | Prisma.ShoppingLayoutPresetScalarWhereInput[]
+  OR?: Prisma.ShoppingLayoutPresetScalarWhereInput[]
+  NOT?: Prisma.ShoppingLayoutPresetScalarWhereInput | Prisma.ShoppingLayoutPresetScalarWhereInput[]
+  id?: Prisma.StringFilter<"ShoppingLayoutPreset"> | string
+  name?: Prisma.StringFilter<"ShoppingLayoutPreset"> | string
+  isBuiltIn?: Prisma.BoolFilter<"ShoppingLayoutPreset"> | boolean
+  ownerId?: Prisma.StringNullableFilter<"ShoppingLayoutPreset"> | string | null
 }
 
 export type ShoppingLayoutPresetCreateWithoutCategoryOrdersInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedShoppingLayoutPresetsInput
   listsUsingAsActive?: Prisma.ShoppingListCreateNestedManyWithoutActiveLayoutPresetInput
   usersUsingAsActive?: Prisma.UserCreateNestedManyWithoutActiveShoppingLayoutPresetInput
 }
@@ -398,6 +533,7 @@ export type ShoppingLayoutPresetUncheckedCreateWithoutCategoryOrdersInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  ownerId?: string | null
   listsUsingAsActive?: Prisma.ShoppingListUncheckedCreateNestedManyWithoutActiveLayoutPresetInput
   usersUsingAsActive?: Prisma.UserUncheckedCreateNestedManyWithoutActiveShoppingLayoutPresetInput
 }
@@ -422,6 +558,7 @@ export type ShoppingLayoutPresetUpdateWithoutCategoryOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutOwnedShoppingLayoutPresetsNestedInput
   listsUsingAsActive?: Prisma.ShoppingListUpdateManyWithoutActiveLayoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
 }
@@ -430,6 +567,7 @@ export type ShoppingLayoutPresetUncheckedUpdateWithoutCategoryOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listsUsingAsActive?: Prisma.ShoppingListUncheckedUpdateManyWithoutActiveLayoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
 }
@@ -438,6 +576,7 @@ export type ShoppingLayoutPresetCreateWithoutListsUsingAsActiveInput = {
   id?: string
   name: string
   isBuiltIn?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedShoppingLayoutPresetsInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryCreateNestedManyWithoutPresetInput
   usersUsingAsActive?: Prisma.UserCreateNestedManyWithoutActiveShoppingLayoutPresetInput
 }
@@ -446,6 +585,7 @@ export type ShoppingLayoutPresetUncheckedCreateWithoutListsUsingAsActiveInput = 
   id?: string
   name: string
   isBuiltIn?: boolean
+  ownerId?: string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedCreateNestedManyWithoutPresetInput
   usersUsingAsActive?: Prisma.UserUncheckedCreateNestedManyWithoutActiveShoppingLayoutPresetInput
 }
@@ -470,6 +610,7 @@ export type ShoppingLayoutPresetUpdateWithoutListsUsingAsActiveInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutOwnedShoppingLayoutPresetsNestedInput
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
 }
@@ -478,8 +619,39 @@ export type ShoppingLayoutPresetUncheckedUpdateWithoutListsUsingAsActiveInput = 
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutPresetNestedInput
   usersUsingAsActive?: Prisma.UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
+}
+
+export type ShoppingLayoutPresetCreateManyOwnerInput = {
+  id?: string
+  name: string
+  isBuiltIn?: boolean
+}
+
+export type ShoppingLayoutPresetUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUpdateManyWithoutPresetNestedInput
+  listsUsingAsActive?: Prisma.ShoppingListUpdateManyWithoutActiveLayoutPresetNestedInput
+  usersUsingAsActive?: Prisma.UserUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
+}
+
+export type ShoppingLayoutPresetUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryOrders?: Prisma.ShoppingLayoutPresetCategoryUncheckedUpdateManyWithoutPresetNestedInput
+  listsUsingAsActive?: Prisma.ShoppingListUncheckedUpdateManyWithoutActiveLayoutPresetNestedInput
+  usersUsingAsActive?: Prisma.UserUncheckedUpdateManyWithoutActiveShoppingLayoutPresetNestedInput
+}
+
+export type ShoppingLayoutPresetUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -535,6 +707,8 @@ export type ShoppingLayoutPresetSelect<ExtArgs extends runtime.Types.Extensions.
   id?: boolean
   name?: boolean
   isBuiltIn?: boolean
+  ownerId?: boolean
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
   categoryOrders?: boolean | Prisma.ShoppingLayoutPreset$categoryOrdersArgs<ExtArgs>
   listsUsingAsActive?: boolean | Prisma.ShoppingLayoutPreset$listsUsingAsActiveArgs<ExtArgs>
   usersUsingAsActive?: boolean | Prisma.ShoppingLayoutPreset$usersUsingAsActiveArgs<ExtArgs>
@@ -545,33 +719,44 @@ export type ShoppingLayoutPresetSelectCreateManyAndReturn<ExtArgs extends runtim
   id?: boolean
   name?: boolean
   isBuiltIn?: boolean
+  ownerId?: boolean
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["shoppingLayoutPreset"]>
 
 export type ShoppingLayoutPresetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   isBuiltIn?: boolean
+  ownerId?: boolean
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["shoppingLayoutPreset"]>
 
 export type ShoppingLayoutPresetSelectScalar = {
   id?: boolean
   name?: boolean
   isBuiltIn?: boolean
+  ownerId?: boolean
 }
 
-export type ShoppingLayoutPresetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "isBuiltIn", ExtArgs["result"]["shoppingLayoutPreset"]>
+export type ShoppingLayoutPresetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "isBuiltIn" | "ownerId", ExtArgs["result"]["shoppingLayoutPreset"]>
 export type ShoppingLayoutPresetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
   categoryOrders?: boolean | Prisma.ShoppingLayoutPreset$categoryOrdersArgs<ExtArgs>
   listsUsingAsActive?: boolean | Prisma.ShoppingLayoutPreset$listsUsingAsActiveArgs<ExtArgs>
   usersUsingAsActive?: boolean | Prisma.ShoppingLayoutPreset$usersUsingAsActiveArgs<ExtArgs>
   _count?: boolean | Prisma.ShoppingLayoutPresetCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ShoppingLayoutPresetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type ShoppingLayoutPresetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ShoppingLayoutPresetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
+}
+export type ShoppingLayoutPresetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>
+}
 
 export type $ShoppingLayoutPresetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ShoppingLayoutPreset"
   objects: {
+    owner: Prisma.$UserPayload<ExtArgs> | null
     categoryOrders: Prisma.$ShoppingLayoutPresetCategoryPayload<ExtArgs>[]
     listsUsingAsActive: Prisma.$ShoppingListPayload<ExtArgs>[]
     usersUsingAsActive: Prisma.$UserPayload<ExtArgs>[]
@@ -580,6 +765,7 @@ export type $ShoppingLayoutPresetPayload<ExtArgs extends runtime.Types.Extension
     id: string
     name: string
     isBuiltIn: boolean
+    ownerId: string | null
   }, ExtArgs["result"]["shoppingLayoutPreset"]>
   composites: {}
 }
@@ -974,6 +1160,7 @@ readonly fields: ShoppingLayoutPresetFieldRefs;
  */
 export interface Prisma__ShoppingLayoutPresetClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  owner<T extends Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingLayoutPreset$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   categoryOrders<T extends Prisma.ShoppingLayoutPreset$categoryOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingLayoutPreset$categoryOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingLayoutPresetCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listsUsingAsActive<T extends Prisma.ShoppingLayoutPreset$listsUsingAsActiveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingLayoutPreset$listsUsingAsActiveArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShoppingListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usersUsingAsActive<T extends Prisma.ShoppingLayoutPreset$usersUsingAsActiveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShoppingLayoutPreset$usersUsingAsActiveArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1009,6 +1196,7 @@ export interface ShoppingLayoutPresetFieldRefs {
   readonly id: Prisma.FieldRef<"ShoppingLayoutPreset", 'String'>
   readonly name: Prisma.FieldRef<"ShoppingLayoutPreset", 'String'>
   readonly isBuiltIn: Prisma.FieldRef<"ShoppingLayoutPreset", 'Boolean'>
+  readonly ownerId: Prisma.FieldRef<"ShoppingLayoutPreset", 'String'>
 }
     
 
@@ -1258,6 +1446,10 @@ export type ShoppingLayoutPresetCreateManyAndReturnArgs<ExtArgs extends runtime.
    */
   data: Prisma.ShoppingLayoutPresetCreateManyInput | Prisma.ShoppingLayoutPresetCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingLayoutPresetIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1328,6 +1520,10 @@ export type ShoppingLayoutPresetUpdateManyAndReturnArgs<ExtArgs extends runtime.
    * Limit how many ShoppingLayoutPresets to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShoppingLayoutPresetIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1394,6 +1590,25 @@ export type ShoppingLayoutPresetDeleteManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many ShoppingLayoutPresets to delete.
    */
   limit?: number
+}
+
+/**
+ * ShoppingLayoutPreset.owner
+ */
+export type ShoppingLayoutPreset$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

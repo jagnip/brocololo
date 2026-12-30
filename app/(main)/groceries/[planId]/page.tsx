@@ -27,9 +27,10 @@ export default async function GroceriesPlanPage({
   }
 
   return (
-    <div className="page-container space-y-8 py-8">
+    <div className="page-container space-y-8 pb-8">
       {list && list.items.length > 0 ? (
         <GroceriesViewShell
+          key={planId}
           list={list}
           categories={categories.map((category) => ({
             id: category.id,

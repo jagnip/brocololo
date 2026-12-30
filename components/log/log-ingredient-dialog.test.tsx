@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { LogIngredientDialog } from "./log-ingredient-dialog";
 import { createMockIngredient } from "@/lib/tests/test-helpers";
 import { updateIngredientInlineAction } from "@/actions/ingredient-actions";
@@ -10,10 +10,19 @@ vi.mock("@/actions/ingredient-actions", () => ({ createIngredientInlineAction: v
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
+const originalScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollTo");
+const scrollTo = vi.fn();
+
 beforeAll(() => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   HTMLElement.prototype.scrollIntoView = () => {};
+  Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, writable: true, value: scrollTo });
+});
+
+afterAll(() => {
+  if (originalScrollTo) Object.defineProperty(HTMLElement.prototype, "scrollTo", originalScrollTo);
+  else Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
 });
 
 describe("LogIngredientDialog", () => {
@@ -48,6 +57,7 @@ describe("LogIngredientDialog", () => {
   it("carries name and nutrition into Catalog and retains both forms across toggles", async () => {
     const user = userEvent.setup();
     render(<LogIngredientDialog target={{ mode: "create", initialName: "Pho" }} deps={{ categories: [], units: [{ id: "g", name: "g", namePlural: null }], gramsUnitId: "g", iconOptions: [] }} onClose={vi.fn()} onSubmitCatalog={vi.fn()} onSubmitLogOnly={vi.fn()} onCatalogUpdated={vi.fn()} />);
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 16, behavior: "auto" }));
     const checkbox = screen.getByRole("checkbox", { name: /Save to Catalog/ });
     for (const [name, value] of [["Calories", "120"], ["Fats", "2"], ["Carbs", "17"], ["Proteins", "5"]]) {
       await user.type(screen.getByRole("spinbutton", { name }), value);

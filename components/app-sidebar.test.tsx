@@ -120,6 +120,14 @@ describe("AppSidebar meal plan links", () => {
     expect(screen.getByRole("link", { name: "Past lists" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Groceries" })).not.toHaveAttribute("data-active", "true");
   });
+
+  it("highlights Saved lists on a list detail page", () => {
+    navigationState.pathname = `${ROUTES.savedLists}/list-1`;
+    renderSidebar();
+
+    expect(screen.getByRole("link", { name: "Saved lists" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Groceries" })).not.toHaveAttribute("data-active", "true");
+  });
 });
 
 describe("AppSidebar footer", () => {

@@ -6,10 +6,8 @@ import { setShoppingLayoutPresetByShareAction } from "@/actions/shopping-list-sh
 import { setShoppingLayoutPresetAction } from "@/actions/shopping-list-actions";
 import {
   GroceriesLayoutSwitcher,
-  shouldShowLayoutSwitcher,
   type GroceriesLayoutSwitcherPreset,
 } from "@/components/groceries/groceries-layout-switcher";
-import { Label } from "@/components/ui/label";
 
 type GroceriesViewLayoutControlsProps = {
   planId: string;
@@ -17,6 +15,7 @@ type GroceriesViewLayoutControlsProps = {
   presets: GroceriesLayoutSwitcherPreset[];
   activePresetId: string | null;
   onAddLayout?: () => void;
+  onEditLayout?: () => void;
   isLayoutPending?: boolean;
   beginLayoutSync?: () => void;
   completeLayoutSync?: () => Promise<void>;
@@ -29,6 +28,7 @@ export function GroceriesViewLayoutControls({
   presets,
   activePresetId,
   onAddLayout,
+  onEditLayout,
   isLayoutPending = false,
   beginLayoutSync,
   completeLayoutSync,
@@ -44,8 +44,8 @@ export function GroceriesViewLayoutControls({
 
   const onPresetChange = (presetId: string) => {
     beginLayoutSync?.();
-    setOptimisticPresetId(presetId);
     startTransition(async () => {
+      setOptimisticPresetId(presetId);
       const result = shareToken
         ? await setShoppingLayoutPresetByShareAction({
             token: shareToken,
@@ -64,18 +64,14 @@ export function GroceriesViewLayoutControls({
     });
   };
 
-  if (!shouldShowLayoutSwitcher(presets)) {
-    return null;
-  }
-
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Label htmlFor="grocery-layout-switcher">Layout</Label>
+    <div className="min-w-0">
       <GroceriesLayoutSwitcher
         presets={presets}
         activePresetId={safePresetId}
         onPresetChange={onPresetChange}
         onAddLayout={onAddLayout}
+        onEditLayout={onEditLayout}
         disabled={isSwitchPending || isLayoutPending || presets.length === 0}
       />
     </div>

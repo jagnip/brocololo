@@ -505,6 +505,9 @@ Use one preset per role from `app/globals.css`; do not set font size, weight, ca
 
 Forms:
 
+- The following field roles and shared rules are the release 2 target, not a claim that every existing primitive implements them. The immutable `components/ui/` boundary blocks the primitive-wide changes; do not bypass it with caller-specific restyles.
+- Field roles: Entry (Input, Textarea, TextField, search and stepper) and Choice (selectors, date and multi-select triggers) are 36px high with a fine pointer; Inline controls are 32px. All are 44px with a coarse pointer. Audience count remains a Button.
+- Fields use 14px text with a fine pointer and 16px with a coarse pointer, regular foreground values, muted regular placeholders, `bg-card` and `border-input` in both themes, and no hover tint. Focus belongs to the outer box: primary border and 3px primary ring at 25% opacity. The calories active-target border is primary.
 - Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour.
 - Mark optional fields with the `optional` prop, never with "(optional)" in the text. Its sentence-case, muted caption marker is the only exception to the eyebrow.
 - Typed values, units after a control (meals, default portions, kcal) and person names use body text in foreground colour, not muted.
@@ -520,9 +523,13 @@ Badges across the app inherit the Badge primitive's text-xs, semibold typography
 
 ## Layout
 
+Grocery filter bars use `pt-1 pb-4`; category sections are 24px apart, with `gap-item` between headings and rows and between rows. Saved lists use an index followed by a detail page. Supermarket layouts belong to a person; Default is shared and read-only.
+
 Use the existing `page-container` and Tailwind spacing scale (one unit = 0.25rem), plus named spacing tokens above. Existing layouts use wrapping flex controls and responsive meal grids. Mobile uses the five-tab shell with hierarchical back links; desktop supports expanded and icon-only sidebar navigation. More always opens its Catalog/Settings choice page. Reuse `MobileSectionLinks` for existing secondary shortcuts and `TopbarConfigController` for header content.
 
 Meal Plan and Log are peer destinations. Meal Plan owns household meal editing, dates, deletion, and grocery generation. Log owns person/day selection and actual intake, independent of a plan. Log uses Day and weekly Summary views; matching planned meals are optional suggestions, never recorded intake. Breadcrumbs identify the destination; omit duplicate page titles, descriptions, and counterpart buttons. Use the sidebar to move between destinations. Do not duplicate navigation as Manage/Track tabs.
+
+Date-based Log navigation sits below the Day/Summary tabs and never moves when the view or day changes. Below 768px it is a person Select (avatar and name) with a stepper to its right: previous, a fixed-width date or range button that opens the calendar, next. From 768px it is one fixed-width trigger (avatar, name, date) that opens a popover with a searchable Person list beside the calendar; the list fills the calendar's height, and the search box appears from 7 people and matches word starts without regard to accents. Today is a separate button after the arrows in Day view, shown only on another day (inside the calendar on phones). Picking a person or date closes the panel. Calendars start on Monday. Arrows are unbounded and step by the range length in Summary; ranges over 92 days are refused with a toast. Empty member names read "You" for self or "Family member N". Print is a header action in Summary, not a toolbar control. The navigation stays operable while the day loads.
 
 Rolling meals remains at `/storage` and is labeled Rolling meals in navigation and breadcrumbs. Show cooked and planned meals together in a responsive ledger with status badges, meal counts and audience avatars. A meal is one planned occurrence regardless of audience size. Show up to three avatars and a +N control for the remaining names; use household-wide initials and identify people by ID. Desktop shows source information, row actions, selection checkboxes and Select all. Mobile omits the source and uses thumbnail or long-press selection, a contextual header and floating Select all. Bulk removal discards cooked inventory and stops planned meals from rolling; explain both effects before confirmation. Adjust is available only where its mutation can safely target the selected quantity.
 
@@ -562,14 +569,16 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 
 ## Components
 
-- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. The one approved exception is form typography: `Label`, `field`, `form`, `setting-grid-field` and `searchable-select` carry the Forms rules above.
+- `TaskPanel`: task-focused overlay composing a bottom Drawer on phones and a 448px right Sheet on desktop. It has a title-row close action, header separator, optional action footer and caller-padded content. Page action menus remain menus.
+- Dialog and alert-dialog titles should use `type-h2`; the existing primitive titles have not yet been updated.
+- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. Existing form typography in `Label`, `field`, `form`, `setting-grid-field` and `searchable-select` does not authorize edits to this folder.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.
 - `PlanBatchDialog`: scheduled batch summary and destructive outlined Remove batch action, opened from batch badges in Create and Manage plan. Storage editing is available for all batch recipes except Already cooked batches. Uncooked Storage quantities contribute to batch totals, cooking links, and grocery selection; cooked batches ignore Storage quantities.
 - `PlanMealChecklist`: grouped cooking checklist composing Checkbox, Label, and existing recipe-image handling; derived from the editor's live plan.
 - `LogDayViewController`: day-first actual intake with a weekly Summary view.
-- `LogDayPersonToolbarControls`: existing date navigation and person selection.
+- `LogNavigationControls`: person and date navigation for the date-based Log, composing `Select`, `Popover`, `Command`, `Calendar`, `RangeCalendar`, `Avatar` and `Button`. `LogDayPersonToolbarControls` remains only for plan-owned logs.
 - `PlanCurrentEmpty`: actionable no-plan state for Meal Plan and Groceries; Log remains actionable without a plan.
 - `TopbarConfigController`: contextual breadcrumbs and actions.
 - `PeopleSection`: recipe-detail household preferences and per-serving nutrition, composing `Card`, `NutritionPersonSummaryRow`, `Badge`, and `EditableCaloriesField` with the Meals to shop for card styling.

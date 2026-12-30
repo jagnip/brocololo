@@ -14,5 +14,12 @@ export const drawerMeta = {
   exampleSource: "components/topbar-overflow-menu.tsx",
   exampleKind: "usage",
   ...layoutOnly,
+  exceptions: [{
+    source: "components/task-panel.tsx",
+    exports: ["DrawerContent", "DrawerHeader", "DrawerFooter", "DrawerTitle"],
+    reason: "TaskPanel owns its specified mobile geometry, separator and title treatment.",
+    allowedClasses: ["^data-\\[vaul-drawer-direction=bottom\\]:max-h-none$", "^border-[bt]$", "^border-border$", "^(?:px|pt|pb|p)-(?:sheet|1|3)$", "^text-left$", "^group-data-\\[vaul-drawer-direction=bottom\\]/drawer-content:text-left$", "^truncate$", "^type-title$", "^text-foreground$"],
+    allowedStyles: [],
+  }],
   unresolved: ["Preserve TopbarOverflowMenu's handle/header styling as an existing product composition; a general caller surface/typography exception is not approved.", "Cross-feature editor choice between Drawer, Sheet and Dialog remains unresolved, not enforced."],
 } satisfies ComponentMeta;

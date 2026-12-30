@@ -16,6 +16,7 @@ This catalog records existing reuse points and already-approved rules, not new c
 | Peer views | `components/view-tabs.tsx` | Header sub-navigation using TabsList's `line` API; URL-driven views deliberately have no in-page panel target. Use for existing Day/Summary, Active/Archived and Catalog peer views. | Documented composition; its exact descendant restyle allowance is unresolved, not a general Tabs permission. |
 | Explicit primary action | `components/mobile-primary-action-bar.tsx`, `components/context/topbar-context.tsx` | Existing page action docks above mobile tabs and stays in shell flow. Secondary actions stay in the header. `Button asChild` with Link is valid. | Documented. No new max-primary-actions rule. |
 | Page overflow | `components/topbar-overflow-menu.tsx` | Desktop DropdownMenu, mobile Drawer; preserve destructive grouping and run deferred modal-opening actions after drawer closure. | Documented product composition, not a universal overlay taxonomy. |
+| Task panel | `components/task-panel.tsx` | Bottom Drawer on phones, right Sheet on desktop, with a title-row close action, scrollable body and optional action footer. Page overflow remains a menu. | Documented composition; Log migration and phone keyboard verification remain future work. |
 | Plan switcher | `components/planner/plan-switcher-select.tsx`, `components/ui/breadcrumb-select.tsx` | Reuse breadcrumb/in-page switching with navigation kind and current ID; existing newest-plan rule belongs to the product, not a generic Select limit. | Documented. |
 
 Meal Plan and Log remain peer destinations: planning owns household scheduling, deletion and grocery generation; Log owns actual intake by person/day. Matching planned meals are suggestions, not recorded intake. Do not duplicate their navigation as Manage/Track tabs.
@@ -35,6 +36,7 @@ Meal Plan and Log remain peer destinations: planning owns household scheduling, 
 | Exclusive choice | `components/log/log-person-select.tsx`, `components/ui/segmented-control.tsx` | Existing joined person selection with controlled value and group name; recipe preferences retain their existing icon/label mapping. | Documented. No new option-count cap or universal icon-only variant. |
 | Separated filter chips | `components/catalog/shopping-item-form.tsx`, `components/ui/segmented-filter-button.tsx` | Visibility uses matching radiogroup/radio state. Other existing chips use pressed state when independently toggled. | Documented; do not force independent toggles into radio semantics. |
 | Date picking | `components/planner/date-range-picker.tsx`, `components/log/log-duplicate-entry-dialog.tsx` | WeekPicker owns the date-range/availability/portal composition; DatePicker owns single ISO dates. Distinguish local React Aria imports from catalog primitives. | Documented; no universal replacement of one by the other. |
+| Person and date navigation | `components/log/log-navigation-controls.tsx` | Toolbar below 768px (person Select, stepper with fixed-width date button); one fixed-width trigger from 768px opening a searchable person list beside the calendar. Both render, CSS toggles them. Controls keep their position across views and days. | Documented for the date-based Log; plan-owned logs keep `LogTopbarControls`. |
 
 ## Content And Tasks
 
@@ -97,6 +99,6 @@ Badges keep shared typography, semantic variants, muted details and tabular nume
 
 ## Unresolved Boundaries
 
-Do not enforce a guessed overlay taxonomy, numeric density limit, missing component preference, icon-action accessibility fix, success inference, or source-specific restyle merely because it appears in this catalog. NavigationMenu and the React Aria TextField module have no observed product callers; their module status is unresolved. Existing loaded APIs are retained, not deleted or promoted to mandatory replacements.
+Do not enforce a guessed overlay taxonomy beyond the documented task-panel/menu distinction, numeric density limit, missing component preference, icon-action accessibility fix, success inference, or source-specific restyle merely because it appears in this catalog. NavigationMenu and the React Aria TextField module have no observed product callers; their module status is unresolved. Existing loaded APIs are retained, not deleted or promoted to mandatory replacements.
 
 This part adds only metadata and catalogs. Parent-owned `DESIGN.md` and `AGENTS.md`, runtime primitives and unrelated product code remain untouched by this work. Future validator/lint changes must respect the status and source/import resolution contract in the component catalog.
