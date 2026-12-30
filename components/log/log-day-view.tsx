@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, useCallback, type ReactNode } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, useCallback, type ReactNode } from "react";
 import {
   DndContext,
   type DragEndEvent,
@@ -13,7 +13,6 @@ import {
 } from "@dnd-kit/core";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { ViewTabs } from "@/components/view-tabs";
 import { Printer } from "lucide-react";
 import { useReportSaving, useTopbar } from "@/components/context/topbar-context";
@@ -60,10 +59,11 @@ import {
 import { LogRemoveDayAlertDialog } from "./log-remove-day-alert-dialog";
 import { LogDuplicateEntryDialog } from "./log-duplicate-entry-dialog";
 import { LogDayPersonToolbarControls } from "./log-day-person-toolbar-controls";
+import { LogNavigationControls } from "./log-navigation-controls";
+import { getDefaultLogSummaryRange, toLogDateKey } from "@/lib/log/week";
 import type { DateRangeValue } from "@/components/planner/date-range-picker";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
 import { LogPageSkeleton } from "./log-page-skeleton";
 import { LogPlanSummary } from "./log-plan-summary";
 import { LogPresetsDialog } from "./log-presets-dialog";
@@ -335,6 +335,15 @@ export function LogDayViewController({
   const [isSwitchingView, startViewSwitch] = useTransition();
   // Pulse the Log body while a day change loads, like person and ingredient filters.
   const isContentPending = isLogFilterPending || isDayNavigating || isRemovingSlot || isPlacingMeal;
+  // Person, day and range show the new choice at once while the page loads, so repeated taps on
+  // the arrows keep stepping from where the last tap landed.
+  const [optimisticDayKey, setOptimisticDayKey] = useOptimistic(selectedDayKey);
+  const [optimisticMemberId, setOptimisticMemberId] = useOptimistic(selectedFamilyMemberId);
+  const resolvedSummaryRange = useMemo(
+    () => summaryRange ?? getDefaultLogSummaryRange(new Date()),
+    [summaryRange],
+  );
+  const [optimisticRange, setOptimisticRange] = useOptimistic(resolvedSummaryRange);
   const sensors = useSensors(
     useSensor(PointerSensor, LOG_POINTER_SENSOR_OPTIONS),
     useSensor(KeyboardSensor),
@@ -1377,35 +1386,60 @@ export function LogDayViewController({
 
   const push = router.push;
   const navigateLog = useCallback(
-    (params: Record<string, string>, pageChange = false) => {
+    (
+      params: Record<string, string>,
+      options: { pageChange?: boolean; memberId?: string; optimistic?: () => void } = {},
+    ) => {
+      const { pageChange = false, memberId = optimisticMemberId, optimistic } = options;
       const search = new URLSearchParams(params);
-      if (selectedFamilyMemberId) search.set("memberId", selectedFamilyMemberId);
+      if (memberId) search.set("memberId", memberId);
       (pageChange ? startViewSwitch : startDayNavigation)(() => {
+        // Optimistic values only live inside the transition that loads the page.
+        optimistic?.();
         push(`${ROUTES.log}?${search}`);
       });
     },
-    [push, selectedFamilyMemberId],
+    [push, optimisticMemberId],
   );
 
   const handleSelectDay = useCallback((dateKey: string) => {
     if (calendarNavigation) {
-      navigateLog({ day: dateKey, view: viewMode });
+      navigateLog({ day: dateKey, view: viewMode }, { optimistic: () => setOptimisticDayKey(dateKey) });
       return;
     }
     setSelectedDayKey(dateKey);
     setSelectedSlot(null);
-  }, [calendarNavigation, navigateLog, viewMode]);
+  }, [calendarNavigation, navigateLog, setOptimisticDayKey, viewMode]);
 
   const handleSelectSummaryRange = useCallback(
     (range: DateRangeValue) => {
-      navigateLog({
-        view: "summary",
-        day: selectedDayKey ?? range.end,
-        from: range.start,
-        to: range.end,
-      });
+      navigateLog(
+        {
+          view: "summary",
+          day: optimisticDayKey ?? range.end,
+          from: range.start,
+          to: range.end,
+        },
+        { optimistic: () => setOptimisticRange({ start: range.start, end: range.end }) },
+      );
     },
-    [navigateLog, selectedDayKey],
+    [navigateLog, optimisticDayKey, setOptimisticRange],
+  );
+
+  const handleSelectPerson = useCallback(
+    (memberId: string) => {
+      if (memberId === optimisticMemberId) return;
+      // Keep the view, day and Summary range; only the person changes.
+      navigateLog(
+        {
+          view: viewMode,
+          ...(optimisticDayKey ? { day: optimisticDayKey } : {}),
+          ...(viewMode === "summary" ? { from: optimisticRange.start, to: optimisticRange.end } : {}),
+        },
+        { memberId, optimistic: () => setOptimisticMemberId(memberId) },
+      );
+    },
+    [navigateLog, optimisticDayKey, optimisticMemberId, optimisticRange, setOptimisticMemberId, viewMode],
   );
 
   const handleViewModeChange = useCallback(
@@ -1415,7 +1449,7 @@ export function LogDayViewController({
       // Day shows the selected day's week; Summary loads its own range (default: last 7 days).
       navigateLog(
         { view: nextMode, ...(selectedDayKey ? { day: selectedDayKey } : {}) },
-        true,
+        { pageChange: true },
       );
     },
     [calendarNavigation, navigateLog, selectedDayKey],
@@ -1450,23 +1484,25 @@ export function LogDayViewController({
           </TabsList>
         </Tabs>
       ),
-      filters: (
-      <div
-        className={cn(
-          "flex min-w-0 flex-wrap items-center justify-end gap-2",
-          // Day view on the date-based Log: the week strip spans the content width.
-          calendarNavigation && viewMode === "day" && "w-full",
-        )}
-      >
+      filters: calendarNavigation ? (
+        <LogNavigationControls
+          view={viewMode}
+          familyMembers={familyMembers}
+          personId={optimisticMemberId ?? ""}
+          onPersonChange={handleSelectPerson}
+          dayKey={optimisticDayKey ?? toLogDateKey(new Date())}
+          onDayChange={handleSelectDay}
+          range={optimisticRange}
+          onRangeChange={handleSelectSummaryRange}
+        />
+      ) : (
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
         <LogDayPersonToolbarControls
           days={visibleDays}
           selectedDayKey={selectedDayKey ?? ""}
           onSelectDay={handleSelectDay}
           familyMembers={familyMembers}
-          showDaySelector={calendarNavigation || viewMode === "day"}
-          useCalendarPicker={calendarNavigation}
-          summaryRange={viewMode === "summary" ? summaryRange : undefined}
-          onSelectRange={handleSelectSummaryRange}
+          showDaySelector={viewMode === "day"}
         />
         {viewMode === "summary" ? (
           <Button
@@ -1490,9 +1526,12 @@ export function LogDayViewController({
     familyMembers,
     hideDayPersonInHeader,
     handleSelectDay,
+    handleSelectPerson,
     handleSelectSummaryRange,
     handleViewModeChange,
-    summaryRange,
+    optimisticDayKey,
+    optimisticMemberId,
+    optimisticRange,
     isContentPending,
     isLogActionPending,
     reportDayCount,
@@ -1502,17 +1541,33 @@ export function LogDayViewController({
   ]);
 
   const viewSwitcher = toolbarControls?.viewSwitcher;
+  const isPrintDisabled = isContentPending || isLogActionPending || reportDayCount === 0;
   useEffect(() => {
     if (!calendarNavigation) return;
-    // Date-based Log: Day/Summary is the header sub-bar, not part of the lower toolbar.
+    // Date-based Log: Day/Summary is the header sub-bar and Summary's Print is a header action,
+    // so the navigation row keeps its room on phones.
     setConfig({
       breadcrumbs: [{ label: "Log" }],
-      actions: [],
+      actions:
+        viewMode === "summary"
+          ? [
+              {
+                id: "print",
+                label: "Print / Save PDF",
+                ariaLabel: "Print / Save PDF",
+                icon: <Printer className="h-4 w-4" />,
+                variant: "outline",
+                size: "icon",
+                disabled: isPrintDisabled,
+                onClick: () => window.print(),
+              },
+            ]
+          : [],
       subNav: viewSwitcher,
       autosave: true,
     });
     return () => clearConfig();
-  }, [calendarNavigation, clearConfig, setConfig, viewSwitcher]);
+  }, [calendarNavigation, clearConfig, isPrintDisabled, setConfig, viewMode, viewSwitcher]);
 
   useEffect(() => {
     if (!onRegisterToolbarControls) return;
@@ -1638,6 +1693,11 @@ export function LogDayViewController({
 
   return (
     <DndContext sensors={selectedFamilyMemberId ? mealSensors : sensors} onDragEnd={handleDragEnd}>
+      <div className="space-y-8">
+      {/* Outside the busy region below: the arrows stay tappable and still while the next day loads. */}
+      {calendarNavigation && toolbarControls && !onRegisterToolbarControls ? (
+        <div className="print:hidden">{toolbarControls.filters}</div>
+      ) : null}
       <section
         className="space-y-8 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}
@@ -1645,23 +1705,9 @@ export function LogDayViewController({
         inert={isContentPending || isSwitchingView}
         aria-busy={isContentPending || isSwitchingView}
       >
-        {isSwitchingView && calendarNavigation ? (
-          <div className="flex flex-wrap items-center gap-2 print:hidden" aria-hidden="true">
-            <Skeleton className="h-9 w-40 rounded-md sm:w-48" />
-            <Skeleton className="h-9 w-32 rounded-md sm:w-44" />
-            {viewMode === "summary" ? <Skeleton className="h-9 w-9 rounded-md" /> : null}
-          </div>
-        ) : null}
-        {toolbarControls && !onRegisterToolbarControls ? (
-          <div
-            hidden={isSwitchingView && calendarNavigation}
-            className={cn(
-              "flex min-w-0 flex-col items-start justify-between gap-2 print:hidden sm:flex-wrap sm:items-center",
-              // Without the view switcher beside the filters, keep filters on the left.
-              calendarNavigation ? "sm:flex-row" : "sm:flex-row-reverse",
-            )}
-          >
-            {calendarNavigation ? null : toolbarControls.viewSwitcher}
+        {!calendarNavigation && toolbarControls && !onRegisterToolbarControls ? (
+          <div className="flex min-w-0 flex-col items-start justify-between gap-2 print:hidden sm:flex-row-reverse sm:flex-wrap sm:items-center">
+            {toolbarControls.viewSwitcher}
             {toolbarControls.filters}
           </div>
         ) : null}
@@ -1748,6 +1794,7 @@ export function LogDayViewController({
         </div>
         </div>
       </section>
+      </div>
     </DndContext>
   );
 }
