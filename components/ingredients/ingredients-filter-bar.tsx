@@ -64,6 +64,7 @@ export function IngredientsFilterBar({
       // Layout requirement: 2 columns (50/50) on mobile; fixed-width fields on desktop, matching Groceries.
       className="grid w-full grid-cols-2 gap-2 pt-1 pb-4 md:flex"
     >
+      <div role="group" aria-label="Category filter" className="w-full min-w-0 md:w-72">
       <SearchableSelect
         options={categories.map((category) => ({
           value: category.slug,
@@ -76,12 +77,14 @@ export function IngredientsFilterBar({
           setOptimisticCategory(next);
         }}
         placeholder="Category"
+        renderTriggerLabel={(option) => <><span className="sr-only">Category: </span>{option.label}</>}
         searchPlaceholder="Search categories…"
         emptyLabel="No category found."
         allowClear
         clearLabel="Clear category filter"
-        className="w-full min-w-0 md:w-72"
+        className="w-full min-w-0"
       />
+      </div>
 
       <SearchInput
         placeholder={searchPlaceholder}

@@ -1,6 +1,5 @@
-import IngredientFormContainer from "@/components/ingredients/form/form-container";
-import { ROUTES } from "@/lib/constants";
+import { redirect } from "next/navigation";
 
 export default function CreateCatalogIngredientPage() {
-  return <div className="page-container"><IngredientFormContainer listRoute={ROUTES.catalogIngredients} /></div>;
+  redirect("/catalog/create");
 }

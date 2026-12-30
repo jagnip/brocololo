@@ -6,6 +6,7 @@ import type { GroceryMealOption } from "@/lib/groceries/generation-options";
 import { transformPlanToShoppingListRows } from "@/lib/groceries/helpers";
 import { deriveSubstitutionsAllowed } from "@/lib/groceries/substitutions";
 import { applyUserGroceryOverridesToListItems } from "@/lib/groceries/apply-user-grocery-overrides-to-list";
+import { resolveShoppingItemCustomizations } from "@/lib/db/shopping-items";
 import type { PlanSlotData } from "@/lib/groceries/helpers";
 import { prisma } from "@/lib/db/index";
 import { getIngredientCustomizationMap } from "@/lib/db/ingredients";
@@ -497,6 +498,12 @@ export async function getShoppingListById(shoppingListId: string) {
 
   return {
     ...list,
+    items: list.items.map((item) => ({
+      ...item,
+      shoppingItem: item.shoppingItem?.userId === null
+        ? { ...item.shoppingItem, supermarketUrl: null, additionalInfo: null, substitutionNote: null }
+        : item.shoppingItem,
+    })),
     effectiveCategoryOrderIds,
     layoutPresets: layoutPresets.map((preset) => ({
       id: preset.id,
@@ -560,7 +567,13 @@ export async function getShoppingListByPlanId(userId: string, planId: string) {
   if (!row) return null;
   const list = await getShoppingListById(row.id);
   if (!list) return null;
-  return applyUserGroceryOverrides(userId, list);
+  const shoppingItems = list.items.flatMap((item) => item.shoppingItem ? [item.shoppingItem] : []);
+  const resolved = await resolveShoppingItemCustomizations(userId, shoppingItems);
+  const byId = new Map(resolved.map((item) => [item.id, item]));
+  return applyUserGroceryOverrides(userId, {
+    ...list,
+    items: list.items.map((item) => ({ ...item, shoppingItem: item.shoppingItem ? byId.get(item.shoppingItem.id) ?? null : null })),
+  });
 }
 
 export async function setShoppingListActiveLayoutPresetForList(input: {

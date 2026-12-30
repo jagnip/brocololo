@@ -1,6 +1,34 @@
 import { prisma } from "@/lib/db/index";
 import type { ShoppingItemPayload } from "@/lib/validations/shopping-item";
 
+type GroceryValues = Pick<ShoppingItemPayload, "supermarketUrl" | "additionalInfo" | "substitutionNote">;
+
+export async function resolveShoppingItemCustomizations<T extends GroceryValues & { id: string; userId: string | null }>(userId: string, items: T[]): Promise<T[]> {
+  const ids = items.filter((item) => item.userId === null).map((item) => item.id);
+  if (!ids.length) return items;
+  const customizations = await prisma.shoppingItemUserCustomization.findMany({
+    where: { userId, shoppingItemId: { in: ids } },
+  });
+  const byId = new Map(customizations.map((item) => [item.shoppingItemId, item]));
+  return items.map((item) => {
+    if (item.userId !== null) return item;
+    const customization = byId.get(item.id);
+    return { ...item, supermarketUrl: customization?.supermarketUrl ?? null, additionalInfo: customization?.additionalInfo ?? null, substitutionNote: customization?.substitutionNote ?? null };
+  });
+}
+
+async function saveCustomization(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0], userId: string, shoppingItemId: string, values: GroceryValues) {
+  if (!values.supermarketUrl && !values.additionalInfo && !values.substitutionNote) {
+    await tx.shoppingItemUserCustomization.deleteMany({ where: { userId, shoppingItemId } });
+  } else {
+    await tx.shoppingItemUserCustomization.upsert({
+      where: { userId_shoppingItemId: { userId, shoppingItemId } },
+      create: { userId, shoppingItemId, ...values },
+      update: values,
+    });
+  }
+}
+
 const shoppingItemInclude = {
   category: { select: { id: true, name: true, slug: true, sortOrder: true } },
   defaultUnit: { select: { id: true, name: true, namePlural: true } },
@@ -30,7 +58,7 @@ export async function getShoppingItems(
 ) {
   const q = filters?.q?.trim();
   const categorySlug = filters?.categorySlug?.trim();
-  return prisma.shoppingItem.findMany({
+  const items = await prisma.shoppingItem.findMany({
     where: {
       AND: [{ OR: [{ userId: null }, { userId }] }],
       ...(categorySlug ? { category: { slug: categorySlug } } : {}),
@@ -47,6 +75,7 @@ export async function getShoppingItems(
     include: shoppingItemInclude,
     orderBy: [{ category: { sortOrder: "asc" } }, { name: "asc" }],
   });
+  return resolveShoppingItemCustomizations(userId, items);
 }
 
 export async function getShoppingItemCategories() {
@@ -57,19 +86,25 @@ export async function getShoppingItemCategories() {
 }
 
 export async function getShoppingItem(userId: string, shoppingItemId: string) {
-  return prisma.shoppingItem.findFirst({
+  const item = await prisma.shoppingItem.findFirst({
     where: { id: shoppingItemId, OR: [{ userId: null }, { userId }] },
     include: shoppingItemInclude,
   });
+  return item ? (await resolveShoppingItemCustomizations(userId, [item]))[0] : null;
 }
 
-export async function createShoppingItem(userId: string | null, input: ShoppingItemPayload) {
+export async function createShoppingItem(userId: string | null, input: ShoppingItemPayload, editorId?: string) {
   return prisma.$transaction(async (tx) => {
     await validateReferences(tx, input);
-    return tx.shoppingItem.create({
-      data: { userId, ...input },
+    const { supermarketUrl, additionalInfo, substitutionNote, ...details } = input;
+    const values = { supermarketUrl, additionalInfo, substitutionNote };
+    if (userId === null && !editorId) throw new Error("SHOPPING_ITEM_EDITOR_REQUIRED");
+    const item = await tx.shoppingItem.create({
+      data: { userId, ...details, ...(userId === null ? {} : values) },
       include: shoppingItemInclude,
     });
+    if (userId === null && editorId) await saveCustomization(tx, editorId, item.id, values);
+    return userId === null ? { ...item, ...values } : item;
   });
 }
 
@@ -80,6 +115,22 @@ export async function updateShoppingItem(
   isAdmin = false,
 ) {
   return prisma.$transaction(async (tx) => {
+    const existing = await tx.shoppingItem.findFirst({ where: { id: shoppingItemId, OR: [{ userId: null }, { userId }] } });
+    if (!existing) throw new Error("SHOPPING_ITEM_NOT_FOUND");
+    const { supermarketUrl, additionalInfo, substitutionNote, ...details } = input;
+    if (existing.userId === null) {
+      if (!isAdmin && (details.name !== existing.name || details.brand !== existing.brand || details.descriptor !== existing.descriptor || details.icon !== existing.icon || details.categoryId !== existing.categoryId || (details.defaultAmount ?? null) !== existing.defaultAmount || details.defaultUnitId !== existing.defaultUnitId)) {
+        throw new Error("SHOPPING_ITEM_FORBIDDEN");
+      }
+      if (isAdmin) {
+        await validateReferences(tx, input);
+        const updated = await tx.shoppingItem.updateMany({ where: { id: shoppingItemId, userId: null }, data: details });
+        if (!updated.count) throw new Error("SHOPPING_ITEM_NOT_FOUND");
+      }
+      await saveCustomization(tx, userId, shoppingItemId, { supermarketUrl, additionalInfo, substitutionNote });
+      const item = await tx.shoppingItem.findUniqueOrThrow({ where: { id: shoppingItemId }, include: shoppingItemInclude });
+      return { ...item, supermarketUrl, additionalInfo, substitutionNote };
+    }
     await validateReferences(tx, input);
     const updated = await tx.shoppingItem.updateMany({
       where: {

@@ -7,10 +7,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IngredientDeleteDialog } from "@/components/ingredients/ingredient-delete-dialog";
 import { ROUTES } from "@/lib/constants";
-import type { IngredientsPageItem } from "@/lib/db/ingredients";
 
 type IngredientRowActionsProps = {
-  ingredient: IngredientsPageItem;
+  ingredient: { id: string; name: string; slug: string; isGlobal: boolean };
   isAdmin: boolean;
 };
 

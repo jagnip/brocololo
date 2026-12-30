@@ -233,6 +233,11 @@ export type IngredientCategory = Prisma.IngredientCategoryModel
  */
 export type ShoppingItem = Prisma.ShoppingItemModel
 /**
+ * Model ShoppingItemUserCustomization
+ * 
+ */
+export type ShoppingItemUserCustomization = Prisma.ShoppingItemUserCustomizationModel
+/**
  * Model RecipeImage
  * 
  */

@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   ingredientListItem: { create: vi.fn() },
   shoppingList: { findFirst: vi.fn() },
   shoppingItem: { findFirst: vi.fn(), findMany: vi.fn() },
+  shoppingItemUserCustomization: { findMany: vi.fn() },
   shoppingListItem: {
     findMany: vi.fn(),
     groupBy: vi.fn(),
@@ -26,6 +27,8 @@ beforeEach(() => {
   db.shoppingList.findFirst.mockResolvedValue({ id: "groceries", planId: "plan" });
   db.shoppingItem.findFirst.mockResolvedValue({ id: "public" });
   db.shoppingItem.findMany.mockResolvedValue([{ id: "public", categoryId: "cleaning" }]);
+  db.ingredientListItem.create.mockResolvedValue({ shoppingItem: { id: "public", userId: null, supermarketUrl: "https://shared.example", additionalInfo: "shared", substitutionNote: null } });
+  db.shoppingItemUserCustomization.findMany.mockResolvedValue([{ shoppingItemId: "public", supermarketUrl: null, additionalInfo: "personal", substitutionNote: null }]);
   db.ingredient.findMany.mockResolvedValue([]);
   db.shoppingListItem.findMany.mockImplementation(async ({ where }) =>
     where.id.in.map((id: string) => ({ id, ingredientCategoryId: "cleaning" })),
@@ -47,7 +50,8 @@ const row = {
 
 describe("public shopping items in lists", () => {
   it("allows public or own shopping items in an owned saved list", async () => {
-    await addShoppingItemToList({ userId: "owner", listId: "saved", shoppingItemId: "public" });
+    const result = await addShoppingItemToList({ userId: "owner", listId: "saved", shoppingItemId: "public" });
+    expect(result.shoppingItem).toEqual(expect.objectContaining({ supermarketUrl: null, additionalInfo: "personal" }));
     expect(db.shoppingItem.findFirst).toHaveBeenCalledWith({
       where: { id: "public", OR: [{ userId: null }, { userId: "owner" }] },
       select: { id: true },

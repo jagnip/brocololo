@@ -1,6 +1,7 @@
 import { Prisma } from "@/src/generated/client";
 import { prisma } from "@/lib/db/index";
 import { ingredientVisibilityWhere } from "@/lib/db/ingredient-visibility";
+import { resolveShoppingItemCustomizations } from "@/lib/db/shopping-items";
 
 const ingredientListInclude = {
   items: {
@@ -35,11 +36,15 @@ export type IngredientListWithItems = Prisma.IngredientListGetPayload<{
 export async function getIngredientLists(
   userId: string,
 ): Promise<IngredientListWithItems[]> {
-  return prisma.ingredientList.findMany({
+  const lists = await prisma.ingredientList.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
     include: ingredientListInclude,
   });
+  const items = lists.flatMap((list) => list.items.flatMap((item) => item.shoppingItem ? [item.shoppingItem] : []));
+  const resolved = await resolveShoppingItemCustomizations(userId, items);
+  const byId = new Map(resolved.map((item) => [item.id, item]));
+  return lists.map((list) => ({ ...list, items: list.items.map((item) => ({ ...item, shoppingItem: item.shoppingItem ? byId.get(item.shoppingItem.id) ?? item.shoppingItem : null })) }));
 }
 
 export async function createIngredientList(input: {
@@ -120,11 +125,15 @@ export async function renameIngredientList(input: {
   }
 
   try {
-    return await prisma.ingredientList.update({
+    const list = await prisma.ingredientList.update({
       where: { id: input.id },
       data: { name: input.name },
       include: ingredientListInclude,
     });
+    const items = list.items.flatMap((item) => item.shoppingItem ? [item.shoppingItem] : []);
+    const resolved = await resolveShoppingItemCustomizations(input.userId, items);
+    const byId = new Map(resolved.map((item) => [item.id, item]));
+    return { ...list, items: list.items.map((item) => ({ ...item, shoppingItem: item.shoppingItem ? byId.get(item.shoppingItem.id) ?? null : null })) };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new Error("INGREDIENT_LIST_NAME_TAKEN");
     throw error;
@@ -223,19 +232,21 @@ export async function addShoppingItemToList(input: {
   if (!shoppingItem) throw new Error("SHOPPING_ITEM_NOT_FOUND");
 
   try {
-    return await prisma.ingredientListItem.create({
+    const item = await prisma.ingredientListItem.create({
       data: { listId: input.listId, shoppingItemId: input.shoppingItemId },
       include: ingredientListInclude.items.include,
     });
+    return { ...item, shoppingItem: item.shoppingItem ? (await resolveShoppingItemCustomizations(input.userId, [item.shoppingItem]))[0] : null };
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return prisma.ingredientListItem.findFirstOrThrow({
+      const item = await prisma.ingredientListItem.findFirstOrThrow({
         where: { listId: input.listId, shoppingItemId: input.shoppingItemId },
         include: ingredientListInclude.items.include,
       });
+      return { ...item, shoppingItem: item.shoppingItem ? (await resolveShoppingItemCustomizations(input.userId, [item.shoppingItem]))[0] : null };
     }
     throw error;
   }

@@ -1,12 +1,10 @@
 import { CatalogTopbar } from "@/components/catalog/catalog-topbar";
-import { ShoppingItemsList } from "@/components/catalog/shopping-items-list";
+import { CatalogList } from "@/components/catalog/catalog-list";
 import { IngredientsFilterBar } from "@/components/ingredients/ingredients-filter-bar";
-import { IngredientsPageContainer } from "@/components/ingredients/ingredients-page-container";
 import { requireUser } from "@/lib/auth/session";
-import {
-  getShoppingItemCategories,
-  getShoppingItems,
-} from "@/lib/db/shopping-items";
+import { getGroceryCategories } from "@/lib/db/ingredients";
+import { getCatalogPage } from "@/lib/db/catalog";
+import { redirect } from "next/navigation";
 
 export default async function CatalogPage({
   searchParams,
@@ -14,25 +12,15 @@ export default async function CatalogPage({
   searchParams: Promise<{ q?: string; category?: string; view?: string }>;
 }) {
   const params = await searchParams;
-  if (params.view !== "shopping-items") {
-    return (
-      <div className="page-container">
-        <CatalogTopbar />
-        <IngredientsPageContainer
-          q={params.q}
-          categorySlug={params.category}
-        />
-      </div>
-    );
-  }
+  if (params.view === "shopping-items") redirect("/catalog");
 
-  const { id: userId } = await requireUser();
-  const [items, categories] = await Promise.all([
-    getShoppingItems(userId, {
+  const { id: userId, isAdmin } = await requireUser();
+  const [data, categories] = await Promise.all([
+    getCatalogPage({ userId,
       q: params.q,
       categorySlug: params.category,
     }),
-    getShoppingItemCategories(),
+    getGroceryCategories(),
   ]);
 
   return (
@@ -42,9 +30,9 @@ export default async function CatalogPage({
         <IngredientsFilterBar
           categories={categories}
           selectedSlug={params.category}
-          searchPlaceholder="Search shopping items"
+          searchPlaceholder="Search items"
         />
-        <ShoppingItemsList items={items} />
+        <CatalogList key={JSON.stringify([params.q, params.category])} initialData={data} isAdmin={isAdmin} q={params.q} categorySlug={params.category} />
       </div>
     </div>
   );
