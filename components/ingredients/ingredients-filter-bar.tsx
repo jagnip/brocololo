@@ -64,6 +64,7 @@ export function IngredientsFilterBar({
       // Layout requirement: 2 columns (50/50) on tablet and below, 4 columns on large screens.
       className="grid w-full grid-cols-2 gap-2 pt-1 pb-4 lg:grid-cols-4"
     >
+      <div role="group" aria-label="Category filter" className="w-full lg:col-span-1">
       <SearchableSelect
         options={categories.map((category) => ({
           value: category.slug,
@@ -76,13 +77,15 @@ export function IngredientsFilterBar({
           setOptimisticCategory(next);
         }}
         placeholder="Category"
+        renderTriggerLabel={(option) => <><span className="sr-only">Category: </span>{option.label}</>}
         searchPlaceholder="Search categories…"
         emptyLabel="No category found."
         allowClear
         clearLabel="Clear category filter"
         // Selector stays left; one column on desktop's 4-col layout.
-        className="w-full lg:col-span-1"
+        className="w-full"
       />
+      </div>
 
       <SearchInput
         placeholder={searchPlaceholder}

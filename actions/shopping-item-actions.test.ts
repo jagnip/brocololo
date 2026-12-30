@@ -28,21 +28,21 @@ describe("shopping item actions", () => {
   it.each(["public", "global"])("allows admin %s creation without passing visibility to Prisma", async (visibility) => {
     mocks.requireUser.mockResolvedValue({ id: "owner", isAdmin: true });
     await createShoppingItemAction({ ...input, visibility });
-    expect(mocks.redirect).toHaveBeenCalledWith("/catalog?view=shopping-items&toast=shoppingItemCreated");
-    expect(mocks.createShoppingItem).toHaveBeenCalledWith(null, expect.objectContaining(input));
+    expect(mocks.redirect).toHaveBeenCalledWith("/catalog?toast=shoppingItemCreated");
+    expect(mocks.createShoppingItem).toHaveBeenCalledWith(null, expect.objectContaining(input), "owner");
     expect(mocks.createShoppingItem.mock.calls[0][1]).not.toHaveProperty("visibility");
   });
 
   it.each([undefined, "private", "public", "global"])("forces non-admin creation private (%s)", async (visibility) => {
     await createShoppingItemAction({ ...input, visibility });
-    expect(mocks.createShoppingItem).toHaveBeenCalledWith("owner", expect.objectContaining(input));
+    expect(mocks.createShoppingItem).toHaveBeenCalledWith("owner", expect.objectContaining(input), "owner");
     expect(mocks.createShoppingItem.mock.calls[0][1]).not.toHaveProperty("visibility");
   });
 
   it("keeps admin creation private by default", async () => {
     mocks.requireUser.mockResolvedValue({ id: "owner", isAdmin: true });
     await createShoppingItemAction(input);
-    expect(mocks.createShoppingItem).toHaveBeenCalledWith("owner", expect.any(Object));
+    expect(mocks.createShoppingItem).toHaveBeenCalledWith("owner", expect.any(Object), "owner");
   });
 
   it.each([false, true])("passes trusted admin status to update and delete (%s)", async (isAdmin) => {
@@ -55,7 +55,7 @@ describe("shopping item actions", () => {
     expect(data).not.toHaveProperty("userId");
     expect(data).not.toHaveProperty("isAdmin");
     expect(mocks.deleteShoppingItem).toHaveBeenCalledWith("owner", "soap", isAdmin);
-    expect(mocks.redirect).toHaveBeenCalledWith("/catalog?view=shopping-items&toast=shoppingItemUpdated");
+    expect(mocks.redirect).toHaveBeenCalledWith("/catalog?toast=shoppingItemUpdated");
   });
 
   it("rejects invalid visibility before writing", async () => {

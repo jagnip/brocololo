@@ -31,6 +31,10 @@ const hasLogExtrasSelectionDelegate =
   existingPrisma != null &&
   "logExtrasSelection" in existingPrisma &&
   existingPrisma.logExtrasSelection != null;
+const hasShoppingItemUserCustomizationDelegate =
+  existingPrisma != null &&
+  "shoppingItemUserCustomization" in existingPrisma &&
+  existingPrisma.shoppingItemUserCustomization != null;
 
 // In dev, global singletons can survive schema/client regeneration.
 // Recreate the client when expected delegates are missing.
@@ -38,6 +42,7 @@ export const prisma =
   hasShoppingListDelegate &&
   hasIngredientListDelegate &&
   hasIngredientUserCustomizationDelegate &&
+  hasShoppingItemUserCustomizationDelegate &&
   hasLogExtrasSelectionDelegate
     ? existingPrisma
     : createPrismaClient();

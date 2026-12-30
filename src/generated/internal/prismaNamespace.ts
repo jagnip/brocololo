@@ -427,6 +427,7 @@ export const ModelName = {
   RecipeInstructionIngredient: 'RecipeInstructionIngredient',
   IngredientCategory: 'IngredientCategory',
   ShoppingItem: 'ShoppingItem',
+  ShoppingItemUserCustomization: 'ShoppingItemUserCustomization',
   RecipeImage: 'RecipeImage',
   Log: 'Log',
   LogEntry: 'LogEntry',
@@ -453,7 +454,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "logPreset" | "logPresetIngredient" | "logExtrasSelection" | "logPresetConsumption" | "ingredientList" | "ingredientListItem"
+    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "shoppingItemUserCustomization" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "logPreset" | "logPresetIngredient" | "logExtrasSelection" | "logPresetConsumption" | "ingredientList" | "ingredientListItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3639,6 +3640,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ShoppingItemUserCustomization: {
+      payload: Prisma.$ShoppingItemUserCustomizationPayload<ExtArgs>
+      fields: Prisma.ShoppingItemUserCustomizationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShoppingItemUserCustomizationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShoppingItemUserCustomizationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        findFirst: {
+          args: Prisma.ShoppingItemUserCustomizationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShoppingItemUserCustomizationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        findMany: {
+          args: Prisma.ShoppingItemUserCustomizationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>[]
+        }
+        create: {
+          args: Prisma.ShoppingItemUserCustomizationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        createMany: {
+          args: Prisma.ShoppingItemUserCustomizationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShoppingItemUserCustomizationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>[]
+        }
+        delete: {
+          args: Prisma.ShoppingItemUserCustomizationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        update: {
+          args: Prisma.ShoppingItemUserCustomizationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShoppingItemUserCustomizationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShoppingItemUserCustomizationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShoppingItemUserCustomizationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShoppingItemUserCustomizationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShoppingItemUserCustomizationPayload>
+        }
+        aggregate: {
+          args: Prisma.ShoppingItemUserCustomizationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShoppingItemUserCustomization>
+        }
+        groupBy: {
+          args: Prisma.ShoppingItemUserCustomizationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShoppingItemUserCustomizationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShoppingItemUserCustomizationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShoppingItemUserCustomizationCountAggregateOutputType> | number
+        }
+      }
+    }
     RecipeImage: {
       payload: Prisma.$RecipeImagePayload<ExtArgs>
       fields: Prisma.RecipeImageFieldRefs
@@ -4995,6 +5070,18 @@ export const ShoppingItemScalarFieldEnum = {
 export type ShoppingItemScalarFieldEnum = (typeof ShoppingItemScalarFieldEnum)[keyof typeof ShoppingItemScalarFieldEnum]
 
 
+export const ShoppingItemUserCustomizationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  shoppingItemId: 'shoppingItemId',
+  supermarketUrl: 'supermarketUrl',
+  additionalInfo: 'additionalInfo',
+  substitutionNote: 'substitutionNote'
+} as const
+
+export type ShoppingItemUserCustomizationScalarFieldEnum = (typeof ShoppingItemUserCustomizationScalarFieldEnum)[keyof typeof ShoppingItemUserCustomizationScalarFieldEnum]
+
+
 export const RecipeImageScalarFieldEnum = {
   id: 'id',
   recipeId: 'recipeId',
@@ -5373,14 +5460,14 @@ export type ListEnumLogMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'LogEntryRecipeKind'
  */
 export type EnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind'>
-
+    
 
 
 /**
  * Reference to a field of type 'LogEntryRecipeKind[]'
  */
 export type ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind[]'>
-
+    
 
 /**
  * Batch Payload for updateMany & deleteMany & createMany
@@ -5520,6 +5607,7 @@ export type GlobalOmitConfig = {
   recipeInstructionIngredient?: Prisma.RecipeInstructionIngredientOmit
   ingredientCategory?: Prisma.IngredientCategoryOmit
   shoppingItem?: Prisma.ShoppingItemOmit
+  shoppingItemUserCustomization?: Prisma.ShoppingItemUserCustomizationOmit
   recipeImage?: Prisma.RecipeImageOmit
   log?: Prisma.LogOmit
   logEntry?: Prisma.LogEntryOmit
@@ -5593,3 +5681,4 @@ export type PrismaAction =
  * `PrismaClient` proxy available in interactive transactions.
  */
 export type TransactionClient = Omit<DefaultPrismaClient, runtime.ITXClientDenyList>
+

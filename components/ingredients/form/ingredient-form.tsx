@@ -14,12 +14,8 @@ import { toast } from "sonner";
 import { Info, Pencil, Trash2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  SegmentedFilterButton,
-  SegmentedFilterGroup,
-} from "@/components/ui/segmented-filter-button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Form,
   FormControl,
@@ -114,7 +110,10 @@ type IngredientFormProps = {
   };
   mode?: "page" | "dialog";
   initialName?: string;
-  initialNutrition?: Pick<IngredientFormValues, "calories" | "fats" | "carbs" | "proteins">;
+  initialNutrition?: Pick<
+    IngredientFormValues,
+    "calories" | "fats" | "carbs" | "proteins"
+  >;
   initialCategoryId?: string;
   onSubmitted?: (ingredient: IngredientType) => void;
   /**
@@ -204,7 +203,8 @@ export default function IngredientForm({
           carbs: ingredient.carbs,
           categoryId: ingredient.categoryId,
           defaultUnitId: ingredient.defaultUnitId,
-          groceryAdditionalInfo: ingredient.groceryIngredient?.additionalInfo ?? null,
+          groceryAdditionalInfo:
+            ingredient.groceryIngredient?.additionalInfo ?? null,
           grocerySubstitutionNote:
             ingredient.groceryIngredient?.substitutionNote ?? null,
           unitConversions: ingredient.unitConversions.map((conversion) => ({
@@ -295,58 +295,70 @@ export default function IngredientForm({
     form.setValue("defaultUnitId", nextDefaultUnitId, { shouldValidate: true });
   }, [form, gramsUnitId, watchedConversions]);
 
-  const onSubmit = useCallback(async (values: IngredientFormValues) => {
-    if (onSubmitValues) {
-      await onSubmitValues(values);
-      return;
-    }
-    const isDialogMode = mode === "dialog";
-    const result = isDialogMode
-      ? ingredient
-        ? await updateIngredientInlineAction(ingredient.id, values)
-        : await createIngredientInlineAction(values)
-      : ingredient
-        ? await updateIngredientAction(ingredient.id, values)
-        : await createIngredientAction(values);
-
-    // Page-mode actions redirect on success; dialog-mode returns a success payload.
-    if (result?.type === "error") {
-      toast.error(result.message);
-      return;
-    }
-
-    if (isDialogMode && result?.type === "success") {
-      if (result.conversionFallback) {
-        // Explain automatic recipe rewrites when removed units were still in use.
-        toast.success(
-          `Updated ${result.conversionFallback.updatedRows} ingredient row(s) in ${result.conversionFallback.updatedRecipes} recipe(s) to grams.`,
-        );
+  const onSubmit = useCallback(
+    async (values: IngredientFormValues) => {
+      if (onSubmitValues) {
+        await onSubmitValues(values);
+        return;
       }
-      onSubmitted?.(result.ingredient);
-    }
-  }, [ingredient, mode, onSubmitted, onSubmitValues]);
+      const isDialogMode = mode === "dialog";
+      const result = isDialogMode
+        ? ingredient
+          ? await updateIngredientInlineAction(ingredient.id, values)
+          : await createIngredientInlineAction(values)
+        : ingredient
+          ? await updateIngredientAction(ingredient.id, values)
+          : await createIngredientAction(values);
+
+      // Page-mode actions redirect on success; dialog-mode returns a success payload.
+      if (result?.type === "error") {
+        toast.error(result.message);
+        return;
+      }
+
+      if (isDialogMode && result?.type === "success") {
+        if (result.conversionFallback) {
+          // Explain automatic recipe rewrites when removed units were still in use.
+          toast.success(
+            `Updated ${result.conversionFallback.updatedRows} ingredient row(s) in ${result.conversionFallback.updatedRecipes} recipe(s) to grams.`,
+          );
+        }
+        onSubmitted?.(result.ingredient);
+      }
+    },
+    [ingredient, mode, onSubmitted, onSubmitValues],
+  );
 
   const isSubmitting = form.formState.isSubmitting;
   const isPageCreateMode = mode === "page" && !ingredient;
   const isPageEditMode = mode === "page" && Boolean(ingredient);
   const isGlobalIngredient = ingredient?.userId === null;
-  const canonicalDisabled = Boolean(ingredient && isGlobalIngredient && !isAdmin);
+  const canonicalDisabled = Boolean(
+    ingredient && isGlobalIngredient && !isAdmin,
+  );
   // Substitutions are per-user overlay fields on global ingredients.
   const groceriesSubstitutionDisabled = false;
-  const submit = useCallback(async (event?: React.BaseSyntheticEvent) => {
-    event?.preventDefault();
-    if (submitInFlight.current) return;
-    submitInFlight.current = true;
-    onSubmittingChange?.(true);
-    try {
-      await form.handleSubmit(onSubmit)(event);
-    } finally {
-      submitInFlight.current = false;
-      onSubmittingChange?.(false);
-    }
-  }, [form, onSubmit, onSubmittingChange]);
-  const handleTopbarCreateClick = useCallback(() => { void submit(); }, [submit]);
-  const handleTopbarUpdateClick = useCallback(() => { void submit(); }, [submit]);
+  const submit = useCallback(
+    async (event?: React.BaseSyntheticEvent) => {
+      event?.preventDefault();
+      if (submitInFlight.current) return;
+      submitInFlight.current = true;
+      onSubmittingChange?.(true);
+      try {
+        await form.handleSubmit(onSubmit)(event);
+      } finally {
+        submitInFlight.current = false;
+        onSubmittingChange?.(false);
+      }
+    },
+    [form, onSubmit, onSubmittingChange],
+  );
+  const handleTopbarCreateClick = useCallback(() => {
+    void submit();
+  }, [submit]);
+  const handleTopbarUpdateClick = useCallback(() => {
+    void submit();
+  }, [submit]);
   const topbarConfig = useMemo(
     () => ({
       breadcrumbs: isPageCreateMode
@@ -357,7 +369,9 @@ export default function IngredientForm({
         : isPageEditMode
           ? [
               { label: "Catalog", href: listRoute },
-              { label: `Edit ${toSentenceCaseIngredientName(ingredient?.name ?? "ingredient")}` },
+              {
+                label: `Edit ${toSentenceCaseIngredientName(ingredient?.name ?? "ingredient")}`,
+              },
             ]
           : [],
       actions: [
@@ -373,7 +387,7 @@ export default function IngredientForm({
               },
               {
                 id: "create-ingredient-submit",
-                label: isSubmitting ? "Creating…" : "Create ingredient",
+                label: isSubmitting ? "Saving…" : "Create ingredient",
                 variant: "default" as const,
                 size: "default" as const,
                 onClick: handleTopbarCreateClick,
@@ -394,7 +408,7 @@ export default function IngredientForm({
               },
               {
                 id: "update-ingredient-submit",
-                label: isSubmitting ? "Editing…" : "Update ingredient",
+                label: isSubmitting ? "Saving…" : "Update ingredient",
                 variant: "default" as const,
                 size: "default" as const,
                 onClick: handleTopbarUpdateClick,
@@ -418,7 +432,9 @@ export default function IngredientForm({
 
   return (
     <Form {...form}>
-      {mode === "page" ? <TopbarConfigController config={topbarConfig} /> : null}
+      {mode === "page" ? (
+        <TopbarConfigController config={topbarConfig} />
+      ) : null}
       <form
         id={formId}
         onSubmit={(event) => {
@@ -444,118 +460,36 @@ export default function IngredientForm({
             <Info />
             <AlertTitle>Shared ingredient</AlertTitle>
             <AlertDescription>
-              Shared with all users. Only the shopping fields below are editable.
+              Shared with all users. Only the shopping fields below are
+              editable.
             </AlertDescription>
           </Alert>
         ) : null}
 
         <CanonicalSection readOnly={canonicalDisabled}>
-        <div
-          className={
-            mode === "page"
-              ? "grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4"
-              : "grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2"
-          }
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="descriptor"
-            render={({ field }) => (
-              <FormItem className={mode === "page" ? "lg:col-span-1" : ""}>
-                {/* Descriptor stores qualifier text; brackets are added only when displayed. */}
-                <FormLabel optional>Description</FormLabel>
-                <FormControl>
-                  <Input
-                    value={field.value ?? ""}
-                    onChange={(event) => field.onChange(event.target.value)}
-                    placeholder="e.g. frozen, skinless"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {mode === "page" ? (
-            <>
+          <Subheader>Details</Subheader>
+          <div
+            className={
+              mode === "page"
+                ? "grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4"
+                : "grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2"
+            }
+          >
+            <div className="md:col-span-2">
               <FormField
                 control={form.control}
-                name="brand"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel optional>Brand</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input
-                        value={field.value ?? ""}
-                        onChange={(event) => field.onChange(event.target.value)}
-                        placeholder="e.g. Lidl, Tesco"
-                      />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
-              <FormField
-                control={form.control}
-                name="categoryId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category</FormLabel>
-                    <FormControl>
-                      <SearchableSelect
-                        options={categoryOptions}
-                        value={field.value || null}
-                        onValueChange={(next) => field.onChange(next ?? "")}
-                        placeholder="Select category"
-                        searchPlaceholder="Search categories"
-                        emptyLabel="No category found"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </>
-          ) : null}
-        </div>
-
-        {/* Tablet+ layout: brand/category share row at 50/50. */}
-        {/* Keep mobile vertical rhythm consistent with the form's spacing scale. */}
-        {mode === "dialog" ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2">
-            <FormField
-              control={form.control}
-              name="brand"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel optional>Brand</FormLabel>
-                  <FormControl>
-                    <Input
-                      value={field.value ?? ""}
-                      onChange={(event) => field.onChange(event.target.value)}
-                      placeholder="e.g. Lidl, Tesco"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
+            </div>
             <FormField
               control={form.control}
               name="categoryId"
@@ -576,341 +510,90 @@ export default function IngredientForm({
                 </FormItem>
               )}
             />
-          </div>
-        ) : null}
-
-        {/* Icon only — supermarket URL lives in the Groceries section. */}
-        <div
-          className={
-            mode === "page"
-              ? "grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-2 lg:grid-cols-4"
-              : "grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-2"
-          }
-        >
-          <FormField
-            control={form.control}
-            name="icon"
-            render={({ field }) => (
-              <FormItem
-                className={mode === "page" ? "md:col-span-1 lg:col-span-1" : "md:col-span-1"}
-              >
-                <FormLabel optional>Icon</FormLabel>
-                <FormControl>
-                  <IconPicker
-                    value={(field.value as string | null) ?? null}
-                    onChange={field.onChange}
-                    options={iconOptions}
-                    disabled={canonicalDisabled}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        {/* Match mobile vertical rhythm used by other field groups. */}
-        <div className="grid grid-cols-2 gap-x-2 gap-y-5 md:grid-cols-4 md:gap-2">
-          <FormField
-            control={form.control}
-            name="calories"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Calories</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01" // Allow entering nutrition values with two decimal places.
-                    // Keep explicit prompt text for blank numeric input.
-                    // Keep controlled input behavior while still allowing an empty state.
-                    value={(field.value as number | undefined) ?? ""}
-                    onChange={(event) =>
-                      handleNutritionChange(field.onChange, event)
-                    }
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="fats"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Fats</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01" // Allow entering nutrition values with two decimal places.
-                    // Keep explicit prompt text for blank numeric input.
-                    // Keep controlled input behavior while still allowing an empty state.
-                    value={(field.value as number | undefined) ?? ""}
-                    onChange={(event) =>
-                      handleNutritionChange(field.onChange, event)
-                    }
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="carbs"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Carbs</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01" // Allow entering nutrition values with two decimal places.
-                    // Keep explicit prompt text for blank numeric input.
-                    // Keep controlled input behavior while still allowing an empty state.
-                    value={(field.value as number | undefined) ?? ""}
-                    onChange={(event) =>
-                      handleNutritionChange(field.onChange, event)
-                    }
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="proteins"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Proteins</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01" // Allow entering nutrition values with two decimal places.
-                    // Keep explicit prompt text for blank numeric input.
-                    // Keep controlled input behavior while still allowing an empty state.
-                    value={(field.value as number | undefined) ?? ""}
-                    onChange={(event) =>
-                      handleNutritionChange(field.onChange, event)
-                    }
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="space-y-2">
-          {/* Match section heading style used across recipe-related forms. */}
-          <Subheader className="mb-3">Unit conversions</Subheader>
-
-          {fields.map((row, index) => {
-            const selectedUnitId = form.watch(
-              `unitConversions.${index}.unitId`,
-            );
-            const isGramsConversion = selectedUnitId === gramsUnitId;
-            if (isGramsConversion) {
-              // Keep canonical grams conversion hidden from manual editing.
-              return null;
-            }
-
-            return (
-              <div
-                key={row.id}
-                // Mobile: frame conversion controls as one card; md+: keep flat row layout.
-                className="grid grid-cols-2 items-end gap-2 rounded-md md:grid-cols-4"
-              >
-                <div className="col-span-1 md:col-span-1">
-                  <FormField
-                    control={form.control}
-                    name={`unitConversions.${index}.unitId`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Unit</FormLabel>
-                        <FormControl>
-                          <SearchableSelect
-                            // Hide grams from selectable options in editable rows.
-                            options={nonGramsUnitOptions}
-                            value={field.value || null}
-                            onValueChange={(next) => field.onChange(next ?? "")}
-                            // Only admins may add new global units to the shared catalog.
-                            onCreateOption={
-                              isAdmin
-                                ? (typedName) => {
-                                    // Route creatable option into explicit confirmation dialog.
-                                    setCreateUnitState({
-                                      rowIndex: index,
-                                      unitName: typedName,
-                                    });
-                                  }
-                                : undefined
-                            }
-                            placeholder="Select unit"
-                            searchPlaceholder="Search units"
-                            emptyLabel="No unit found"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="col-span-1 md:col-span-1">
-                  <FormField
-                    control={form.control}
-                    name={`unitConversions.${index}.gramsPerUnit`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Grams / 1 unit</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min={0.0001}
-                            step="0.0001"
-                            value={field.value as number}
-                            onChange={field.onChange}
-                            onBlur={field.onBlur}
-                            name={field.name}
-                            ref={field.ref}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="col-span-2 flex items-end gap-2 md:col-span-2">
-                  {/* Phone: actions on second row; md+: keep existing inline layout. */}
-                  {isAdmin && mode === "page" ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() => {
-                        if (!selectedUnitId) {
-                          return;
-                        }
-                        const selectedUnit =
-                          availableUnits.find(
-                            (unit) => unit.id === selectedUnitId,
-                          ) ?? null;
-                        if (!selectedUnit) {
-                          return;
-                        }
-
-                        setRenameUnitState({
-                          rowIndex: index,
-                          unit: selectedUnit,
-                        });
-                      }}
-                      disabled={!selectedUnitId || selectedUnitId === gramsUnitId}
-                      title={
-                        !selectedUnitId
-                          ? "Select a unit first"
-                          : selectedUnitId === gramsUnitId
-                            ? "Unit 'g' cannot be renamed"
-                            : "Rename selected unit"
-                      }
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                  ) : null}
-                  {/* Prevent removing grams conversion directly in the form UI. */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={() => remove(index)}
-                    disabled={isGramsConversion}
-                    title={
-                      isGramsConversion
-                        ? "Cannot remove required grams conversion"
-                        : "Remove conversion"
-                    }
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            onClick={() => append({ unitId: "", gramsPerUnit: 1 })}
-          >
-            Add conversion
-          </Button>
-
-          <FormField
-            control={form.control}
-            name="unitConversions"
-            render={() => (
-              <FormItem>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="w-full md:w-1/4">
             <FormField
               control={form.control}
-              name="defaultUnitId"
+              name="icon"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default unit</FormLabel>
+                  <FormLabel optional>Icon</FormLabel>
                   <FormControl>
-                    <Select
-                      value={field.value ?? ""}
-                      onValueChange={(next) => field.onChange(next)}
-                      disabled={defaultUnitOptions.length === 0}
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select default unit" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {defaultUnitOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <IconPicker
+                      value={(field.value as string | null) ?? null}
+                      onChange={field.onChange}
+                      options={iconOptions}
+                      disabled={canonicalDisabled}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="descriptor"
+              render={({ field }) => (
+                <FormItem>
+                  {/* Descriptor stores qualifier text; brackets are added only when displayed. */}
+                  <FormLabel optional>Description</FormLabel>
+                  <FormControl>
+                    <Input
+                      value={field.value ?? ""}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      placeholder="e.g. frozen, skinless"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="brand"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel optional>Brand</FormLabel>
+                  <FormControl>
+                    <Input
+                      value={field.value ?? ""}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      placeholder="e.g. Lidl, Tesco"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {isAdmin && !ingredient ? (
+              <div className="md:col-span-2">
+                <FormField
+                  control={form.control}
+                  name="visibility"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Who can see this ingredient</FormLabel>
+                      <FormControl>
+                        <SegmentedControl
+                          aria-label="Ingredient visibility"
+                          className="w-fit [&>button]:whitespace-nowrap"
+                          value={field.value ?? "private"}
+                          onChange={field.onChange}
+                          options={[
+                            { value: "global", label: "Public" },
+                            { value: "private", label: "Only me" },
+                          ]}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            ) : null}
           </div>
-
-        </div>
         </CanonicalSection>
 
         <div className="space-y-2 pt-2">
           <Subheader className="mb-3">Groceries</Subheader>
-
-          {/* URL 2 cols + Notes 1 col + Substitutions 1 col on desktop; URL full width on tablet. */}
           <div
             className={
               mode === "page"
@@ -935,7 +618,6 @@ export default function IngredientForm({
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="groceryAdditionalInfo"
@@ -953,7 +635,6 @@ export default function IngredientForm({
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="grocerySubstitutionNote"
@@ -975,74 +656,310 @@ export default function IngredientForm({
           </div>
         </div>
 
-        {/* Admin-only: visibility is chosen at create and fixed on edit. */}
-        {isAdmin ? (
-          <div className="space-y-2 pt-2">
-            <Subheader className="mb-3">Visibility</Subheader>
+        <CanonicalSection readOnly={canonicalDisabled}>
+          <Subheader>Nutrition per 100g</Subheader>
+          {/* Match mobile vertical rhythm used by other field groups. */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4">
+            <FormField
+              control={form.control}
+              name="calories"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Calories</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01" // Allow entering nutrition values with two decimal places.
+                      // Keep explicit prompt text for blank numeric input.
+                      // Keep controlled input behavior while still allowing an empty state.
+                      value={(field.value as number | undefined) ?? ""}
+                      onChange={(event) =>
+                        handleNutritionChange(field.onChange, event)
+                      }
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="fats"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Fats</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01" // Allow entering nutrition values with two decimal places.
+                      // Keep explicit prompt text for blank numeric input.
+                      // Keep controlled input behavior while still allowing an empty state.
+                      value={(field.value as number | undefined) ?? ""}
+                      onChange={(event) =>
+                        handleNutritionChange(field.onChange, event)
+                      }
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="carbs"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Carbs</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01" // Allow entering nutrition values with two decimal places.
+                      // Keep explicit prompt text for blank numeric input.
+                      // Keep controlled input behavior while still allowing an empty state.
+                      value={(field.value as number | undefined) ?? ""}
+                      onChange={(event) =>
+                        handleNutritionChange(field.onChange, event)
+                      }
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="proteins"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Proteins</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01" // Allow entering nutrition values with two decimal places.
+                      // Keep explicit prompt text for blank numeric input.
+                      // Keep controlled input behavior while still allowing an empty state.
+                      value={(field.value as number | undefined) ?? ""}
+                      onChange={(event) =>
+                        handleNutritionChange(field.onChange, event)
+                      }
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-            {!ingredient ? (
+          <div className="space-y-2">
+            {/* Match section heading style used across recipe-related forms. */}
+            <Subheader className="mb-3">Units</Subheader>
+
+            <div className="w-full md:w-1/4">
               <FormField
                 control={form.control}
-                name="visibility"
+                name="defaultUnitId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Who can see this ingredient</FormLabel>
+                    <FormLabel>Default unit</FormLabel>
                     <FormControl>
-                      <SegmentedFilterGroup
-                        aria-label="Ingredient visibility"
-                        className="gap-2"
+                      <Select
+                        value={field.value ?? ""}
+                        onValueChange={(next) => field.onChange(next)}
+                        disabled={defaultUnitOptions.length === 0}
                       >
-                        <SegmentedFilterButton
-                          selected={field.value === "global"}
-                          role="radio"
-                          aria-checked={field.value === "global"}
-                          onClick={() => field.onChange("global")}
-                        >
-                          Shared catalog (all users)
-                        </SegmentedFilterButton>
-                        <SegmentedFilterButton
-                          selected={field.value === "private"}
-                          role="radio"
-                          aria-checked={field.value === "private"}
-                          onClick={() => field.onChange("private")}
-                        >
-                          Private (only me)
-                        </SegmentedFilterButton>
-                      </SegmentedFilterGroup>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select default unit" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {defaultUnitOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            ) : (
-              <div className="grid gap-2">
-                <Label>Who can see this ingredient</Label>
-                <SegmentedFilterGroup
-                  aria-label="Ingredient visibility"
-                  className="gap-2"
-                  aria-readonly
+            </div>
+
+            {fields.map((row, index) => {
+              const selectedUnitId = form.watch(
+                `unitConversions.${index}.unitId`,
+              );
+              const isGramsConversion = selectedUnitId === gramsUnitId;
+              if (isGramsConversion) {
+                // Keep canonical grams conversion hidden from manual editing.
+                return null;
+              }
+
+              return (
+                <div
+                  key={row.id}
+                  // Mobile: frame conversion controls as one card; md+: keep flat row layout.
+                  className="grid grid-cols-2 items-end gap-2 rounded-md md:grid-cols-4"
                 >
-                  <SegmentedFilterButton
-                    selected={ingredient.userId === null}
-                    role="radio"
-                    aria-checked={ingredient.userId === null}
-                    disabled
-                  >
-                    Shared catalog (all users)
-                  </SegmentedFilterButton>
-                  <SegmentedFilterButton
-                    selected={ingredient.userId !== null}
-                    role="radio"
-                    aria-checked={ingredient.userId !== null}
-                    disabled
-                  >
-                    Private (only me)
-                  </SegmentedFilterButton>
-                </SegmentedFilterGroup>
-              </div>
-            )}
+                  <div className="col-span-1 md:col-span-1">
+                    <FormField
+                      control={form.control}
+                      name={`unitConversions.${index}.unitId`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Unit</FormLabel>
+                          <FormControl>
+                            <SearchableSelect
+                              // Hide grams from selectable options in editable rows.
+                              options={nonGramsUnitOptions}
+                              value={field.value || null}
+                              onValueChange={(next) =>
+                                field.onChange(next ?? "")
+                              }
+                              // Only admins may add new global units to the shared catalog.
+                              onCreateOption={
+                                isAdmin
+                                  ? (typedName) => {
+                                      // Route creatable option into explicit confirmation dialog.
+                                      setCreateUnitState({
+                                        rowIndex: index,
+                                        unitName: typedName,
+                                      });
+                                    }
+                                  : undefined
+                              }
+                              placeholder="Select unit"
+                              searchPlaceholder="Search units"
+                              emptyLabel="No unit found"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-1 md:col-span-1">
+                    <FormField
+                      control={form.control}
+                      name={`unitConversions.${index}.gramsPerUnit`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Grams / 1 unit</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min={0.0001}
+                              step="0.0001"
+                              value={field.value as number}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              name={field.name}
+                              ref={field.ref}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-2 flex items-end gap-2 md:col-span-2">
+                    {/* Phone: actions on second row; md+: keep existing inline layout. */}
+                    {isAdmin ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Rename selected unit"
+                        onClick={() => {
+                          if (!selectedUnitId) {
+                            return;
+                          }
+                          const selectedUnit =
+                            availableUnits.find(
+                              (unit) => unit.id === selectedUnitId,
+                            ) ?? null;
+                          if (!selectedUnit) {
+                            return;
+                          }
+
+                          setRenameUnitState({
+                            rowIndex: index,
+                            unit: selectedUnit,
+                          });
+                        }}
+                        disabled={
+                          !selectedUnitId || selectedUnitId === gramsUnitId
+                        }
+                        title={
+                          !selectedUnitId
+                            ? "Select a unit first"
+                            : selectedUnitId === gramsUnitId
+                              ? "Unit 'g' cannot be renamed"
+                              : "Rename selected unit"
+                        }
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    ) : null}
+                    {/* Prevent removing grams conversion directly in the form UI. */}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Remove conversion"
+                      onClick={() => remove(index)}
+                      disabled={isGramsConversion}
+                      title={
+                        isGramsConversion
+                          ? "Cannot remove required grams conversion"
+                          : "Remove conversion"
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              onClick={() => append({ unitId: "", gramsPerUnit: 1 })}
+            >
+              Add conversion
+            </Button>
+
+            <FormField
+              control={form.control}
+              name="unitConversions"
+              render={() => (
+                <FormItem>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
-        ) : null}
+        </CanonicalSection>
 
         {hideActions && mode === "dialog" ? null : (
           <div className="flex items-center gap-2">
@@ -1053,9 +970,7 @@ export default function IngredientForm({
                 aria-busy={isSubmitting}
               >
                 {isSubmitting
-                  ? ingredient
-                    ? "Editing…"
-                    : "Creating…"
+                  ? "Saving…"
                   : ingredient
                     ? "Update ingredient"
                     : "Create ingredient"}
@@ -1070,7 +985,6 @@ export default function IngredientForm({
             ) : null}
           </div>
         )}
-
       </form>
 
       <CreateUnitDialog

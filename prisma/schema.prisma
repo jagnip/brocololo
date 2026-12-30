@@ -63,6 +63,7 @@ model User {
   rollingQueueState            RollingQueueState?
   rollingCapturedPlans         RollingCapturedPlan[]
   shoppingItems                ShoppingItem[]
+  shoppingItemUserCustomizations ShoppingItemUserCustomization[]
   activeShoppingLayoutPresetId String?                       @map("active_shopping_layout_preset_id")
   activeShoppingLayoutPreset   ShoppingLayoutPreset?         @relation("user_active_shopping_layout_preset", fields: [activeShoppingLayoutPresetId], references: [id], onDelete: SetNull)
   logPresets                   LogPreset[]
@@ -820,10 +821,27 @@ model ShoppingItem {
   defaultUnit       Unit?                @relation("shopping_item_default_unit", fields: [defaultUnitId], references: [id], onDelete: Restrict)
   shoppingListItems ShoppingListItem[]
   ingredientLists   IngredientListItem[]
+  userCustomizations ShoppingItemUserCustomization[]
 
   @@index([userId, categoryId])
   @@index([defaultUnitId])
   @@map("shopping_items")
+}
+
+model ShoppingItemUserCustomization {
+  id               String @id @default(cuid())
+  userId           String @map("user_id")
+  shoppingItemId   String @map("shopping_item_id")
+  supermarketUrl   String? @map("supermarket_url")
+  additionalInfo   String? @map("additional_info")
+  substitutionNote String? @map("substitution_note")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shoppingItem ShoppingItem @relation(fields: [shoppingItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, shoppingItemId])
+  @@index([shoppingItemId])
+  @@map("shopping_item_user_customizations")
 }
 
 model RecipeImage {

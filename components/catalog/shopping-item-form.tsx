@@ -31,10 +31,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SearchableSelect } from "@/components/ui/searchable-select";
-import {
-  SegmentedFilterButton,
-  SegmentedFilterGroup,
-} from "@/components/ui/segmented-filter-button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import { ROUTES } from "@/lib/constants";
 import { createShoppingItemSchema } from "@/lib/validations/shopping-item";
 
@@ -105,9 +103,6 @@ export function ShoppingItemForm({
   );
 
   async function submit(values: z.input<typeof createShoppingItemSchema>) {
-    if (readOnly || isSubmitting) {
-      return;
-    }
     setSubmitError(null);
     try {
       const input = {
@@ -141,7 +136,7 @@ export function ShoppingItemForm({
           <Alert>
             <AlertTitle>Shared shopping item</AlertTitle>
             <AlertDescription>
-              Shared with all users. Only admins can edit this shopping item.
+              Shared with all users. Only the grocery fields below are editable.
             </AlertDescription>
           </Alert>
         ) : null}
@@ -153,17 +148,60 @@ export function ShoppingItemForm({
         ) : null}
         <fieldset
           disabled={readOnly || isSubmitting}
-          className="m-0 min-w-0 space-y-5 border-0 p-0"
+          className="m-0 min-w-0 space-y-2 border-0 p-0"
         >
+          <Subheader>Details</Subheader>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4">
+            <div className="md:col-span-2">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
-              name="name"
+              name="categoryId"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
+                <FormItem role="group" aria-label="Category">
+                  <FormLabel>Category</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <SearchableSelect
+                      className="w-full"
+                      options={categoryOptions}
+                      value={field.value || null}
+                      onValueChange={(next) => field.onChange(next ?? "")}
+                      placeholder="Select category"
+                      searchPlaceholder="Search categories"
+                      emptyLabel="No category found"
+                      disabled={readOnly || isSubmitting}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="icon"
+              render={({ field }) => (
+                <FormItem role="group" aria-label="Icon (optional)">
+                  <FormLabel optional>Icon</FormLabel>
+                  <FormControl>
+                    <IconPicker
+                      value={field.value ?? null}
+                      onChange={field.onChange}
+                      options={iconOptions}
+                      disabled={readOnly || isSubmitting}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -195,48 +233,85 @@ export function ShoppingItemForm({
                 </FormItem>
               )}
             />
+            {isAdmin && !item ? (
+              <div className="md:col-span-2">
+                <div className="grid gap-2">
+                  <Label>Who can see this shopping item</Label>
+                  <SegmentedControl
+                    aria-label="Shopping item visibility"
+                    className="w-fit [&>button]:whitespace-nowrap"
+                    value={visibility}
+                    onChange={setVisibility}
+                    options={[
+                      { value: "public", label: "Public" },
+                      { value: "private", label: "Only me" },
+                    ]}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </fieldset>
+        <section className="space-y-2">
+          <Subheader>Groceries</Subheader>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4">
+            <div className="md:col-span-2">
+              <FormField
+                control={form.control}
+                name="supermarketUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel optional>Supermarket URL</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type="url"
+                        value={field.value ?? ""}
+                        onChange={(event) =>
+                          field.onChange(event.target.value || null)
+                        }
+                        placeholder="https://"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
-              name="categoryId"
+              name="additionalInfo"
               render={({ field }) => (
-                <FormItem role="group" aria-label="Category">
-                  <FormLabel>Category</FormLabel>
+                <FormItem>
+                  <FormLabel optional>Notes</FormLabel>
                   <FormControl>
-                    <SearchableSelect
-                      className="w-full"
-                      options={categoryOptions}
-                      value={field.value || null}
-                      onValueChange={(next) => field.onChange(next ?? "")}
-                      placeholder="Select category"
-                      searchPlaceholder="Search categories"
-                      emptyLabel="No category found"
-                      disabled={readOnly || isSubmitting}
-                    />
+                    <Input {...field} value={field.value ?? ""} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="substitutionNote"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel optional>Substitutions</FormLabel>
+                  <FormControl>
+                    <Input {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-2 lg:grid-cols-4">
-            <FormField
-              control={form.control}
-              name="icon"
-              render={({ field }) => (
-                <FormItem role="group" aria-label="Icon (optional)">
-                  <FormLabel optional>Icon</FormLabel>
-                  <FormControl>
-                    <IconPicker
-                      value={field.value ?? null}
-                      onChange={field.onChange}
-                      options={iconOptions}
-                      disabled={readOnly || isSubmitting}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        </section>
+        <fieldset
+          disabled={readOnly || isSubmitting}
+          className="m-0 min-w-0 space-y-2 border-0 p-0"
+        >
+          <Subheader>Amount</Subheader>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2 lg:grid-cols-4">
             <FormField
               control={form.control}
               name="defaultAmount"
@@ -293,102 +368,25 @@ export function ShoppingItemForm({
               )}
             />
           </div>
-          <FormField
-            control={form.control}
-            name="supermarketUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel optional>Supermarket URL</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="url"
-                    value={field.value ?? ""}
-                    onChange={(event) =>
-                      field.onChange(event.target.value || null)
-                    }
-                    placeholder="https://"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-2">
-            <FormField
-              control={form.control}
-              name="additionalInfo"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel optional>Notes</FormLabel>
-                  <FormControl>
-                    <Input {...field} value={field.value ?? ""} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="substitutionNote"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel optional>Substitutions</FormLabel>
-                  <FormControl>
-                    <Input {...field} value={field.value ?? ""} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          {isAdmin && !item ? (
-            <div className="grid gap-2">
-              <Label>Who can see this shopping item</Label>
-              <SegmentedFilterGroup
-                aria-label="Shopping item visibility"
-                className="gap-2"
-              >
-                <SegmentedFilterButton
-                  selected={visibility === "public"}
-                  role="radio"
-                  aria-checked={visibility === "public"}
-                  onClick={() => setVisibility("public")}
-                >
-                  Shared catalog (all users)
-                </SegmentedFilterButton>
-                <SegmentedFilterButton
-                  selected={visibility === "private"}
-                  role="radio"
-                  aria-checked={visibility === "private"}
-                  onClick={() => setVisibility("private")}
-                >
-                  Private (only me)
-                </SegmentedFilterButton>
-              </SegmentedFilterGroup>
-            </div>
-          ) : null}
         </fieldset>
         <div className="flex flex-wrap items-center gap-2 pt-5">
-          {!readOnly ? (
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting}
-            >
-              {isSubmitting
-                ? "Saving…"
-                : item
-                  ? "Update shopping item"
-                  : "Create shopping item"}
-            </Button>
-          ) : null}
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting
+              ? "Saving…"
+              : item
+                ? "Update shopping item"
+                : "Create shopping item"}
+          </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => router.push(ROUTES.catalogShoppingItems)}
           >
-            {readOnly ? "Back to catalog" : "Cancel"}
+            Cancel
           </Button>
         </div>
       </form>

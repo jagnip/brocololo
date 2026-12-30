@@ -200,9 +200,9 @@ describe("ShoppingItemForm", () => {
     const { container } = renderForm({ isAdmin: true });
 
     expect(
-      screen.getByRole("radio", { name: "Shared catalog (all users)" }),
+      screen.getByRole("radio", { name: "Public" }),
     ).toBeChecked();
-    await user.click(screen.getByRole("radio", { name: "Private (only me)" }));
+    await user.click(screen.getByRole("radio", { name: "Only me" }));
     await user.type(screen.getByLabelText("Name"), "Soap");
     await user.click(
       within(screen.getByRole("group", { name: "Category" })).getByRole(
@@ -219,8 +219,9 @@ describe("ShoppingItemForm", () => {
     });
   });
 
-  it("makes public items read-only for non-admins and prevents submission", async () => {
-    const { container } = renderForm({ item });
+  it("lets non-admins save personal grocery details on public items", async () => {
+    const user = userEvent.setup();
+    renderForm({ item });
 
     expect(screen.getByLabelText("Name")).toBeDisabled();
     expect(
@@ -233,18 +234,13 @@ describe("ShoppingItemForm", () => {
         "combobox",
       ),
     ).toBeDisabled();
-    expect(
-      screen.queryByRole("button", { name: "Update shopping item" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Back to catalog" }),
-    ).toBeEnabled();
+    await user.type(screen.getByLabelText("Notes (optional)"), "Unscented");
+    await user.type(screen.getByLabelText("Substitutions (optional)"), "Bar soap");
     expect(screen.getByTestId("topbar")).toHaveTextContent("Edit Soap");
-    fireEvent.submit(container.querySelector("form")!);
-
-    await waitFor(() =>
-      expect(updateShoppingItemAction).not.toHaveBeenCalled(),
-    );
+    await user.click(screen.getByRole("button", { name: "Update shopping item" }));
+    await waitFor(() => expect(updateShoppingItemAction).toHaveBeenCalledWith(
+      expect.objectContaining({ shoppingItemId: item.id, name: "Soap", additionalInfo: "Unscented", substitutionNote: "Bar soap" }),
+    ));
   });
 
   it("validates fields inline without saving or navigating", async () => {
@@ -313,7 +309,7 @@ describe("ShoppingItemForm", () => {
     await user.click(screen.getByRole("option", { name: /soap/ }));
     await user.click(screen.getByLabelText("Default unit (optional)"));
     await user.click(screen.getByRole("option", { name: "pack" }));
-    await user.click(screen.getByRole("radio", { name: "Private (only me)" }));
+    await user.click(screen.getByRole("radio", { name: "Only me" }));
     await user.click(
       screen.getByRole("button", { name: "Create shopping item" }),
     );
@@ -339,7 +335,7 @@ describe("ShoppingItemForm", () => {
       "pack",
     );
     expect(
-      screen.getByRole("radio", { name: "Private (only me)" }),
+      screen.getByRole("radio", { name: "Only me" }),
     ).toBeChecked();
     expect(push).not.toHaveBeenCalled();
     expect(refresh).not.toHaveBeenCalled();

@@ -34,6 +34,9 @@ function actionError(error: unknown): ShoppingItemActionResult {
   if (error instanceof Error && error.message === "SHOPPING_ITEM_UNIT_NOT_FOUND") {
     return { type: "error", message: "Choose an existing unit" };
   }
+  if (error instanceof Error && error.message === "SHOPPING_ITEM_FORBIDDEN") {
+    return { type: "error", message: "You cannot change public shopping item details" };
+  }
   return { type: "error", message: "Could not save shopping item. Try again." };
 }
 
@@ -46,7 +49,7 @@ export async function createShoppingItemAction(input: unknown): Promise<Shopping
   try {
     const { id: userId, isAdmin } = await requireUser();
     const { visibility, ...data } = parsed.data;
-    await createShoppingItem(isAdmin && visibility !== "private" ? null : userId, data);
+    await createShoppingItem(isAdmin && visibility !== "private" ? null : userId, data, userId);
   } catch (error) {
     return actionError(error);
   }

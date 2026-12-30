@@ -1,5 +1,5 @@
-import { ShoppingItemFormContainer } from "@/components/catalog/shopping-item-form-container";
+import { redirect } from "next/navigation";
 
 export default function CreateShoppingItemPage() {
-  return <div className="page-container"><ShoppingItemFormContainer /></div>;
+  redirect("/catalog/create");
 }
