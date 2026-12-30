@@ -4559,7 +4559,8 @@ export type GroceryIngredientScalarFieldEnum = (typeof GroceryIngredientScalarFi
 export const ShoppingLayoutPresetScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  isBuiltIn: 'isBuiltIn'
+  isBuiltIn: 'isBuiltIn',
+  ownerId: 'ownerId'
 } as const
 
 export type ShoppingLayoutPresetScalarFieldEnum = (typeof ShoppingLayoutPresetScalarFieldEnum)[keyof typeof ShoppingLayoutPresetScalarFieldEnum]
@@ -5373,14 +5374,14 @@ export type ListEnumLogMealTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'LogEntryRecipeKind'
  */
 export type EnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind'>
-
+    
 
 
 /**
  * Reference to a field of type 'LogEntryRecipeKind[]'
  */
 export type ListEnumLogEntryRecipeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LogEntryRecipeKind[]'>
-
+    
 
 /**
  * Batch Payload for updateMany & deleteMany & createMany
@@ -5593,3 +5594,4 @@ export type PrismaAction =
  * `PrismaClient` proxy available in interactive transactions.
  */
 export type TransactionClient = Omit<DefaultPrismaClient, runtime.ITXClientDenyList>
+

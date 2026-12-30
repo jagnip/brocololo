@@ -7,6 +7,7 @@ import {
   addIngredientToList,
   addShoppingItemToList,
   createIngredientList,
+  copyGroceryListToIngredientList,
   deleteIngredientList,
   removeIngredientFromList,
   removeShoppingItemFromList,
@@ -16,6 +17,7 @@ import {
   addIngredientToListSchema,
   addShoppingItemToListSchema,
   createIngredientListSchema,
+  copyGroceryListSchema,
   deleteIngredientListSchema,
   removeIngredientFromListSchema,
   removeShoppingItemFromListSchema,
@@ -24,6 +26,27 @@ import {
 
 function revalidateIngredientLists() {
   revalidatePath(ROUTES.groceries, "layout");
+}
+
+export async function copyGroceryListAction(input: unknown): Promise<
+  | { type: "success"; listId: string }
+  | { type: "error"; message: string; code?: "duplicate_name" }
+> {
+  const parsed = copyGroceryListSchema.safeParse(input);
+  if (!parsed.success) return { type: "error", message: parsed.error.issues[0]?.message ?? "Could not save list. Try again." };
+
+  try {
+    const { id: userId } = await requireUser();
+    const list = await copyGroceryListToIngredientList({ userId, ...parsed.data });
+    revalidateIngredientLists();
+    revalidatePath(ROUTES.savedLists);
+    return { type: "success", listId: list.id };
+  } catch (error) {
+    if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
+      return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
+    }
+    return { type: "error", message: "Could not save list. Try again." };
+  }
 }
 
 export async function addShoppingItemToListAction(input: unknown): Promise<
@@ -44,7 +67,7 @@ export async function addShoppingItemToListAction(input: unknown): Promise<
 
 export async function createIngredientListAction(input: unknown): Promise<
   | { type: "success"; listId: string }
-  | { type: "error"; message: string }
+  | { type: "error"; message: string; code?: "duplicate_name" }
 > {
   const parsed = createIngredientListSchema.safeParse(input);
   if (!parsed.success) {
@@ -60,13 +83,16 @@ export async function createIngredientListAction(input: unknown): Promise<
     const list = await createIngredientList({ userId, name: parsed.data.name });
     revalidateIngredientLists();
     return { type: "success", listId: list.id };
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
+      return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
+    }
     return { type: "error", message: "Could not create list. Try again." };
   }
 }
 
 export async function renameIngredientListAction(input: unknown): Promise<
-  { type: "success" } | { type: "error"; message: string }
+  { type: "success" } | { type: "error"; message: string; code?: "duplicate_name" }
 > {
   const parsed = renameIngredientListSchema.safeParse(input);
   if (!parsed.success) {
@@ -86,7 +112,10 @@ export async function renameIngredientListAction(input: unknown): Promise<
     });
     revalidateIngredientLists();
     return { type: "success" };
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
+      return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
+    }
     return { type: "error", message: "Could not rename list. Try again." };
   }
 }

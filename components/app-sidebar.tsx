@@ -50,7 +50,7 @@ export function AppSidebar() {
   const isPlanCurrent = isPlan && !isPlanAll && !isStorage;
   const isLog = pathname.startsWith(ROUTES.log);
   const isGroceriesPast = pathname === ROUTES.groceriesPast;
-  const isSavedLists = pathname === ROUTES.savedLists;
+  const isSavedLists = pathname === ROUTES.savedLists || pathname.startsWith(`${ROUTES.savedLists}/`);
   const isGroceries = pathname.startsWith(ROUTES.groceries) || isSavedLists;
   const isGroceriesCurrent = isGroceries && !isGroceriesPast && !isSavedLists;
   const isSettings = pathname.startsWith(ROUTES.settings);

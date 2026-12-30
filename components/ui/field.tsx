@@ -50,9 +50,9 @@ const fieldGroupVariants = cva("", {
   variants: {
     variant: {
       default: [
-        "relative flex h-9 pointer-coarse:h-11 w-full items-center overflow-hidden rounded-md border border-input bg-card px-3 py-2 text-sm shadow-xs ring-offset-background transition-shadow",
+        "relative flex h-9 pointer-coarse:h-11 w-full items-center rounded-md border border-input bg-card px-3 py-2 text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs transition-shadow",
         /* Focus Within */
-        "data-[focus-within]:outline-none data-[focus-within]:ring-2 data-[focus-within]:ring-ring data-[focus-within]:ring-offset-2",
+        "data-[focus-within]:outline-none data-[focus-within]:border-primary data-[focus-within]:ring-[3px] data-[focus-within]:ring-primary/25",
         /* Disabled */
         "data-[disabled]:opacity-50",
       ],

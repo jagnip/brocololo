@@ -29,6 +29,46 @@ beforeAll(() => {
 });
 
 describe("LogMealsPanel", () => {
+  it("keeps the mobile task panel within the changing visual viewport", async () => {
+    const originalViewport = Object.getOwnPropertyDescriptor(window, "visualViewport");
+    const originalWidth = window.innerWidth;
+    const originalMatchMedia = window.matchMedia;
+    const visualViewport = Object.assign(new EventTarget(), { height: 400, offsetTop: 20 });
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: visualViewport });
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      const user = userEvent.setup();
+      const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
+      render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
+      await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+      const dialog = screen.getByRole("dialog", { name: "Add to lunch" });
+      expect(dialog).toHaveStyle({ height: "400px", bottom: `${Math.max(0, window.innerHeight - 420)}px` });
+      act(() => {
+        visualViewport.height = 300;
+        visualViewport.dispatchEvent(new Event("resize"));
+      });
+      expect(dialog).toHaveStyle({ height: "300px", bottom: `${Math.max(0, window.innerHeight - 320)}px` });
+    } finally {
+      if (originalViewport) Object.defineProperty(window, "visualViewport", originalViewport);
+      else Reflect.deleteProperty(window, "visualViewport");
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it("opens and closes the add task panel", async () => {
+    const user = userEvent.setup();
+    const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
+    render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
+
+    await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+    expect(screen.getByRole("dialog", { name: "Add to lunch" })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Search recipes or name a meal")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
   it.each(["create", "promote"] as const)("blocks duplicate Catalog %s submissions while the action is pending", async (mode) => {
     const user = userEvent.setup();
     const action = mode === "create" ? createCatalog : promote;
@@ -79,8 +119,8 @@ describe("LogMealsPanel", () => {
     rerender(panel(movedDay));
 
     expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveValue(200);
-    const lunch = screen.getByRole("heading", { name: "Lunch" }).parentElement?.parentElement;
-    const dinner = screen.getByRole("heading", { name: "Dinner" }).parentElement?.parentElement;
+    const lunch = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
+    const dinner = screen.getByText("Dinner", { selector: "h3" }).parentElement?.parentElement;
     if (!lunch || !dinner) throw new Error("Meal slots not found");
     expect(within(lunch).getByText("0 kcal")).toBeInTheDocument();
     expect(within(dinner).getByText("200 kcal")).toBeInTheDocument();
@@ -106,11 +146,13 @@ describe("LogMealsPanel", () => {
     expect(save).toHaveBeenCalledTimes(1);
     // The editor opens on the logged recipe; Save waits for the refreshed day (plan link unknown).
     expect(await screen.findByRole("button", { name: "Save" })).toBeDisabled();
-    expect(screen.getByRole("heading", { name: "Lunch" }).closest("[data-slot='card']")).not.toHaveAttribute("data-active");
+    expect(screen.getByText("Lunch", { selector: "h3" }).closest("[data-slot='card']")).not.toHaveAttribute("data-active");
   });
 
   it("focuses a proxy synchronously when opening Add on mobile", () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: query === "(max-width: 639px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const width = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
     render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
     const focus = vi.spyOn(HTMLInputElement.prototype, "focus");
@@ -119,6 +161,7 @@ describe("LogMealsPanel", () => {
       expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     });
     focus.mockRestore();
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   });
   it("saves a named custom meal without replacing a slot", async () => {
@@ -161,7 +204,7 @@ describe("LogMealsPanel", () => {
     await user.click(screen.getByRole("button", { name: "Create ingredient" }));
     expect(createLogOnly).not.toHaveBeenCalled();
     await user.type(screen.getByRole("spinbutton"), "100");
-    const slot = screen.getByRole("heading", { name: "Lunch" }).parentElement?.parentElement;
+    const slot = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
     if (!slot) throw new Error("Lunch slot not found");
     expect(within(slot).getByText("100 kcal")).toBeInTheDocument();
     expect(within(slot).getByText("2.0g fat")).toBeInTheDocument();

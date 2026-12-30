@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LayoutList, Pencil, Plus, Share, Trash2 } from "lucide-react";
+import { Bookmark, Pencil, Share, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
+import { copyGroceryListAction } from "@/actions/ingredient-list-actions";
+import { SavedListNameDialog } from "@/components/groceries/library/saved-list-name-dialog";
 import { GroceriesShareDialog } from "@/components/groceries/groceries-share-dialog";
 import { useGroceriesTopbarState } from "@/components/groceries/groceries-topbar-state-context";
 import { TopbarConfigController } from "@/components/topbar-config";
@@ -28,6 +31,7 @@ export function GroceriesTopbarConfig({
   const pathname = usePathname();
   const isEditRoute = pathname.endsWith("/edit");
   const [shareOpen, setShareOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
   const { state } = useGroceriesTopbarState();
 
   const config = useMemo(() => {
@@ -59,17 +63,10 @@ export function GroceriesTopbarConfig({
                 onSelect: () => setShareOpen(true),
               },
               {
-                id: "edit-supermarket-layout",
-                label: "Edit supermarket layout",
-                icon: <LayoutList />,
-                disabled: state.isEditSupermarketLayoutDisabled,
-                onSelect: state.onEditSupermarketLayout,
-              },
-              {
-                id: "create-supermarket-layout",
-                label: "Create supermarket layout",
-                icon: <Plus />,
-                onSelect: state.onCreateSupermarketLayout,
+                id: "save-as-list",
+                label: "Save as list",
+                icon: <Bookmark />,
+                onSelect: () => setSaveOpen(true),
               },
               {
                 id: "delete-groceries-list",
@@ -118,21 +115,23 @@ export function GroceriesTopbarConfig({
     planId,
     state.isDeleteDisabled,
     state.isDeleting,
-    state.isEditSupermarketLayoutDisabled,
-    state.onCreateSupermarketLayout,
     state.onDeleteGroceriesList,
-    state.onEditSupermarketLayout,
   ]);
 
   return (
     <>
       <TopbarConfigController config={config} />
       {canEdit && !isEditRoute ? (
-        <GroceriesShareDialog
+        <><GroceriesShareDialog
           open={shareOpen}
           onOpenChange={setShareOpen}
           planId={planId}
-        />
+        /><SavedListNameDialog open={saveOpen} onOpenChange={setSaveOpen} title="Save as list" initialName="" onSubmit={async (name) => {
+          const result = await copyGroceryListAction({ planId, name });
+          if (result.type === "error") return result.message;
+          setSaveOpen(false);
+          toast.success("List saved.");
+        }} /></>
       ) : null}
     </>
   );

@@ -39,7 +39,7 @@ function DatePicker({
           disabled={disabled}
           className={cn(
             // Keep trigger horizontal padding aligned with Input/Select defaults.
-            "w-full justify-between px-3 text-left font-normal",
+            "w-full justify-between border-input bg-card px-3 text-left text-sm pointer-coarse:text-base font-normal text-foreground hover:bg-card hover:text-foreground focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/25",
             !calendarValue && "text-muted-foreground",
             className,
           )}

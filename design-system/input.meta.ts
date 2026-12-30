@@ -16,4 +16,5 @@ export const inputMeta = {
   exampleKind: "usage",
   ...layoutOnly,
   allowedClasses: [...layoutOnly.allowedClasses, "^tabular-nums$"],
+  exceptions: [{ source: "components/recipes/editable-calories-field.tsx", exports: ["Input"], reason: "The active calorie target uses the primary border.", allowedClasses: ["^border-primary$"], allowedStyles: [] }],
 } satisfies ComponentMeta;

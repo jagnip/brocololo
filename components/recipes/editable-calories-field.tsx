@@ -50,12 +50,13 @@ export function EditableCaloriesField({
         onFocus={onFocus}
         onBlur={onBlur}
         aria-label={ariaLabel}
+        data-active-target={hasTarget}
         className={cn(
           "h-8 w-[4.5ch] min-w-[4.5ch] max-w-[6ch] px-1.5 text-center tabular-nums",
-          "[appearance:textfield] placeholder:text-foreground placeholder:opacity-100",
+          "[appearance:textfield]",
           "[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
           // Stronger border when a target is active (scaling mode).
-          hasTarget && "border-ring",
+          hasTarget && "border-primary",
         )}
       />
       <span className="type-body text-foreground" aria-hidden="true">

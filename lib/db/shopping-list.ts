@@ -1,5 +1,5 @@
 import { getPlanForGroceries } from "@/lib/db/planner";
-import type { Prisma } from "@/src/generated/client";
+import { Prisma } from "@/src/generated/client";
 import type { GroceryGenerationExclusions } from "@/lib/groceries/generation-options";
 import { buildGroceryMealOptionsFromSlots } from "@/lib/groceries/generation-options";
 import type { GroceryMealOption } from "@/lib/groceries/generation-options";
@@ -296,7 +296,9 @@ export async function generateShoppingListForPlan(
   if (rows.length === 0) {
     const emptyListId = await prisma.$transaction(
       async (tx) => {
-        const presetId = await ensureDefaultShoppingLayoutPreset(tx);
+        const defaultPresetId = await ensureDefaultShoppingLayoutPreset(tx);
+        const user = await tx.user.findUnique({ where: { id: userId }, select: { activeShoppingLayoutPreset: { select: { id: true, ownerId: true } } } });
+        const presetId = user?.activeShoppingLayoutPreset?.ownerId === userId ? user.activeShoppingLayoutPreset.id : defaultPresetId;
         const list = await tx.shoppingList.upsert({
           where: { planId },
           create: { planId, activeLayoutPresetId: presetId },
@@ -329,9 +331,9 @@ export async function generateShoppingListForPlan(
 
   const shoppingListId = await prisma.$transaction(
     async (tx) => {
-      const presetId = await ensureDefaultShoppingLayoutPreset(tx);
-      await rebuildAllShoppingLayoutPresetCategoryOrders(tx);
-
+      const defaultPresetId = await ensureDefaultShoppingLayoutPreset(tx);
+      const user = await tx.user.findUnique({ where: { id: userId }, select: { activeShoppingLayoutPreset: { select: { id: true, ownerId: true } } } });
+      const presetId = user?.activeShoppingLayoutPreset?.ownerId === userId ? user.activeShoppingLayoutPreset.id : defaultPresetId;
       const profiles = await ensureGroceryIngredientsForIngredientIds(
         tx,
         distinctIngredientIds,
@@ -425,7 +427,7 @@ export async function getShoppingListById(shoppingListId: string) {
       prisma.shoppingList.findUnique({
         where: { id: shoppingListId },
         include: {
-          plan: { select: { id: true, startDate: true, endDate: true } },
+          plan: { select: { id: true, userId: true, startDate: true, endDate: true } },
           activeLayoutPreset: {
             include: {
               categoryOrders: {
@@ -463,6 +465,7 @@ export async function getShoppingListById(shoppingListId: string) {
   const layoutPresets = await withTransientDbRetry(
     () =>
       prisma.shoppingLayoutPreset.findMany({
+        where: { OR: [{ ownerId: list.plan.userId }, { isBuiltIn: true }] },
         orderBy: [{ isBuiltIn: "desc" }, { name: "asc" }],
         include: {
           categoryOrders: {
@@ -567,12 +570,12 @@ export async function setShoppingListActiveLayoutPresetForList(input: {
   return prisma.$transaction(async (tx) => {
     const list = await tx.shoppingList.findUnique({
       where: { id: input.shoppingListId },
-      select: { id: true, planId: true },
+      select: { id: true, planId: true, plan: { select: { userId: true } } },
     });
     if (!list) throw new Error("SHOPPING_LIST_NOT_FOUND");
 
-    const preset = await tx.shoppingLayoutPreset.findUnique({
-      where: { id: input.presetId },
+    const preset = await tx.shoppingLayoutPreset.findFirst({
+      where: { id: input.presetId, OR: [{ ownerId: list.plan.userId }, { isBuiltIn: true }] },
       select: { id: true },
     });
     if (!preset) throw new Error("SHOPPING_LAYOUT_PRESET_NOT_FOUND");
@@ -645,8 +648,8 @@ export async function deleteShoppingLayoutPreset(input: {
     });
     if (!list) throw new Error("SHOPPING_LIST_NOT_FOUND");
 
-    const preset = await tx.shoppingLayoutPreset.findUnique({
-      where: { id: input.presetId },
+    const preset = await tx.shoppingLayoutPreset.findFirst({
+      where: { id: input.presetId, OR: [{ ownerId: input.userId }, { isBuiltIn: true }] },
       select: { id: true, isBuiltIn: true, name: true },
     });
     if (!preset) throw new Error("SHOPPING_LAYOUT_PRESET_NOT_FOUND");
@@ -655,12 +658,10 @@ export async function deleteShoppingLayoutPreset(input: {
     const defaultPresetId = await ensureDefaultShoppingLayoutPreset(tx);
     const wasActive = list.activeLayoutPresetId === preset.id;
 
-    if (wasActive) {
-      await tx.shoppingList.update({
-        where: { id: list.id },
-        data: { activeLayoutPresetId: defaultPresetId },
-      });
-    }
+    await tx.shoppingList.updateMany({
+      where: { activeLayoutPresetId: preset.id },
+      data: { activeLayoutPresetId: defaultPresetId },
+    });
 
     await tx.shoppingLayoutPreset.delete({
       where: { id: preset.id },
@@ -699,8 +700,8 @@ export async function updateShoppingLayoutPreset(input: {
     });
     if (!list) throw new Error("SHOPPING_LIST_NOT_FOUND");
 
-    const preset = await tx.shoppingLayoutPreset.findUnique({
-      where: { id: input.presetId },
+    const preset = await tx.shoppingLayoutPreset.findFirst({
+      where: { id: input.presetId, OR: [{ ownerId: input.userId }, { isBuiltIn: true }] },
       select: { id: true, isBuiltIn: true },
     });
     if (!preset) throw new Error("SHOPPING_LAYOUT_PRESET_NOT_FOUND");
@@ -741,29 +742,26 @@ export async function renameShoppingLayoutPreset(input: {
 }) {
   const trimmedName = input.name.trim();
   if (!trimmedName) throw new Error("SHOPPING_LAYOUT_PRESET_NAME_REQUIRED");
+  if (trimmedName.replace(/\s+/g, " ").toLowerCase() === "default") throw new Error("SHOPPING_LAYOUT_PRESET_NAME_TAKEN");
 
   await assertPlanOwned(input.userId, input.planId);
 
-  const preset = await prisma.shoppingLayoutPreset.findUnique({
-    where: { id: input.presetId },
+  const preset = await prisma.shoppingLayoutPreset.findFirst({
+    where: { id: input.presetId, OR: [{ ownerId: input.userId }, { isBuiltIn: true }] },
     select: { id: true, isBuiltIn: true, name: true },
   });
   if (!preset) throw new Error("SHOPPING_LAYOUT_PRESET_NOT_FOUND");
   if (preset.isBuiltIn) throw new Error("SHOPPING_LAYOUT_PRESET_BUILT_IN");
 
-  const duplicate = await prisma.shoppingLayoutPreset.findFirst({
-    where: {
-      name: trimmedName,
-      id: { not: preset.id },
-    },
-    select: { id: true },
-  });
-  if (duplicate) throw new Error("SHOPPING_LAYOUT_PRESET_NAME_TAKEN");
-
-  await prisma.shoppingLayoutPreset.update({
-    where: { id: preset.id },
-    data: { name: trimmedName },
-  });
+  try {
+    await prisma.shoppingLayoutPreset.update({
+      where: { id: preset.id },
+      data: { name: trimmedName },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new Error("SHOPPING_LAYOUT_PRESET_NAME_TAKEN");
+    throw error;
+  }
 
   return { planId: input.planId, presetId: preset.id, name: trimmedName };
 }
@@ -792,6 +790,7 @@ export async function saveShoppingLayoutPreset(input: {
 }) {
   const trimmedPresetName = input.presetName.trim();
   if (!trimmedPresetName) throw new Error("SHOPPING_LAYOUT_PRESET_NAME_REQUIRED");
+  if (trimmedPresetName.replace(/\s+/g, " ").toLowerCase() === "default") throw new Error("SHOPPING_LAYOUT_PRESET_NAME_TAKEN");
 
   return prisma.$transaction(async (tx) => {
     const list = await tx.shoppingList.findFirst({
@@ -812,15 +811,10 @@ export async function saveShoppingLayoutPreset(input: {
       })),
     });
 
-    const preset =
-      (await tx.shoppingLayoutPreset.findFirst({
-        where: { name: trimmedPresetName },
-        select: { id: true, isBuiltIn: true },
-      })) ??
-      (await tx.shoppingLayoutPreset.create({
-        data: { name: trimmedPresetName, isBuiltIn: false },
-        select: { id: true, isBuiltIn: true },
-      }));
+    const preset = await tx.shoppingLayoutPreset.create({
+      data: { name: trimmedPresetName, ownerId: input.userId },
+      select: { id: true, isBuiltIn: true },
+    });
 
     await tx.shoppingLayoutPresetCategory.deleteMany({
       where: { presetId: preset.id },
@@ -838,7 +832,15 @@ export async function saveShoppingLayoutPreset(input: {
       data: { activeShoppingLayoutPresetId: preset.id },
     });
 
+    await tx.shoppingList.update({
+      where: { id: list.id },
+      data: { activeLayoutPresetId: preset.id },
+    });
+
     return { planId: list.planId, presetId: preset.id };
+  }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new Error("SHOPPING_LAYOUT_PRESET_NAME_TAKEN");
+    throw error;
   });
 }
 
