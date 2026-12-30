@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
+import { householdInitials } from "@/lib/household-initials";
 import { cn } from "@/lib/utils";
 import { RollingMealsActionsProvider, useRollingMealsActions } from "./rolling-meals-actions";
 import type { Item, RecipeInfo } from "./rolling-meals-data";
@@ -23,26 +24,6 @@ type Props = {
   household: Person[];
   familyMembers: FamilyMemberRow[];
 };
-
-const suffixes = new Set(["jr", "jr.", "sr", "sr.", "ii", "iii", "iv"]);
-const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-const graphemes = (word: string) => segmenter ? Array.from(segmenter.segment(word), (part) => part.segment) : Array.from(word);
-
-function initials(people: Person[]) {
-  const unique = new Map(people.map((person) => [person.id, person]));
-  const parts = (name: string) => name.trim().split(/\s+/).filter((word) => word && !suffixes.has(word.toLowerCase()));
-  const first = (name: string) => (graphemes(parts(name)[0] ?? "?")[0] ?? "?").toUpperCase();
-  const counts = new Map<string, number>();
-  for (const person of unique.values()) counts.set(first(person.name), (counts.get(first(person.name)) ?? 0) + 1);
-  return new Map(Array.from(unique.values(), (person) => {
-    const words = parts(person.name);
-    const letter = first(person.name);
-    const two = words.length > 1
-      ? `${graphemes(words[0])[0] ?? ""}${graphemes(words[words.length - 1])[0] ?? ""}`
-      : graphemes(words[0] ?? "?").slice(0, 2).join("");
-    return [person.id, (counts.get(letter) ?? 0) > 1 ? two.toUpperCase() : letter];
-  }));
-}
 
 function Audience({ people, initialsById }: { people: Person[]; initialsById: Map<string, string> }) {
   if (!people.length) return <span className="text-muted-foreground"><span aria-hidden>—</span><span className="sr-only">Unknown audience</span></span>;
@@ -95,7 +76,7 @@ function Ledger({ items, recipeInfo, unitAudience, household }: Props) {
   const allSelected = items.length > 0 && selectedItems.length === items.length;
   const single = selectedItems.length === 1 ? selectedItems[0] : null;
   const adjust = single?.kind === "cooked" ? () => actions.adjustCooked(single.lot) : single?.kind === "planned" && single.row.unassignedCount > 0 ? () => actions.adjustPlanned(single.row) : null;
-  const initialsById = initials([...household, ...Object.values(unitAudience).flat(), ...items.flatMap((item) => item.kind === "cooked" ? item.lot.audience : [])]);
+  const initialsById = householdInitials([...household, ...Object.values(unitAudience).flat(), ...items.flatMap((item) => item.kind === "cooked" ? item.lot.audience : [])]);
 
   function toggle(key: string) {
     setSelected((current) => {

@@ -12,6 +12,7 @@ import {
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTopbar } from "@/components/context/topbar-context";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
+import { memberDisplayName } from "@/lib/log/navigation";
 
 type LogPersonSelectProps = {
   value: string;
@@ -65,8 +66,7 @@ export function LogPersonSelect({ value, familyMembers, variant = "select" }: Lo
     });
   };
 
-  const memberLabel = (member: FamilyMemberRow, index: number) =>
-    member.name.trim() || (member.isSelf ? "You" : `Family member ${index}`);
+  const memberLabel = memberDisplayName;
 
   if (variant === "segmented") {
     return (
