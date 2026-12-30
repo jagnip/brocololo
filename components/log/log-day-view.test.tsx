@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState, type ComponentProps } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LogMealType } from "@/src/generated/enums";
 import { LogDayView, type LogToolbarControls } from "./log-day-view";
 import type { LogDayData } from "@/lib/log/view-model";
@@ -168,7 +168,22 @@ function TestLogDayViewWithToolbar(props: ComponentProps<typeof LogDayView>) {
   );
 }
 
+/** Both navigation layouts render in jsdom (CSS hides one), so tests scope to one. */
+const layoutOf = (name: "toolbar" | "context") => within(document.querySelector(`[data-layout="${name}"]`) as HTMLElement);
+const toolbarLayout = () => layoutOf("toolbar");
+const contextLayout = () => layoutOf("context");
+
+/** Navigation labels and Today depend on the clock: pin it (UTC, like the Log's date keys). */
+function freezeToday(iso = "2026-03-17T12:00:00.000Z") {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(iso));
+}
+
 describe("LogDayView", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     filterState.pending = false;
@@ -527,6 +542,7 @@ describe("LogDayView", () => {
   });
 
   it("opens another week using the Log calendar while preserving the person and view", async () => {
+    freezeToday();
     const user = userEvent.setup();
     renderLogDayView(
       <TestLogDayView
@@ -536,13 +552,14 @@ describe("LogDayView", () => {
         allowDayManagement={false}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Log day: Tuesday 17 Mar" }));
-    await user.click(screen.getByRole("button", { name: /march 25/i }));
+    await user.click(toolbarLayout().getByRole("button", { name: /^Log day: Tuesday 17 March 2026/ }));
+    await user.click(screen.getByRole("button", { name: /\b25 march 2026/i }));
     expect(pushMock).toHaveBeenCalledWith("/log?day=2026-03-25&view=day&memberId=family-self");
-    expect(screen.queryByRole("button", { name: /march 25/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /\b25 march 2026/i })).not.toBeInTheDocument();
   });
 
   it("follows the URL day when it changes within the week", () => {
+    freezeToday();
     const days: LogDayData[] = ["2026-03-16", "2026-03-17", "2026-03-18"].map((key) => ({
       date: new Date(`${key}T00:00:00.000Z`),
       dateKey: key,
@@ -551,11 +568,11 @@ describe("LogDayView", () => {
     const view = renderLogDayView(
       <TestLogDayView days={days} calendarNavigation hideDayPersonInHeader allowDayManagement={false} initialSelectedDayKey="2026-03-16" />,
     );
-    expect(screen.getByRole("button", { name: "Log day: Monday 16 Mar" })).toBeInTheDocument();
+    expect(toolbarLayout().getByRole("button", { name: /^Log day: Monday 16 March 2026/ })).toBeInTheDocument();
     view.rerender(
       <TestLogDayView days={days} calendarNavigation hideDayPersonInHeader allowDayManagement={false} initialSelectedDayKey="2026-03-18" />,
     );
-    expect(screen.getByRole("button", { name: "Log day: Wednesday 18 Mar" })).toBeInTheDocument();
+    expect(toolbarLayout().getByRole("button", { name: /^Log day: Wednesday 18 March 2026/ })).toBeInTheDocument();
   });
 
   it("puts the Day/Summary switcher in the header sub-bar", () => {
@@ -894,6 +911,7 @@ describe("LogDayView", () => {
   });
 
   it("loads the last seven days and a range picker when switching to Summary", async () => {
+    freezeToday();
     const user = userEvent.setup();
     const day = { date: new Date("2026-03-17T00:00:00Z"), dateKey: "2026-03-17", slots: [] };
     const view = renderLogDayView(
@@ -905,7 +923,7 @@ describe("LogDayView", () => {
         familyMemberId="family-self"
       />,
     );
-    expect(screen.queryByRole("group", { name: /date range/i })).not.toBeInTheDocument();
+    expect(toolbarLayout().queryByRole("button", { name: /^Summary range:/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Summary" }));
     // No from/to → the server defaults the range to the last seven days.
@@ -922,8 +940,8 @@ describe("LogDayView", () => {
         familyMemberId="family-self"
       />,
     );
-    expect(screen.getAllByText("Date range").length).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: /Log day:/ })).not.toBeInTheDocument();
+    expect(toolbarLayout().getByRole("button", { name: "Summary range: 11 – 17 Mar. Choose dates" })).toBeInTheDocument();
+    expect(toolbarLayout().queryByRole("button", { name: /^Log day:/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Day" }));
     expect(pushMock).toHaveBeenLastCalledWith("/log?view=day&day=2026-03-17&memberId=family-self");
@@ -1800,5 +1818,323 @@ describe("LogDayView", () => {
     );
     expect(screen.getByText('Create "cottage chee"')).toBeInTheDocument();
     expect(screen.getAllByText("Snack").length).toBeGreaterThan(0);
+  });
+});
+
+describe("date-based Log navigation", () => {
+  const dayOf = (key: string): LogDayData => ({ date: new Date(`${key}T00:00:00.000Z`), dateKey: key, slots: [] });
+  const household = (names: string[]) =>
+    names.map((name, index) => ({
+      id: `member-${index}`,
+      name,
+      isSelf: index === 0,
+      sortOrder: index,
+      portionMultiplier: 1,
+    }));
+
+  function renderNavigation(props: Partial<ComponentProps<typeof LogDayView>> = {}) {
+    return renderLogDayView(
+      <TestLogDayView
+        days={[dayOf("2026-03-16"), dayOf("2026-03-17")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        familyMembers={household(["Jagoda", "Nelson", "Zofia"])}
+        familyMemberId="member-0"
+        {...props}
+      />,
+    );
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    filterState.pending = false;
+    freezeToday();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["toolbar", toolbarLayout],
+    ["context", contextLayout],
+  ] as const)("steps one day with the arrows (%s layout)", async (_name, layout) => {
+    const user = userEvent.setup();
+    renderNavigation();
+
+    await user.click(layout().getByRole("button", { name: "Previous day" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/log?day=2026-03-16&view=day&memberId=member-0");
+    await user.click(layout().getByRole("button", { name: "Next day" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/log?day=2026-03-18&view=day&memberId=member-0");
+  });
+
+  it("steps a Summary range by its own length", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-03-11", end: "2026-03-17" } });
+
+    await user.click(contextLayout().getByRole("button", { name: "Previous period" }));
+    expect(pushMock).toHaveBeenLastCalledWith(
+      "/log?view=summary&day=2026-03-17&from=2026-03-04&to=2026-03-10&memberId=member-0",
+    );
+  });
+
+  it("pages a 30-day Summary range by 30 days", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-02-16", end: "2026-03-17" } });
+
+    await user.click(toolbarLayout().getByRole("button", { name: "Next period" }));
+    expect(pushMock).toHaveBeenLastCalledWith(
+      "/log?view=summary&day=2026-03-17&from=2026-03-18&to=2026-04-16&memberId=member-0",
+    );
+  });
+
+  it("offers Today only on another day, in the row after the arrows", async () => {
+    const user = userEvent.setup();
+    const view = renderNavigation();
+    expect(contextLayout().queryByRole("button", { name: "Today" })).not.toBeInTheDocument();
+    expect(toolbarLayout().queryByRole("button", { name: "Today" })).not.toBeInTheDocument();
+
+    view.rerender(
+      <TestLogDayView
+        days={[dayOf("2026-03-16"), dayOf("2026-03-17")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-16"
+        familyMembers={household(["Jagoda", "Nelson", "Zofia"])}
+        familyMemberId="member-0"
+      />,
+    );
+    const row = contextLayout().getByRole("button", { name: "Today" });
+    // Appearing after the arrows means it can never push them sideways.
+    expect(contextLayout().getByRole("button", { name: "Next day" }).compareDocumentPosition(row)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    await user.click(row);
+    expect(pushMock).toHaveBeenLastCalledWith("/log?day=2026-03-17&view=day&memberId=member-0");
+  });
+
+  it("offers Today inside the date calendar and disables it on today", async () => {
+    const user = userEvent.setup();
+    renderNavigation();
+    await user.click(toolbarLayout().getByRole("button", { name: /^Log day:/ }));
+    expect(screen.getByRole("button", { name: "Today" })).toBeDisabled();
+  });
+
+  it("starts calendar weeks on Monday", async () => {
+    const user = userEvent.setup();
+    renderNavigation();
+    await user.click(toolbarLayout().getByRole("button", { name: /^Log day:/ }));
+    expect(screen.getAllByRole("columnheader", { hidden: true }).map((header) => header.textContent)).toEqual([
+      "M", "T", "W", "T", "F", "S", "S",
+    ]);
+  });
+
+  it("labels today, other days, other years and one-day ranges", () => {
+    const view = renderNavigation();
+    expect(contextLayout().getByRole("button", { name: "Jagoda, Today. Change person or date" })).toBeInTheDocument();
+    expect(toolbarLayout().getByRole("button", { name: /^Log day: Tuesday 17 March 2026/ })).toHaveTextContent("Today, 17 Mar");
+
+    view.rerender(
+      <TestLogDayView
+        days={[dayOf("2025-12-29")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2025-12-29"
+        familyMembers={household(["Jagoda", "Nelson"])}
+        familyMemberId="member-0"
+      />,
+    );
+    expect(contextLayout().getByRole("button", { name: "Jagoda, Mon 29 Dec 2025. Change person or date" })).toBeInTheDocument();
+
+    view.rerender(
+      <TestLogDayView
+        days={[dayOf("2026-03-17")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        initialViewMode="summary"
+        summaryRange={{ start: "2026-03-17", end: "2026-03-17" }}
+        familyMembers={household(["Jagoda", "Nelson"])}
+        familyMemberId="member-0"
+      />,
+    );
+    expect(contextLayout().getByRole("button", { name: "Jagoda, 17 Mar. Change person or date" })).toBeInTheDocument();
+
+    view.rerender(
+      <TestLogDayView
+        days={[dayOf("2026-03-17")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        initialViewMode="summary"
+        summaryRange={{ start: "2025-12-29", end: "2026-01-04" }}
+        familyMembers={household(["Jagoda", "Nelson"])}
+        familyMemberId="member-0"
+      />,
+    );
+    expect(contextLayout().getByRole("button", { name: /Jagoda, 29 Dec 2025 – 4 Jan 2026/ })).toBeInTheDocument();
+  });
+
+  it("switches person from the toolbar Select and keeps the day and view", async () => {
+    const user = userEvent.setup();
+    renderNavigation();
+
+    await user.click(toolbarLayout().getByRole("combobox", { name: "Log person" }));
+    await user.click(await screen.findByRole("option", { name: "Nelson" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/log?view=day&day=2026-03-17&memberId=member-1");
+  });
+
+  it("switches person from the Context panel and closes it", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-03-11", end: "2026-03-17" } });
+
+    await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+    await user.click(await screen.findByRole("button", { name: "Zofia" }));
+    expect(pushMock).toHaveBeenLastCalledWith(
+      "/log?view=summary&day=2026-03-17&from=2026-03-11&to=2026-03-17&memberId=member-2",
+    );
+    expect(screen.queryByRole("button", { name: "Zofia" })).not.toBeInTheDocument();
+  });
+
+  it("announces the current person in the list", async () => {
+    const user = userEvent.setup();
+    renderNavigation();
+    await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+    expect(await screen.findByRole("button", { name: "Jagoda", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nelson", pressed: false })).toBeInTheDocument();
+  });
+
+  it("names people without a name You or Family member N", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ familyMembers: household(["", "  ", "Zofia"]) });
+
+    expect(contextLayout().getByRole("button", { name: "You, Today. Change person or date" })).toBeInTheDocument();
+    await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+    expect(await screen.findByRole("button", { name: "You", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Family member 1" })).toBeInTheDocument();
+  });
+
+  it("shows no person control for a one-person household", () => {
+    renderNavigation({ familyMembers: household(["Jagoda"]) });
+    expect(toolbarLayout().queryByRole("combobox", { name: "Log person" })).not.toBeInTheDocument();
+    expect(contextLayout().getByRole("button", { name: /^Log day: Tuesday 17 March 2026/ })).toBeInTheDocument();
+  });
+
+  describe("people search", () => {
+    const manyPeople = [
+      "Jagoda",
+      "Nelson",
+      "Maximilian-Alexander Wiśniewski-Kowalski",
+      "Ana Sofía",
+      "Wujek Bartłomiej Żółkiewski",
+      "Bartholomew Fitzgerald III",
+      "👩🏽‍🍳 Ola",
+    ];
+
+    it("appears only from seven people", async () => {
+      const user = userEvent.setup();
+      const view = renderNavigation({ familyMembers: household(manyPeople.slice(0, 6)) });
+      await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+      expect(screen.queryByRole("combobox", { name: "Search people" })).not.toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      view.unmount();
+
+      renderNavigation({ familyMembers: household(manyPeople) });
+      await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+      expect(await screen.findByRole("combobox", { name: "Search people" })).toBeInTheDocument();
+    });
+
+    it.each([
+      ["wisn", "Maximilian-Alexander Wiśniewski-Kowalski"],
+      ["zolk", "Wujek Bartłomiej Żółkiewski"],
+      ["sofia", "Ana Sofía"],
+      ["bartlo", "Wujek Bartłomiej Żółkiewski"],
+      ["ola", "👩🏽‍🍳 Ola"],
+    ])("finds %s without needing accents or matching mid-word", async (query, expected) => {
+      const user = userEvent.setup();
+      renderNavigation({ familyMembers: household(manyPeople) });
+      await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+      await user.type(await screen.findByRole("combobox", { name: "Search people" }), query);
+      // "ola" must not match inside "Bartholomew"; each query leaves exactly one person.
+      const options = screen.getAllByRole("option");
+      expect(options).toHaveLength(1);
+      expect(options[0]).toHaveAccessibleName(expected);
+    });
+
+    it("says when nobody matches", async () => {
+      const user = userEvent.setup();
+      renderNavigation({ familyMembers: household(manyPeople) });
+      await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+      await user.type(await screen.findByRole("combobox", { name: "Search people" }), "qqq");
+      expect(screen.getByText("No one by that name")).toBeInTheDocument();
+    });
+  });
+
+  it("keeps the range and explains when a chosen range is over 92 days", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-03-11", end: "2026-03-17" } });
+
+    await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+    await user.click(screen.getByRole("button", { name: /\b1 march 2026/i }));
+    for (let month = 0; month < 4; month += 1) await user.click(screen.getAllByRole("button", { name: "Next" })[0]!);
+    await user.click(screen.getByRole("button", { name: /\b1 july 2026/i }));
+
+    expect(toastErrorMock).toHaveBeenCalledWith("Choose up to 92 days");
+    expect(pushMock).not.toHaveBeenCalled();
+    // Still open, still the previous range.
+    expect(contextLayout().getByRole("button", { name: /Jagoda, 11 – 17 Mar/ })).toBeInTheDocument();
+  });
+
+  it("navigates to a range of up to 92 days", async () => {
+    const user = userEvent.setup();
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-03-11", end: "2026-03-17" } });
+
+    await user.click(contextLayout().getByRole("button", { name: /Change person or date/ }));
+    await user.click(screen.getByRole("button", { name: /\b2 march 2026/i }));
+    await user.click(screen.getByRole("button", { name: /\b20 march 2026/i }));
+    expect(pushMock).toHaveBeenLastCalledWith(
+      "/log?view=summary&day=2026-03-17&from=2026-03-02&to=2026-03-20&memberId=member-0",
+    );
+  });
+
+  it("moves Print / Save PDF into the header actions in Summary", () => {
+    renderNavigation({ initialViewMode: "summary", summaryRange: { start: "2026-03-11", end: "2026-03-17" } });
+
+    // The navigation row no longer carries Print.
+    expect(screen.queryByRole("button", { name: "Print / Save PDF" })).not.toBeInTheDocument();
+    const print = setTopbarConfigMock.mock.calls.at(-1)?.[0].actions[0];
+    expect(print).toMatchObject({ id: "print", label: "Print / Save PDF", size: "icon", disabled: false });
+
+    const printMock = vi.spyOn(window, "print").mockImplementation(() => {});
+    print.onClick();
+    expect(printMock).toHaveBeenCalledOnce();
+    printMock.mockRestore();
+  });
+
+  it("has no header Print action in Day view and disables it while loading", () => {
+    const view = renderNavigation();
+    expect(setTopbarConfigMock.mock.calls.at(-1)?.[0].actions).toEqual([]);
+
+    filterState.pending = true;
+    view.rerender(
+      <TestLogDayView
+        days={[dayOf("2026-03-17")]}
+        calendarNavigation
+        hideDayPersonInHeader
+        allowDayManagement={false}
+        initialSelectedDayKey="2026-03-17"
+        initialViewMode="summary"
+        summaryRange={{ start: "2026-03-11", end: "2026-03-17" }}
+        familyMembers={household(["Jagoda", "Nelson"])}
+        familyMemberId="member-0"
+      />,
+    );
+    expect(setTopbarConfigMock.mock.calls.at(-1)?.[0].actions[0]).toMatchObject({ id: "print", disabled: true });
   });
 });

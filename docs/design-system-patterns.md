@@ -35,6 +35,7 @@ Meal Plan and Log remain peer destinations: planning owns household scheduling, 
 | Exclusive choice | `components/log/log-person-select.tsx`, `components/ui/segmented-control.tsx` | Existing joined person selection with controlled value and group name; recipe preferences retain their existing icon/label mapping. | Documented. No new option-count cap or universal icon-only variant. |
 | Separated filter chips | `components/catalog/shopping-item-form.tsx`, `components/ui/segmented-filter-button.tsx` | Visibility uses matching radiogroup/radio state. Other existing chips use pressed state when independently toggled. | Documented; do not force independent toggles into radio semantics. |
 | Date picking | `components/planner/date-range-picker.tsx`, `components/log/log-duplicate-entry-dialog.tsx` | WeekPicker owns the date-range/availability/portal composition; DatePicker owns single ISO dates. Distinguish local React Aria imports from catalog primitives. | Documented; no universal replacement of one by the other. |
+| Person and date navigation | `components/log/log-navigation-controls.tsx` | Toolbar below 768px (person Select, stepper with fixed-width date button); one fixed-width trigger from 768px opening a searchable person list beside the calendar. Both render, CSS toggles them. Controls keep their position across views and days. | Documented for the date-based Log; plan-owned logs keep `LogTopbarControls`. |
 
 ## Content And Tasks
 
