@@ -256,9 +256,9 @@ export function GroceriesPersistedList({
             ))}
           </SelectContent>
         </Select>
-        <IconSearchInput aria-label="Search items" placeholder="Search items" value={query} onChange={(event) => {
-          setQuery(event.target.value);
-          if (event.target.value.trim()) cancelAllExits();
+        <IconSearchInput aria-label="Search items" placeholder="Search items" value={query} onValueChange={(next) => {
+          setQuery(next);
+          if (next.trim()) cancelAllExits();
         }} className="min-w-0 md:w-72" />
         <div className="col-span-2 pt-1 md:col-span-1 md:ml-auto md:pt-0">
         <GroceriesShowCompletedSwitch

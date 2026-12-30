@@ -15,9 +15,9 @@ describe("SavedListsManager", () => {
   it("filters list names and distinguishes no matches", () => {
     render(<SavedListsManager lists={[{ id: "one", userId: "user", name: "Café", createdAt: new Date(), updatedAt: new Date(), items: [] }]} />);
     expect(screen.getByRole("link", { name: /Café/ })).toHaveAttribute("href", "/saved-lists/one");
-    fireEvent.change(screen.getByRole("textbox", { name: "Search list names" }), { target: { value: "cafe" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "cafe" } });
     expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search list names" }), { target: { value: "missing" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "missing" } });
     expect(screen.getByText("No lists match your search")).toBeInTheDocument();
   });
 });

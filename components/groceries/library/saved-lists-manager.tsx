@@ -28,7 +28,7 @@ export function SavedListsManager({ lists }: { lists: IngredientListWithItems[] 
   return (
     <div className="page-container">
       <TopbarConfigController config={config} />
-      <div className="pt-1 pb-4"><IconSearchInput aria-label="Search list names" placeholder="Search list names" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full md:w-72" /></div>
+      <div className="pt-1 pb-4"><IconSearchInput aria-label="Search list names" placeholder="Search list names" value={query} onValueChange={setQuery} className="w-full md:w-72" /></div>
       {visible.length === 0 ? (
         <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><List /></div>
