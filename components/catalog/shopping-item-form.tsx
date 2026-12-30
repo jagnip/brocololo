@@ -237,16 +237,19 @@ export function ShoppingItemForm({
               <div className="md:col-span-2">
                 <div className="grid gap-2">
                   <Label>Who can see this shopping item</Label>
-                  <SegmentedControl
-                    aria-label="Shopping item visibility"
-                    className="w-fit [&>button]:whitespace-nowrap"
-                    value={visibility}
-                    onChange={setVisibility}
-                    options={[
-                      { value: "public", label: "Public" },
-                      { value: "private", label: "Only me" },
-                    ]}
-                  />
+                  <div className="w-48">
+                    <SegmentedControl
+                      className="w-full"
+                      aria-label="Shopping item visibility"
+
+                      value={visibility}
+                      onChange={setVisibility}
+                      options={[
+                        { value: "public", label: "Public" },
+                        { value: "private", label: "Only me" },
+                      ]}
+                    />
+                  </div>
                 </div>
               </div>
             ) : null}

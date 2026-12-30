@@ -572,16 +572,19 @@ export default function IngredientForm({
                     <FormItem>
                       <FormLabel>Who can see this ingredient</FormLabel>
                       <FormControl>
-                        <SegmentedControl
-                          aria-label="Ingredient visibility"
-                          className="w-fit [&>button]:whitespace-nowrap"
-                          value={field.value ?? "private"}
-                          onChange={field.onChange}
-                          options={[
-                            { value: "global", label: "Public" },
-                            { value: "private", label: "Only me" },
-                          ]}
-                        />
+                        <div className="w-48">
+                          <SegmentedControl
+                            className="w-full"
+                            aria-label="Ingredient visibility"
+
+                            value={field.value ?? "private"}
+                            onChange={field.onChange}
+                            options={[
+                              { value: "global", label: "Public" },
+                              { value: "private", label: "Only me" },
+                            ]}
+                          />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

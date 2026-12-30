@@ -337,16 +337,19 @@ export function CatalogCreateForm({
             {isAdmin ? (
               <div className="grid gap-2 md:col-span-2">
                 <Label>Who can see this {typeName}</Label>
-                <SegmentedControl
-                  aria-label="Visibility"
-                  className="w-fit [&>button]:whitespace-nowrap"
-                  value={visibility}
-                  onChange={setVisibility}
-                  options={[
-                    { value: "public", label: "Public" },
-                    { value: "private", label: "Only me" },
-                  ]}
-                />
+                <div className="w-48">
+                  <SegmentedControl
+                    className="w-full"
+                    aria-label="Visibility"
+
+                    value={visibility}
+                    onChange={setVisibility}
+                    options={[
+                      { value: "public", label: "Public" },
+                      { value: "private", label: "Only me" },
+                    ]}
+                  />
+                </div>
               </div>
             ) : null}
           </div>
@@ -381,11 +384,6 @@ export function CatalogCreateForm({
               </SegmentedFilterButton>
             </SegmentedFilterGroup>
           </section>
-        ) : null}
-        {kind ? (
-          <p className="type-caption text-muted-foreground">
-            Hidden values won&apos;t be saved with this type.
-          </p>
         ) : null}
         {kind === "INGREDIENT" ? (
           <>
