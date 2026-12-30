@@ -61,8 +61,8 @@ export function IngredientsFilterBar({
     <div
       // `data-pending` powers the list pulse via group-has selector in the parent `group` wrapper.
       data-pending={isPending}
-      // Layout requirement: 2 columns (50/50) on tablet and below, 4 columns on large screens.
-      className="grid w-full grid-cols-2 gap-2 pt-1 pb-4 lg:grid-cols-4"
+      // Layout requirement: 2 columns (50/50) on mobile; fixed-width fields on desktop, matching Groceries.
+      className="grid w-full grid-cols-2 gap-2 pt-1 pb-4 md:flex"
     >
       <SearchableSelect
         options={categories.map((category) => ({
@@ -80,16 +80,14 @@ export function IngredientsFilterBar({
         emptyLabel="No category found."
         allowClear
         clearLabel="Clear category filter"
-        // Selector stays left; one column on desktop's 4-col layout.
-        className="w-full lg:col-span-1"
+        className="w-full min-w-0 md:w-72"
       />
 
       <SearchInput
         placeholder={searchPlaceholder}
         queryParam="q"
         resetParamsOnChange={["page"]}
-        // On large screens search takes one column in the 4-col layout.
-        className="w-full lg:col-span-1"
+        className="w-full min-w-0 md:w-72"
       />
     </div>
   );

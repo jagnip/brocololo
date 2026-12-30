@@ -201,6 +201,9 @@ export async function saveShoppingLayoutPresetAction(input: {
         message: "Preset name cannot be empty.",
       };
     }
+    if (error instanceof Error && error.message === "SHOPPING_LAYOUT_PRESET_NAME_TAKEN") {
+      return { type: "error", message: "A layout with this name already exists." };
+    }
     return {
       type: "error",
       message: "Could not save grocery layout preset. Try again.",

@@ -13,5 +13,5 @@ export const alertDialogMeta = {
   exampleSource: "components/groceries/groceries-delete-list-dialog.tsx",
   exampleKind: "usage",
   ...layoutOnly,
-  unresolved: ["AlertDialogAction exposes no destructive variant. Existing destructive caller styling is observed, not a new global restyle permission; resolve the confirmation action contract before enforcing that case."],
+  unresolved: ["The release 2 type-h2 title target is not yet implemented in the immutable primitive.", "AlertDialogAction exposes no destructive variant. Existing destructive caller styling is observed, not a new global restyle permission; resolve the confirmation action contract before enforcing that case."],
 } satisfies ComponentMeta;

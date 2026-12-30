@@ -1,11 +1,12 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -21,6 +22,7 @@ type GroceriesLayoutSwitcherProps = {
   activePresetId: string | null;
   onPresetChange: (presetId: string) => void;
   onAddLayout?: () => void;
+  onEditLayout?: () => void;
   disabled?: boolean;
   /** When false, no preset appears selected if `activePresetId` is null (e.g. new-layout draft). */
   fallbackToFirstPreset?: boolean;
@@ -43,6 +45,7 @@ export function GroceriesLayoutSwitcher({
   activePresetId,
   onPresetChange,
   onAddLayout,
+  onEditLayout,
   disabled = false,
   fallbackToFirstPreset = true,
 }: GroceriesLayoutSwitcherProps) {
@@ -54,26 +57,40 @@ export function GroceriesLayoutSwitcher({
     <div className="flex min-w-0 items-center gap-2">
       <Select
         value={safeActiveId ?? undefined}
-        onValueChange={onPresetChange}
+        onValueChange={(value) => {
+          if (value === "__edit_layout__") onEditLayout?.();
+          else if (value === "__new_layout__") onAddLayout?.();
+          else onPresetChange(value);
+        }}
         disabled={disabled || presets.length === 0}
         allowInlineClear={false}
       >
         <SelectTrigger
           id="grocery-layout-switcher"
-          className="w-full min-w-0 sm:w-44"
+          className="w-full min-w-0 md:w-72"
           aria-label="Supermarket layout"
         >
-          <SelectValue placeholder="Select layout" />
+          <span className="flex min-w-0 items-center gap-2">
+            <Store aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <SelectValue placeholder="Select layout" />
+          </span>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent position="popper" align="start">
           {presets.map((preset) => (
             <SelectItem key={preset.id} value={preset.id}>
               {getLayoutPresetLabel(preset)}
             </SelectItem>
           ))}
+          {onEditLayout || onAddLayout ? <SelectSeparator /> : null}
+          {onEditLayout ? (
+            <SelectItem value="__edit_layout__" disabled={presets.find((preset) => preset.id === safeActiveId)?.isBuiltIn !== false}>
+              Edit aisle order
+            </SelectItem>
+          ) : null}
+          {onAddLayout ? <SelectItem value="__new_layout__">New layout</SelectItem> : null}
         </SelectContent>
       </Select>
-      {onAddLayout ? (
+      {onAddLayout && !onEditLayout ? (
         <Button
           type="button"
           variant="outline"

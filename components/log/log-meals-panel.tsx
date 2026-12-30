@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, Plus, Trash2, X } from "lucide-react";
+import { Copy, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { duplicateLogMealAction, removeLogMealAction, saveLogMealAction } from "@/actions/log-actions";
 import {
@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { TaskPanel } from "@/components/task-panel";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { RecipeImagePlaceholder } from "@/components/recipes/recipe-image-placeholder";
 import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
 import type { LogOnlyIngredientFormValues } from "@/lib/validations/ingredient";
@@ -36,7 +37,7 @@ import {
   type IngredientDraft,
   type IngredientFormDeps,
 } from "./log-ingredient-dialog";
-import { preventAutoFocusOnTouch, useLogVisualViewport } from "./use-log-visual-viewport";
+import { useLogVisualViewport } from "./use-log-visual-viewport";
 
 type Draft = {
   mealId?: string;
@@ -114,19 +115,6 @@ function findMeal(day: LogDayData, mealId: string) {
     if (meal) return { slot, meal: meal as LogRecipeCardData & { entryRecipeId: string } };
   }
   return null;
-}
-
-/** Same breakpoint as LogActiveDayView: below `sm` the editor moves into a bottom sheet. */
-function useIsBelowSm() {
-  const [isBelow, setIsBelow] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 639px)");
-    const sync = () => setIsBelow(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return isBelow;
 }
 
 /** A meal inside a slot. Draggable between slots; Enter or a click opens it in the editor. */
@@ -728,7 +716,7 @@ export function LogMealsPanel({
   const [saving, startSaving] = useTransition();
   const focusProxyRef = useRef<HTMLInputElement>(null);
   const viewport = useLogVisualViewport();
-  const belowSm = useIsBelowSm();
+  const belowSm = useIsMobile();
 
   useEffect(() => {
     setSelection(null);
@@ -967,9 +955,9 @@ export function LogMealsPanel({
         : "";
 
   return (
-    <div className="flex min-h-0 flex-col gap-item lg:grid lg:grid-cols-5 lg:content-start">
-      <div className="lg:col-span-2">
-        <div className="grid items-stretch gap-item sm:grid-cols-2 lg:grid-cols-1">
+    <div className="flex min-h-0 flex-col gap-item">
+      <div>
+        <div className="grid items-stretch gap-item sm:grid-cols-2">
           {day.slots.map((slot) => (
             <LogSlotDropZone key={slot.mealType} dateKey={day.dateKey} mealType={slot.mealType} entryId={slot.entryId}>
               {(isOver) => (
@@ -991,41 +979,17 @@ export function LogMealsPanel({
         </div>
       </div>
 
-      <div className="min-h-0 lg:col-span-3">
-        {!belowSm && editorBody ? <div className="rounded-lg border">{editorBody}</div> : null}
-      </div>
-
-      <Sheet
-        open={belowSm && selection != null}
+      <TaskPanel
+        open={selection != null}
         onOpenChange={(open) => {
           if (!open) setSelection(null);
         }}
+        title={sheetTitle}
+        description={selection?.type === "pick" ? "Choose a recipe or create a custom meal." : "Edit the meal and its ingredients."}
+        mobileViewport={viewport}
       >
-        <SheetContent
-          side="bottom"
-          className="h-5/6 gap-0 overflow-hidden"
-          style={
-            viewport
-              ? { bottom: viewport.bottomInset, height: Math.min((window.innerHeight * 5) / 6, viewport.height) }
-              : undefined
-          }
-          // Add: the search input focuses itself on mount, so stop the sheet moving focus to the
-          // first tabbable (the header ✕). Editing a meal keeps the keyboard down on touch.
-          onOpenAutoFocus={selection?.type === "pick" ? (event) => event.preventDefault() : preventAutoFocusOnTouch}
-          showCloseButton={false}
-        >
-          {/* Own close button in the header row so ✕ centres on the title line. */}
-          <SheetHeader className="shrink-0 flex-row items-center justify-between gap-item border-b py-3">
-            <SheetTitle className="min-w-0 truncate">{sheetTitle}</SheetTitle>
-            <SheetClose asChild>
-              <Button type="button" variant="ghost" size="icon-sm" className="-mr-2 shrink-0" aria-label="Close">
-                <X className="size-4" />
-              </Button>
-            </SheetClose>
-          </SheetHeader>
-          <div className="flex min-h-0 flex-1 flex-col">{editorBody}</div>
-        </SheetContent>
-      </Sheet>
+        {editorBody}
+      </TaskPanel>
 
       <input
         ref={focusProxyRef}

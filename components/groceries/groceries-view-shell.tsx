@@ -71,8 +71,6 @@ export function GroceriesViewShell({ list, categories }: GroceriesViewShellProps
     setLayoutDialogOpen(true);
   }, []);
 
-  const hasCustomLayouts = optimisticLayoutPresets.some((preset) => !preset.isBuiltIn);
-
   const onLayoutCreated = useCallback(
     (preset: { id: string; name: string }) => {
       applyOptimisticLayoutPreset({
@@ -99,17 +97,14 @@ export function GroceriesViewShell({ list, categories }: GroceriesViewShellProps
 
   useEffect(() => {
     setState({
-      onEditSupermarketLayout: () => openLayoutDialog("edit"),
-      onCreateSupermarketLayout: () => openLayoutDialog("create"),
       onDeleteGroceriesList: () => setDeleteListOpen(true),
-      isEditSupermarketLayoutDisabled: !hasCustomLayouts,
       isDeleteDisabled: false,
       isDeleting,
     });
     return () => {
       resetState();
     };
-  }, [hasCustomLayouts, isDeleting, openLayoutDialog, resetState, setState]);
+  }, [isDeleting, resetState, setState]);
 
   const defaultCategoryOrderIds = categories.map((category) => category.id);
   const layoutPresets = list.layoutPresets.map((preset) => ({
@@ -129,6 +124,8 @@ export function GroceriesViewShell({ list, categories }: GroceriesViewShellProps
         cancelLayoutSync={cancelLayoutSync}
         layoutPresets={optimisticLayoutPresets}
         activeLayoutPresetId={optimisticActivePresetId}
+        onAddLayout={() => openLayoutDialog("create")}
+        onEditLayout={() => openLayoutDialog("edit")}
       />
       <GroceriesLayoutEditDialog
         open={layoutDialogOpen}

@@ -8,11 +8,11 @@ export const dialogMeta = {
   aliases: ["Dialog", "DialogClose", "DialogContent", "DialogDescription", "DialogFooter", "DialogHeader", "DialogOverlay", "DialogPortal", "DialogTitle", "DialogTrigger", "modal form"],
   variants: { "DialogContent.showCloseButton": ["true", "false"] },
   status: "documented",
-  whenToUse: ["Existing modal forms/editors with title, description and existing focus/close behavior."],
+  whenToUse: ["Existing modal forms/editors with title, description and existing focus/close behavior. Use TaskPanel for responsive task panels."],
   whenNotToUse: [],
   example: '<DialogDescription>{description}</DialogDescription>',
   exampleSource: "components/ui/command.tsx",
   exampleKind: "usage",
   ...layoutOnly,
-  unresolved: ["There is no approved universal Dialog/Sheet/Drawer editor taxonomy. Preserve existing feature compositions rather than enforcing a guessed device rule."],
+  unresolved: ["Existing dialog title primitives have not yet been updated to type-h2."],
 } satisfies ComponentMeta;

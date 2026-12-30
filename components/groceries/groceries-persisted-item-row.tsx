@@ -111,7 +111,7 @@ export function GroceriesPersistedItemRow({
         <div className="rounded-md border border-border bg-card transition-colors duration-200 hover:bg-muted/40">
           <div
             className={cn(
-              "flex min-h-14 items-center justify-between gap-3 p-nest",
+              "flex min-h-14 items-center justify-between gap-item p-nest",
               !isPending && "cursor-pointer",
             )}
             role="button"
@@ -130,9 +130,17 @@ export function GroceriesPersistedItemRow({
               }
             }}
           >
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              <div className="self-start -mt-0.5">
-                <IngredientIcon icon={ing?.icon ?? null} name={row.displayLabel} />
+            <div className="flex min-w-0 flex-1 items-start gap-item">
+              <div className="shrink-0" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+                <Checkbox
+                  checked={isPurchased}
+                  onCheckedChange={(checked) => onTogglePurchased(checked === true)}
+                  disabled={isPending}
+                  aria-label={`Mark ${row.displayLabel} as bought`}
+                />
+              </div>
+              <div className="shrink-0">
+                <IngredientIcon icon={ing?.icon ?? null} name={row.displayLabel} size={28} />
               </div>
               <div className="min-w-0 space-y-1">
                 {/* Supermarket link sits beside the name so shoppers can open the product while ordering. */}
@@ -173,32 +181,22 @@ export function GroceriesPersistedItemRow({
                   ) : null}
                   {recipeNames.length > 0 ? (
                     <span
-                      className="flex flex-wrap items-center gap-1.5"
+                      className="flex min-w-0 flex-wrap items-center gap-1.5"
                       onClick={(event) => event.stopPropagation()}
                     >
                       {recipeNames.map((name) => (
                         <Badge
                           key={name}
                           variant="secondary"
-                          className="max-w-48 truncate"
+                          className="max-w-full sm:max-w-48"
+                          title={name}
                         >
-                          {name}
+                          <span className="min-w-0 truncate">{name}</span>
                         </Badge>
                       ))}
                     </span>
                   ) : null}
                 </div>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col items-center gap-1 self-start -mt-0.5">
-              <div onClick={(event) => event.stopPropagation()}>
-                <Checkbox
-                  className="h-5 w-5 rounded-full"
-                  checked={isPurchased}
-                  onCheckedChange={(checked) => onTogglePurchased(checked === true)}
-                  disabled={isPending}
-                  aria-label={`Mark ${row.displayLabel} as bought`}
-                />
               </div>
             </div>
           </div>

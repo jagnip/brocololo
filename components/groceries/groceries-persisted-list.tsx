@@ -6,11 +6,11 @@ import { GroceriesAllDoneState } from "@/components/groceries/groceries-all-done
 import { GroceriesPersistedItemRow } from "@/components/groceries/groceries-persisted-item-row";
 import { GroceriesShowCompletedSwitch } from "@/components/groceries/groceries-show-completed-switch";
 import { GroceriesViewLayoutControls } from "@/components/groceries/groceries-view-layout-controls";
-import {
-  shouldShowLayoutSwitcher,
-  type GroceriesLayoutSwitcherPreset,
-} from "@/components/groceries/groceries-layout-switcher";
+import type { GroceriesLayoutSwitcherPreset } from "@/components/groceries/groceries-layout-switcher";
 import { useGroceriesLayoutSync } from "@/components/groceries/use-groceries-layout-sync";
+import { matchesGroceryFilters } from "@/lib/groceries/list-filters";
+import { IconSearchInput } from "@/components/icon-search-input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type GroceriesPersistedListModel = NonNullable<
   Awaited<ReturnType<typeof getShoppingListById>>
@@ -32,6 +32,8 @@ type GroceriesPersistedListProps = {
   /** Optimistic overrides from parent during dialog save/create/delete. */
   layoutPresets?: GroceriesLayoutSwitcherPreset[];
   activeLayoutPresetId?: string | null;
+  onAddLayout?: () => void;
+  onEditLayout?: () => void;
 };
 
 /** Read-only groceries list from persisted `ShoppingList` rows (grouped by ingredient category). */
@@ -44,6 +46,8 @@ export function GroceriesPersistedList({
   cancelLayoutSync: cancelLayoutSyncProp,
   layoutPresets: layoutPresetsProp,
   activeLayoutPresetId: activeLayoutPresetIdProp,
+  onAddLayout,
+  onEditLayout,
 }: GroceriesPersistedListProps) {
   const internalLayoutSync = useGroceriesLayoutSync(list);
   const beginLayoutSync = beginLayoutSyncProp ?? internalLayoutSync.beginLayoutSync;
@@ -55,6 +59,8 @@ export function GroceriesPersistedList({
 
   // Session-only: default hides bought items; no localStorage.
   const [showCompleted, setShowCompleted] = useState(false);
+  const [categoryId, setCategoryId] = useState("");
+  const [query, setQuery] = useState("");
   const [purchasedOverrides, setPurchasedOverrides] = useState<
     Record<string, boolean>
   >({});
@@ -150,7 +156,7 @@ export function GroceriesPersistedList({
     (itemId: string, purchased: boolean) => {
       setPurchasedOverrides((prev) => ({ ...prev, [itemId]: purchased }));
 
-      if (purchased && !showCompleted) {
+      if (purchased && !showCompleted && !query.trim()) {
         scheduleExit(itemId);
         return;
       }
@@ -158,13 +164,13 @@ export function GroceriesPersistedList({
       clearExitTimeout(itemId);
       finishExit(itemId);
     },
-    [clearExitTimeout, finishExit, scheduleExit, showCompleted],
+    [clearExitTimeout, finishExit, scheduleExit, showCompleted, query],
   );
 
   const handleShowCompletedChange = useCallback(
     (checked: boolean) => {
       setShowCompleted(checked);
-      if (checked) {
+      if (checked || query.trim()) {
         cancelAllExits();
         return;
       }
@@ -175,7 +181,7 @@ export function GroceriesPersistedList({
         }
       }
     },
-    [cancelAllExits, isPurchased, items, scheduleExit],
+    [cancelAllExits, isPurchased, items, query, scheduleExit],
   );
 
   useEffect(() => {
@@ -190,8 +196,11 @@ export function GroceriesPersistedList({
 
   const isRenderable = useCallback(
     (row: GroceriesPersistedListItem) =>
-      showCompleted || !isPurchased(row) || exitingIds.has(row.id),
-    [exitingIds, isPurchased, showCompleted],
+      matchesGroceryFilters(
+        { ...row, purchased: isPurchased(row) && !exitingIds.has(row.id) },
+        { categoryId, query, showBought: showCompleted },
+      ),
+    [categoryId, exitingIds, isPurchased, query, showCompleted],
   );
 
   const sections = useMemo(() => {
@@ -210,19 +219,20 @@ export function GroceriesPersistedList({
   }, [isRenderable, items]);
 
   const showAllDone = useMemo(() => {
-    if (showCompleted) return false;
+    if (showCompleted || categoryId || query.trim()) return false;
     const hasPurchased = items.some((item) => isPurchased(item));
     const hasRenderable = items.some((item) => isRenderable(item));
     return hasPurchased && !hasRenderable;
-  }, [isPurchased, isRenderable, items, showCompleted]);
+  }, [categoryId, isPurchased, isRenderable, items, query, showCompleted]);
 
-  const showLayoutSwitcher = shouldShowLayoutSwitcher(layoutPresets);
+  const categories = Array.from(new Map(items.map((item) => [item.category.id, item.category])).values());
+  const boughtCount = items.filter(isPurchased).length;
+  const noMatches = (Boolean(categoryId) || Boolean(query.trim())) && sections.length === 0;
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          {showLayoutSwitcher ? (
+    <div className="data-[pending=true]:animate-pulse" data-pending={isLayoutPending}>
+      <header className="grid grid-cols-2 items-center gap-item pt-1 pb-4 md:flex">
+        <div className="col-span-2 min-w-0 md:col-span-1">
             <GroceriesViewLayoutControls
               planId={plan.id}
               shareToken={shareToken}
@@ -232,33 +242,49 @@ export function GroceriesPersistedList({
               beginLayoutSync={beginLayoutSync}
               completeLayoutSync={completeLayoutSync}
               cancelLayoutSync={cancelLayoutSync}
+              onAddLayout={onAddLayout}
+              onEditLayout={onEditLayout}
             />
-          ) : null}
         </div>
+        <Select value={categoryId} onValueChange={(value) => setCategoryId(value === "all-categories" ? "" : value)}>
+          <SelectTrigger aria-label="Category" className="w-full min-w-0 md:w-72">
+            <SelectValue placeholder="Category" />
+          </SelectTrigger>
+          <SelectContent position="popper" align="start">
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <IconSearchInput aria-label="Search items" placeholder="Search items" value={query} onValueChange={(next) => {
+          setQuery(next);
+          if (next.trim()) cancelAllExits();
+        }} className="min-w-0 md:w-72" />
+        <div className="col-span-2 pt-1 md:col-span-1 md:ml-auto md:pt-0">
         <GroceriesShowCompletedSwitch
           checked={showCompleted}
+          count={boughtCount}
           onCheckedChange={handleShowCompletedChange}
         />
+        </div>
       </header>
 
-      <div
-        className="space-y-8 data-[pending=true]:animate-pulse"
-        data-pending={isLayoutPending}
-      >
+      <div className="space-y-6">
         {showAllDone ? <GroceriesAllDoneState /> : null}
+        {noMatches ? <div role="status" className="type-body text-muted-foreground"><p className="type-title text-foreground">No items match these filters</p><p>Try changing or clearing your filters.</p></div> : null}
         {sections.map((section) => (
-          <section key={section.title} className="space-y-3">
+          <section key={section.title} className="space-y-item">
             <h2 className="type-label text-muted-foreground">
-              {section.title}
+              {section.title} ({section.rows.length})
             </h2>
             {/* Row spacing lives on each <li> so exit animation can collapse margin too. */}
             <ul className="flex flex-col">
               {section.rows.map((row) => (
                 <GroceriesPersistedItemRow
                   key={row.id}
-                  row={row}
+                  row={{ ...row, purchased: isPurchased(row) }}
                   shareToken={shareToken}
-                  showCompleted={showCompleted}
+                  showCompleted={showCompleted || Boolean(query.trim())}
                   isAnimatingOut={exitAnimatingIds.has(row.id)}
                   onPurchasedChange={onPurchasedChange}
                 />

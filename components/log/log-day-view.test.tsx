@@ -650,7 +650,10 @@ describe("LogDayView", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
-    expect(screen.getByRole("spinbutton")).toHaveValue(60);
+    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
+    expect(within(dialog).getByRole("spinbutton")).toHaveValue(60);
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
 
@@ -1097,7 +1100,7 @@ describe("LogDayView", () => {
     expect(screen.queryByText("Oatmeal")).not.toBeInTheDocument();
   });
 
-  it("renders ingredient editor inline when recipe card is clicked", async () => {
+  it("opens the ingredient editor in a modal when a recipe card is clicked", async () => {
     const user = userEvent.setup();
 
     const days: LogDayData[] = [
@@ -1154,7 +1157,7 @@ describe("LogDayView", () => {
       },
     ];
 
-    renderLogDayView(
+    const view = renderLogDayView(
       <TestLogDayViewWithToolbar
         days={days}
         logId="log-1"
@@ -1184,19 +1187,26 @@ describe("LogDayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Oatmeal").length).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole("button", { name: /add ingredient/i }).length,
-    ).toBeGreaterThan(0);
+    expect(within(dialog).getByRole("button", { name: /add ingredient/i })).toBeInTheDocument();
 
-    const amount = screen.getByRole("spinbutton");
+    const amount = within(dialog).getByRole("spinbutton");
     await user.clear(amount);
     await user.type(amount, "75");
-    await user.click(screen.getByRole("tab", { name: "Summary" }));
-    await user.click(screen.getByRole("tab", { name: "Day" }));
-    expect(screen.getByRole("spinbutton")).toHaveValue(75);
+    view.rerender(
+      <TestLogDayViewWithToolbar
+        days={days}
+        logId="log-1"
+        person="PRIMARY"
+        ingredientOptions={[{
+          id: "ingredient-1", name: "Oats", brand: null, defaultUnitId: "unit-g",
+          calories: 380, proteins: 13, fats: 7, carbs: 68,
+          unitConversions: [{ unitId: "unit-g", gramsPerUnit: 1, unitName: "g", unitNamePlural: null }],
+        }]}
+      />,
+    );
+    expect(within(screen.getByRole("dialog", { name: "Oatmeal" })).getByRole("spinbutton")).toHaveValue(75);
   });
 
   it("keeps the draft and reports the error when saving fails", async () => {
@@ -1286,14 +1296,11 @@ describe("LogDayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Oatmeal").length).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole("button", { name: /add ingredient/i }).length,
-    ).toBeGreaterThan(0);
+    expect(within(dialog).getByRole("button", { name: /add ingredient/i })).toBeInTheDocument();
 
-    const amount = screen.getByRole("spinbutton");
+    const amount = within(dialog).getByRole("spinbutton");
     await user.clear(amount);
     await user.type(amount, "75");
     saveLogMealActionMock.mockResolvedValueOnce({
@@ -1622,7 +1629,7 @@ describe("LogDayView", () => {
     ).toBe(1);
   });
 
-  it("renders ingredient editor inline when empty slot card is clicked", async () => {
+  it("opens the meal picker in a modal when an empty slot card is clicked", async () => {
     const user = userEvent.setup();
     const days: LogDayData[] = [
       {
@@ -1676,10 +1683,9 @@ describe("LogDayView", () => {
 
     await user.click(screen.getByRole("button", { name: /add to snack/i }));
 
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Snack").length).toBeGreaterThan(0);
-    expect(screen.getByText("New custom meal (Custom snack)")).toBeInTheDocument();
-    expect(screen.getByText("Banana pancakes")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Add to snack" });
+    expect(within(dialog).getByText("New custom meal (Custom snack)")).toBeInTheDocument();
+    expect(within(dialog).getByText("Banana pancakes")).toBeInTheDocument();
   });
 
   it('does not show Create "..." when creation is unavailable', async () => {

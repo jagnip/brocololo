@@ -14,5 +14,12 @@ export const sheetMeta = {
   exampleSource: "components/ui/sidebar.tsx",
   exampleKind: "usage",
   ...layoutOnly,
+  exceptions: [{
+    source: "components/task-panel.tsx",
+    exports: ["SheetContent", "SheetHeader", "SheetFooter", "SheetTitle", "SheetDescription"],
+    reason: "TaskPanel owns its specified desktop width, separators and typography.",
+    allowedClasses: ["^sm:max-w-md$", "^border-[bt]$", "^border-border$", "^p-sheet$", "^truncate$", "^type-(?:h2|caption)$", "^text-(?:foreground|muted-foreground)$"],
+    allowedStyles: [],
+  }],
   unresolved: ["General editor taxonomy across Sheet/Dialog/Drawer remains unresolved. Existing Sidebar-internal restyling is exempt, not a caller-wide surface allowance."],
 } satisfies ComponentMeta;
