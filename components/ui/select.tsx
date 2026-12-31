@@ -125,7 +125,7 @@ function SelectTrigger({
         ) : null}
         <SelectPrimitive.Icon asChild>
           {/* Keep trigger affordance consistent with searchable selects. */}
-          <ChevronsUpDown className="size-4 opacity-50" />
+          <ChevronsUpDown className="size-4 text-muted-foreground" />
         </SelectPrimitive.Icon>
       </span>
     </SelectPrimitive.Trigger>
@@ -135,7 +135,7 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
+  position = "popper",
   align = "center",
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
@@ -158,7 +158,7 @@ function SelectContent({
           className={cn(
             "p-1",
             position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
+              "h-[var(--radix-select-trigger-height)] w-full min-w-[calc(var(--radix-select-trigger-width)-2px)] scroll-my-1"
           )}
         >
           {children}
@@ -198,7 +198,7 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         // Match input text; rose highlight is background-only.
-        "text-foreground focus:bg-accent focus:text-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pointer-coarse:min-h-11 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "text-foreground focus:bg-accent focus:text-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pointer-coarse:min-h-11 text-sm pointer-coarse:text-base outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         indicatorOnLeft ? "pl-8 pr-2" : "pr-8 pl-2",
         className
       )}

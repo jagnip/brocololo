@@ -5,6 +5,7 @@ import { badgeMeta } from "./badge.meta";
 import { breadcrumbSelectMeta } from "./breadcrumb-select.meta";
 import { breadcrumbMeta } from "./breadcrumb.meta";
 import { breadcrumbsMeta } from "./breadcrumbs.meta";
+import { buttonGroupMeta } from "./button-group.meta";
 import { buttonMeta } from "./button.meta";
 import { calendarRacMeta } from "./calendar-rac.meta";
 import { cardMeta } from "./card.meta";
@@ -16,6 +17,7 @@ import { datefieldRacMeta } from "./datefield-rac.meta";
 import { dialogMeta } from "./dialog.meta";
 import { drawerMeta } from "./drawer.meta";
 import { dropdownMenuMeta } from "./dropdown-menu.meta";
+import { fieldTriggerMeta } from "./field-trigger.meta";
 import { fieldMeta } from "./field.meta";
 import { formMeta } from "./form.meta";
 import { inputMeta } from "./input.meta";
@@ -48,9 +50,9 @@ export type { ComponentMeta, PolicyStatus, StyleContract } from "./types";
 /** Data-only entry point for validation; deliberately never imports runtime UI. */
 export const componentMetadata: ComponentMeta[] = [
   alertDialogMeta, alertMeta, avatarMeta, badgeMeta, breadcrumbSelectMeta,
-  breadcrumbMeta, breadcrumbsMeta, buttonMeta, calendarRacMeta, cardMeta,
+  breadcrumbMeta, breadcrumbsMeta, buttonGroupMeta, buttonMeta, calendarRacMeta, cardMeta,
   checkboxMeta, collapsibleMeta, commandMeta, datePickerRacMeta, datefieldRacMeta,
-  dialogMeta, drawerMeta, dropdownMenuMeta, fieldMeta, formMeta, inputMeta,
+  dialogMeta, drawerMeta, dropdownMenuMeta, fieldTriggerMeta, fieldMeta, formMeta, inputMeta,
   labelMeta, multiselectMeta, navigationMenuMeta, popoverMeta, quantityStepperMeta,
   searchableSelectWithActionMeta, searchableSelectMeta, searchfieldMeta,
   segmentedControlMeta, segmentedFilterButtonMeta, selectMeta, separatorMeta,

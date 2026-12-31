@@ -15,7 +15,7 @@ export function GroceriesShowCompletedSwitch({
   onCheckedChange,
 }: GroceriesShowCompletedSwitchProps) {
   return (
-    <label className="flex shrink-0 items-center gap-2 type-body text-foreground">
+    <label className="shrink-0 flex cursor-pointer items-center gap-item type-body text-foreground select-none pointer-coarse:min-h-11">
       <Switch checked={checked} onCheckedChange={onCheckedChange} />
       Show bought ({count})
     </label>

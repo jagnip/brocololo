@@ -1,6 +1,6 @@
 # Component Contracts
 
-Part 2 catalogs the approved existing 43 modules in `components/ui/`. It does not redesign them, change runtime props, enable lint rules, or claim their current callers all conform. `DESIGN.md` remains the token and product-rule authority. `CONVENTIONS.md` is referenced by project instructions but is absent; no rules were invented to replace it.
+Part 2 catalogs the approved existing 45 modules in `components/ui/`. It does not redesign them, change runtime props, enable lint rules, or claim their current callers all conform. `DESIGN.md` remains the token and product-rule authority. `CONVENTIONS.md` is referenced by project instructions but is absent; no rules were invented to replace it.
 
 ## Load Path
 
@@ -82,6 +82,8 @@ Every compound export and public variant is enumerated in its metadata; the prim
 | Module / Metadata Stem | Primary / Related Exports | Existing Job |
 | --- | --- | --- |
 | `button` | Button; buttonVariants helper | Actions and approved Link composition. |
+| `button-group` | ButtonGroup, ButtonGroupText; buttonGroupVariants helper | Joined outline Buttons (SegmentedControl, Usuals chips). |
+| `field-trigger` | FieldTrigger; fieldTriggerClassName helper | Popover Choice-field trigger (DatePicker, SearchableSelect, Log person/date). |
 | `badge` | Badge; badgeVariants helper | Semantic labels and outline nutrition. |
 | `input` | Input; inputVariants helper | Native text and number controls. |
 | `card` | Card, Header, Content, Footer, Title, Description, Action | Composed bordered surfaces. |

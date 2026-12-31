@@ -65,14 +65,14 @@ describe("LogExtras", () => {
     const user = userEvent.setup();
     const props = setup();
     await user.click(screen.getByRole("button", { name: "Choose usuals" }));
-    const menu = screen.getByRole("dialog");
-    expect(within(menu).getByRole("button", { name: "Coffee" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(menu).getByRole("button", { name: "Evening tea" })).toHaveAttribute("aria-pressed", "false");
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByRole("menuitemcheckbox", { name: "Coffee" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemcheckbox", { name: "Evening tea" })).toHaveAttribute("aria-checked", "false");
 
-    await user.click(within(menu).getByRole("button", { name: "Evening tea" }));
+    await user.click(within(menu).getByRole("menuitemcheckbox", { name: "Evening tea" }));
     expect(props.onSelectionChange).toHaveBeenLastCalledWith(["coffee", "water", "tea"]);
 
-    await user.click(within(menu).getByRole("button", { name: "Coffee" }));
+    await user.click(within(menu).getByRole("menuitemcheckbox", { name: "Coffee" }));
     expect(props.onSelectionChange).toHaveBeenLastCalledWith(["water"]);
     expect(props.onStep).not.toHaveBeenCalled();
   });
@@ -81,7 +81,7 @@ describe("LogExtras", () => {
     const user = userEvent.setup();
     const props = setup();
     await user.click(screen.getByRole("button", { name: "Choose usuals" }));
-    await user.click(screen.getByRole("button", { name: "Manage usuals" }));
+    await user.click(screen.getByRole("menuitem", { name: "Manage usuals" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });
 
