@@ -146,7 +146,7 @@ function AdjustDialog({ dialog, familyMembers, onClose }: {
         <fieldset className="grid gap-item">
           <legend className="type-body font-medium">Cooked for</legend>
           {familyMembers.map((member) => (
-            <label key={member.id} className="flex items-center gap-item type-body">
+            <label key={member.id} className="flex cursor-pointer items-center gap-item type-body text-foreground select-none pointer-coarse:min-h-11">
               <Checkbox checked={audienceIds.includes(member.id)} disabled={isPending} onCheckedChange={(checked) => setAudienceIds((current) => checked === true ? [...new Set([...current, member.id])] : current.filter((id) => id !== member.id))} />
               {member.name || "Unnamed person"}
             </label>

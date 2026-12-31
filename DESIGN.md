@@ -483,7 +483,7 @@
 
 ## Start Here
 
-For every new screen or UI change, follow [the build workflow](docs/design-system-build.md), then consult [component contracts](docs/design-system-components.md) and [product patterns](docs/design-system-patterns.md). Machine-readable contracts for all 43 primitive modules live in `design-system/`, outside the immutable primitive folder. The [audit](docs/design-system-review.md) records existing debt and unresolved decisions; observed legacy code is not permission to repeat a violation. `npm run design:check` verifies contracts, tokens and generated-theme parity. Appearance is preserved, not redesigned.
+For every new screen or UI change, follow [the build workflow](docs/design-system-build.md), then consult [component contracts](docs/design-system-components.md) and [product patterns](docs/design-system-patterns.md). Machine-readable contracts for all 45 primitive modules live in `design-system/`, outside the immutable primitive folder. The [audit](docs/design-system-review.md) records existing debt and unresolved decisions; observed legacy code is not permission to repeat a violation. `npm run design:check` verifies contracts, tokens and generated-theme parity. Appearance is preserved, not redesigned.
 
 ## Overview
 
@@ -505,15 +505,18 @@ Use one preset per role from `app/globals.css`; do not set font size, weight, ca
 
 Forms:
 
-- The following field roles and shared rules are the release 2 target, not a claim that every existing primitive implements them. The immutable `components/ui/` boundary blocks the primitive-wide changes; do not bypass it with caller-specific restyles.
+- The field roles and shared rules below are implemented in the field primitives themselves (Input, Textarea, Select, SearchableSelect, SearchableSelectWithAction, MultipleSelector, TextField, the search group, DatePicker and DateField). Never restyle a field per caller to reach them; if a field drifts, fix its primitive.
 - Field roles: Entry (Input, Textarea, TextField, search and stepper) and Choice (selectors, date and multi-select triggers) are 36px high with a fine pointer; Inline controls are 32px. All are 44px with a coarse pointer. Audience count remains a Button.
 - Fields use 14px text with a fine pointer and 16px with a coarse pointer, regular foreground values, muted regular placeholders, `bg-card` and `border-input` in both themes, and no hover tint. Focus belongs to the outer box: primary border and 3px primary ring at 25% opacity. The calories active-target border is primary.
+- Field text versus button text: a control that shows a chosen value is a field, whatever it is built from. Selects, date pickers, date-range triggers and the Log person/date triggers (phone stepper button and the 768px+ combined trigger) use field text, even when composed from `Button`. Button text (14px on every pointer, medium weight, secondary foreground) is only for actions and for Tabs, SegmentedControl and filter buttons. Inside a field, separators such as the middot stay muted; the values themselves are foreground.
+- Focus is one recipe on every interactive control, not only fields: a primary edge (border, or a 1px outline where the control has no border) plus a 3px primary ring at 25% opacity. Parents must not clip it (no `overflow-hidden` around segments). The `ring` token keeps its decorative uses (outline-button hover border, active tab, checked checkbox) and is not the focus colour.
 - Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour.
 - Mark optional fields with the `optional` prop, never with "(optional)" in the text. Its sentence-case, muted caption marker is the only exception to the eyebrow.
 - Typed values, units after a control (meals, default portions, kcal) and person names use body text in foreground colour, not muted.
 - Placeholders are muted, regular weight, and only give examples ("e.g. Lidl, Tesco"). Never repeat the label ("Enter calories").
 - Field descriptions use `type-caption` muted.
-- Checkbox rows use a native `<label>` wrapping the Checkbox, not `Label`. Their selected state changes colour, never weight.
+- Checkbox and switch rows use a native `<label>` wrapping the control, not `Label`: `flex cursor-pointer items-center gap-item type-body text-foreground select-none pointer-coarse:min-h-11`, so the whole row is a 44px touch target. Use `items-start` only when the row has a caption under its text. Their selected state changes colour, never weight.
+- Every action in a dropdown or select menu has a leading 16px icon: `Plus` add/create, `Pencil` edit/rename, `Trash2` delete, otherwise the icon the same action uses elsewhere. Value options (people, units, categories, layouts) have no icon.
 - Errors colour the label destructive through `FormLabel`.
 - Nutrition readouts (kcal, fat, carbs, protein) use the outline Badge. Do not use the rose default badge for numbers.
 
@@ -570,8 +573,11 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 ## Components
 
 - `TaskPanel`: task-focused overlay composing a bottom Drawer on phones and a 448px right Sheet on desktop. It has a title-row close action, header separator, optional action footer and caller-padded content. Page action menus remain menus.
-- Dialog and alert-dialog titles should use `type-h2`; the existing primitive titles have not yet been updated.
-- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. Existing form typography in `Label`, `field`, `form`, `setting-grid-field` and `searchable-select` does not authorize edits to this folder.
+- Dialog and alert-dialog titles use `type-h2` from the primitive; header title and description sit `gap-1` apart.
+- `components/ui/`: immutable base primitives, including Sidebar, Button, Select, Tabs, AlertDialog, Skeleton, and Breadcrumbs. Exceptions: the field primitives listed under Forms, the Dialog and AlertDialog header/title slots, and the control foundations approved in the 2026-12-31 controls review (the shared focus recipe, menu-row and calendar touch text, Select popper position and width, the day-first date format, `surface-selected`, SegmentedControl, CheckboxWithLabel, Tabs, `ButtonGroup` and `FieldTrigger`) may be edited to implement those shared rules, and only those rules.
+- `FieldTrigger`: the trigger of every popover Choice field (DatePicker, SearchableSelect, Log person/date). A Button with the field rules built in, a `leading` slot (avatar, swatch, icon) and a trailing `icon` (default `ChevronsUpDown`, `CalendarIcon` for dates). Callers set width only. Trailing field icons are full `muted-foreground`, never reduced opacity.
+- `ButtonGroup` / `ButtonGroupText`: joins outline Buttons (and non-interactive text segments) into one bordered control. SegmentedControl and the Log Usuals chips are built on it; do not hand-copy the outline Button shell.
+- Selected state (filter buttons, checkbox chips, SegmentedControl segments, active default Tabs) is the one `surface-selected` utility: ring border, accent background, accent foreground. Underlined `ViewTabs` keep their primary underline instead.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.

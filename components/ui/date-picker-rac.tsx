@@ -3,7 +3,7 @@
 import { parseDate } from "@internationalized/date";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar-rac";
-import { Button } from "@/components/ui/button";
+import { FieldTrigger } from "@/components/ui/field-trigger";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
@@ -33,21 +33,16 @@ function DatePicker({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
+        <FieldTrigger
           disabled={disabled}
-          className={cn(
-            // Keep trigger horizontal padding aligned with Input/Select defaults.
-            "w-full justify-between border-input bg-card px-3 text-left text-sm pointer-coarse:text-base font-normal text-foreground hover:bg-card hover:text-foreground focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/25",
-            !calendarValue && "text-muted-foreground",
-            className,
-          )}
+          placeholder={!calendarValue}
+          icon={<CalendarIcon />}
+          className={className}
         >
-          {calendarValue ? format(isoDateToLocalDate(value), "PPP") : placeholder}
-          {/* Keep calendar affordance on the trailing edge for scanability. */}
-          <CalendarIcon data-icon="inline-end" className="text-muted-foreground" />
-        </Button>
+          <span className="min-w-0 truncate">
+            {calendarValue ? format(isoDateToLocalDate(value), "d MMM yyyy") : placeholder}
+          </span>
+        </FieldTrigger>
       </PopoverTrigger>
       {/* shadcn-style popover + calendar composition for single-date picking. */}
       <PopoverContent className="w-auto p-2" align="start">

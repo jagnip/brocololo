@@ -29,14 +29,14 @@ const CalendarHeader = () => (
   <header className="flex w-full items-center gap-1 pb-1">
     <Button
       slot="previous"
-      className="flex size-9 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted-foreground opacity-50 outline-offset-2 transition-colors hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-ring/70"
+      className="flex size-9 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted-foreground opacity-50 outline-offset-2 transition-colors hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none data-[focus-visible]:outline data-[focus-visible]:outline-1 data-[focus-visible]:outline-primary data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-primary/25"
     >
       <ChevronLeftIcon size={16} strokeWidth={2} />
     </Button>
     <HeadingRac className="grow text-center text-sm font-medium" />
     <Button
       slot="next"
-      className="flex size-9 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted-foreground opacity-50 outline-offset-2 transition-colors hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-ring/70"
+      className="flex size-9 pointer-coarse:size-11 items-center justify-center rounded-lg text-muted-foreground opacity-50 outline-offset-2 transition-colors hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none data-[focus-visible]:outline data-[focus-visible]:outline-1 data-[focus-visible]:outline-primary data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-primary/25"
     >
       <ChevronRightIcon size={16} strokeWidth={2} />
     </Button>
@@ -60,7 +60,7 @@ const CalendarGridComponent = ({ isRange = false }: { isRange?: boolean }) => {
           <CalendarCellRac
             date={date}
             className={cn(
-              "relative flex size-9 pointer-coarse:size-11 items-center justify-center whitespace-nowrap rounded-lg border border-transparent p-0 text-sm font-normal text-foreground outline-offset-2 duration-150 [transition-property:color,background-color,border-radius,box-shadow] focus:outline-none data-[disabled]:pointer-events-none data-[unavailable]:pointer-events-none data-[focus-visible]:z-10 data-[hovered]:bg-accent data-[selected]:bg-primary data-[hovered]:text-foreground data-[selected]:text-primary-foreground data-[unavailable]:line-through data-[disabled]:opacity-30 data-[unavailable]:opacity-30 data-[focus-visible]:outline data-[focus-visible]:outline-2 data-[focus-visible]:outline-ring/70",
+              "relative flex size-9 pointer-coarse:size-11 items-center justify-center whitespace-nowrap rounded-lg border border-transparent p-0 text-sm pointer-coarse:text-base font-normal text-foreground outline-offset-2 duration-150 [transition-property:color,background-color,border-radius,box-shadow] focus:outline-none data-[disabled]:pointer-events-none data-[unavailable]:pointer-events-none data-[focus-visible]:z-10 data-[hovered]:bg-accent data-[selected]:bg-primary data-[hovered]:text-foreground data-[selected]:text-primary-foreground data-[unavailable]:line-through data-[disabled]:opacity-30 data-[unavailable]:opacity-30 data-[focus-visible]:outline data-[focus-visible]:outline-1 data-[focus-visible]:outline-primary data-[focus-visible]:ring-[3px] data-[focus-visible]:ring-primary/25",
               // Range-specific styles
               isRange &&
                 "data-[selected]:rounded-none data-[selection-end]:rounded-e-lg data-[selection-start]:rounded-s-lg data-[invalid]:bg-destructive/10 data-[selected]:bg-accent data-[selected]:text-foreground data-[invalid]:data-[selection-end]:[&:not([data-hover])]:bg-destructive data-[invalid]:data-[selection-start]:[&:not([data-hover])]:bg-destructive data-[selection-end]:[&:not([data-hover])]:bg-primary data-[selection-start]:[&:not([data-hover])]:bg-primary data-[invalid]:data-[selection-end]:[&:not([data-hover])]:text-destructive-foreground data-[invalid]:data-[selection-start]:[&:not([data-hover])]:text-destructive-foreground data-[selection-end]:[&:not([data-hover])]:text-primary-foreground data-[selection-start]:[&:not([data-hover])]:text-primary-foreground",

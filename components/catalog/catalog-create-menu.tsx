@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,10 +21,16 @@ export function CatalogCreateMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link href={ROUTES.ingredientCreate}>Create ingredient</Link>
+          <Link href={ROUTES.ingredientCreate}>
+            <Plus aria-hidden />
+            Create ingredient
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={ROUTES.shoppingItemCreate}>Create shopping item</Link>
+          <Link href={ROUTES.shoppingItemCreate}>
+            <Plus aria-hidden />
+            Create shopping item
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
