@@ -71,7 +71,7 @@ function ShareRecipeLayout() {
           {/* Desktop: portions, nutrition and ingredients stay in view while cooking. */}
           <aside className="order-2 min-w-0 md:order-none md:col-span-2 md:sticky md:top-14 md:max-h-dvh md:self-start md:overflow-y-auto md:pb-14">
             <div className="space-y-block">
-              <div className="hidden space-y-block md:block">
+              <div className="hidden space-y-item md:block">
                 <PortionsCard />
                 <StandardNutritionCard />
               </div>
