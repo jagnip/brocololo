@@ -67,7 +67,7 @@ function Label({
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-auto w-auto items-center px-1 py-0 text-muted-foreground outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px] [&_svg]:size-4"
+              className="inline-flex h-auto w-auto items-center px-1 py-0 text-muted-foreground outline-none [&_svg]:size-4 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-primary focus-visible:ring-[3px] focus-visible:ring-primary/25"
               aria-label={tooltipAriaLabel}
             >
               <TooltipIcon strokeWidth={1.75} />

@@ -46,7 +46,7 @@ describe("design theme source", () => {
     expect(css.match(/@import "\.\/theme.generated.css";/g)).toHaveLength(1);
     expect(css).not.toMatch(/(?:@theme inline|:root|\.dark) \{/);
     expect(digest(css.replace('@import "./theme.generated.css";\n', "")))
-      .toBe("bbd4051658690c56395e2d2dafb36b568e801ee6ac08a7c1a8143024f69fbed3");
+      .toBe("be02fc75377e738a00e2937a750eb5a3e9dd4a15d80a79d2586cd2b829b2ec0b");
   });
 
   it("renders deterministically and matches the checked-in generated file", async () => {

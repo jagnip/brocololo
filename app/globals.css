@@ -52,6 +52,20 @@
 }
 
 /* Page title utility. Used for top-level headers like `PageHeader` titles. */
+/* Selected surface: filter buttons, checkbox chips, segmented controls and active default tabs. */
+/* Doubled/tripled selectors beat a Button variant's rest and hover colours without !important;
+   focus-visible border still wins (variants are emitted later). */
+@utility surface-selected {
+  && {
+    border-color: var(--color-ring);
+  }
+  &&&,
+  &&&:hover {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+}
+
 @utility type-h1 {
   font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
   text-wrap: balance;
@@ -158,6 +172,11 @@
 /* Section shell on the rose canvas; form controls use bg-card so they read as white fields. */
 @utility section-container {
   @apply rounded-xl bg-background antialiased;
+}
+
+/* Long-press drag sources: stop iOS showing the copy/save callout (and selecting text) mid-hold. */
+@utility touch-callout-none {
+  -webkit-touch-callout: none;
 }
 
 /* Interactive card hover pattern from mockups (lift + rose-tinted shadow). */

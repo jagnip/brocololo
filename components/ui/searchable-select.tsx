@@ -4,7 +4,7 @@ import * as React from "react";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { FieldTrigger } from "@/components/ui/field-trigger";
 import {
   Command,
   CommandEmpty,
@@ -228,10 +228,12 @@ export function SearchableSelect({
   ) : null;
 
   const chevronButton = triggerIcon ?? (
-    <ChevronsUpDown className="h-4 w-4 text-muted-foreground opacity-50" />
+    <ChevronsUpDown className="size-4 text-muted-foreground" />
   );
 
-  const triggerSizeClass = size === "sm" ? "min-h-8 pointer-coarse:min-h-11 text-sm" : "min-h-9 pointer-coarse:min-h-11 text-sm";
+  const triggerSizeClass = size === "sm" ? "min-h-8 pointer-coarse:min-h-11 text-sm pointer-coarse:text-base" : "min-h-9 pointer-coarse:min-h-11 text-sm pointer-coarse:text-base";
+  // Field role contract (DESIGN.md Forms): Choice by default, Inline when compact.
+  const fieldRole = size === "sm" ? "inline" : "choice";
 
   React.useEffect(() => {
     if (!open) {
@@ -270,8 +272,10 @@ export function SearchableSelect({
           <div
             role="combobox"
             aria-expanded={open}
+            data-field-role={fieldRole}
             className={cn(
-              "flex w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-card shadow-xs",
+              // Focus belongs to the outer box: primary border + 3px primary ring at 25%.
+              "flex w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-card font-normal text-foreground shadow-xs transition-[color,box-shadow] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25",
               triggerSizeClass,
               disabled && "cursor-not-allowed opacity-50",
               className,
@@ -280,7 +284,7 @@ export function SearchableSelect({
             <Link
               href={selectedHref}
               className={cn(
-                "group/trigger flex min-w-0 flex-1 items-center gap-2 px-3 py-2",
+                "group/trigger flex min-w-0 flex-1 items-center gap-2 px-3 py-2 outline-none",
                 triggerUsesListStyleLabel ? "items-start" : "items-center",
                 disabled && "pointer-events-none",
               )}
@@ -318,50 +322,40 @@ export function SearchableSelect({
         </PopoverTrigger>
       ) : (
         <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            // Mirror Input/Button API: allow a compact trigger via size="default".
-            size={size}
+          <FieldTrigger
+            size={size === "sm" ? "sm" : "default"}
             role="combobox"
             aria-expanded={open}
             disabled={disabled}
+            placeholder={!selectedOption}
+            leading={
+              shouldRenderSearchableSelectIcon({
+                option: selectedOption,
+                hasRenderIcon: Boolean(renderIcon),
+              }) ? (
+                <span className="shrink-0">{renderIcon?.(selectedOption!)}</span>
+              ) : undefined
+            }
+            icon={
+              <>
+                {clearButton}
+                {chevronButton}
+              </>
+            }
             className={cn(
-              // bg-card (--card) is pure white; bg-transparent showed the rose-tinted page bg through.
-              "w-full justify-between px-3 text-foreground",
-              !selectedOption && "font-normal text-muted-foreground",
+              triggerUsesListStyleLabel && "[&>span:first-child]:items-start",
               readOnly && "cursor-default",
               className,
             )}
           >
             <span
               className={cn(
-                "inline-flex min-w-0 gap-2",
-                triggerUsesListStyleLabel ? "items-start" : "items-center",
+                triggerUsesListStyleLabel ? "min-w-0 flex-1 text-left" : "min-w-0 truncate",
               )}
             >
-              {shouldRenderSearchableSelectIcon({
-                option: selectedOption,
-                hasRenderIcon: Boolean(renderIcon),
-              }) ? (
-                <span className="shrink-0">{renderIcon?.(selectedOption!)}</span>
-              ) : null}
-              <span
-                className={cn(
-                  triggerUsesListStyleLabel
-                    ? "min-w-0 flex-1 text-left"
-                    : "truncate",
-                  !selectedOption && "font-normal",
-                )}
-              >
-                {selectedTriggerLabel}
-              </span>
+              {selectedTriggerLabel}
             </span>
-            <span className="ml-2 inline-flex shrink-0 items-center gap-1">
-              {clearButton}
-              {chevronButton}
-            </span>
-          </Button>
+          </FieldTrigger>
         </PopoverTrigger>
       )}
 

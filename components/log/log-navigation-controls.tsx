@@ -7,12 +7,12 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  ChevronsUpDown,
 } from "lucide-react";
 import { I18nProvider, type RangeValue } from "react-aria-components";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { FieldTrigger } from "@/components/ui/field-trigger";
 import { Calendar, RangeCalendar } from "@/components/ui/calendar-rac";
 import {
   Command,
@@ -364,11 +364,12 @@ function ToolbarLayout({
         />
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
+            <FieldTrigger
               aria-label={ariaLabel}
-              className="w-32 justify-center sm:w-40 sm:justify-between"
+              align="center"
+              icon={<CalendarIcon />}
+              iconClassName="hidden sm:inline-flex"
+              className="w-32 sm:w-40"
             >
               <span className="truncate tabular-nums sm:hidden">
                 {compactLabel}
@@ -376,8 +377,7 @@ function ToolbarLayout({
               <span className="hidden truncate tabular-nums sm:inline">
                 {label}
               </span>
-              <CalendarIcon className="hidden text-muted-foreground sm:block" />
-            </Button>
+            </FieldTrigger>
           </PopoverTrigger>
           <PopoverContent align="center" className="w-auto">
             <div className="flex flex-col gap-item">
@@ -441,12 +441,15 @@ function ContextLayout({
     >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
+          <FieldTrigger
             aria-label={ariaLabel}
+            leading={
+              multiple ? (
+                <PersonAvatar person={person} initialsById={initialsById} />
+              ) : undefined
+            }
             className={cn(
-              "shrink-0 justify-start",
+              "shrink-0",
               /\b\d{4}\b/.test(when)
                 ? view === "summary"
                   ? "w-96"
@@ -454,9 +457,6 @@ function ContextLayout({
                 : "w-60",
             )}
           >
-            {multiple ? (
-              <PersonAvatar person={person} initialsById={initialsById} />
-            ) : null}
             <span
               className="min-w-0 truncate"
               title={multiple ? person.name : undefined}
@@ -468,13 +468,10 @@ function ContextLayout({
                 <span aria-hidden className="text-muted-foreground">
                   ·
                 </span>
-                <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {when}
-                </span>
+                <span className="shrink-0 tabular-nums">{when}</span>
               </>
             ) : null}
-            <ChevronsUpDown className="ml-auto opacity-50" />
-          </Button>
+          </FieldTrigger>
         </PopoverTrigger>
         <PopoverContent
           align="start"

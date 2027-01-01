@@ -29,7 +29,7 @@ describe("CatalogList", () => {
     render(<CatalogList initialData={data} isAdmin={false} />);
     expect(screen.getByRole("heading", { name: "Other (5)" })).toBeTruthy();
     expect(screen.getByText("20 kcal")).toBeTruthy();
-    expect(screen.getByText("2 pieces")).toBeTruthy();
+    expect(screen.queryByText("2 pieces")).toBeNull();
     expect(screen.getByRole("button", { name: "Delete Soap" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Towel" })).toBeNull();
   });
@@ -46,6 +46,25 @@ describe("CatalogList", () => {
     expect(screen.getByText("No items yet")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
     expect(screen.getByRole("link", { name: "Create item" }).getAttribute("href")).toBe("/catalog/create");
+  });
+
+  it.each([
+    { descriptor: "free range, large", brand: "local farm", description: "Free range, large · Local farm" },
+    { descriptor: "Free range, large", brand: "Local farm", description: "Free range, large · Local farm" },
+    { descriptor: "Free range, large", brand: null, description: "Free range, large" },
+    { descriptor: null, brand: "Local farm", description: "Local farm" },
+    { descriptor: "  Free range, large  ", brand: "  Local farm  ", description: "Free range, large · Local farm" },
+    { descriptor: null, brand: null, description: null },
+    { descriptor: "   ", brand: "", description: null },
+  ])("separates the title from optional product details: $description", ({ descriptor, brand, description }) => {
+    render(<CatalogList initialData={{ ...data, items: [{ ...data.items[0], descriptor, brand }] }} isAdmin={false} />);
+    const title = screen.getByText("Apple", { exact: true });
+    const row = title.closest("li");
+    expect(row).not.toBeNull();
+    expect(title).toHaveTextContent(/^Apple$/);
+    if (!row) return;
+    expect(within(row).getAllByRole("paragraph")).toHaveLength(description ? 2 : 1);
+    if (description) expect(within(row).getByText(description, { exact: true })).toBeTruthy();
   });
 
   it("confirms deletion and updates the section count", async () => {

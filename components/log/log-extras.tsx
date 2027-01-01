@@ -1,9 +1,17 @@
 "use client";
 
-import { Check, Coffee, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import { Coffee, Minus, Pencil, Plus, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import type { ExtrasChip, LogPresetDefinition } from "@/lib/log/presets";
 import { cn } from "@/lib/utils";
@@ -21,8 +29,17 @@ type LogExtrasProps = {
   onManage: () => void;
 };
 
-const MENU_ROW =
-  "flex w-full items-center justify-between gap-3 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-left type-body outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground";
+
+/**
+ * Menu items keep focus after a tap, and the primitive tints focused rows like hover, so the row just
+ * toggled would stay highlighted on a phone. Drop that focus on touch; mouse and keyboard keep theirs.
+ */
+function keepOpenAfterSelect(event: Event) {
+  event.preventDefault();
+  if (window.matchMedia("(pointer: coarse)").matches && event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.blur();
+  }
+}
 
 /**
  * Extras: one chip per selected preset (name, minus, count, plus) for logging repeats outside
@@ -70,88 +87,92 @@ export function LogExtras({
 
   return (
     <section aria-labelledby="log-extras-heading" className="flex flex-col gap-2">
-      <Subheader>
-        <span id="log-extras-heading">Usuals</span>
-      </Subheader>
-      <div className="flex flex-wrap items-center gap-2">
-        {/* First in the row so choosing which extras show never moves it. */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="icon" aria-label="Choose usuals" title="Choose usuals">
+      {/* Choosing which usuals show sits beside the title, so it stays put while the chips scroll. */}
+      <div className="flex items-center gap-item">
+        <Subheader>
+          <span id="log-extras-heading">Usuals</span>
+        </Subheader>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="shrink-0"
+              aria-label="Choose usuals"
+              title="Choose usuals"
+            >
               <SlidersHorizontal />
             </Button>
-          </PopoverTrigger>
-          <PopoverContent align="start" className="w-64 p-1">
-            <div className="flex flex-col gap-0.5">
-              {presets.map((preset) => {
-                const isShown = selection.has(preset.id);
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={isShown}
-                    className={cn(MENU_ROW, isShown && "bg-accent/60")}
-                    onClick={() => toggle(preset.id)}
-                  >
-                    <span className="min-w-0 truncate" title={preset.name}>
-                      {preset.name}
-                    </span>
-                    {isShown ? <Check className="size-4 shrink-0" aria-hidden /> : <span className="size-4 shrink-0" aria-hidden />}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="-mx-1 my-1 h-px bg-border" aria-hidden />
-            <button type="button" className={MENU_ROW} onClick={onManage}>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-64">
+            {presets.map((preset) => (
+              <DropdownMenuCheckboxItem
+                key={preset.id}
+                checked={selection.has(preset.id)}
+                // Keep the menu open so several usuals can be toggled in one go.
+                onSelect={keepOpenAfterSelect}
+                onCheckedChange={() => toggle(preset.id)}
+              >
+                <span className="min-w-0 truncate" title={preset.name}>
+                  {preset.name}
+                </span>
+              </DropdownMenuCheckboxItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={onManage}>
+              <Pencil aria-hidden />
               Manage usuals
-            </button>
-          </PopoverContent>
-        </Popover>
-
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {/*
+        Phones: one row that scrolls sideways. The py-4/-my-2 pair gives a 16px swipe zone above and
+        below the chips (76px total on touch) while moving the page by only 8px each side.
+        md+: chips wrap as before.
+      */}
+      <div
+        data-testid="log-extras-chips"
+        className={cn(
+          "flex items-center gap-2",
+          "max-md:-mx-gutter max-md:-my-2 max-md:overflow-x-auto max-md:px-gutter max-md:py-4",
+          "md:flex-wrap",
+        )}
+      >
         {chips.map((chip) => {
           const summary = summaries[chip.presetId];
           return (
-            <div
-              key={chip.presetId}
-              // Outline Button surface, so chips and the sliders button read as one control family.
-              className="flex h-9 pointer-coarse:h-11 min-w-0 max-w-full items-center gap-1 rounded-md border border-border bg-sidebar pl-3 pr-0.5 type-body font-medium text-secondary-foreground shadow-xs"
-            >
-              <span
-                className="mr-1 min-w-0 max-w-48 truncate"
-                title={summary ? `${chip.name} — ${summary}` : chip.name}
-              >
-                {chip.name}
-              </span>
+            <ButtonGroup key={chip.presetId} aria-label={chip.name} className="min-w-0 max-w-full max-md:shrink-0">
+              <ButtonGroupText title={summary ? `${chip.name} — ${summary}` : chip.name}>
+                <span className="min-w-0 max-w-48 truncate">{chip.name}</span>
+              </ButtonGroupText>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
+                variant="outline"
+                size="icon"
                 aria-label={`Remove one ${chip.name}`}
                 disabled={chip.count === 0}
-                className="pointer-coarse:size-10 hover:bg-muted hover:text-foreground"
                 onClick={() => onStep(chip.presetId, -1)}
               >
                 <Minus />
               </Button>
-              <span
-                className="type-body min-w-6 text-center tabular-nums text-foreground"
-                aria-live="polite"
-                aria-label={`${chip.name} count`}
-              >
-                {chip.count}
-              </span>
+              <ButtonGroupText className="min-w-9 justify-center">
+                <span className="tabular-nums text-foreground" aria-live="polite" aria-label={`${chip.name} count`}>
+                  {chip.count}
+                </span>
+              </ButtonGroupText>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
+                variant="outline"
+                size="icon"
                 aria-label={`Add one ${chip.name}`}
                 disabled={chip.deleted}
-                className="pointer-coarse:size-10 hover:bg-muted hover:text-foreground"
                 onClick={() => onStep(chip.presetId, 1)}
               >
                 <Plus />
               </Button>
-            </div>
+            </ButtonGroup>
           );
         })}
       </div>
