@@ -341,6 +341,19 @@
             }
           },
           {
+            "description": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "use": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "status": "documented",
+            "comment": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "declarations": {
+              "--icon-leaf": "oklch(0.680 0.141 134.5)",
+              "--icon-ink": "oklch(0.333 0.043 19.6)",
+              "--icon-pale": "oklch(0.927 0.019 356.4)",
+              "--icon-blush": "oklch(0.804 0.080 29.6)",
+              "--icon-highlight": "oklch(1.000 0 0)"
+            }
+          },
+          {
             "description": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
             "use": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
             "status": "documented",
@@ -595,7 +608,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `ButtonGroup` / `ButtonGroupText`: joins outline Buttons (and non-interactive text segments) into one bordered control. SegmentedControl and the Log Usuals chips are built on it; do not hand-copy the outline Button shell.
 - Selected state (filter buttons, checkbox chips, SegmentedControl segments, active default Tabs) is the one `surface-selected` utility: ring border, accent background, accent foreground. Underlined `ViewTabs` keep their primary underline instead.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
-- `TurniplyMark`: the logo, a turnip with a rose top, face and blush ("Buddy"). It is sized by height (`h-*`), its viewBox is cropped to the drawing, and it has no tile, background or shadow. Colours come from `--primary`, `--rose-100`, `--rose-300`, `--foreground` and `--category-produce-foreground`. Each leaf swings on its own: mirrored, the right leaf 70ms behind, sine easing, five fading swings (-9°, 6°, -4°, 2°, -1°) over 850ms with a slight skew at the first extremes. It plays every 12s (first after 3s) and on hover with a fine pointer, and not with reduced motion. `app/icon.svg` is the fixed favicon copy with light-theme values resolved; keep it in sync with the component. Rejected for the logo: an outline Sprout glyph in the rose tile, a turnip for the dot of the "i", a rose turnip with a check, and the CookingPot tile. Rejected for the motion: spring flick, whole-body hop, blink and continuous breeze.
+- `TurniplyMark`: the logo, the ingredient-icon turnip (derived from `public/icons/ingredients/turnip.svg`) with a rose cap and a face, drawn in the icon set's style: flat fills, tapered `#4a2d2d` brush strokes, no outline. The cap is `--primary`; the leaves, ink, pale bulb, blush and highlights use the `--icon-leaf`, `--icon-ink`, `--icon-pale`, `--icon-blush` and `--icon-highlight` tokens, which hold the ingredient-icon palette. The leaves are 75% of the original so the face stays legible at 32–40px. In the app it is bare: sized by height (`h-*`), viewBox cropped to the drawing, no tile, background or shadow. Only the favicon (`app/icon.svg`) and the home-screen icon (`app/apple-icon.png`, 180px, full-bleed square) sit on a tile: the canvas colour (`--background`) with a `--rose-100` hairline on the favicon. These are static copies; keep them in sync with the component. Each leaf swings on its own: mirrored, the right leaf 70ms behind, sine easing, five fading swings (-9°, 6°, -4°, 2°, -1°) over 850ms with a slight skew at the first extremes. It plays every 12s (first after 3s) and on hover with a fine pointer, and not with reduced motion. Rejected for the logo: the flat "Buddy" turnip, a purple cap (reads as an ingredient, not the brand), closed happy eyes, an outline Sprout glyph in the rose tile, a turnip for the dot of the "i", a rose turnip with a check, and the CookingPot tile. Rejected tiles: white (no warmth), `--rose-50` and `--rose-100` (the pale bulb blends in), mint and cream (off-palette), and no tile (the bulb fades on dark browser tabs). Rejected for the motion: spring flick, whole-body hop, blink and continuous breeze.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.
 - `PlanBatchDialog`: scheduled batch summary and destructive outlined Remove batch action, opened from batch badges in Create and Manage plan. Storage editing is available for all batch recipes except Already cooked batches. Uncooked Storage quantities contribute to batch totals, cooking links, and grocery selection; cooked batches ignore Storage quantities.

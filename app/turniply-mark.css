@@ -3,7 +3,8 @@
    extremes so the leaves look like they bend. Plays every 12s (first after 3s) and on hover. */
 .turniply-mark-leaf-l,
 .turniply-mark-leaf-r {
-  transform-origin: 50% 27.5%;
+  /* Leaf base (52, 40) in viewBox "19.5 14 63.5 82". */
+  transform-origin: 51.2% 31.7%;
   transform-box: view-box;
   animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
 }
