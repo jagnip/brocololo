@@ -91,7 +91,7 @@ function SavedListDetailContent({ list, ingredients, shoppingItems, categories }
       router.refresh();
     } catch (error) {
       setOverrides((prev) => { const next = new Map(prev); if (previousOverride) next.set(item.key, previousOverride); else next.delete(item.key); return next; });
-      toast.error(error instanceof Error ? error.message : "Could not update list. Try again.");
+      toast.error(error instanceof Error ? error.message : "Couldn't update list. Try again.");
     }
   };
 
@@ -172,6 +172,6 @@ function SavedListDetailContent({ list, ingredients, shoppingItems, categories }
   return <div className="page-container"><TopbarConfigController config={config} />{filters(false)}{renderItems(false)}
     <TaskPanel open={panelOpen} onOpenChange={setPanelOpen} title="Browse items" description="Add or remove items from this list." footer={<div className="flex items-center justify-between gap-item"><span className="type-body">{selected.size} in this list</span><Button type="button" onClick={() => setPanelOpen(false)}>Done</Button></div>}><div className="overflow-y-auto p-sheet">{filters(true)}{renderItems(true)}</div></TaskPanel>
     <SavedListNameDialog open={renameOpen} onOpenChange={setRenameOpen} title="Rename list" initialName={list.name} onSubmit={async (name) => { const result = await renameIngredientListAction({ listId: list.id, name }); if (result.type === "error") return result.message; setRenameOpen(false); router.refresh(); }} />
-    <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete list?</AlertDialogTitle><AlertDialogDescription>This permanently deletes {list.name} and its items from your saved lists.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel><AlertDialogAction disabled={deleting} onClick={async (event) => { event.preventDefault(); setDeleting(true); try { const result = await deleteIngredientListAction({ listId: list.id }); if (result.type === "error") { toast.error(result.message); return; } router.push(ROUTES.savedLists); router.refresh(); } catch { toast.error("Could not delete list. Try again."); } finally { setDeleting(false); } }}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete list?</AlertDialogTitle><AlertDialogDescription>This permanently deletes {list.name} and its items from your saved lists.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel><AlertDialogAction disabled={deleting} onClick={async (event) => { event.preventDefault(); setDeleting(true); try { const result = await deleteIngredientListAction({ listId: list.id }); if (result.type === "error") { toast.error(result.message); return; } router.push(ROUTES.savedLists); router.refresh(); } catch { toast.error("Couldn't delete list. Try again."); } finally { setDeleting(false); } }}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
 }

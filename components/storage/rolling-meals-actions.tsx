@@ -72,7 +72,7 @@ function CookedDialog({ type, lot, familyMembers, onClose }: { type: "adjust-coo
           : await removeStoredMealQuantityAction({ lotId: lot.id, expectedVersion: lot.version, quantity: count, reason: "DISCARDED" });
         if (result.type === "success") { toast.success(adjust ? "Storage updated." : "Meals discarded."); onClose(); router.refresh(); }
         else { setError(result.message); router.refresh(); }
-      } catch { setError("Could not update storage. Refresh and try again."); router.refresh(); }
+      } catch { setError("Couldn't update storage. Reload and try again."); router.refresh(); }
     });
   }
   return <Dialog open onOpenChange={(next) => { if (!next && !pending) onClose(); }}><DialogContent>
@@ -116,7 +116,7 @@ function PlannedDialog({ type, row, onClose }: { type: "stop" | "adjust-planned"
         }
         onClose(); router.refresh();
       } catch {
-        const message = "Could not update planned meals. Refresh and try again.";
+        const message = "Couldn't update planned meals. Reload and try again.";
         if (processed) { toast.error(`${processed} portions stopped rolling. ${message}`); onClose(); }
         else setError(message);
         router.refresh();
@@ -148,14 +148,14 @@ function RemoveManyDialog({ items, onRemoved, onClose }: { items: Item[]; onRemo
         try {
           const result = await removeStoredMealQuantityAction({ lotId: item.lot.id, expectedVersion: item.lot.version, quantity: item.lot.count, reason: "DISCARDED" });
           if (result.type === "success") removed.add(item.key); else errors.push(`${item.name}: ${result.message}`);
-        } catch { errors.push(`${item.name}: Could not discard meals. Refresh and try again.`); }
+        } catch { errors.push(`${item.name}: Couldn't discard meals. Reload and try again.`); }
       }
       const groups = new Map<string, typeof planned>();
       for (const item of planned) groups.set(item.row.id, [...(groups.get(item.row.id) ?? []), item]);
       for (const group of groups.values()) {
         const first = group[0];
         if (group.some((item) => item.row.version !== first.row.version || item.row.unitIds.length === 0)) {
-          errors.push(`${first.name}: Portions changed or cannot be identified. Refresh and try again.`); continue;
+          errors.push(`${first.name}: These portions changed. Reload and try again.`); continue;
         }
         const ids = [...new Set(group.flatMap((item) => item.row.unitIds))];
         const completed = new Set<string>();
@@ -165,23 +165,23 @@ function RemoveManyDialog({ items, onRemoved, onClose }: { items: Item[]; onRemo
             const chunk = ids.slice(offset, offset + 99);
             const result = await stopRollingMealsAction({ entryId: first.row.id, expectedVersion: version, unitIds: chunk });
             if (result.type !== "success") {
-              errors.push(`${first.name}: ${result.type === "error" ? result.message : "Portions changed elsewhere. Refresh and try again."}`); break;
+              errors.push(`${first.name}: ${result.type === "error" ? result.message : "Portions changed elsewhere. Reload and try again."}`); break;
             }
             version = result.version;
             chunk.forEach((id) => completed.add(id));
           }
-        } catch { errors.push(`${first.name}: Could not stop rolling all portions. Refresh and try again.`); }
+        } catch { errors.push(`${first.name}: Couldn't stop rolling every portion. Reload and try again.`); }
         for (const item of group) if (item.row.unitIds.every((id) => completed.has(id))) removed.add(item.key);
       }
-      if (errors.length) toast.error(`${removed.size} of ${items.length} rows removed. ${errors.join(" ")}`);
-      else toast.success(items.length === 1 ? "Removed." : `Removed ${items.length} rows.`);
+      if (errors.length) toast.error(`${removed.size} of ${items.length} meals removed. ${errors.join(" ")}`);
+      else toast.success(items.length === 1 ? "Removed." : `Removed ${items.length} meals.`);
       onRemoved?.([...removed]);
       onClose();
       router.refresh();
     });
   }
   return <AlertDialog open onOpenChange={(next) => { if (!next && !pending) onClose(); }}><AlertDialogContent>
-    <AlertDialogHeader><AlertDialogTitle>Remove {items.length === 1 ? items[0].name : `${items.length} rows`}?</AlertDialogTitle><AlertDialogDescription>{cooked.length ? `${cookedCount} cooked meals will be discarded. ` : ""}{planned.length ? `${plannedCount} planned meals will stop rolling. Scheduled slots remain in their plans; batch storage allocations may change.` : ""}</AlertDialogDescription></AlertDialogHeader>
+    <AlertDialogHeader><AlertDialogTitle>Remove {items.length === 1 ? items[0].name : `${items.length} meals`}?</AlertDialogTitle><AlertDialogDescription>{cooked.length ? `${cookedCount} cooked meals will be discarded. ` : ""}{planned.length ? `${plannedCount} planned meals will stop rolling. Scheduled slots remain in their plans; batch storage allocations may change.` : ""}</AlertDialogDescription></AlertDialogHeader>
     <AlertDialogFooter><AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel><AlertDialogAction disabled={pending || items.length === 0} onClick={(event) => { event.preventDefault(); confirm(); }}>{pending ? "Removing..." : "Remove"}</AlertDialogAction></AlertDialogFooter>
   </AlertDialogContent></AlertDialog>;
 }

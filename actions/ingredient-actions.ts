@@ -85,7 +85,7 @@ async function saveIngredient(
   if (!gramsUnit) {
     return {
       type: "error",
-      message: "Base unit 'g' is missing. Contact support",
+      message: "Couldn't save this ingredient. Contact support.",
     };
   }
 
@@ -439,7 +439,7 @@ export const deleteIngredientAction = async (ingredientId: string) => {
 
     return {
       type: "error",
-      message: "Couldn't delete ingredient. Try again",
+      message: "Couldn't delete ingredient. Try again.",
     };
   }
 

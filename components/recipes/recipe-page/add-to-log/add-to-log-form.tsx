@@ -361,7 +361,7 @@ export function RecipeAddToLogForm({
                       }}
                       placeholder="Select ingredient…"
                       searchPlaceholder="Search ingredient…"
-                      emptyLabel="No ingredient found."
+                      emptyLabel="No ingredient found"
                       allowClear
                       clearLabel="Clear ingredient"
                     />

@@ -99,7 +99,7 @@ export async function setShoppingListItemPurchasedByShareAction(input: {
     });
     return { type: "success" };
   } catch {
-    return { type: "error", message: "Could not update this item." };
+    return { type: "error", message: "Couldn't update item. Try again." };
   }
 }
 
@@ -125,6 +125,6 @@ export async function setShoppingLayoutPresetByShareAction(input: {
     });
     return { type: "success" };
   } catch {
-    return { type: "error", message: "Could not change supermarket layout." };
+    return { type: "error", message: "Couldn't change layout. Try again." };
   }
 }

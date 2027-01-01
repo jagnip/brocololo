@@ -100,12 +100,12 @@ describe("useLogExtras", () => {
   });
 
   it("puts the count back and says so when a save fails", async () => {
-    vi.mocked(stepLogPresetCountAction).mockResolvedValue({ type: "error", code: "SAVE_FAILED", message: "Couldn't save. Retry." });
+    vi.mocked(stepLogPresetCountAction).mockResolvedValue({ type: "error", code: "SAVE_FAILED", message: "Couldn't save usual. Try again." });
     const { result } = setup([serverRow(2)]);
     act(() => result.current.extras.step("coffee", 1));
     expect(countOf(result.current.rows)).toBe(3);
     await waitFor(() => expect(countOf(result.current.rows)).toBe(2));
-    expect(toast.error).toHaveBeenCalledWith("Couldn't save. Retry.");
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save usual. Try again.");
   });
 
   it("starts with every preset selected and saves a changed selection for that date", async () => {
@@ -118,10 +118,10 @@ describe("useLogExtras", () => {
   });
 
   it("restores the previous selection when saving it fails", async () => {
-    vi.mocked(saveLogExtrasSelectionAction).mockResolvedValue({ type: "error", code: "SAVE_FAILED", message: "Couldn't save. Retry." });
+    vi.mocked(saveLogExtrasSelectionAction).mockResolvedValue({ type: "error", code: "SAVE_FAILED", message: "Couldn't save usual. Try again." });
     const { result } = setup();
     act(() => result.current.extras.changeSelection(["coffee"]));
     await waitFor(() => expect([...result.current.extras.selection].sort()).toEqual(["coffee", "water"]));
-    expect(toast.error).toHaveBeenCalledWith("Couldn't save. Retry.");
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save usual. Try again.");
   });
 });

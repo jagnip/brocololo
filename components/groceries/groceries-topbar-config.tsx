@@ -70,7 +70,7 @@ export function GroceriesTopbarConfig({
               },
               {
                 id: "delete-groceries-list",
-                label: "Delete groceries list",
+                label: "Delete grocery list",
                 icon: <Trash2 />,
                 destructive: true,
                 disabled: state.isDeleteDisabled || state.isDeleting,

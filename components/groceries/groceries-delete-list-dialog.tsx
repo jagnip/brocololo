@@ -53,7 +53,7 @@ export function GroceriesDeleteListDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete groceries list?</AlertDialogTitle>
+          <AlertDialogTitle>Delete grocery list?</AlertDialogTitle>
           <AlertDialogDescription>
             This removes the grocery list for this meal plan. You can generate a
             new list from the meal plan at any time. Any active share links will

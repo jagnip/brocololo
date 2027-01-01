@@ -202,7 +202,7 @@ describe("generatePlan fill-empty", () => {
     expect(result.plan.filter((slot) => slot.rollingQueueClaim)).toHaveLength(alreadyCooked ? 0 : 2);
     expect(result.batches[0]?.rollingQueueClaim).toEqual(rollingQueueClaim);
     expect(result.batches[0]?.storageRows).toEqual(alreadyCooked ? [] : [{ count: 1, cookingFamilyMemberIds: [MEMBER_ID] }]);
-    expect(result.warnings.some((warning) => warning.startsWith("Could not place"))).toBe(alreadyCooked);
+    expect(result.warnings.some((warning) => warning.startsWith("No free meal fits"))).toBe(alreadyCooked);
   });
 
   it("does not store unplaced non-batch repeats", async () => {
@@ -253,7 +253,7 @@ describe("generatePlan fill-empty", () => {
       expect(regenerated.plan.filter((slot) => slot.rollingQueueClaim)).toHaveLength(2);
       expect(regenerated.plan.filter((slot) => slot.rollingQueueClaim).every((slot) => !slot.alreadyCooked)).toBe(true);
       expect(regenerated.batches.find((batch) => batch.id === originalBatch.id)).toEqual(originalBatch);
-      expect(regenerated.warnings.some((warning) => warning.startsWith("Could not place"))).toBe(false);
+      expect(regenerated.warnings.some((warning) => warning.startsWith("No free meal fits"))).toBe(false);
     }
   });
 
@@ -285,7 +285,7 @@ describe("generatePlan fill-empty", () => {
     expect(rollingSlots[0]?.rollingQueueClaim).toEqual(rollingQueueClaim);
     expect(batch?.rollingQueueClaim).toEqual(rollingQueueClaim);
     expect(batch?.storageRows).toEqual([{ count: 1, cookingFamilyMemberIds: memberIds }]);
-    expect(result.warnings.some((warning) => warning.startsWith("Could not place"))).toBe(false);
+    expect(result.warnings.some((warning) => warning.startsWith("No free meal fits"))).toBe(false);
   });
 
   it.each([
@@ -323,7 +323,7 @@ describe("generatePlan fill-empty", () => {
     } else {
       expect(uncookedBatch).toBeUndefined();
     }
-    expect(result.warnings.some((message) => message.startsWith("Could not place"))).toBe(warning);
+    expect(result.warnings.some((message) => message.startsWith("No free meal fits"))).toBe(warning);
   });
 
   it.each([true, false])("allocates rolling counts once across meal occasions (batch=%s)", async (isBatchRecipe) => {

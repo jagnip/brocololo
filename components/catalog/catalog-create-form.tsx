@@ -191,7 +191,7 @@ export function CatalogCreateForm({
       if (result?.type === "error") setError(result.message);
     } catch (caught) {
       unstable_rethrow(caught);
-      setError("Could not save item. Try again.");
+      setError("Couldn't save item. Try again.");
     }
   }
 
@@ -285,7 +285,7 @@ export function CatalogCreateForm({
       >
         {error ? (
           <Alert variant="destructive">
-            <AlertTitle>Could not save item</AlertTitle>
+            <AlertTitle>Couldn&apos;t save item</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
@@ -391,9 +391,9 @@ export function CatalogCreateForm({
               <Subheader>Nutrition per 100g</Subheader>
               <div className={grid}>
                 {textField("calories", "Calories", false, false, true)}
-                {textField("fats", "Fats", false, false, true)}
+                {textField("fats", "Fat", false, false, true)}
                 {textField("carbs", "Carbs", false, false, true)}
-                {textField("proteins", "Proteins", false, false, true)}
+                {textField("proteins", "Protein", false, false, true)}
               </div>
             </section>
             <section className="space-y-2">
@@ -471,7 +471,7 @@ export function CatalogCreateForm({
                       name={`unitConversions.${index}.gramsPerUnit`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Grams / 1 unit</FormLabel>
+                          <FormLabel>Grams per unit</FormLabel>
                           <FormControl>
                             <Input
                               {...field}

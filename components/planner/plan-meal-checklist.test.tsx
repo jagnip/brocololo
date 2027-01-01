@@ -70,7 +70,7 @@ describe("PlanMealChecklist", () => {
     render(<PlanMealChecklist plan={plan} onCheckedChange={vi.fn()} />);
 
     const dinner = within(screen.getByRole("region", { name: "Dinner" }));
-    expect(dinner.getAllByRole("checkbox", { name: "Mark all Soup slots cooked" })).toHaveLength(2);
+    expect(dinner.getAllByRole("checkbox", { name: "Mark every Soup cooked" })).toHaveLength(2);
     expect(dinner.getAllByRole("listitem")).toHaveLength(2);
     expect(dinner.getByText("2 meals left")).toBeInTheDocument();
     expect(dinner.getByLabelText("2 planned slots")).toHaveTextContent("2×");
@@ -92,8 +92,8 @@ describe("PlanMealChecklist", () => {
     const breakfast = within(screen.getByRole("region", { name: "Breakfast" }));
     const lunch = within(screen.getByRole("region", { name: "Lunch" }));
     const dinner = within(screen.getByRole("region", { name: "Dinner" }));
-    expect(breakfast.getByRole("checkbox", { name: "Mark all Toast slots cooked" })).toBeInTheDocument();
-    expect(lunch.getByRole("checkbox", { name: "Mark all Soup slots cooked" })).toBeInTheDocument();
+    expect(breakfast.getByRole("checkbox", { name: "Mark every Toast cooked" })).toBeInTheDocument();
+    expect(lunch.getByRole("checkbox", { name: "Mark every Soup cooked" })).toBeInTheDocument();
     expect(breakfast.getByText("1 meal left")).toBeInTheDocument();
     expect(lunch.getByLabelText("3 planned slots")).toHaveTextContent("3×");
     expect(dinner.queryByRole("checkbox")).not.toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("PlanMealChecklist", () => {
     render(<PlanMealChecklist plan={plan} onCheckedChange={onCheckedChange} />);
 
     const rows = screen.getAllByRole("listitem");
-    expect(screen.getAllByRole("checkbox", { name: "Mark all Bowl slots cooked" })).toHaveLength(3);
+    expect(screen.getAllByRole("checkbox", { name: "Mark every Bowl cooked" })).toHaveLength(3);
     expect(within(rows[0]).getByLabelText("2 planned slots")).toHaveTextContent("2×");
     expect(within(rows[1]).getByLabelText("1 planned slots")).toHaveTextContent("1×");
     expect(within(rows[2]).getByLabelText("1 planned slots")).toHaveTextContent("1×");
@@ -141,7 +141,7 @@ describe("PlanMealChecklist", () => {
 
     render(<PlanMealChecklist plan={plan} onCheckedChange={vi.fn()} />);
 
-    expect(screen.getByRole("checkbox", { name: "Mark all Soup slots cooked" })).toHaveAttribute("aria-checked", ariaChecked);
+    expect(screen.getByRole("checkbox", { name: "Mark every Soup cooked" })).toHaveAttribute("aria-checked", ariaChecked);
     expect(screen.getByRole("listitem")).toHaveAttribute("data-cooked", cooked);
     expect(within(screen.getByRole("region", { name: "Dinner" })).getByText(
       cooked === "true" ? "0 meals left" : "1 meal left",
@@ -171,9 +171,9 @@ describe("PlanMealChecklist", () => {
       onCheckedChange.mockClear();
 
       if (interaction === "click") {
-        await user.click(screen.getByRole("checkbox", { name: "Mark all Soup slots cooked" }));
+        await user.click(screen.getByRole("checkbox", { name: "Mark every Soup cooked" }));
       } else {
-        screen.getByRole("checkbox", { name: "Mark all Soup slots cooked" }).focus();
+        screen.getByRole("checkbox", { name: "Mark every Soup cooked" }).focus();
         await user.keyboard(" ");
       }
 
@@ -205,7 +205,7 @@ describe("PlanMealChecklist", () => {
       slot(20, { recipe: recipe("soup", "Soup"), mealType: "LUNCH" }),
     ];
     rerender(<PlanMealChecklist plan={changed} onCheckedChange={onCheckedChange} />);
-    expect(screen.getByRole("checkbox", { name: "Mark all Soup slots cooked" })).toHaveAttribute("aria-checked", "mixed");
+    expect(screen.getByRole("checkbox", { name: "Mark every Soup cooked" })).toHaveAttribute("aria-checked", "mixed");
     expect(within(screen.getByRole("region", { name: "Dinner" })).getByRole("listitem")).toHaveAttribute("data-cooked", "false");
     expect(screen.getByLabelText("2 planned slots")).toHaveTextContent("2×");
     expect(within(screen.getByRole("region", { name: "Dinner" })).getByText("1 meal left")).toBeInTheDocument();

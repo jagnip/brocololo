@@ -376,7 +376,7 @@ export function GroceriesEditQuickAddSection({
     createOptionLabel: (searchTerm: string) => `Add "${searchTerm}"`,
     placeholder: "Item",
     searchPlaceholder: "Item",
-    emptyLabel: "No item found.",
+    emptyLabel: "No item found",
     actionAriaLabel: selectedIngredient
       ? `Edit ${selectedIngredient.name}`
       : isFreeText
@@ -413,7 +413,7 @@ export function GroceriesEditQuickAddSection({
       onValueChange={handleCategoryChange}
       placeholder="Category"
       searchPlaceholder="Search categories…"
-      emptyLabel="No category found."
+      emptyLabel="No category found"
       disabled={categorySelectDisabled}
       readOnly={categorySelectReadOnly}
       allowClear={!categorySelectReadOnly}

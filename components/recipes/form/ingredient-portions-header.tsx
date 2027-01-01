@@ -90,8 +90,8 @@ export function IngredientPortionsHeader({
             <FormItem>
               <SettingGridField
                 label="Ingredients for"
-                tooltip="Totals below are for this many portions. That sets 1 default portion — adjustable per person."
-                tooltipAriaLabel="Show ingredients for guidance"
+                tooltip="Amounts below make this many portions. Change each person's share below."
+                tooltipAriaLabel="About Ingredients for"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <FormControl>
@@ -129,8 +129,8 @@ export function IngredientPortionsHeader({
         render={({ field }) => (
           <FormItem>
             <FormLabel
-              tooltip="Relative to 1 default portion. Example: ×2 = twice that amount for this person."
-              tooltipAriaLabel="Show portion adjustment guidance"
+              tooltip="×2 gives this person twice the default portion."
+              tooltipAriaLabel="About portion adjustment"
             >
               Scale default portion
             </FormLabel>

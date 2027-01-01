@@ -37,13 +37,13 @@ function actionError(error: unknown): ShoppingItemActionResult {
   if (error instanceof Error && error.message === "SHOPPING_ITEM_FORBIDDEN") {
     return { type: "error", message: "You cannot change public shopping item details" };
   }
-  return { type: "error", message: "Could not save shopping item. Try again." };
+  return { type: "error", message: "Couldn't save shopping item. Try again." };
 }
 
 export async function createShoppingItemAction(input: unknown): Promise<ShoppingItemActionResult> {
   const parsed = createActionSchema.safeParse(input);
   if (!parsed.success) {
-    return { type: "error", message: parsed.error.issues[0]?.message ?? "Invalid shopping item" };
+    return { type: "error", message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   }
 
   try {
@@ -61,7 +61,7 @@ export async function createShoppingItemAction(input: unknown): Promise<Shopping
 export async function updateShoppingItemAction(input: unknown): Promise<ShoppingItemActionResult> {
   const parsed = updateShoppingItemSchema.safeParse(input);
   if (!parsed.success) {
-    return { type: "error", message: parsed.error.issues[0]?.message ?? "Invalid shopping item" };
+    return { type: "error", message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   }
 
   try {
@@ -77,7 +77,7 @@ export async function updateShoppingItemAction(input: unknown): Promise<Shopping
 
 export async function deleteShoppingItemAction(input: unknown): Promise<ShoppingItemActionResult> {
   const parsed = deleteShoppingItemSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", message: "Invalid shopping item" };
+  if (!parsed.success) return { type: "error", message: "Couldn't save. Reload and try again." };
 
   try {
     const { id: userId, isAdmin } = await requireUser();

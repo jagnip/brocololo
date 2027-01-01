@@ -48,7 +48,7 @@ export const createRecipeAction = async (
 
     return {
       type: "error",
-      message: "Couldn't create recipe. Try again",
+      message: "Couldn't create recipe. Try again.",
     };
   }
 
@@ -85,7 +85,7 @@ export const updateRecipeAction = async (
 
     return {
       type: "error",
-      message: "Couldn't update recipe. Try again",
+      message: "Couldn't update recipe. Try again.",
     };
   }
 
@@ -125,7 +125,7 @@ export const deleteRecipeAction = async (recipeId: string) => {
 
     return {
       type: "error",
-      message: "Couldn't delete recipe. Try again",
+      message: "Couldn't delete recipe. Try again.",
     };
   }
 
@@ -148,8 +148,8 @@ async function setRecipeArchivedAction(recipeId: string, archived: boolean) {
     return {
       type: "error" as const,
       message: archived
-        ? "Couldn't archive recipe. Try again"
-        : "Couldn't restore recipe. Try again",
+        ? "Couldn't archive recipe. Try again."
+        : "Couldn't restore recipe. Try again.",
     };
   }
 }

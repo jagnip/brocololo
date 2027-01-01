@@ -42,7 +42,7 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
       if (categorySlug) params.set("category", categorySlug);
       void fetch(`/api/catalog?${params}`, { signal: controller.signal })
         .then((response) => {
-          if (!response.ok) throw new Error("Failed to load catalog");
+          if (!response.ok) throw new Error("Couldn't load catalog.");
           return response.json() as Promise<CatalogPageData>;
         })
         .then((next) => setData((current) => ({ ...next, counts: current.counts, items: [...current.items, ...next.items] })))
@@ -90,7 +90,7 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
       ))}
       <div ref={sentinel} aria-hidden="true" className="h-1" />
       <div aria-live="polite" className="type-body text-muted-foreground">
-        {loading ? "Loading more items..." : null}
+        {loading ? "Loading more items…" : null}
         {error ? <Button variant="outline" onClick={() => setError(false)}>Retry loading items</Button> : null}
       </div>
     </div>
@@ -144,7 +144,7 @@ function CatalogRow({ item, isAdmin, onDelete }: { item: CatalogItem; isAdmin: b
                   setDeleteOpen(false);
                   onDelete();
                 } catch {
-                  toast.error("Could not delete shopping item. Try again.");
+                  toast.error("Couldn't delete shopping item. Try again.");
                 }
               });
             }}>{deleting ? "Deleting…" : "Delete"}</AlertDialogAction>

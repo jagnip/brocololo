@@ -101,7 +101,7 @@ export function GroceriesEditCategorySection({
           />
         ))}
       </div>
-      {/* Per-section footer action mirrors the recipe form's "Add Ingredient"
+      {/* Per-section footer action mirrors the recipe form's "Add ingredient"
           button: clicking appends an empty row inside this category. */}
       <Button
         type="button"

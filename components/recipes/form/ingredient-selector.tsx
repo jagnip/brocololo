@@ -882,7 +882,7 @@ export function IngredientSelector({
                   }}
                   placeholder="Select ingredient…"
                   searchPlaceholder="Search ingredients…"
-                  emptyLabel="No ingredient found."
+                  emptyLabel="No ingredient found"
                   allowClear
                   clearLabel="Clear ingredient"
                   renderIcon={renderIngredientSearchIcon}
@@ -1081,7 +1081,7 @@ export function IngredientSelector({
                   renameGroup(lane.groupTempKey, event.target.value);
                 }}
                 aria-label="Group name"
-                placeholder="Group name"
+                placeholder="e.g. Sauce"
                 className="min-w-0 max-w-full flex-1"
               />
               {lane.groupTempKey ? (
@@ -1123,7 +1123,7 @@ export function IngredientSelector({
           variant="outline"
           onClick={() => addIngredient(lane.groupTempKey)}
         >
-          Add Ingredient
+          Add ingredient
         </Button>
       </section>
     );

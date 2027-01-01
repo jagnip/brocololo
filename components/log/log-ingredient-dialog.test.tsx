@@ -59,15 +59,15 @@ describe("LogIngredientDialog", () => {
     render(<LogIngredientDialog target={{ mode: "create", initialName: "Pho" }} deps={{ categories: [], units: [{ id: "g", name: "g", namePlural: null }], gramsUnitId: "g", iconOptions: [] }} onClose={vi.fn()} onSubmitCatalog={vi.fn()} onSubmitLogOnly={vi.fn()} onCatalogUpdated={vi.fn()} />);
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 16, behavior: "auto" }));
     const checkbox = screen.getByRole("checkbox", { name: /Save to Catalog/ });
-    for (const [name, value] of [["Calories", "120"], ["Fats", "2"], ["Carbs", "17"], ["Proteins", "5"]]) {
+    for (const [name, value] of [["Calories", "120"], ["Fat", "2"], ["Carbs", "17"], ["Protein", "5"]]) {
       await user.type(screen.getByRole("spinbutton", { name }), value);
     }
     await user.click(checkbox);
     expect(screen.getByRole("textbox", { name: /Name/ })).toHaveValue("Pho");
     expect(screen.getByRole("spinbutton", { name: "Calories" })).toHaveValue(120);
-    expect(screen.getByRole("spinbutton", { name: "Fats" })).toHaveValue(2);
+    expect(screen.getByRole("spinbutton", { name: "Fat" })).toHaveValue(2);
     expect(screen.getByRole("spinbutton", { name: "Carbs" })).toHaveValue(17);
-    expect(screen.getByRole("spinbutton", { name: "Proteins" })).toHaveValue(5);
+    expect(screen.getByRole("spinbutton", { name: "Protein" })).toHaveValue(5);
     await user.clear(screen.getByRole("spinbutton", { name: "Calories" }));
     await user.type(screen.getByRole("spinbutton", { name: "Calories" }), "130");
     await user.click(checkbox);

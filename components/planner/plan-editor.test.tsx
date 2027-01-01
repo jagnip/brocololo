@@ -398,7 +398,7 @@ describe("PlanEditor autosave", () => {
     let view = renderPlanEditor(props);
 
     try {
-      fireEvent.click(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" }));
+      fireEvent.click(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" }));
       expect(screen.getByLabelText("slot-used")).toHaveTextContent("true,true,false");
       expect(within(screen.getByRole("region", { name: "Lunch" })).getByText("1 meal left")).toBeInTheDocument();
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
@@ -411,8 +411,8 @@ describe("PlanEditor autosave", () => {
 
       view.unmount();
       view = renderPlanEditor({ ...props, initialPlan: initialPlan.map((slot, index) => ({ ...slot, used: saved[index].used })) });
-      expect(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" })).toBeChecked();
-      fireEvent.click(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" }));
+      expect(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" })).toBeChecked();
+      fireEvent.click(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" }));
       expect(screen.getByLabelText("slot-used")).toHaveTextContent("false,false,false");
       expect(within(screen.getByRole("region", { name: "Lunch" })).getByText("2 meals left")).toBeInTheDocument();
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
@@ -433,11 +433,11 @@ describe("PlanEditor autosave", () => {
     renderPlanEditor({ planId: "plan-1", initialPlan, recipes: [], ingredientOptions: emptyIngredientOptions });
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle first cooked" }));
-    expect(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" })).toHaveAttribute("aria-checked", "mixed");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" }));
+    expect(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" })).toHaveAttribute("aria-checked", "mixed");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" }));
     expect(screen.getByLabelText("slot-used")).toHaveTextContent("true,true");
     fireEvent.click(screen.getByRole("button", { name: "Range restore" }));
-    expect(screen.getByRole("checkbox", { name: "Mark all shared-meal slots cooked" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Mark every shared-meal cooked" })).toBeChecked();
     expect(within(screen.getByRole("region", { name: "Meal checklist" })).getByLabelText("2 planned slots")).toBeInTheDocument();
   });
 
@@ -447,7 +447,7 @@ describe("PlanEditor autosave", () => {
     const view = renderPlanEditor({ planId: "plan-1", initialPlan: initialPlanForTests(), recipes: [], ingredientOptions: emptyIngredientOptions });
 
     try {
-      const checkbox = screen.getByRole("checkbox", { name: "Mark all recipe-a slots cooked" });
+      const checkbox = screen.getByRole("checkbox", { name: "Mark every recipe-a cooked" });
       fireEvent.click(checkbox);
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
       expect(checkbox).toBeChecked();
@@ -642,10 +642,10 @@ describe("PlanEditor autosave", () => {
 
     await user.click(screen.getByRole("button", { name: "Shuffle" }));
     await waitFor(() => {
-      expect(screen.getByText(/sync will remove existing meals/i)).toBeInTheDocument();
+      expect(screen.getByText(/saving removes some meals/i)).toBeInTheDocument();
     }, { timeout: 2500 });
 
-    await user.click(screen.getByRole("button", { name: "Save and sync" }));
+    await user.click(screen.getByRole("button", { name: "Save and remove" }));
 
     expect(vi.mocked(updateSavedPlan).mock.calls[1]?.[2]).toEqual({
       forceDestructiveSync: true,
@@ -671,7 +671,7 @@ describe("PlanEditor autosave", () => {
       fireEvent.click(screen.getByRole("button", { name: "Shuffle" }));
       await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
       const dialog = screen.getByRole("alertdialog");
-      expect(within(dialog).getByText("Sync will remove existing meals")).toBeInTheDocument();
+      expect(within(dialog).getByText("Saving removes some meals")).toBeInTheDocument();
       fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
       await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
@@ -777,7 +777,7 @@ describe("PlanEditor autosave", () => {
         fireEvent.click(screen.getByRole("button", { name: "Remove first" }));
         await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
         expect(vi.mocked(updateSavedPlan).mock.calls[1][2]).toEqual({ expectedVersion: 1 });
-        expect(screen.getByText("Sync will remove existing meals")).toBeInTheDocument();
+        expect(screen.getByText("Saving removes some meals")).toBeInTheDocument();
       } finally {
         vi.useRealTimers();
       }
@@ -867,10 +867,10 @@ describe("PlanEditor autosave", () => {
 
     await user.click(screen.getByRole("button", { name: "Range shrink" }));
     expect(
-      screen.getByText(/a meal cannot be kept in this range|some meals cannot be kept in this range/i),
+      screen.getByText(/a meal can't be kept in this range|some meals can't be kept in this range/i),
     ).toBeInTheDocument();
     expect(screen.getByText(
-      "2 meals do not fit in the new date range and will be removed if you continue.",
+      "2 meals don't fit the new dates and will be removed if you continue.",
     )).toBeInTheDocument();
     const removedMeals = screen.getByRole("list", { name: "Meals to remove" });
     expect(within(removedMeals).getAllByRole("listitem").map((item) => item.textContent)).toEqual(
@@ -927,7 +927,7 @@ describe("PlanEditor autosave", () => {
 
     expect(toast.info).toHaveBeenCalledWith("Moved 1 meal to a new day.");
     expect(
-      screen.queryByText(/some meals cannot be kept in this range/i),
+      screen.queryByText(/some meals can't be kept in this range/i),
     ).not.toBeInTheDocument();
     expect(screen.getByLabelText("dinner-by-day").textContent).toContain(
       "2026-03-20:recipe-fri",

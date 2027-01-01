@@ -248,14 +248,10 @@ export function PlannerLogSharedShell({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {isTrackTab
-                ? "Delete meal plan and tracking log?"
-                : "Delete this meal plan permanently?"}
+              Delete this meal plan?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {isTrackTab
-                ? "This will permanently delete both the plan and its tracking log."
-                : "This action cannot be undone."}
+              This can&apos;t be undone. Logged meals are kept.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -293,9 +289,8 @@ export function PlannerLogSharedShell({
           <AlertDialogHeader>
             <AlertDialogTitle>Replace existing grocery list?</AlertDialogTitle>
             <AlertDialogDescription>
-              This plan already has a shopping list. Generating again will
-              permanently replace its contents with a new list from your current
-              meals.
+              A new list from your current meals will replace this plan&apos;s
+              grocery list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

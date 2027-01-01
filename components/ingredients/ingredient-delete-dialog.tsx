@@ -47,8 +47,7 @@ export function IngredientDeleteDialog({
         <DialogHeader>
           <DialogTitle>Delete ingredient?</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete <strong>{ingredientName}</strong>?
-            This action cannot be undone.
+            <strong>{ingredientName}</strong> will be deleted. This can&apos;t be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -66,7 +65,7 @@ export function IngredientDeleteDialog({
             disabled={isDeleting}
             onClick={onConfirmDelete}
           >
-            {isDeleting ? "Deleting…" : "Yes, delete"}
+            {isDeleting ? "Deleting…" : "Delete ingredient"}
           </Button>
         </DialogFooter>
       </DialogContent>

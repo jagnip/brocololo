@@ -40,7 +40,7 @@ describe("StoragePageContainer", () => {
     vi.mocked(listPlannedStorageMeals).mockRejectedValueOnce(Object.assign(new Error("Migration needed"), { code: "ROLLING_MIGRATION_REQUIRED" }));
     render(await StoragePageContainer());
     expect(screen.getByRole("alert")).toHaveTextContent("Rolling meals need migration");
-    expect(screen.getByRole("alert")).toHaveTextContent("Contact support, then reload this page.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Contact support, then reload.");
     expect(listPlannedStorageMeals).toHaveBeenCalledExactlyOnceWith("user");
   });
 

@@ -33,7 +33,7 @@ const PLAN_GENERATION_FAILED_MESSAGE = MESSAGES.planner.generationFailedMessage;
 function rollingErrorMessage(error: unknown): string | undefined {
   const code = error instanceof Error ? ("code" in error ? error.code : error.message) : undefined;
   if (code === "ROLLING_MIGRATION_REQUIRED") {
-    return "Rolling meals need a reviewed migration before planning can continue. Contact support, then reload this page.";
+    return "Planning is paused while rolling meals are fixed. Contact support, then reload.";
   }
   if (code === "ROLLING_BATCH_REMAINDER_REQUIRED") {
     return "This rolling batch still has uncooked meals in Storage. Reload the plan and carry its remaining meals together before saving.";
@@ -400,7 +400,7 @@ export async function generatePlan(
       if (budget.remaining <= 0) continue;
       const entry = budget.entry;
       const name = entry.kind === "custom" ? entry.customMeal.name : recipes.find((recipe) => recipe.id === entry.recipeId)?.name ?? entry.recipeId;
-      warnings.push(`Could not place "${name}" — no compatible slot available.`);
+      warnings.push(`No free meal fits "${name}".`);
     }
 
     const generatedBatchValues: PlanBatchInput[] = [...generatedBatches].flatMap(
@@ -436,7 +436,7 @@ export async function generatePlan(
     return { type: "success", plan, batches, warnings };
   } catch (error) {
     console.error("Error generating plan", error);
-    return { type: "error", message: rollingErrorMessage(error) ?? "Failed to generate plan." };
+    return { type: "error", message: rollingErrorMessage(error) ?? "Couldn't suggest meals. Try again." };
   }
 }
 
@@ -484,7 +484,7 @@ export async function savePlan(
     const message = rollingErrorMessage(error);
     if (message) return { type: "error", message };
     console.error("Error saving plan", error);
-    return { type: "error", message: "Failed to save plan." };
+    return { type: "error", message: "Couldn't save plan. Try again." };
   }
 
   revalidatePath("/"); // refreshes sidebar data
@@ -520,7 +520,7 @@ export async function updateSavedPlan(
     return { type: "error", message: "No meals in plan." };
   }
   if (!Number.isSafeInteger(options?.expectedVersion) || options!.expectedVersion! < 0 || options!.expectedVersion! >= 2147483647) {
-    return { type: "error", message: "Invalid plan version. Reload the plan before saving." };
+    return { type: "error", message: "This plan changed elsewhere. Reload before saving." };
   }
 
   let version: number;
@@ -550,7 +550,7 @@ export async function updateSavedPlan(
     version = result.version;
   } catch (error) {
     console.error("Error updating plan", error);
-    return { type: "error", message: rollingErrorMessage(error) ?? "Failed to update plan." };
+    return { type: "error", message: rollingErrorMessage(error) ?? "Couldn't update plan. Try again." };
   }
 
   revalidatePath(ROUTES.planView(planId));
@@ -577,7 +577,7 @@ export async function generateLogFromPlan(
     return result;
   } catch (error) {
     console.error("Error generating baseline log", error);
-    return { type: "error", message: "Failed to generate log." };
+    return { type: "error", message: "Couldn't create log. Try again." };
   }
 }
 
@@ -593,7 +593,7 @@ export async function deletePlanAction(
     await deletePlanById(userId, planId);
   } catch (error) {
     console.error("Error deleting plan", error);
-    return { type: "error", message: rollingErrorMessage(error) ?? "Failed to delete plan." };
+    return { type: "error", message: rollingErrorMessage(error) ?? "Couldn't delete plan. Try again." };
   }
 
   revalidatePath(ROUTES.planCurrent);

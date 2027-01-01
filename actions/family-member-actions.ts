@@ -32,7 +32,7 @@ export async function updateFamilyMemberNameAction(
     return {
       type: "error",
       message:
-        parsed.error.issues[0]?.message ?? "Could not update name. Try again.",
+        parsed.error.issues[0]?.message ?? "Couldn't update name. Try again.",
     };
   }
 
@@ -46,7 +46,7 @@ export async function updateFamilyMemberNameAction(
     revalidateSettings();
     return { type: "success", member };
   } catch {
-    return { type: "error", message: "Could not update name. Try again." };
+    return { type: "error", message: "Couldn't update name. Try again." };
   }
 }
 
@@ -61,7 +61,7 @@ export async function createFamilyMemberAction(
     return {
       type: "error",
       message:
-        parsed.error.issues[0]?.message ?? "Could not add member. Try again.",
+        parsed.error.issues[0]?.message ?? "Couldn't add member. Try again.",
     };
   }
 
@@ -79,7 +79,7 @@ export async function createFamilyMemberAction(
     revalidateSettings();
     return { type: "success", member };
   } catch {
-    return { type: "error", message: "Could not add member. Try again." };
+    return { type: "error", message: "Couldn't add member. Try again." };
   }
 }
 
@@ -92,7 +92,7 @@ export async function deleteFamilyMemberAction(
       type: "error",
       message:
         parsed.error.issues[0]?.message ??
-        "Could not remove member. Try again.",
+        "Couldn't remove member. Try again.",
     };
   }
 
@@ -111,7 +111,7 @@ export async function deleteFamilyMemberAction(
         message: "You cannot remove your own row.",
       };
     }
-    return { type: "error", message: "Could not remove member. Try again." };
+    return { type: "error", message: "Couldn't remove member. Try again." };
   }
 }
 
@@ -127,7 +127,7 @@ export async function getFamilyMemberRecipeImpactAction(
       type: "error",
       message:
         parsed.error.issues[0]?.message ??
-        "Could not check member usage. Try again.",
+        "Couldn't check where this person is used. Try again.",
     };
   }
 
@@ -142,6 +142,6 @@ export async function getFamilyMemberRecipeImpactAction(
       hasRecipeImpact: impact.hasRecipeImpact,
     };
   } catch {
-    return { type: "error", message: "Could not check member usage. Try again." };
+    return { type: "error", message: "Couldn't check where this person is used. Try again." };
   }
 }

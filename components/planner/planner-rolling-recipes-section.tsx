@@ -129,7 +129,7 @@ export function PlannerRollingRecipesSection({
           placeholder="Select meals"
           emptyIndicator={
             <p className="text-center type-body text-muted-foreground">
-               No meals found.
+               No meals found
             </p>
           }
         />
@@ -229,7 +229,7 @@ export function PlannerRollingRecipesSection({
                 placeholder="Select ingredients"
                 emptyIndicator={
                   <p className="text-center type-body text-muted-foreground">
-                    No ingredients found.
+                    No ingredient found
                   </p>
                 }
               />

@@ -49,8 +49,7 @@ export function PlanDateRangeDialog({
         <DialogHeader>
           <DialogTitle>Edit dates</DialogTitle>
           <DialogDescription>
-            Choose the date range for this meal plan. Saving may add or remove
-            days and affect tracked meals.
+            Days outside the new range are removed with their meals.
           </DialogDescription>
         </DialogHeader>
         <WeekPicker value={draft} onChange={setDraft} />

@@ -205,7 +205,7 @@ export function LogPlanSummary({
                         ))}
                       </ul>
                     ) : (
-                      <p className="type-body text-muted-foreground">No ingredient details recorded.</p>
+                      <p className="type-body text-muted-foreground">No ingredients logged.</p>
                     )}
                   </div>
                 ))}
@@ -228,7 +228,7 @@ export function LogPlanSummary({
               ))}
           </section>
         ))}
-        {!hasLoggedDays ? <p className="type-body text-muted-foreground">No food entries recorded.</p> : null}
+        {!hasLoggedDays ? <p className="type-body text-muted-foreground">Nothing logged.</p> : null}
       </section>
     </article>
   );

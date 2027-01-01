@@ -118,7 +118,7 @@ export function ImageUploader({
       {/* NEW: Global error message */}
       {Object.keys(errors).length > 0 && (
         <p className="type-body text-destructive">
-          Some images failed to upload. Please try again.
+          Some images didn&apos;t upload. Try again.
         </p>
       )}
     </div>

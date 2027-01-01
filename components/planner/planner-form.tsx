@@ -887,7 +887,7 @@ export function PlannerForm({
             <AlertDialogTitle>
               {pendingRangeRebuild
                 ? formatRangeChangeDialogTitle(pendingRangeRebuild.lostMealsCount)
-                : "Some meals cannot be kept in this range"}
+                : "Some meals can't be kept in this range"}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="max-h-80 space-y-3 overflow-y-auto text-left">
@@ -896,7 +896,7 @@ export function PlannerForm({
                     relocatedCount: pendingRangeRebuild.relocatedCount,
                     unallocatableCount: pendingRangeRebuild.lostMealsCount,
                   })
-                : "Some meals cannot be kept in the selected date range."}</p>
+                : "Some meals can't be kept in the new dates."}</p>
               {pendingRangeRebuild && (
                 <>
                   {pendingRangeRebuild.relocatedCount > 0 && (

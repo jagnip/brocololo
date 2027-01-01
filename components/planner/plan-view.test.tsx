@@ -55,7 +55,7 @@ vi.mock("./planner-bulk-actions-footer", () => ({
         <div aria-label="selected-count">{selectedCount}</div>
         {/* Keep button order explicit so the test matches the intended footer sequence. */}
         {onReplaceMeals ? <button type="button" onClick={onReplaceMeals}>Replace meals</button> : null}
-        {onEditEaters ? <button type="button" onClick={onEditEaters}>Edit eaters</button> : null}
+        {onEditEaters ? <button type="button" onClick={onEditEaters}>Edit people</button> : null}
         {onRemoveMeals ? <button type="button" onClick={onRemoveMeals}>Remove meals</button> : null}
         <button type="button" onClick={onDone}>
           Done
@@ -107,7 +107,7 @@ vi.mock("./planner-bulk-edit-eaters-dialog", () => ({
   }) =>
     open ? (
       <div>
-        <div>Edit eaters dialog</div>
+        <div>Edit people dialog</div>
         <button type="button" onClick={() => onSave(["fm-b"])}>
           Submit eaters
         </button>
@@ -294,8 +294,8 @@ describe("PlanView bulk edit eaters", () => {
     fireEvent.click(screen.getByText("BREAKFAST"));
     fireEvent.click(screen.getByLabelText("selected-count"));
     expect(screen.getByLabelText("selected-count")).toHaveTextContent("1");
-    fireEvent.click(screen.getByRole("button", { name: "Edit eaters" }));
-    fireEvent.click(screen.getByText("Edit eaters dialog"));
+    fireEvent.click(screen.getByRole("button", { name: "Edit people" }));
+    fireEvent.click(screen.getByText("Edit people dialog"));
     fireEvent.click(screen.getByRole("button", { name: "Cancel edit eaters" }));
     expect(screen.getByLabelText("selected-count")).toHaveTextContent("1");
     fireEvent.click(container.querySelector("section")!);
@@ -315,11 +315,11 @@ describe("PlanView bulk edit eaters", () => {
 
     const buttons = screen.getAllByRole("button").map((button) => button.textContent);
     expect(buttons).toContain("Replace meals");
-    expect(buttons).toContain("Edit eaters");
+    expect(buttons).toContain("Edit people");
     expect(buttons).toContain("Remove meals");
 
     const replaceIndex = buttons.indexOf("Replace meals");
-    const editIndex = buttons.indexOf("Edit eaters");
+    const editIndex = buttons.indexOf("Edit people");
     const removeIndex = buttons.indexOf("Remove meals");
     expect(replaceIndex).toBeLessThan(editIndex);
     expect(editIndex).toBeLessThan(removeIndex);
@@ -337,8 +337,8 @@ describe("PlanView bulk edit eaters", () => {
     await user.click(screen.getByRole("button", { name: "Select LUNCH" }));
     expect(screen.getByLabelText("selected-count")).toHaveTextContent("2");
 
-    await user.click(screen.getByRole("button", { name: "Edit eaters" }));
-    expect(screen.getByText("Edit eaters dialog")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit people" }));
+    expect(screen.getByText("Edit people dialog")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Submit eaters" }));
 
@@ -372,7 +372,7 @@ describe("PlanView bulk edit eaters", () => {
 
     await user.click(screen.getByRole("button", { name: "Select BREAKFAST" }));
     await user.click(screen.getByRole("button", { name: "Select LUNCH" }));
-    await user.click(screen.getByRole("button", { name: "Edit eaters" }));
+    await user.click(screen.getByRole("button", { name: "Edit people" }));
     await user.click(screen.getByRole("button", { name: "Submit eaters and extra portions" }));
 
     expect(onAudienceChange.mock.calls).toEqual([
@@ -389,7 +389,7 @@ describe("PlanView bulk edit eaters", () => {
       },
       { expandMultiMeal: false },
     ]));
-    expect(screen.queryByText("Edit eaters dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Edit people dialog")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("selected-count")).not.toBeInTheDocument();
   });
 
@@ -403,6 +403,6 @@ describe("PlanView bulk edit eaters", () => {
 
     await user.click(screen.getByRole("button", { name: "Select BREAKFAST" }));
 
-    expect(screen.queryByRole("button", { name: "Edit eaters" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit people" })).not.toBeInTheDocument();
   });
 });

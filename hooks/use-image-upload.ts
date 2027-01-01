@@ -68,7 +68,7 @@ export function useImageUpload(
       } catch {
         setErrors((prev) => ({
           ...prev,
-          [currentIndex]: "Failed to upload image",
+          [currentIndex]: "Couldn't upload image. Try again.",
         }));
       } finally {
         setUploadingIndexes((prev) => {

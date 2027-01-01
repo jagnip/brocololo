@@ -46,8 +46,8 @@ export function RecipeDeleteDialog({
         <DialogHeader>
           <DialogTitle>Delete recipe permanently?</DialogTitle>
           <DialogDescription>
-            Permanently delete <strong>{recipeName}</strong>? This cannot be undone.
-            Recipes used in plans or logs cannot be deleted.
+            <strong>{recipeName}</strong> will be deleted. This can&apos;t be undone.
+            Recipes used in a plan or log can&apos;t be deleted.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

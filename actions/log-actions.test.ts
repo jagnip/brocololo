@@ -172,7 +172,7 @@ describe("addRecipeToLogAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "Selected date is outside generated logs.",
+      message: "This date isn't in the log.",
     });
   });
 });
@@ -267,7 +267,7 @@ describe("placePlannerPoolItemAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "No remaining planner slots for this meal.",
+      message: "Nothing left of this planned meal to log.",
     });
   });
 });

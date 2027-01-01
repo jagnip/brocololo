@@ -746,7 +746,7 @@ describe("deleteIngredientAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "Couldn't delete ingredient. Try again",
+      message: "Couldn't delete ingredient. Try again.",
     });
     expect(redirect).not.toHaveBeenCalled();
   });

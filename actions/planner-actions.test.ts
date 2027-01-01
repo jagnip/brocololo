@@ -117,7 +117,7 @@ describe("updateSavedPlan", () => {
 
   it("rejects missing versions before writing", async () => {
     const slot = { date: new Date("2026-03-30T00:00:00.000Z"), mealType: "DINNER" as const, recipeId: null, customMeal: null, alternativeRecipeIds: [], cookingFamilyMemberIds: [], used: false };
-    expect(await updateSavedPlan("plan-1", [slot])).toEqual({ type: "error", message: "Invalid plan version. Reload the plan before saving." });
+    expect(await updateSavedPlan("plan-1", [slot])).toEqual({ type: "error", message: "This plan changed elsewhere. Reload before saving." });
     expect(updatePlan).not.toHaveBeenCalled();
   });
 
@@ -184,7 +184,7 @@ describe("updateSavedPlan", () => {
       },
     ], { expectedVersion: 0 });
 
-    expect(result).toEqual({ type: "error", message: "Failed to update plan." });
+    expect(result).toEqual({ type: "error", message: "Couldn't update plan. Try again." });
   });
 });
 

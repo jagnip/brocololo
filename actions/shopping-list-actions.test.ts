@@ -69,7 +69,7 @@ describe("saveShoppingListEditsAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "Please fix invalid grocery rows before saving.",
+      message: "Some rows are incomplete. Fix them, then save.",
     });
     expect(updateShoppingListItems).not.toHaveBeenCalled();
   });
@@ -99,7 +99,7 @@ describe("saveShoppingListEditsAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "Could not save grocery edits. Try again.",
+      message: "Couldn't save grocery edits. Try again.",
     });
   });
 

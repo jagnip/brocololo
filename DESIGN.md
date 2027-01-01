@@ -612,6 +612,31 @@ Reuse these components; compose primitives rather than modifying `components/ui/
 
 Existing plan switchers keep their product-specific limits. Plan and Groceries expose history through their current All plans and Past lists destinations; reuse those routes rather than introducing a competing history pattern. Log remains a person/day journal, not plan management.
 
+## Copy
+
+Write short, plain sentences in sentence case. Address the reader as "you" and use contractions (can't, doesn't, couldn't). Don't use "we", "please" or exclamation marks. Say what happened or what to do next, never how the product feels. Field labels, placeholders and the optional marker follow the Forms rules under Typography.
+
+- Errors are sentences that end with a period: "Couldn't {verb} {thing}. Try again." When reloading fixes the problem, end with "Reload and try again." Never write "Refresh", "Retry" or "Failed to". Never show internal names such as slot, pool, payload, migration, database, version or a unit code. When only support can fix it, say what failed and add "Contact support."
+- Success toasts are short past-tense facts without a period: "Recipe created", "List saved". A toast that is a full sentence ends with a period.
+- Pending labels put the verb before the ellipsis character: "Saving…", "Suggesting meals…". Never type three dots.
+- Confirmation titles name the action and the object as a question: "Delete grocery list?" The description states the consequence, then "This can't be undone." when true. Don't repeat the title or ask "Are you sure". The confirm button repeats the verb and object ("Delete list"), never "Yes" or "OK".
+- Empty-state titles, descriptions and actions follow the `EmptyState` component above and `docs/empty-states-spec.md`. Search boxes inside a combobox say "No {thing} found" with no period.
+- Em dashes don't appear between words in UI text; use a period or comma. A lone dash for a missing value is allowed.
+
+Terms, one word per thing:
+
+| Use | Not |
+| --- | --- |
+| grocery list | groceries list, shopping list |
+| meal | slot, entry (in UI copy) |
+| People (bulk edit, Rolling meals column); Cooking for (meal and recipe audience) | eaters, Meals for |
+| Restore | Unarchive |
+| storage (in sentences); Storage (section label) | Storage mid-sentence |
+| Fat, Carbs, Protein | Fats, Proteins |
+| Reload | Refresh |
+
+`npm run design:check` enforces three of these rules: "(optional)" in text (`ds/copy-optional`), placeholders that start with "Enter" (`ds/copy-placeholder`) and em dashes between words (`ds/copy-em-dash`).
+
 ## Do's and Don'ts
 
 - Keep planning and recorded intake distinguishable by headings and controls, not a new palette.

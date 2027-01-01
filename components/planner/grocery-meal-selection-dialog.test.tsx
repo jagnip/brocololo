@@ -113,7 +113,7 @@ describe("GroceryMealSelectionDialog", () => {
     />);
 
     expect(screen.getByText(/Loading meals/)).toBeInTheDocument();
-    expect(screen.queryByText(/No ingredients to buy/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nothing to buy/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate list" })).toBeDisabled();
   });
 });

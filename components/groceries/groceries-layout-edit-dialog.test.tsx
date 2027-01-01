@@ -60,7 +60,7 @@ describe("GroceriesLayoutEditDialog", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     vi.mocked(renameShoppingLayoutPresetAction).mockResolvedValue({ type: "success" });
-    vi.mocked(updateShoppingLayoutPresetAction).mockResolvedValue({ type: "error", message: "Could not save grocery layout. Try again." });
+    vi.mocked(updateShoppingLayoutPresetAction).mockResolvedValue({ type: "error", message: "Couldn't save layout. Try again." });
     render(<GroceriesLayoutEditDialog open onOpenChange={onOpenChange} mode="edit" planId="plan" categories={categories} presets={presets} activePresetId="one" defaultCategoryOrderIds={defaultOrder} />);
     await user.clear(screen.getByLabelText("Layout name"));
     await user.type(screen.getByLabelText("Layout name"), "New name");

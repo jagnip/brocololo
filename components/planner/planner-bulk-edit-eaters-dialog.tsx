@@ -77,13 +77,13 @@ export function PlannerBulkEditEatersDialog({
         onInteractOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Edit portions</DialogTitle>
+          <DialogTitle>People and portions</DialogTitle>
         </DialogHeader>
 
         <div
           className="flex flex-wrap gap-2"
           role="group"
-          aria-label="Selected eaters"
+          aria-label="Selected people"
         >
           {/* Show all available eaters at once so bulk changes are one-tap toggles. */}
           {familyMembers.map((member, index) => {
@@ -110,7 +110,7 @@ export function PlannerBulkEditEatersDialog({
             <div>
               <p className="type-body font-medium">Extra portions</p>
               {initialExtraPortions === null ? (
-                <p className="type-caption text-muted-foreground">Mixed values stay unchanged until adjusted.</p>
+                <p className="type-caption text-muted-foreground">Mixed values keep each meal&apos;s own number until you change them.</p>
               ) : null}
             </div>
             <QuantityStepper
@@ -147,7 +147,7 @@ export function PlannerBulkEditEatersDialog({
               }
             }}
           >
-            {initialExtraPortions === undefined ? "Update eaters" : "Update portions"}
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -120,7 +120,7 @@ export function ShoppingItemForm({
     } catch (error) {
       // Next rejects redirecting actions with a redirect error; let it navigate.
       unstable_rethrow(error);
-      setSubmitError("Could not save shopping item. Try again.");
+      setSubmitError("Couldn't save shopping item. Try again.");
     }
   }
 
@@ -136,13 +136,13 @@ export function ShoppingItemForm({
           <Alert>
             <AlertTitle>Shared shopping item</AlertTitle>
             <AlertDescription>
-              Shared with all users. Only the grocery fields below are editable.
+              Shared with everyone. You can only edit the Groceries fields.
             </AlertDescription>
           </Alert>
         ) : null}
         {submitError ? (
           <Alert variant="destructive">
-            <AlertTitle>Could not save shopping item</AlertTitle>
+            <AlertTitle>Couldn&apos;t save shopping item</AlertTitle>
             <AlertDescription>{submitError}</AlertDescription>
           </Alert>
         ) : null}
@@ -193,7 +193,7 @@ export function ShoppingItemForm({
               control={form.control}
               name="icon"
               render={({ field }) => (
-                <FormItem role="group" aria-label="Icon (optional)">
+                <FormItem role="group" aria-label="Icon">
                   <FormLabel optional>Icon</FormLabel>
                   <FormControl>
                     <IconPicker

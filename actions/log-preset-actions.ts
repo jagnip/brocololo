@@ -34,14 +34,14 @@ function revalidatePresetLog(logId?: string) {
 
 function actionError(error: unknown): PresetActionResult<never> {
   if (error instanceof Error && error.message === "PRESET_NOT_FOUND") return { type: "error", code: "NOT_FOUND", message: "This usual no longer exists." };
-  if (error instanceof Error && error.message === "PRESET_CONFLICT") return { type: "error", code: "CONFLICT", message: "This usual changed. Refresh and retry." };
+  if (error instanceof Error && error.message === "PRESET_CONFLICT") return { type: "error", code: "CONFLICT", message: "This usual changed elsewhere. Reload and try again." };
   console.error("Error saving log preset", error);
-  return { type: "error", code: "SAVE_FAILED", message: "Couldn't save. Retry." };
+  return { type: "error", code: "SAVE_FAILED", message: "Couldn't save usual. Try again." };
 }
 
 export async function createLogPresetAction(input: CreateLogPresetInput): Promise<PresetActionResult<Awaited<ReturnType<typeof createLogPreset>>>> {
   const parsed = createLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const preset = await createLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();
@@ -51,7 +51,7 @@ export async function createLogPresetAction(input: CreateLogPresetInput): Promis
 
 export async function updateLogPresetAction(input: UpdateLogPresetInput): Promise<PresetActionResult<Awaited<ReturnType<typeof updateLogPreset>>>> {
   const parsed = updateLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const preset = await updateLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();
@@ -61,7 +61,7 @@ export async function updateLogPresetAction(input: UpdateLogPresetInput): Promis
 
 export async function deleteLogPresetAction(input: DeleteLogPresetInput): Promise<PresetActionResult<string>> {
   const parsed = deleteLogPresetSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Invalid usual." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const presetId = await deleteLogPreset((await requireUser()).id, parsed.data);
     revalidatePresetLog();
@@ -71,7 +71,7 @@ export async function deleteLogPresetAction(input: DeleteLogPresetInput): Promis
 
 export async function stepLogPresetCountAction(input: StepLogPresetCountInput): Promise<PresetActionResult<Awaited<ReturnType<typeof stepLogPresetCount>>>> {
   const parsed = stepLogPresetCountSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: "Invalid count." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: "Couldn't save. Reload and try again." };
   try {
     const consumption = await stepLogPresetCount((await requireUser()).id, parsed.data);
     revalidatePresetLog(parsed.data.logId);
@@ -81,7 +81,7 @@ export async function stepLogPresetCountAction(input: StepLogPresetCountInput): 
 
 export async function saveLogExtrasSelectionAction(input: SaveLogExtrasSelectionInput): Promise<PresetActionResult<Awaited<ReturnType<typeof saveLogExtrasSelection>>>> {
   const parsed = saveLogExtrasSelectionSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", code: "VALIDATION", message: "Invalid selection." };
+  if (!parsed.success) return { type: "error", code: "VALIDATION", message: "Couldn't save. Reload and try again." };
   try {
     const selection = await saveLogExtrasSelection((await requireUser()).id, parsed.data);
     return { type: "success", data: selection };

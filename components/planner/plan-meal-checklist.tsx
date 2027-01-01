@@ -100,7 +100,7 @@ export function PlanMealChecklist({ plan, onCheckedChange }: PlanMealChecklistPr
                           <Checkbox
                             id={checkboxId}
                             checked={checked}
-                            aria-label={`Mark all ${meal.name} slots cooked`}
+                            aria-label={`Mark every ${meal.name} cooked`}
                             className={cn("size-5", checked === "indeterminate" && "[&_[data-slot=checkbox-indicator]]:invisible")}
                             onCheckedChange={(value) => onCheckedChange(meal.slots.map(getPlanSlotKey), value === true)}
                           />

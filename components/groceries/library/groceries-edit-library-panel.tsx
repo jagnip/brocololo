@@ -471,7 +471,7 @@ export function GroceriesEditLibraryPanel({
               }}
               placeholder="Add items…"
               searchPlaceholder="Search"
-              emptyLabel="No item found."
+              emptyLabel="No item found"
               allowClear={false}
               disabled={!activeList}
               renderLabel={(option) =>

@@ -168,7 +168,7 @@ function Ledger({ items, recipeInfo, unitAudience, household }: Props) {
       <label className="fixed left-gutter top-[calc(env(safe-area-inset-top)+4rem)] z-30 flex h-11 items-center gap-item rounded-full border border-border bg-card px-comfort type-body shadow-rose-lg md:hidden"><Checkbox checked={allSelected} onCheckedChange={toggleAll} />Select all</label>
     </>}
     <div className="overflow-hidden rounded-md border border-border bg-card"><table className="w-full table-fixed border-collapse type-body" aria-label="Rolling meals">
-      <thead className="max-md:sr-only"><tr className="border-b border-border text-left"><th scope="col" className="px-comfort py-item type-overline md:w-1/3">Meal</th><th scope="col" className="px-comfort py-item type-overline">Status</th><th scope="col" className="px-comfort py-item type-overline">Meals for</th><th scope="col" className="px-comfort py-item type-overline">From</th><th scope="col" className="px-comfort py-item"><span className="sr-only">Actions</span></th></tr></thead>
+      <thead className="max-md:sr-only"><tr className="border-b border-border text-left"><th scope="col" className="px-comfort py-item type-overline md:w-1/3">Meal</th><th scope="col" className="px-comfort py-item type-overline">Status</th><th scope="col" className="px-comfort py-item type-overline">People</th><th scope="col" className="px-comfort py-item type-overline">From</th><th scope="col" className="px-comfort py-item"><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{items.map((item) => {
         const recipeId = item.mealKey.startsWith("recipe:") ? item.mealKey.slice(7) : null;
         const info = recipeId ? recipeInfo[recipeId] : undefined;

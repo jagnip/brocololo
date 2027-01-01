@@ -17,7 +17,7 @@ import {
   type LogPresetSnapshot,
 } from "@/lib/log/presets";
 
-const MISSING_CONTEXT_MESSAGE = "Couldn't save. Reload and retry.";
+const MISSING_CONTEXT_MESSAGE = "Couldn't save usuals. Reload and try again.";
 
 type UseLogExtrasInput = {
   logId?: string;

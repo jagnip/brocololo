@@ -665,9 +665,9 @@ export function PlanEditor({
         {disableDeleteDialog ? null : (
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this plan permanently?</AlertDialogTitle>
+              <AlertDialogTitle>Delete this meal plan?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone.
+                This can&apos;t be undone. Logged meals are kept.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -708,7 +708,7 @@ export function PlanEditor({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Sync will remove existing meals</AlertDialogTitle>
+            <AlertDialogTitle>Saving removes some meals</AlertDialogTitle>
             <AlertDialogDescription>
               {syncConflict
                 ? `This update removes ${syncConflict.impactedLogMealsCount} non-empty log meals, ${syncConflict.impactedPlanMealsCount} planned meals, and ${syncConflict.impactedPresetConsumptionsCount} preset entries across ${syncConflict.impactedDates.length} day(s).`
@@ -772,7 +772,7 @@ export function PlanEditor({
                 })();
               }}
             >
-              Save and sync
+              Save and remove
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -791,7 +791,7 @@ export function PlanEditor({
             <AlertDialogTitle>
               {pendingDateRangeChange
                 ? formatRangeChangeDialogTitle(pendingDateRangeChange.lostMealsCount)
-                : "Some meals cannot be kept in this range"}
+                : "Some meals can't be kept in this range"}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="max-h-80 space-y-3 overflow-y-auto text-left">
@@ -800,7 +800,7 @@ export function PlanEditor({
                     relocatedCount: pendingDateRangeChange.relocatedCount,
                     unallocatableCount: pendingDateRangeChange.lostMealsCount,
                   })
-                : "Some meals cannot be kept in the selected date range."}</p>
+                : "Some meals can't be kept in the new dates."}</p>
               {pendingDateRangeChange && (
                 <>
                   {pendingDateRangeChange.relocatedCount > 0 && (

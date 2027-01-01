@@ -8,7 +8,7 @@ export default async function CreateCatalogItemPage() {
   const [user, categories, units, grams, iconOptions] = await Promise.all([
     requireUser(), getGroceryCategories(), getUnits(), getGramsUnit(), getIngredientIconOptions(),
   ]);
-  if (!grams) throw new Error("Required unit 'g' is missing from database");
+  if (!grams) throw new Error("Couldn't load units. Contact support.");
 
   return <div className="page-container"><CatalogCreateForm categories={categories} units={units} gramsUnitId={grams.id} iconOptions={iconOptions} isAdmin={user.isAdmin} /></div>;
 }

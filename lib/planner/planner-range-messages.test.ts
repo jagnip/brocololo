@@ -11,7 +11,7 @@ describe("planner-range-messages", () => {
     expect(formatMealCountLabel(1)).toBe("1 meal");
     expect(formatMovedMealsToast(1)).toBe("Moved 1 meal to a new day.");
     expect(formatRangeChangeDialogTitle(1)).toBe(
-      "A meal cannot be kept in this range",
+      "A meal can't be kept in this range",
     );
     expect(
       formatRangeChangeDialogDescription({
@@ -19,7 +19,7 @@ describe("planner-range-messages", () => {
         unallocatableCount: 1,
       }),
     ).toBe(
-      "1 meal does not fit in the new date range and will be removed if you continue.",
+      "1 meal doesn't fit the new dates and will be removed if you continue.",
     );
   });
 
@@ -27,7 +27,7 @@ describe("planner-range-messages", () => {
     expect(formatMealCountLabel(2)).toBe("2 meals");
     expect(formatMovedMealsToast(2)).toBe("Moved 2 meals to new days.");
     expect(formatRangeChangeDialogTitle(2)).toBe(
-      "Some meals cannot be kept in this range",
+      "Some meals can't be kept in this range",
     );
     expect(
       formatRangeChangeDialogDescription({
@@ -35,7 +35,7 @@ describe("planner-range-messages", () => {
         unallocatableCount: 1,
       }),
     ).toBe(
-      "We moved 2 meals to open slots. 1 meal still does not fit and will be removed if you continue.",
+      "Moved 2 meals to free days. 1 meal doesn't fit and will be removed if you continue.",
     );
   });
 
@@ -43,10 +43,10 @@ describe("planner-range-messages", () => {
     expect(formatRangeChangeDialogDescription({
       relocatedCount: 1,
       unallocatableCount: 2,
-    })).toBe("We moved 1 meal to open slots. 2 meals still do not fit and will be removed if you continue.");
+    })).toBe("Moved 1 meal to free days. 2 meals don't fit and will be removed if you continue.");
     expect(formatRangeChangeDialogDescription({
       relocatedCount: 0,
       unallocatableCount: 2,
-    })).toBe("2 meals do not fit in the new date range and will be removed if you continue.");
+    })).toBe("2 meals don't fit the new dates and will be removed if you continue.");
   });
 });

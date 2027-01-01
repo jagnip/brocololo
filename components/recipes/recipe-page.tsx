@@ -142,7 +142,7 @@ export default function RecipePage({
             ? [
                 {
                   id: "unarchive-recipe",
-                  label: "Unarchive recipe",
+                  label: "Restore recipe",
                   icon: <ArchiveRestore />,
                   disabled: isArchivePending,
                   onSelect: () => setArchived(false),
