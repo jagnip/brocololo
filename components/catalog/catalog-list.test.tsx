@@ -34,6 +34,20 @@ describe("CatalogList", () => {
     expect(screen.queryByRole("button", { name: "Delete Towel" })).toBeNull();
   });
 
+  it("offers Clear filters only when filters are active", async () => {
+    const empty: CatalogPageData = { items: [], counts: {}, nextCursor: null };
+    const { unmount } = render(<CatalogList initialData={empty} isAdmin={false} q="zzz" />);
+    expect(screen.getByText("No items match these filters")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(push).toHaveBeenCalledWith("/catalog");
+    unmount();
+
+    render(<CatalogList initialData={empty} isAdmin={false} />);
+    expect(screen.getByText("No items yet")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Create item" }).getAttribute("href")).toBe("/catalog/create");
+  });
+
   it("confirms deletion and updates the section count", async () => {
     deleteItem.mockResolvedValue({ type: "success" });
     render(<CatalogList initialData={data} isAdmin={false} />);
