@@ -32,9 +32,10 @@ export function LogPageSkeleton({ showToolbar = true }: { showToolbar?: boolean 
       <div className="flex flex-col gap-6 2xl:grid 2xl:grid-cols-8 2xl:gap-2 2xl:items-stretch">
         <div className="space-y-2 2xl:col-span-2 2xl:min-h-0">
           <Skeleton className="h-7 w-36 rounded-md" />
-          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 2xl:grid-cols-1">
+          {/* Phones: one sideways row like LogPool, so the page doesn't jump when cards load. */}
+          <div className="gap-2 max-md:flex max-md:overflow-hidden md:grid md:grid-cols-4 2xl:grid-cols-1">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 w-full rounded-lg" />
+              <Skeleton key={i} className="h-20 w-full rounded-lg max-md:w-64 max-md:shrink-0" />
             ))}
           </div>
         </div>

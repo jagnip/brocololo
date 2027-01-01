@@ -240,7 +240,7 @@ describe("LogDayView", () => {
     }
   });
 
-  it("keeps planned meals foldable in the separate Log layout on phones", async () => {
+  it("shows planned meals without a fold in the separate Log layout on phones", async () => {
     vi.stubGlobal("innerWidth", 390);
     const user = userEvent.setup();
     const date = new Date("2026-03-17T00:00:00.000Z");
@@ -269,24 +269,15 @@ describe("LogDayView", () => {
         />,
       );
 
-      const trigger = await screen.findByRole("button", { name: "Planned meals" });
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      expect(trigger).toHaveAttribute("data-variant", "outline");
-      expect(screen.queryByText("Planned oatmeal")).not.toBeInTheDocument();
-
-      await user.click(trigger);
-      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      // Phones show planned meals straight away in a sideways row; there is no fold to open.
+      expect(await screen.findByRole("heading", { name: "Planned meals" })).toBeVisible();
+      expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
       expect(screen.getByText("Planned oatmeal")).toBeVisible();
 
       await user.click(screen.getByRole("tab", { name: "Summary" }));
-      expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Planned meals" })).not.toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: "Day" }));
-      expect(trigger).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("Planned oatmeal")).toBeVisible();
-
-      await user.click(trigger);
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByText("Planned oatmeal")).not.toBeInTheDocument();
     } finally {
       vi.unstubAllGlobals();
     }

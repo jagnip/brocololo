@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Subheader } from "@/components/recipes/recipe-page/subheader";
 import type { ExtrasChip, LogPresetDefinition } from "@/lib/log/presets";
+import { cn } from "@/lib/utils";
 
 type LogExtrasProps = {
   /** Active presets, for the selection menu. */
@@ -27,6 +28,17 @@ type LogExtrasProps = {
   onManage: () => void;
 };
 
+
+/**
+ * Menu items keep focus after a tap, and the primitive tints focused rows like hover, so the row just
+ * toggled would stay highlighted on a phone. Drop that focus on touch; mouse and keyboard keep theirs.
+ */
+function keepOpenAfterSelect(event: Event) {
+  event.preventDefault();
+  if (window.matchMedia("(pointer: coarse)").matches && event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.blur();
+  }
+}
 
 /**
  * Extras: one chip per selected preset (name, minus, count, plus) for logging repeats outside
@@ -71,14 +83,21 @@ export function LogExtras({
 
   return (
     <section aria-labelledby="log-extras-heading" className="flex flex-col gap-2">
-      <Subheader>
-        <span id="log-extras-heading">Usuals</span>
-      </Subheader>
-      <div className="flex flex-wrap items-center gap-2">
-        {/* First in the row so choosing which extras show never moves it. */}
+      {/* Choosing which usuals show sits beside the title, so it stays put while the chips scroll. */}
+      <div className="flex items-center gap-item">
+        <Subheader>
+          <span id="log-extras-heading">Usuals</span>
+        </Subheader>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="outline" size="icon" aria-label="Choose usuals" title="Choose usuals">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="shrink-0"
+              aria-label="Choose usuals"
+              title="Choose usuals"
+            >
               <SlidersHorizontal />
             </Button>
           </DropdownMenuTrigger>
@@ -88,7 +107,7 @@ export function LogExtras({
                 key={preset.id}
                 checked={selection.has(preset.id)}
                 // Keep the menu open so several usuals can be toggled in one go.
-                onSelect={(event) => event.preventDefault()}
+                onSelect={keepOpenAfterSelect}
                 onCheckedChange={() => toggle(preset.id)}
               >
                 <span className="min-w-0 truncate" title={preset.name}>
@@ -103,11 +122,24 @@ export function LogExtras({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-
+      </div>
+      {/*
+        Phones: one row that scrolls sideways. The py-4/-my-2 pair gives a 16px swipe zone above and
+        below the chips (76px total on touch) while moving the page by only 8px each side.
+        md+: chips wrap as before.
+      */}
+      <div
+        data-testid="log-extras-chips"
+        className={cn(
+          "flex items-center gap-2",
+          "max-md:-mx-gutter max-md:-my-2 max-md:overflow-x-auto max-md:px-gutter max-md:py-4",
+          "md:flex-wrap",
+        )}
+      >
         {chips.map((chip) => {
           const summary = summaries[chip.presetId];
           return (
-            <ButtonGroup key={chip.presetId} aria-label={chip.name} className="min-w-0 max-w-full">
+            <ButtonGroup key={chip.presetId} aria-label={chip.name} className="min-w-0 max-w-full max-md:shrink-0">
               <ButtonGroupText title={summary ? `${chip.name} — ${summary}` : chip.name}>
                 <span className="min-w-0 max-w-48 truncate">{chip.name}</span>
               </ButtonGroupText>
