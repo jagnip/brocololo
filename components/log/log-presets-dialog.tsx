@@ -2,7 +2,24 @@
 
 import { EmptyState } from "@/components/empty-state";
 import { useEffect, useState } from "react";
-import { Coffee, Plus, Pencil, Trash2, XIcon } from "lucide-react";
+import { Coffee, GripVertical, Plus, Pencil, Trash2, XIcon } from "lucide-react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   createLogPresetAction,
   deleteLogPresetAction,
@@ -35,6 +52,69 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { summarizeLogPreset, type LogPresetDefinition } from "@/lib/log/presets";
+import { cn } from "@/lib/utils";
+
+// Throwaway prototype: match supermarket aisle reordering, with no persisted order.
+const REORDER_PROTOTYPE = process.env.NODE_ENV !== "production";
+
+function SortableUsualRow({
+  preset,
+  ingredientOptions,
+  disabled,
+  onEdit,
+  onDelete,
+}: {
+  preset: LogPresetDefinition;
+  ingredientOptions: LogIngredientOption[];
+  disabled: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: preset.id, disabled: disabled || !REORDER_PROTOTYPE });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform ? { ...transform, x: 0 } : null), transition }}
+      className={cn(
+        "group/row relative flex min-h-14 items-center gap-item rounded-md border border-border bg-card p-nest pointer-fine:hover:bg-muted/40 has-[:focus-visible]:bg-muted/40",
+        isDragging && "z-10 opacity-60",
+      )}
+    >
+      {REORDER_PROTOTYPE ? (
+        <span className="shrink-0 cursor-grab touch-none active:cursor-grabbing">
+          <Button
+            ref={setActivatorNodeRef}
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={disabled}
+            {...attributes}
+            {...listeners}
+            aria-label={`Reorder ${preset.name}`}
+            aria-describedby="usuals-reorder-help"
+            title="Drag to reorder"
+          >
+            <GripVertical aria-hidden />
+          </Button>
+        </span>
+      ) : null}
+      <div className="min-w-0 flex-1 break-words">
+        <p className="type-title">{preset.name}</p>
+        <p className="type-caption text-muted-foreground">{summarizeLogPreset(preset, ingredientOptions)}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-has-[:focus-visible]/row:opacity-100 group-has-[:focus-visible]/row:pointer-events-auto">
+        <Button type="button" variant="outline" size="icon-sm" aria-label={`Edit ${preset.name}`} title="Edit usual" onClick={onEdit} disabled={disabled}>
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="outline" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${preset.name}`} title="Delete usual" onClick={onDelete} disabled={disabled}>
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+    </li>
+  );
+}
 
 type EditorState =
   | { kind: "list" }
@@ -76,6 +156,27 @@ export function LogPresetsDialog({
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [presetToDelete, setPresetToDelete] = useState<LogPresetDefinition | null>(null);
+  const [prototypeOrder, setPrototypeOrder] = useState<string[]>([]);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const orderedPresets = REORDER_PROTOTYPE
+    ? [
+        ...prototypeOrder.flatMap((id) => presets.filter((preset) => preset.id === id)),
+        ...presets.filter((preset) => !prototypeOrder.includes(preset.id)),
+      ]
+    : presets;
+
+  const reorder = ({ active, over }: DragEndEvent) => {
+    if (!REORDER_PROTOTYPE || isPending || !over || active.id === over.id) return;
+    const oldIndex = orderedPresets.findIndex((preset) => preset.id === active.id);
+    const newIndex = orderedPresets.findIndex((preset) => preset.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const next = arrayMove(orderedPresets, oldIndex, newIndex);
+    setPrototypeOrder(next.map((preset) => preset.id));
+    onPresetsChange?.(next);
+  };
 
   useEffect(() => {
     if (!open) {
@@ -198,24 +299,32 @@ export function LogPresetsDialog({
                 description="Add drinks, snacks or supplements you have most days."
               />
             ) : isList ? (
-              <ul className="flex flex-col gap-item">
-                {presets.map((preset) => (
-                  <li key={preset.id} className="group/row flex min-h-14 items-center justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors pointer-fine:hover:bg-muted/40 has-[:focus-visible]:bg-muted/40">
-                    <div className="min-w-0">
-                      <p className="type-title">{preset.name}</p>
-                      <p className="type-caption text-muted-foreground">{summarizeLogPreset(preset, ingredientOptions)}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-has-[:focus-visible]/row:opacity-100 group-has-[:focus-visible]/row:pointer-events-auto">
-                      <Button type="button" variant="outline" size="icon-sm" aria-label={`Edit ${preset.name}`} title="Edit usual" onClick={() => openEdit(preset)} disabled={isPending}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button type="button" variant="outline" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete ${preset.name}`} title="Delete usual" onClick={() => setPresetToDelete(preset)} disabled={isPending}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-col gap-item">
+                {REORDER_PROTOTYPE ? (
+                  <p className="type-caption text-muted-foreground">
+                    Drag to reorder. Preview only; order resets on reload.
+                    <span id="usuals-reorder-help" className="sr-only">
+                      Press Space to pick up, use arrow keys to move, then Space to drop. Press Escape to cancel.
+                    </span>
+                  </p>
+                ) : null}
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
+                  <SortableContext items={orderedPresets.map((preset) => preset.id)} strategy={verticalListSortingStrategy}>
+                    <ul className="flex flex-col gap-item" aria-label="Usuals">
+                      {orderedPresets.map((preset) => (
+                        <SortableUsualRow
+                          key={preset.id}
+                          preset={preset}
+                          ingredientOptions={ingredientOptions}
+                          disabled={isPending}
+                          onEdit={() => openEdit(preset)}
+                          onDelete={() => setPresetToDelete(preset)}
+                        />
+                      ))}
+                    </ul>
+                  </SortableContext>
+                </DndContext>
+              </div>
             ) : (
               <div className="space-y-5">
                 <div className="space-y-2">

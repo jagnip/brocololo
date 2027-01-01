@@ -54,6 +54,14 @@ export function LogExtras({
   onSelectionChange,
   onManage,
 }: LogExtrasProps) {
+  // Match the in-memory Manage usuals reorder prototype without changing saved selections.
+  const prototypeOrder = new Map(presets.map((preset, index) => [preset.id, index]));
+  const displayChips = process.env.NODE_ENV !== "production"
+    ? chips.toSorted((a, b) =>
+        (prototypeOrder.get(a.presetId) ?? presets.length) -
+        (prototypeOrder.get(b.presetId) ?? presets.length))
+    : chips;
+
   function toggle(presetId: string) {
     const next = new Set(selection);
     if (next.has(presetId)) next.delete(presetId);
@@ -140,7 +148,7 @@ export function LogExtras({
           "md:flex-wrap",
         )}
       >
-        {chips.map((chip) => {
+        {displayChips.map((chip) => {
           const summary = summaries[chip.presetId];
           return (
             <ButtonGroup key={chip.presetId} aria-label={chip.name} className="min-w-0 max-w-full max-md:shrink-0">

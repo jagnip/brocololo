@@ -45,6 +45,16 @@ describe("LogExtras", () => {
     expect(screen.getByRole("button", { name: "Remove one Water" })).toBeDisabled();
   });
 
+  it("previews chips in the manager's order without changing counts or saving selection", () => {
+    const props = setup({ presets: [presets[1], presets[0], presets[2]] });
+    const chips = within(screen.getByTestId("log-extras-chips")).getAllByRole("group");
+
+    expect(chips.map((chip) => chip.getAttribute("aria-label"))).toEqual(["Water", "Coffee"]);
+    expect(screen.getByLabelText("Coffee count")).toHaveTextContent("2");
+    expect(props.onSelectionChange).not.toHaveBeenCalled();
+    expect(props.onStep).not.toHaveBeenCalled();
+  });
+
   it("names the full preset and its ingredients on hover", () => {
     setup();
     expect(screen.getByTitle("Coffee — 18 g coffee beans · 150 ml oat milk")).toBeInTheDocument();

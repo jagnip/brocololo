@@ -210,6 +210,13 @@
   --category-lunch: oklch(0.932 0.032 255.6);
   --category-lunch-foreground: oklch(0.546 0.245 262.9);
 
+  /* Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients. */
+  --icon-leaf: oklch(0.680 0.141 134.5);
+  --icon-ink: oklch(0.333 0.043 19.6);
+  --icon-pale: oklch(0.927 0.019 356.4);
+  --icon-blush: oklch(0.804 0.080 29.6);
+  --icon-highlight: oklch(1.000 0 0);
+
   /* Recipe-card protein groups — rose / green / yellow / blue pastels. */
   --category-protein-red-meat: var(--rose-50);
   --category-protein-red-meat-foreground: var(--rose-500);

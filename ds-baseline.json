@@ -179,8 +179,6 @@
   "[\"components/log/log-slots.tsx\",\"ds/no-restyle\",\"bg-accent/50\"]": 1,
   "[\"components/log/log-slots.tsx\",\"ds/no-restyle\",\"border-border\"]": 1,
   "[\"components/log/log-slots.tsx\",\"ds/no-restyle\",\"bg-card\"]": 1,
-  "[\"components/marketing/landing-page.tsx\",\"ds/no-restyle\",\"card-interactive\"]": 1,
-  "[\"components/marketing/landing-page.tsx\",\"ds/no-restyle\",\"type-h2\"]": 1,
   "[\"components/planner/date-range-picker.tsx\",\"ds/no-restyle\",\"pb-1\"]": 1,
   "[\"components/planner/date-range-picker.tsx\",\"ds/unknown-token\",\"--trigger-width\"]": 1,
   "[\"components/planner/grocery-meal-selection-dialog.tsx\",\"ds/no-restyle\",\"p-0\"]": 1,
