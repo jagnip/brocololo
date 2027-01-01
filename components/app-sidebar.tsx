@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SidebarUserMenu } from "@/components/sidebar-user-menu";
+import { TurniplyMark } from "@/components/turniply-mark";
 import {
   Sidebar,
   SidebarContent,
@@ -58,14 +59,11 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-sidebar-border">
       <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:p-2">
-        {/* NomNom-style logo block from mockup sidebar header */}
         <Link
           href={ROUTES.recipes}
-          className="flex items-center gap-3 group-data-[collapsible=icon]:justify-center"
+          className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center"
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-rose-lg group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:shadow-xs">
-            <CookingPot className="size-5 group-data-[collapsible=icon]:size-4" />
-          </div>
+          <TurniplyMark className="h-10 group-data-[collapsible=icon]:h-8" />
           <span className="type-h2 whitespace-nowrap text-card-foreground tracking-tight group-data-[collapsible=icon]:hidden">
             {APP_NAME}
           </span>

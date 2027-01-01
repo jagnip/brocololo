@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TurniplyMark } from "@/components/turniply-mark";
 import {
   Card,
   CardDescription,
@@ -45,9 +46,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-20 border-b border-border bg-background">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href={ROUTES.home} className="flex items-center gap-2 type-h2 text-foreground">
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-rose-sm">
-              <CookingPot className="size-4" />
-            </span>
+            <TurniplyMark className="h-8" />
             {APP_NAME}
           </Link>
           <Button variant="outline" asChild>
