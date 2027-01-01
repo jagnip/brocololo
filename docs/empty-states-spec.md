@@ -168,6 +168,7 @@ Approved copy per state is the prototype's proposal content. Key changes:
 - **Saved lists**: first use gains New list, which opens the same dialog as the header action. No-match gains Clear search. Split Saved list detail's combined ternary into separate first-use and no-match states.
 - **Grocery list**: the completion state uses "Everything's bought" with a Show bought action that turns on the existing switch. No matches becomes the dashed state with Clear filters.
 - **Log**: the Planned meals column splits into completion ("All planned meals logged") and blocked ("No meals planned for this day"). Summary says "No entries in this range / Pick another date range or person." The plan-owned log points to Log.
+- **Recipe detail**: missing ingredients and instructions each keep their heading with a section empty state and an outline action to the recipe editor. Decided separately in [recipe-detail-empty-states-spec.md](./recipe-detail-empty-states-spec.md).
 - **Inline dialog/editor states** (batch Storage, Generate grocery list, Usuals, Add to log, log meal ingredients, library list items) use inline size. Move the Usuals state out of the `<ul>`.
 
 ### Deletions

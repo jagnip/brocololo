@@ -378,6 +378,7 @@ export function IngredientSelector({
   const dragPointerYRef = React.useRef<number | null>(null);
   const autoScrollFrameRef = React.useRef<number | null>(null);
   const isDraggingRef = React.useRef(false);
+  const amountInputsRef = React.useRef(new Map<string, HTMLInputElement>());
   const ingredientSelectSources = React.useMemo(
     () =>
       ingredients.map((ingredient) => ({
@@ -870,6 +871,12 @@ export function IngredientSelector({
                       ingredientId: next,
                       unitId,
                     });
+                    if (unitId) {
+                      // Wait for the picker to close and the amount input to become enabled.
+                      requestAnimationFrame(() => {
+                        amountInputsRef.current.get(item.tempIngredientKey)?.focus();
+                      });
+                    }
                   }}
                   onCreateOption={(typedName) => {
                     if (rowIndex < 0) {
@@ -900,6 +907,10 @@ export function IngredientSelector({
             <div className={INGREDIENT_ROW_LAYOUT_CLASSES.amountAndActionsRow}>
               <div className={INGREDIENT_ROW_LAYOUT_CLASSES.amountUnitGroup}>
                 <Input
+                  ref={(input) => {
+                    if (input) amountInputsRef.current.set(item.tempIngredientKey, input);
+                    else amountInputsRef.current.delete(item.tempIngredientKey);
+                  }}
                   type="number"
                   placeholder="Amount"
                   value={item.amount == null ? "" : item.amount.toString()}

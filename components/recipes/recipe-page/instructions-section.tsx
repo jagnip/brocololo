@@ -2,6 +2,11 @@
 
 import { parseMarkdownLinks } from "@/lib/recipes/text-formatting";
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ListOrdered } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
+import { ROUTES } from "@/lib/constants";
 import {
   getIngredientDisplay,
   getInstructionIngredientBadgeAmount,
@@ -265,6 +270,7 @@ function InstructionStepIngredientCard(props: {
 
 export function InstructionsSection() {
   const {
+    recipeSlug,
     instructions,
     ingredients,
     familyMembers,
@@ -305,7 +311,24 @@ export function InstructionsSection() {
     });
 
   if (!instructions || instructions.length === 0) {
-    return null;
+    return (
+      <div className="section-container">
+        <div className="mb-item">
+          <Subheader>Instructions</Subheader>
+        </div>
+        <EmptyState
+          size="section"
+          icon={ListOrdered}
+          title="No instructions yet"
+          description="Add steps to follow while you cook."
+          action={
+            <Button asChild variant="outline">
+              <Link href={ROUTES.recipeEdit(recipeSlug)}>Add instructions</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
   }
 
   return (
