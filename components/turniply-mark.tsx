@@ -7,7 +7,7 @@ const BLUSH = { fill: "var(--rose-300)" };
 /**
  * Turniply's logo mark: a turnip with a rose top, face and blush. Decorative, so always pair it
  * with the wordmark or an accessible name on the parent. Each leaf swings on its own every 12s
- * and when the pointer hovers the mark or its parent link (see `.turniply-mark-leaf-*` in globals.css).
+ * and when the pointer hovers the mark or its parent link (see `.turniply-mark-leaf-*` in app/turniply-mark.css).
  * The viewBox is cropped to the drawing so lockup gaps are true gaps: size it by height (`h-*`).
  * `app/icon.svg` is the static copy used as the favicon; keep the two drawings in sync.
  */
