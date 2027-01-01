@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Carrot, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -288,9 +289,12 @@ export function RecipeAddToLogForm({
 
         <section className="px-4 py-4 md:px-6 md:py-6 border-b flex flex-col gap-2">
           {rows.length === 0 ? (
-            <p className="type-body text-muted-foreground">
-              No ingredients were prefilled for this recipe. You can add rows manually or save without ingredients.
-            </p>
+            <EmptyState
+              size="inline"
+              icon={Carrot}
+              title="No ingredients prefilled"
+              description="Add rows yourself, or save without ingredients."
+            />
           ) : null}
           <div className="space-y-2">
             {rows.map((row) => {

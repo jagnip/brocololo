@@ -8,6 +8,15 @@ const familyMembers = [
 ];
 
 describe("PlanBatchDialog", () => {
+  it("shows a quiet empty state when nothing is in storage", () => {
+    render(<PlanBatchDialog
+      open recipeName="Bolognese" batch={{ id: "batch-1", recipeId: "recipe-1", storageRows: [], extraPortions: 0 }} onSave={vi.fn()}
+      scheduledCombinations={[{ count: 2, memberIds: ["j"] }]}
+      familyMembers={familyMembers} onOpenChange={vi.fn()}
+    />);
+    expect(screen.getByRole("status")).toHaveTextContent("No meals in storage");
+  });
+
   it("saves storage edits for an uncooked batch", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();

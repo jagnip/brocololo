@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Coffee, Plus, Pencil, Trash2 } from "lucide-react";
 import {
   createLogPresetAction,
   deleteLogPresetAction,
@@ -181,7 +182,14 @@ export function LogPresetsDialog({
             <DialogTitle>{isList ? "Manage usuals" : editor.kind === "create" ? "New usual" : "Edit usual"}</DialogTitle>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
-            {isList ? (
+            {isList && presets.length === 0 ? (
+              <EmptyState
+                size="inline"
+                icon={Coffee}
+                title="No usuals yet"
+                description="Add drinks, snacks or supplements you have most days."
+              />
+            ) : isList ? (
               <ul className="flex flex-col gap-item">
                 {presets.map((preset) => (
                   <li key={preset.id} className="group/row flex min-h-14 items-center justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
@@ -199,7 +207,6 @@ export function LogPresetsDialog({
                     </div>
                   </li>
                 ))}
-                {presets.length === 0 ? <p className="type-body text-muted-foreground">You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.</p> : null}
               </ul>
             ) : (
               <div className="space-y-5">

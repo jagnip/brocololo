@@ -16,11 +16,8 @@ describe("RecipeAddToLogForm", () => {
       />,
     );
 
-    expect(
-      screen.getByText(
-        "No ingredients were prefilled for this recipe. You can add rows manually or save without ingredients.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No ingredients prefilled");
+    expect(screen.getByRole("status")).toHaveTextContent("Add rows yourself, or save without ingredients.");
   });
 
   it("allows saving with zero ingredient rows", async () => {

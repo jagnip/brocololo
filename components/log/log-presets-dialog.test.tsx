@@ -77,6 +77,14 @@ describe("LogPresetsDialog", () => {
     expect(screen.getByText("Ingredients per count")).toBeInTheDocument();
   });
 
+  it("shows the empty usuals state outside the list", () => {
+    renderDialog({ presets: [] });
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("No usuals yet");
+    expect(status.closest("ul")).toBeNull();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
   it("validates a draft before calling the create action", async () => {
     const user = userEvent.setup();
     renderDialog({ presets: [] });
