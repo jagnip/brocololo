@@ -8,7 +8,7 @@ import { MealCombinationRow } from "@/components/recipes/recipe-page/meal-combin
 import type { PlanBatchInput } from "@/types/planner";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getFamilyMemberLabel } from "@/components/planner/family-member-multi-select";
 import type { FamilyMemberRow } from "@/lib/db/family-members";
 import type { CookingCombination } from "@/lib/recipes/cook-session-portions";
@@ -47,11 +47,13 @@ export function PlanBatchDialog({
           ? "sm:w-[min(1000px,calc(100vw-3rem))] sm:max-w-[1000px]"
           : "sm:max-w-lg",
       )}>
-        <div className="shrink-0 space-y-2 border-b px-4 py-4 md:px-6 md:py-5">
-          <DialogTitle>Edit batch</DialogTitle>
-          <DialogDescription>
-            {recipeName}{alreadyCooked ? " \u00b7 Already cooked" : ""}
-          </DialogDescription>
+        <div className="shrink-0 border-b px-4 py-4 md:px-6 md:py-5">
+          <DialogHeader>
+            <DialogTitle>Edit batch</DialogTitle>
+            <DialogDescription>
+              {recipeName}{alreadyCooked ? " \u00b7 Already cooked" : ""}
+            </DialogDescription>
+          </DialogHeader>
         </div>
         <div className={cn("min-h-0 flex-1 overflow-y-auto", canEditStorage && "grid md:grid-cols-[42%_58%]")}>
         <section className="min-w-0 px-4 py-4 md:px-6 md:py-5" aria-labelledby="batch-plan-heading">

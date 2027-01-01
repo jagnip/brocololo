@@ -78,7 +78,7 @@ export function GroceryMealSelectionDialog({
       }}
     >
       <DialogContent aria-describedby={undefined} className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <DialogHeader className="shrink-0 border-b p-4 pr-12 text-left sm:p-6">
+        <DialogHeader className="shrink-0 border-b p-4 text-left sm:p-6">
           <DialogTitle>Meals to shop for</DialogTitle>
         </DialogHeader>
 
