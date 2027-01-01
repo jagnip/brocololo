@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SavedListsManager } from "./saved-lists-manager";
 
@@ -21,7 +21,7 @@ describe("SavedListsManager", () => {
     expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "missing" } });
     expect(screen.getByRole("status")).toHaveTextContent("No lists match your search");
-    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    fireEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Clear search" }));
     expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
   });
 });
