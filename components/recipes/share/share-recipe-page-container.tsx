@@ -5,7 +5,7 @@ import { ShareRecipePage } from "@/components/recipes/share/share-recipe-page";
 import { getIngredients } from "@/lib/db/ingredients";
 import { resolveRecipeShare } from "@/lib/db/recipe-share";
 import { getRecipeById } from "@/lib/db/recipes";
-import { APP_NAME } from "@/lib/constants";
+import { PRIVATE_LINK_METADATA, buildSharePreviewMetadata } from "@/lib/share-preview";
 import { getRecipeDisplayImageUrl } from "@/lib/recipes/helpers";
 import { toStandardPortionRecipe } from "@/lib/recipes/standard-portion";
 
@@ -22,12 +22,6 @@ const loadSharedRecipe = cache(async (token: string) => {
   return { ownerId: share.userId, recipe };
 });
 
-// The link is the only protection, so keep it out of search results and Referer headers.
-const PRIVATE_LINK_METADATA = {
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-} satisfies Metadata;
-
 /**
  * What a chat app or social network shows when the link is pasted: the recipe's name, its times and
  * its cover photo. Only things the public page already shows.
@@ -38,25 +32,13 @@ export async function getShareRecipeMetadata(token: string): Promise<Metadata> {
     return PRIVATE_LINK_METADATA;
   }
   const { recipe } = shared;
-  const description = `Hands-on ${recipe.handsOnTime} min · Total ${recipe.totalTime} min`;
-  const imageUrl = getRecipeDisplayImageUrl(recipe.images);
-
   return {
     ...PRIVATE_LINK_METADATA,
-    title: recipe.name,
-    description,
-    openGraph: {
-      type: "article",
+    ...(await buildSharePreviewMetadata({
       title: recipe.name,
-      description,
-      siteName: APP_NAME,
-      ...(imageUrl ? { images: [{ url: imageUrl }] } : {}),
-    },
-    twitter: {
-      card: imageUrl ? "summary_large_image" : "summary",
-      title: recipe.name,
-      description,
-    },
+      description: `Hands-on ${recipe.handsOnTime} min · Total ${recipe.totalTime} min`,
+      imageUrl: getRecipeDisplayImageUrl(recipe.images),
+    })),
   };
 }
 

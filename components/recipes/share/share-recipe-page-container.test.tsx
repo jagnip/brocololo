@@ -23,6 +23,10 @@ vi.mock("@/lib/db/recipes", () => ({
   getRecipeById: vi.fn(),
 }));
 
+vi.mock("@/lib/app-origin", () => ({
+  getAppOrigin: async () => "https://app.example.com",
+}));
+
 vi.mock("@/lib/db/ingredients", () => ({
   getIngredients: vi.fn(),
 }));
@@ -134,12 +138,15 @@ describe("ShareRecipePageContainer", () => {
       });
     });
 
-    it("leaves out the image when the recipe has none", async () => {
+    it("falls back to the Turniply icon when the recipe has no photo", async () => {
       vi.mocked(getRecipeById).mockResolvedValue({ ...householdRecipe(), images: [] });
 
       const metadata = await getShareRecipeMetadata("tok");
 
-      expect(metadata.openGraph).not.toHaveProperty("images");
+      expect(metadata.openGraph).toMatchObject({
+        images: [{ url: "https://app.example.com/share-preview.png" }],
+      });
+      expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
     });
 
     it("stays empty and hidden for a stopped or unknown link", async () => {

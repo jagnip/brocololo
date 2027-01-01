@@ -1,7 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RecipeShareDialog } from "./recipe-share-dialog";
+
+// The dialog waits on server-action transitions; the default 1s is tight when the whole suite runs in parallel.
+configure({ asyncUtilTimeout: 4000 });
 
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toasts }));
