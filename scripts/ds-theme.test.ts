@@ -35,10 +35,11 @@ describe("design theme source", () => {
       }));
 
     expect(blocks.map((block) => [block.selector, block.declarations.length])).toEqual([
-      ["@theme inline", 90], [":root", 111], [".dark", 63],
+      ["@theme inline", 90], [":root", 116], [".dark", 63],
     ]);
     // Fingerprint captured from the full original globals.css, not another token registry.
-    expect(digest(JSON.stringify(blocks))).toBe("961e0fa0c4b4e76ac8ad018acb68d61fcb3e59ebc2c85bc5931c6504c751cb2f");
+    // Updated 2027-01-01 for the approved --icon-* logo palette (5 :root tokens).
+    expect(digest(JSON.stringify(blocks))).toBe("a3a77a0161e3fbd1e3ccad75373205303c97e3927399eec7ccc6ae693252e036");
   });
 
   it("leaves every non-token CSS rule unchanged and imports the generated theme", async () => {
