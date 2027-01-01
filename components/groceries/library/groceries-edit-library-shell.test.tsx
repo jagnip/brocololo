@@ -28,7 +28,7 @@ describe("GroceriesEditLibraryShell", () => {
       "false",
     );
     expect(screen.getByRole("button", { name: "Create new list" })).toBeInTheDocument();
-    expect(screen.queryByText("No lists yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("No saved lists yet")).not.toBeInTheDocument();
   });
 
   it("expands accordion content when the outlined chevron is clicked", async () => {
@@ -41,7 +41,8 @@ describe("GroceriesEditLibraryShell", () => {
       "aria-expanded",
       "true",
     );
-    expect(screen.getByText("No lists yet")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No saved lists yet");
+    expect(screen.getByRole("button", { name: "New list" })).toBeInTheDocument();
   });
 
   it("renders outlined chevron beside Lists in the sidebar on lg+", async () => {
