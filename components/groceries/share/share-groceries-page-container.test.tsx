@@ -46,12 +46,20 @@ describe("getShareGroceriesMetadata", () => {
     });
   });
 
+  it("keeps the page out of search results and Referer headers", async () => {
+    const metadata = await getShareGroceriesMetadata("tok");
+
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.referrer).toBe("no-referrer");
+  });
+
   it("stays empty for a stopped or unknown link", async () => {
     vi.mocked(resolvePublicShare).mockResolvedValue(null);
 
     const metadata = await getShareGroceriesMetadata("gone");
 
     expect(metadata.title).toBeUndefined();
+    expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(getShoppingListById).not.toHaveBeenCalled();
   });
 

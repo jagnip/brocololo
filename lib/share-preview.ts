@@ -5,6 +5,12 @@ import { APP_NAME } from "@/lib/constants";
 /** The Turniply icon on a 1200x630 canvas, shown when a shared page has no photo of its own. */
 const FALLBACK_IMAGE_PATH = "/share-preview.png";
 
+/** The link is the only protection, so keep the page out of search results and Referer headers. */
+export const PRIVATE_LINK_METADATA = {
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+} satisfies Metadata;
+
 type SharePreviewInput = {
   title: string;
   description: string;

@@ -5,7 +5,7 @@ import { ShareRecipePage } from "@/components/recipes/share/share-recipe-page";
 import { getIngredients } from "@/lib/db/ingredients";
 import { resolveRecipeShare } from "@/lib/db/recipe-share";
 import { getRecipeById } from "@/lib/db/recipes";
-import { buildSharePreviewMetadata } from "@/lib/share-preview";
+import { PRIVATE_LINK_METADATA, buildSharePreviewMetadata } from "@/lib/share-preview";
 import { getRecipeDisplayImageUrl } from "@/lib/recipes/helpers";
 import { toStandardPortionRecipe } from "@/lib/recipes/standard-portion";
 
@@ -21,12 +21,6 @@ const loadSharedRecipe = cache(async (token: string) => {
   }
   return { ownerId: share.userId, recipe };
 });
-
-// The link is the only protection, so keep it out of search results and Referer headers.
-const PRIVATE_LINK_METADATA = {
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-} satisfies Metadata;
 
 /**
  * What a chat app or social network shows when the link is pasted: the recipe's name, its times and

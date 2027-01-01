@@ -6,7 +6,7 @@ import { getShoppingListById } from "@/lib/db/shopping-list";
 import { resolvePublicShare } from "@/lib/db/shopping-list-share";
 import { formatDateRangeLabel } from "@/lib/format-date-range-label";
 import { formatShareDateRange } from "@/lib/format-share-date-range";
-import { buildSharePreviewMetadata } from "@/lib/share-preview";
+import { PRIVATE_LINK_METADATA, buildSharePreviewMetadata } from "@/lib/share-preview";
 
 type ShareGroceriesPageContainerProps = {
   token: string;
@@ -16,16 +16,19 @@ type ShareGroceriesPageContainerProps = {
 export async function getShareGroceriesMetadata(token: string): Promise<Metadata> {
   const share = await resolvePublicShare(token);
   if (!share) {
-    return {};
+    return PRIVATE_LINK_METADATA;
   }
   const list = await getShoppingListById(share.shoppingListId);
   if (!list || list.items.length === 0) {
-    return {};
+    return PRIVATE_LINK_METADATA;
   }
-  return buildSharePreviewMetadata({
-    title: "Grocery list",
-    description: formatShareDateRange(new Date(share.planStartDate), new Date(share.planEndDate)),
-  });
+  return {
+    ...PRIVATE_LINK_METADATA,
+    ...(await buildSharePreviewMetadata({
+      title: "Grocery list",
+      description: formatShareDateRange(new Date(share.planStartDate), new Date(share.planEndDate)),
+    })),
+  };
 }
 
 export async function ShareGroceriesPageContainer({
