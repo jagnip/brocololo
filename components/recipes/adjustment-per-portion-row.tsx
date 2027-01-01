@@ -317,7 +317,7 @@ export function AdjustmentPerPortionRow({
           }}
           placeholder="Select ingredient…"
           searchPlaceholder="Search ingredients…"
-          emptyLabel="No ingredient found."
+          emptyLabel="No ingredient found"
           allowClear={false}
           disabled={isSkipped}
           className="min-w-0 flex-1"

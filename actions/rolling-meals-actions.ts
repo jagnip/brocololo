@@ -8,7 +8,7 @@ import { adjustRollingMealSchema, discardRollingMealQuantitySchema, stopRollingM
 
 export async function adjustRollingMealAction(input: unknown) {
   const parsed = adjustRollingMealSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid queue adjustment." };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   const { id } = await requireUser();
   const result = await adjustRollingMeal(id, parsed.data);
   if (result.type === "success") revalidatePath(ROUTES.plan, "layout");
@@ -17,7 +17,7 @@ export async function adjustRollingMealAction(input: unknown) {
 
 export async function discardRollingMealQuantityAction(input: unknown) {
   const parsed = discardRollingMealQuantitySchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid discard quantity." };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   const { id } = await requireUser();
   const result = await discardRollingMealQuantity(id, parsed.data);
   if (result.type === "success") revalidatePath(ROUTES.plan, "layout");
@@ -26,7 +26,7 @@ export async function discardRollingMealQuantityAction(input: unknown) {
 
 export async function stopRollingMealsAction(input: unknown) {
   const parsed = stopRollingMealsSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid portions." };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   const { id } = await requireUser();
   const result = await stopRollingMeals(id, parsed.data);
   if (result.type === "success") revalidatePath(ROUTES.plan, "layout");

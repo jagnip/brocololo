@@ -32,7 +32,7 @@ export function SavedListsManager({ lists }: { lists: IngredientListWithItems[] 
       {visible.length === 0 ? (
         <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><List /></div>
-          <div className="space-y-cozy"><p className="type-title text-foreground">{lists.length ? "No lists match your search" : "No saved lists"}</p><p className="type-body-relaxed text-muted-foreground">{lists.length ? "Try changing or clearing your search." : "Create a list to keep items for later."}</p></div>
+          <div className="space-y-cozy"><p className="type-title text-foreground">{lists.length ? "No lists match" : "No saved lists yet"}</p><p className="type-body-relaxed text-muted-foreground">{lists.length ? "Try another name." : "Save items you buy often, then add them to any grocery list in one go."}</p></div>
         </div>
       ) : <div className="flex flex-col gap-item">{visible.map((list) => (
         <Link key={list.id} href={`${ROUTES.savedLists}/${list.id}`} className="flex items-center justify-between gap-item rounded-md border border-border bg-card p-nest hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">

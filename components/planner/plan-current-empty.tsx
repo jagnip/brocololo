@@ -26,17 +26,15 @@ export function PlanCurrentEmpty({
           <div className="flex items-center gap-2">
             <UtensilsCrossed className="h-5 w-5 text-muted-foreground" aria-hidden />
             <h1 id="plan-empty-heading" className="type-h2">
-              {emptyBreadcrumbContext === "log" ? "Create a plan to start logging" : "No plans yet"}
+              No plans yet
             </h1>
           </div>
           <p className="type-body text-muted-foreground">
-            {emptyBreadcrumbContext === "log"
-              ? "Plan your household's meals first, then record what each person actually ate here."
-              : "Create your first plan to start scheduling meals."}
+            Plan who eats what, day by day.
           </p>
           <div>
             <Button asChild>
-              <Link href={ROUTES.planCreate}>Create new plan</Link>
+              <Link href={ROUTES.planCreate}>Create plan</Link>
             </Button>
           </div>
         </div>

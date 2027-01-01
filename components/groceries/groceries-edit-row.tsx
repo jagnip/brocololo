@@ -275,7 +275,7 @@ function GroceriesEditRowComponent({
     createOptionLabel: (searchTerm: string) => `Add "${searchTerm}"`,
     placeholder: "Ingredient",
     searchPlaceholder: "Ingredient",
-    emptyLabel: "No ingredient found.",
+    emptyLabel: "No ingredient found",
     onOpenChange: setIngredientSelectorOpen,
     // Linked → edit dialog; free-text → create dialog; empty → disabled pencil.
     actionAriaLabel:

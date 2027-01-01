@@ -28,7 +28,7 @@ describe("StorageList", () => {
   it("renders an independent empty cooked section", () => {
     render(<StorageList lots={[]} familyMembers={[member]} />);
     expect(screen.getByText("No cooked meals in storage")).toBeInTheDocument();
-    expect(screen.getByText("Cooked meals available for a future plan will appear here")).toBeInTheDocument();
+    expect(screen.getByText("Cooked meals you can use in a future plan appear here.")).toBeInTheDocument();
   });
 
   it("offers direct Adjust and Discard actions with concise metadata", () => {

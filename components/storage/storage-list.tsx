@@ -69,7 +69,7 @@ export function StorageList({ lots, familyMembers }: StorageListProps) {
           </div>
           <div className="space-y-cozy">
             <p className="type-title text-foreground">No cooked meals in storage</p>
-            <p className="max-w-sm type-body-relaxed text-muted-foreground">Cooked meals available for a future plan will appear here</p>
+            <p className="max-w-sm type-body-relaxed text-muted-foreground">Cooked meals you can use in a future plan appear here.</p>
           </div>
         </div>
       ) : (

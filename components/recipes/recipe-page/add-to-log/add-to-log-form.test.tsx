@@ -18,7 +18,7 @@ describe("RecipeAddToLogForm", () => {
 
     expect(
       screen.getByText(
-        "No ingredients were prefilled for this recipe. You can add rows manually or save without ingredients.",
+        "This recipe has no ingredients to copy. Add them below, or save without.",
       ),
     ).toBeInTheDocument();
   });

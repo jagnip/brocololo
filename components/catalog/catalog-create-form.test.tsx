@@ -55,7 +55,7 @@ describe("CatalogCreateForm", () => {
     fireEvent.submit(container.querySelector("form")!);
     expect(await screen.findByText("Choose an item type.")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Ingredient" }));
-    for (const label of ["Calories", "Fats", "Carbs", "Proteins"]) await user.type(screen.getByLabelText(label), "1");
+    for (const label of ["Calories", "Fat", "Carbs", "Protein"]) await user.type(screen.getByLabelText(label), "1");
     fireEvent.submit(container.querySelector("form")!);
     await waitFor(() => expect(createIngredientAction).toHaveBeenCalledWith(expect.objectContaining({ name: "Oats", calories: "1", defaultUnitId: "g", visibility: "private" })));
   });

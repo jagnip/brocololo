@@ -37,10 +37,10 @@ export default async function AllPlansPage() {
           <section className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-xs" aria-labelledby="all-plans-empty">
             <div className="flex flex-col gap-3">
               <h2 id="all-plans-empty" className="type-title">No plans yet</h2>
-              <p className="type-body text-muted-foreground">Create your first plan to start scheduling meals.</p>
+              <p className="type-body text-muted-foreground">Plan who eats what, day by day.</p>
               <div>
                 <Button asChild>
-                  <Link href={ROUTES.planCreate}>Create new plan</Link>
+                  <Link href={ROUTES.planCreate}>Create plan</Link>
                 </Button>
               </div>
             </div>

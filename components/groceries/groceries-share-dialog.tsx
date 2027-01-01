@@ -79,7 +79,7 @@ export function GroceriesShareDialog({
       toast.success("Link copied to clipboard.");
       onOpenChange(false);
     } catch {
-      toast.error("Could not copy link.");
+      toast.error("Couldn't copy link.");
     }
   };
 

@@ -34,7 +34,7 @@ export async function createUnitInlineAction(
   if (!parsed.success) {
     return {
       type: "error",
-      message: parsed.error.issues[0]?.message ?? "Invalid unit data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -56,7 +56,7 @@ export async function createUnitInlineAction(
 
     return {
       type: "error",
-      message: "Failed to create unit",
+      message: "Couldn't create unit. Try again.",
     };
   }
 }
@@ -76,7 +76,7 @@ export async function renameUnitInlineAction(
   if (!parsed.success) {
     return {
       type: "error",
-      message: parsed.error.issues[0]?.message ?? "Invalid unit data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -128,7 +128,7 @@ export async function renameUnitInlineAction(
 
     return {
       type: "error",
-      message: "Failed to rename unit",
+      message: "Couldn't rename unit. Try again.",
     };
   }
 }

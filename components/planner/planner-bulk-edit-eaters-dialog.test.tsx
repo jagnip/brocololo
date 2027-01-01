@@ -30,7 +30,7 @@ describe("PlannerBulkEditEatersDialog", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Ben" }));
-    await user.click(screen.getByRole("button", { name: "Update eaters" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(onSave).toHaveBeenCalledWith(["fm-a"]);
   });
@@ -54,7 +54,7 @@ describe("PlannerBulkEditEatersDialog", () => {
     await user.click(screen.getByRole("button", { name: "Ben" }));
     await user.click(screen.getByRole("button", { name: "Ada" }));
 
-    const submitButton = screen.getByRole("button", { name: "Update eaters" });
+    const submitButton = screen.getByRole("button", { name: "Save" });
     expect(submitButton).toBeEnabled();
     expect(screen.getByRole("button", { name: "Ada" })).toHaveAttribute(
       "aria-pressed",

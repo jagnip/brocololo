@@ -160,10 +160,31 @@ export function inspectSource(file: string, text: string, design: DesignSource, 
     scanTokens(css, 0);
   }
   else {
+    // DESIGN.md Copy rules. Generated clients are not UI copy.
+    const checkCopy = !file.startsWith("src/generated/");
+    const scanCopy = (value: string, start: number) => {
+      if (!checkCopy) return;
+      const optional = /\(optional\)/i.exec(value);
+      if (optional) add("ds/copy-optional", optional[0], start + optional.index, start + optional.index + optional[0].length, "Remove \"(optional)\" from the text and pass the optional prop to Label or FormLabel.");
+      // A lone dash marks a missing value; a dash between words is a sentence interrupter.
+      const dash = /[\p{L}\p{N}][^\S\n]*—[^\S\n]*[\p{L}\p{N}]/u.exec(value);
+      if (dash) add("ds/copy-em-dash", "—", start + dash.index, start + dash.index + dash[0].length, "Replace the em dash with a period or comma, and split the sentence if needed.");
+    };
     const strings = (node: ts.Node) => {
       if (ts.isStringLiteralLike(node)) {
         scanColors(node.text, node.getStart(source) + 1);
         scanTokens(node.text, node.getStart(source) + 1);
+        scanCopy(node.text, node.getStart(source) + 1);
+      }
+      else if (ts.isJsxText(node)) scanCopy(node.text, node.getStart(source));
+      else if (ts.isTemplateExpression(node)) {
+        scanCopy(node.head.text, node.head.getStart(source) + 1);
+        for (const span of node.templateSpans) scanCopy(span.literal.text, span.literal.getStart(source) + 1);
+      }
+      if (checkCopy && ts.isJsxAttribute(node) && node.name.getText(source) === "placeholder" && node.initializer) {
+        const init = node.initializer;
+        const literal = ts.isStringLiteral(init) ? init : ts.isJsxExpression(init) && init.expression && ts.isStringLiteralLike(init.expression) ? init.expression : undefined;
+        if (literal && /^Enter\b/.test(literal.text)) add("ds/copy-placeholder", literal.text, literal.getStart(source), literal.getEnd(), "Placeholders give an example, such as \"e.g. Lidl, Tesco\". Don't repeat the label with \"Enter …\".");
       }
       ts.forEachChild(node, strings);
     };

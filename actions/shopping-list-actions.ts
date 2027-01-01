@@ -54,7 +54,7 @@ export async function generateGroceryListFromPlan(
     return {
       type: "error",
       code: "invalid_exclusions",
-      message: "Invalid meal selection. Try again.",
+      message: "Couldn't save. Reload and try again.",
     };
   }
 
@@ -71,7 +71,7 @@ export async function generateGroceryListFromPlan(
     return {
       type: "error",
       code: "no_gram_unit",
-      message: 'No unit with name "g" in database; cannot persist gram totals.',
+      message: "Couldn't save grocery amounts. Contact support.",
     };
   }
 
@@ -102,7 +102,7 @@ export async function setShoppingListItemPurchasedAction(input: {
   } catch {
     return {
       type: "error",
-      message: "Could not update grocery item. Try again.",
+      message: "Couldn't update grocery item. Try again.",
     };
   }
 }
@@ -114,7 +114,7 @@ export async function saveShoppingListEditsAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Please fix invalid grocery rows before saving.",
+      message: "Some rows are incomplete. Fix them, then save.",
     };
   }
 
@@ -156,7 +156,7 @@ export async function saveShoppingListEditsAction(input: unknown): Promise<
   } catch {
     return {
       type: "error",
-      message: "Could not save grocery edits. Try again.",
+      message: "Couldn't save grocery edits. Try again.",
     };
   }
 }
@@ -175,7 +175,7 @@ export async function setShoppingLayoutPresetAction(input: {
   } catch {
     return {
       type: "error",
-      message: "Could not switch grocery layout. Try again.",
+      message: "Couldn't change layout. Try again.",
     };
   }
 }
@@ -206,7 +206,7 @@ export async function saveShoppingLayoutPresetAction(input: {
     }
     return {
       type: "error",
-      message: "Could not save grocery layout preset. Try again.",
+      message: "Couldn't save layout. Try again.",
     };
   }
 }
@@ -218,7 +218,7 @@ export async function updateShoppingLayoutPresetAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not save grocery layout. Invalid request payload.",
+      message: "Couldn't save layout. Reload and try again.",
     };
   }
 
@@ -238,7 +238,7 @@ export async function updateShoppingLayoutPresetAction(input: unknown): Promise<
     }
     return {
       type: "error",
-      message: "Could not save grocery layout. Try again.",
+      message: "Couldn't save layout. Try again.",
     };
   }
 }
@@ -250,7 +250,7 @@ export async function renameShoppingLayoutPresetAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not rename grocery layout. Invalid request payload.",
+      message: "Couldn't rename layout. Reload and try again.",
     };
   }
 
@@ -282,7 +282,7 @@ export async function renameShoppingLayoutPresetAction(input: unknown): Promise<
     }
     return {
       type: "error",
-      message: "Could not rename grocery layout. Try again.",
+      message: "Couldn't rename grocery layout. Try again.",
     };
   }
 }
@@ -294,7 +294,7 @@ export async function deleteShoppingListAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not delete grocery list. Invalid request payload.",
+      message: "Couldn't delete grocery list. Reload and try again.",
     };
   }
 
@@ -314,7 +314,7 @@ export async function deleteShoppingListAction(input: unknown): Promise<
     }
     return {
       type: "error",
-      message: "Could not delete grocery list. Try again.",
+      message: "Couldn't delete grocery list. Try again.",
     };
   }
 }
@@ -326,7 +326,7 @@ export async function deleteActiveShoppingLayoutPresetAction(input: unknown): Pr
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not remove grocery layout. Invalid request payload.",
+      message: "Couldn't delete layout. Reload and try again.",
     };
   }
 
@@ -346,7 +346,7 @@ export async function deleteActiveShoppingLayoutPresetAction(input: unknown): Pr
     }
     return {
       type: "error",
-      message: "Could not remove grocery layout. Try again.",
+      message: "Couldn't delete layout. Try again.",
     };
   }
 }
@@ -359,7 +359,7 @@ export async function deleteShoppingLayoutPresetAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not remove grocery layout. Invalid request payload.",
+      message: "Couldn't delete layout. Reload and try again.",
     };
   }
 
@@ -383,7 +383,7 @@ export async function deleteShoppingLayoutPresetAction(input: unknown): Promise<
     }
     return {
       type: "error",
-      message: "Could not remove grocery layout. Try again.",
+      message: "Couldn't delete layout. Try again.",
     };
   }
 }

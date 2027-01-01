@@ -67,7 +67,7 @@ export function CreateUnitDialog({
         <Input
           key={normalizedUnitName}
           ref={pluralInputRef}
-          placeholder="Plural (optional), e.g. pieces"
+          placeholder="e.g. pieces"
           disabled={isCreating}
         />
         <DialogFooter>

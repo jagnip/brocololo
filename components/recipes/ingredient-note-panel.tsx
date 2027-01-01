@@ -43,7 +43,7 @@ export function IngredientNotePanel({
       ) : viewValue ? (
         <p className="type-body text-foreground">{viewValue}</p>
       ) : (
-        <p className="type-body text-muted-foreground">No note added.</p>
+        <p className="type-body text-muted-foreground">No note.</p>
       )}
     </div>
   );

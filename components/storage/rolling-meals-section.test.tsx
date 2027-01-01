@@ -26,7 +26,7 @@ describe("RollingMealsSection", () => {
     const { rerender } = render(<RollingMealsSection meals={meals} />);
     expect(screen.queryByText("From earlier plans")).not.toBeInTheDocument();
     rerender(<RollingMealsSection meals={{ latestPlan: null, latest: [], earlier: [], unscheduled: [] }} />);
-    expect(screen.getByRole("status")).toHaveTextContent("No pending meals");
+    expect(screen.getByRole("status")).toHaveTextContent("No meals to cook");
   });
 
   it("stops only selected portions", async () => {

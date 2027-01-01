@@ -93,7 +93,7 @@ describe("deleteRecipeAction", () => {
 
     expect(result).toEqual({
       type: "error",
-      message: "Couldn't delete recipe. Try again",
+      message: "Couldn't delete recipe. Try again.",
     });
     expect(redirect).not.toHaveBeenCalled();
   });

@@ -199,7 +199,7 @@ export function LogPresetsDialog({
                     </div>
                   </li>
                 ))}
-                {presets.length === 0 ? <p className="type-body text-muted-foreground">You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.</p> : null}
+                {presets.length === 0 ? <p className="type-body text-muted-foreground">No usuals yet. Add drinks, snacks or supplements you have most days.</p> : null}
               </ul>
             ) : (
               <div className="space-y-5">

@@ -119,7 +119,7 @@ describe("ShoppingItemForm", () => {
       ),
     ).toBeEnabled();
     expect(
-      within(screen.getByRole("group", { name: "Icon (optional)" })).getByRole(
+      within(screen.getByRole("group", { name: "Icon" })).getByRole(
         "combobox",
       ),
     ).toBeEnabled();
@@ -230,7 +230,7 @@ describe("ShoppingItemForm", () => {
       ),
     ).toBeDisabled();
     expect(
-      within(screen.getByRole("group", { name: "Icon (optional)" })).getByRole(
+      within(screen.getByRole("group", { name: "Icon" })).getByRole(
         "combobox",
       ),
     ).toBeDisabled();
@@ -302,7 +302,7 @@ describe("ShoppingItemForm", () => {
     );
     await user.click(screen.getByRole("option", { name: "Household" }));
     await user.click(
-      within(screen.getByRole("group", { name: "Icon (optional)" })).getByRole(
+      within(screen.getByRole("group", { name: "Icon" })).getByRole(
         "combobox",
       ),
     );
@@ -327,7 +327,7 @@ describe("ShoppingItemForm", () => {
       ),
     ).toHaveTextContent("Household");
     expect(
-      within(screen.getByRole("group", { name: "Icon (optional)" })).getByRole(
+      within(screen.getByRole("group", { name: "Icon" })).getByRole(
         "combobox",
       ),
     ).toHaveTextContent("soap");
@@ -382,7 +382,7 @@ describe("ShoppingItemForm", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not save shopping item. Try again.",
+      "Couldn't save shopping item. Try again.",
     );
     await waitFor(() => {
       expect(

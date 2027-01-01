@@ -84,6 +84,31 @@ describe("static contracts", () => {
   });
 });
 
+describe("copy rules", () => {
+  const rules = (text: string) => inspect(text).map(f => f.rule);
+  it("flags (optional) in text and names the prop to use", () => {
+    const [finding] = inspect(`const x = <p>Brand (optional)</p>;`);
+    expect(finding.rule).toBe("ds/copy-optional");
+    expect(finding.message).toContain("optional prop");
+    expect(rules(`const label = "Plural (Optional)";`)).toEqual(["ds/copy-optional"]);
+  });
+  it("flags placeholders that start with Enter, in both attribute forms", () => {
+    expect(rules(`const x = <input placeholder="Enter calories" />;`)).toEqual(["ds/copy-placeholder"]);
+    expect(rules(`const x = <input placeholder={"Enter name"} />;`)).toEqual(["ds/copy-placeholder"]);
+    expect(rules(`const x = <input placeholder="e.g. Lidl, Tesco" />;`)).toEqual([]);
+  });
+  it("flags em dashes between words but allows a lone missing-value dash", () => {
+    expect(rules(`const x = <p>Plan meals — then shop</p>;`)).toEqual(["ds/copy-em-dash"]);
+    expect(rules("const t = `${a} done — next ${b}`;")).toEqual(["ds/copy-em-dash"]);
+    expect(rules(`const x = <span aria-hidden>—</span>;`)).toEqual([]);
+    expect(rules("const t = `${a} — ${b}`;")).toEqual([]);
+    expect(rules(`// comment — with a dash\nconst y = 1;`)).toEqual([]);
+  });
+  it("skips generated clients", () => {
+    expect(inspectSource("src/generated/x.ts", `const s = "a — b (optional)";`, design).findings).toEqual([]);
+  });
+});
+
 describe("execution boundaries", () => {
   it("returns CLI hook status 0 for excluded edits and 2 on failures", () => {
     const cli = createRequire(import.meta.url).resolve("tsx/cli");

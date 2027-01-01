@@ -33,7 +33,7 @@ export default async function PastGroceryListsPage() {
             <div className="flex flex-col gap-3">
               <h2 id="past-lists-empty" className="type-title">No grocery lists yet</h2>
               <p className="type-body text-muted-foreground">
-                Open a meal plan and choose Generate grocery list from its actions menu.
+                Lists you generate from a meal plan appear here.
               </p>
               <div>
                 <Button asChild variant="outline">

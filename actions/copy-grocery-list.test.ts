@@ -24,6 +24,6 @@ it("returns duplicate and generic failures without revalidating", async () => {
   mocks.copy.mockRejectedValueOnce(new Error("INGREDIENT_LIST_NAME_TAKEN"));
   expect(await copyGroceryListAction({ planId: "p", name: "Weekly" })).toEqual({ type: "error", code: "duplicate_name", message: "You already have a list called Weekly" });
   mocks.copy.mockRejectedValueOnce(new Error("SHOPPING_LIST_NOT_FOUND"));
-  expect(await copyGroceryListAction({ planId: "p", name: "Weekly" })).toEqual({ type: "error", message: "Could not save list. Try again." });
+  expect(await copyGroceryListAction({ planId: "p", name: "Weekly" })).toEqual({ type: "error", message: "Couldn't save list. Try again." });
   expect(mocks.revalidate).not.toHaveBeenCalled();
 });

@@ -76,7 +76,7 @@ export function IngredientsInfiniteList({
       });
 
       if (!response.ok) {
-        throw new Error("Failed to load more ingredients.");
+        throw new Error("Couldn't load more ingredients.");
       }
 
       const data = (await response.json()) as IngredientsPageData;
@@ -94,7 +94,7 @@ export function IngredientsInfiniteList({
         return;
       }
 
-      setError("We couldn't load more ingredients. Scroll again to retry.");
+      setError("Couldn't load more ingredients. Scroll to try again.");
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -144,7 +144,7 @@ export function IngredientsInfiniteList({
 
           {items.length === 0 && (
             <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">
-              No ingredients found.
+              No ingredients match. Try other filters, or clear them.
             </li>
           )}
         </ul>

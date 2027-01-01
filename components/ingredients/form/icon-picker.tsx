@@ -46,7 +46,7 @@ export function IconPicker({ value, onChange, options, disabled }: IconPickerPro
       disabled={disabled}
       placeholder="Select icon…"
       searchPlaceholder="Search icons…"
-      emptyLabel="No icon found."
+      emptyLabel="No icon found"
       allowClear
       clearLabel="Clear icon"
       renderIcon={(option) => (

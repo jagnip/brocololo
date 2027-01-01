@@ -92,7 +92,7 @@ export function PlannerBulkActionsFooter({
       }}
       role="toolbar"
       data-planner-bulk-actions=""
-      aria-label="Bulk slot actions"
+      aria-label="Selected meal actions"
     >
       {/* Count on the left; actions + Done grouped on the right. */}
       <div className="page-container flex w-full items-center justify-between gap-4 py-0!">
@@ -121,7 +121,7 @@ export function PlannerBulkActionsFooter({
                 onClick={onEditEaters}
                 className={bulkBarActionClassName}
               >
-                Edit eaters
+                Edit people
               </Button>
             ) : null}
             {onRemoveMeals ? (

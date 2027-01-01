@@ -207,7 +207,7 @@ export function SettingsForm({ initialMembers }: SettingsFormProps) {
             </div>
             <div className="section-container">
               <div className="flex flex-col gap-3">
-                {renderNameInput(selfMember, "Your name", "Enter your name")}
+                {renderNameInput(selfMember, "Your name", "e.g. Sam")}
               </div>
             </div>
           </section>
@@ -228,7 +228,7 @@ export function SettingsForm({ initialMembers }: SettingsFormProps) {
                     {renderNameInput(
                       member,
                       "Family member's name",
-                      "Enter name",
+                      "e.g. Sam",
                     )}
                     <div className="flex items-end">
                       <Button

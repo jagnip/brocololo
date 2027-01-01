@@ -82,7 +82,7 @@ export function PlanBatchDialog({
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            {storageRows.length === 0 ? <p className="type-body text-muted-foreground">No meals in storage.</p> : null}
+            {storageRows.length === 0 ? <p className="type-body text-muted-foreground">Nothing in storage.</p> : null}
             {storageRows.map((row, index) => (
               <MealCombinationRow
                 key={index}

@@ -476,7 +476,7 @@ export function IngredientItem({
                 size="default"
                 placeholder="Select ingredient…"
                 searchPlaceholder="Search ingredient…"
-                emptyLabel="No ingredient found."
+                emptyLabel="No ingredient found"
                 allowClear={false}
                 className="min-w-0 w-full flex-1 @lg/ingredient-row:min-w-48 font-normal"
                 renderIcon={renderIngredientSearchIcon}

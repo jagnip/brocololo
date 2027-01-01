@@ -49,9 +49,9 @@ export function LogIngredientDialog({ target, deps, maxHeight, centerY, pending,
 
 const fields = [
   { name: "calories", label: "Calories" },
-  { name: "fats", label: "Fats" },
+  { name: "fats", label: "Fat" },
   { name: "carbs", label: "Carbs" },
-  { name: "proteins", label: "Proteins" },
+  { name: "proteins", label: "Protein" },
 ] as const;
 
 function DialogBody({ target, deps, maxHeight, pending, onClose, onSubmitCatalog, onSubmitLogOnly, onCatalogUpdated }: Omit<Props, "target"> & { target: IngredientDialogTarget }) {

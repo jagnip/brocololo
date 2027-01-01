@@ -64,7 +64,7 @@ describe("GroceryMealSelectionDialog", () => {
       onConfirm={onConfirm} onCancel={vi.fn()}
     />);
 
-    expect(screen.getByText(/No ingredients to buy/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing to buy/)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Generate list" }));
     expect(screen.getByRole("button", { name: "Generate list" })).toBeDisabled();
@@ -113,7 +113,7 @@ describe("GroceryMealSelectionDialog", () => {
     />);
 
     expect(screen.getByText(/Loading meals/)).toBeInTheDocument();
-    expect(screen.queryByText(/No ingredients to buy/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nothing to buy/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate list" })).toBeDisabled();
   });
 });

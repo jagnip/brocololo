@@ -16,6 +16,6 @@ export async function uploadImageAction(file: File): Promise<UploadResult> {
     return { success: true, url: blob.url };
   } catch (error) {
     console.error("Upload error:", error);
-    return { success: false, error: "Failed to upload image" };
+    return { success: false, error: "Couldn't upload image. Try again." };
   }
 }

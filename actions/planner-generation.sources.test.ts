@@ -103,7 +103,7 @@ describe("generation source budgets", () => {
 
   it("surfaces migration blocking during authoritative generation reads", async () => {
     vi.mocked(listRollingMealQueue).mockRejectedValueOnce(Object.assign(new Error("Migration needed"), { code: "ROLLING_MIGRATION_REQUIRED" }));
-    await expect(generate()).resolves.toEqual({ type: "error", message: expect.stringContaining("Contact support, then reload this page.") });
+    await expect(generate()).resolves.toEqual({ type: "error", message: expect.stringContaining("Contact support, then reload.") });
     expect(createPlan).not.toHaveBeenCalled();
   });
 

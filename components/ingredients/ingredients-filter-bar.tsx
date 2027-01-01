@@ -79,7 +79,7 @@ export function IngredientsFilterBar({
         placeholder="Category"
         renderTriggerLabel={(option) => <><span className="sr-only">Category: </span>{option.label}</>}
         searchPlaceholder="Search categories…"
-        emptyLabel="No category found."
+        emptyLabel="No category found"
         allowClear
         clearLabel="Clear category filter"
         className="w-full min-w-0"

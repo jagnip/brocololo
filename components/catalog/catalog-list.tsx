@@ -39,7 +39,7 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
       if (categorySlug) params.set("category", categorySlug);
       void fetch(`/api/catalog?${params}`, { signal: controller.signal })
         .then((response) => {
-          if (!response.ok) throw new Error("Failed to load catalog");
+          if (!response.ok) throw new Error("Couldn't load catalog.");
           return response.json() as Promise<CatalogPageData>;
         })
         .then((next) => setData((current) => ({ ...next, counts: current.counts, items: [...current.items, ...next.items] })))
@@ -62,7 +62,7 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
       {data.items.length === 0 ? (
         <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><SearchX /></div>
-          <div className="space-y-cozy"><p className="type-title text-foreground">Nothing matches</p><p className="type-body-relaxed text-muted-foreground">Try changing or clearing your filters.</p></div>
+          <div className="space-y-cozy"><p className="type-title text-foreground">No items match</p><p className="type-body-relaxed text-muted-foreground">Try other filters, or clear them.</p></div>
           <Button variant="outline" onClick={() => router.push(ROUTES.catalog)}>Clear filters</Button>
         </div>
       ) : [...sections].map(([id, section]) => (
@@ -75,7 +75,7 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
       ))}
       <div ref={sentinel} aria-hidden="true" className="h-1" />
       <div aria-live="polite" className="type-body text-muted-foreground">
-        {loading ? "Loading more items..." : null}
+        {loading ? "Loading more items…" : null}
         {error ? <Button variant="outline" onClick={() => setError(false)}>Retry loading items</Button> : null}
       </div>
     </div>
@@ -120,7 +120,7 @@ function CatalogRow({ item, isAdmin, onDelete }: { item: CatalogItem; isAdmin: b
                   setDeleteOpen(false);
                   onDelete();
                 } catch {
-                  toast.error("Could not delete shopping item. Try again.");
+                  toast.error("Couldn't delete shopping item. Try again.");
                 }
               });
             }}>{deleting ? "Deleting…" : "Delete"}</AlertDialogAction>

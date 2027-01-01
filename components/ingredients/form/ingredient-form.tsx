@@ -460,8 +460,7 @@ export default function IngredientForm({
             <Info />
             <AlertTitle>Shared ingredient</AlertTitle>
             <AlertDescription>
-              Shared with all users. Only the shopping fields below are
-              editable.
+              Shared with everyone. You can only edit the Groceries fields.
             </AlertDescription>
           </Alert>
         ) : null}
@@ -694,7 +693,7 @@ export default function IngredientForm({
               name="fats"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Fats</FormLabel>
+                  <FormLabel>Fat</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -746,7 +745,7 @@ export default function IngredientForm({
               name="proteins"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Proteins</FormLabel>
+                  <FormLabel>Protein</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -864,7 +863,7 @@ export default function IngredientForm({
                       name={`unitConversions.${index}.gramsPerUnit`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Grams / 1 unit</FormLabel>
+                          <FormLabel>Grams per unit</FormLabel>
                           <FormControl>
                             <Input
                               type="number"

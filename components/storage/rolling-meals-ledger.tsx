@@ -148,7 +148,7 @@ function Ledger({ items, recipeInfo, unitAudience, household }: Props) {
     };
   }
 
-  if (!items.length) return <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center"><p className="type-title text-foreground">No rolling meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Cooked meals in storage and planned meals you haven&apos;t cooked yet will appear here.</p></div>;
+  if (!items.length) return <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center"><p className="type-title text-foreground">No rolling meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Leftovers and meals you haven&apos;t cooked yet appear here.</p></div>;
 
   return <>
     <div role="toolbar" aria-label="Meal selection" className="mb-item hidden min-h-11 items-center gap-item md:flex">
@@ -167,7 +167,7 @@ function Ledger({ items, recipeInfo, unitAudience, household }: Props) {
       <label className="fixed left-gutter top-[calc(env(safe-area-inset-top)+4rem)] z-30 flex h-11 items-center gap-item rounded-full border border-border bg-card px-comfort type-body shadow-rose-lg md:hidden"><Checkbox checked={allSelected} onCheckedChange={toggleAll} />Select all</label>
     </>}
     <div className="overflow-hidden rounded-md border border-border bg-card"><table className="w-full table-fixed border-collapse type-body" aria-label="Rolling meals">
-      <thead className="max-md:sr-only"><tr className="border-b border-border text-left"><th scope="col" className="px-comfort py-item type-overline md:w-1/3">Meal</th><th scope="col" className="px-comfort py-item type-overline">Status</th><th scope="col" className="px-comfort py-item type-overline">Meals for</th><th scope="col" className="px-comfort py-item type-overline">From</th><th scope="col" className="px-comfort py-item"><span className="sr-only">Actions</span></th></tr></thead>
+      <thead className="max-md:sr-only"><tr className="border-b border-border text-left"><th scope="col" className="px-comfort py-item type-overline md:w-1/3">Meal</th><th scope="col" className="px-comfort py-item type-overline">Status</th><th scope="col" className="px-comfort py-item type-overline">People</th><th scope="col" className="px-comfort py-item type-overline">From</th><th scope="col" className="px-comfort py-item"><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{items.map((item) => {
         const recipeId = item.mealKey.startsWith("recipe:") ? item.mealKey.slice(7) : null;
         const info = recipeId ? recipeInfo[recipeId] : undefined;

@@ -54,7 +54,7 @@ export function LogExtras({
         </Subheader>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4">
           <p className="type-body text-muted-foreground">
-            You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.
+            No usuals yet. Add drinks, snacks or supplements you have most days.
           </p>
           <Button type="button" variant="outline" onClick={onManage}>
             Manage usuals

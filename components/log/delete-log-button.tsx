@@ -49,7 +49,7 @@ export function DeleteLogButton({ logId }: DeleteLogButtonProps) {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this log permanently?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone.
+            This can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

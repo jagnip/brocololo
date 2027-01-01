@@ -271,7 +271,7 @@ export function GroceriesPersistedList({
 
       <div className="space-y-6">
         {showAllDone ? <GroceriesAllDoneState /> : null}
-        {noMatches ? <div role="status" className="type-body text-muted-foreground"><p className="type-title text-foreground">No items match these filters</p><p>Try changing or clearing your filters.</p></div> : null}
+        {noMatches ? <div role="status" className="type-body text-muted-foreground"><p className="type-title text-foreground">No items match</p><p>Try other filters, or clear them.</p></div> : null}
         {sections.map((section) => (
           <section key={section.title} className="space-y-item">
             <h2 className="type-label text-muted-foreground">

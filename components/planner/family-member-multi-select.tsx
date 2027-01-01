@@ -122,7 +122,7 @@ export function FamilyMemberMultiSelect({
       hidePlaceholderWhenSelected
       emptyIndicator={
         <p className="text-center type-body text-muted-foreground">
-          No family members
+          No family members yet. Add them in Settings.
         </p>
       }
       onChange={(selected) => {

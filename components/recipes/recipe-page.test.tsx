@@ -538,7 +538,7 @@ describe("RecipePage nutrition integration", () => {
     expect(screen.getByText("Archived")).toBeInTheDocument();
     const { unarchiveRecipeAction } = await import("@/actions/recipe-actions");
     vi.mocked(unarchiveRecipeAction).mockResolvedValue({ type: "success" });
-    await chooseRecipeAction(user, "Unarchive recipe");
+    await chooseRecipeAction(user, "Restore recipe");
     expect(unarchiveRecipeAction).toHaveBeenCalledWith(recipe.id);
   });
 

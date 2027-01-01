@@ -33,7 +33,7 @@ export async function copyGroceryListAction(input: unknown): Promise<
   | { type: "error"; message: string; code?: "duplicate_name" }
 > {
   const parsed = copyGroceryListSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", message: parsed.error.issues[0]?.message ?? "Could not save list. Try again." };
+  if (!parsed.success) return { type: "error", message: parsed.error.issues[0]?.message ?? "Couldn't save list. Try again." };
 
   try {
     const { id: userId } = await requireUser();
@@ -45,7 +45,7 @@ export async function copyGroceryListAction(input: unknown): Promise<
     if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
       return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
     }
-    return { type: "error", message: "Could not save list. Try again." };
+    return { type: "error", message: "Couldn't save list. Try again." };
   }
 }
 
@@ -53,7 +53,7 @@ export async function addShoppingItemToListAction(input: unknown): Promise<
   { type: "success" } | { type: "error"; message: string }
 > {
   const parsed = addShoppingItemToListSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", message: "Could not add item to list. Try again." };
+  if (!parsed.success) return { type: "error", message: "Couldn't add item to list. Try again." };
 
   try {
     const { id: userId } = await requireUser();
@@ -61,7 +61,7 @@ export async function addShoppingItemToListAction(input: unknown): Promise<
     revalidateIngredientLists();
     return { type: "success" };
   } catch {
-    return { type: "error", message: "Could not add item to list. Try again." };
+    return { type: "error", message: "Couldn't add item to list. Try again." };
   }
 }
 
@@ -74,7 +74,7 @@ export async function createIngredientListAction(input: unknown): Promise<
     return {
       type: "error",
       message:
-        parsed.error.issues[0]?.message ?? "Could not create list. Try again.",
+        parsed.error.issues[0]?.message ?? "Couldn't create list. Try again.",
     };
   }
 
@@ -87,7 +87,7 @@ export async function createIngredientListAction(input: unknown): Promise<
     if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
       return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
     }
-    return { type: "error", message: "Could not create list. Try again." };
+    return { type: "error", message: "Couldn't create list. Try again." };
   }
 }
 
@@ -99,7 +99,7 @@ export async function renameIngredientListAction(input: unknown): Promise<
     return {
       type: "error",
       message:
-        parsed.error.issues[0]?.message ?? "Could not rename list. Try again.",
+        parsed.error.issues[0]?.message ?? "Couldn't rename list. Try again.",
     };
   }
 
@@ -116,7 +116,7 @@ export async function renameIngredientListAction(input: unknown): Promise<
     if (error instanceof Error && error.message === "INGREDIENT_LIST_NAME_TAKEN") {
       return { type: "error", code: "duplicate_name", message: `You already have a list called ${parsed.data.name}` };
     }
-    return { type: "error", message: "Could not rename list. Try again." };
+    return { type: "error", message: "Couldn't rename list. Try again." };
   }
 }
 
@@ -127,7 +127,7 @@ export async function deleteIngredientListAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not delete list. Try again.",
+      message: "Couldn't delete list. Try again.",
     };
   }
 
@@ -137,7 +137,7 @@ export async function deleteIngredientListAction(input: unknown): Promise<
     revalidateIngredientLists();
     return { type: "success" };
   } catch {
-    return { type: "error", message: "Could not delete list. Try again." };
+    return { type: "error", message: "Couldn't delete list. Try again." };
   }
 }
 
@@ -148,7 +148,7 @@ export async function addIngredientToListAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not add ingredient to list. Try again.",
+      message: "Couldn't add ingredient to list. Try again.",
     };
   }
 
@@ -164,7 +164,7 @@ export async function addIngredientToListAction(input: unknown): Promise<
   } catch {
     return {
       type: "error",
-      message: "Could not add ingredient to list. Try again.",
+      message: "Couldn't add ingredient to list. Try again.",
     };
   }
 }
@@ -176,7 +176,7 @@ export async function removeIngredientFromListAction(input: unknown): Promise<
   if (!parsed.success) {
     return {
       type: "error",
-      message: "Could not remove ingredient from list. Try again.",
+      message: "Couldn't remove ingredient from list. Try again.",
     };
   }
 
@@ -192,7 +192,7 @@ export async function removeIngredientFromListAction(input: unknown): Promise<
   } catch {
     return {
       type: "error",
-      message: "Could not remove ingredient from list. Try again.",
+      message: "Couldn't remove ingredient from list. Try again.",
     };
   }
 }
@@ -201,7 +201,7 @@ export async function removeShoppingItemFromListAction(input: unknown): Promise<
   { type: "success" } | { type: "error"; message: string }
 > {
   const parsed = removeShoppingItemFromListSchema.safeParse(input);
-  if (!parsed.success) return { type: "error", message: "Could not remove item from list. Try again." };
+  if (!parsed.success) return { type: "error", message: "Couldn't remove item from list. Try again." };
 
   try {
     const { id: userId } = await requireUser();
@@ -209,6 +209,6 @@ export async function removeShoppingItemFromListAction(input: unknown): Promise<
     revalidateIngredientLists();
     return { type: "success" };
   } catch {
-    return { type: "error", message: "Could not remove item from list. Try again." };
+    return { type: "error", message: "Couldn't remove item from list. Try again." };
   }
 }

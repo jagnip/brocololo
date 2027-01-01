@@ -19,7 +19,7 @@ function invalidInputMessage(message: string) {
 export async function adjustStoredMealLotAction(input: unknown) {
   const parsed = adjustStoredMealLotSchema.safeParse(input);
   if (!parsed.success) {
-    return invalidInputMessage(parsed.error.issues[0]?.message ?? "Could not update Storage.");
+    return invalidInputMessage(parsed.error.issues[0]?.message ?? "Couldn't update storage. Try again.");
   }
   const { id: userId } = await requireUser();
   const result = await adjustStoredMealLot(userId, parsed.data);
@@ -35,7 +35,7 @@ export async function adjustStoredMealLotAction(input: unknown) {
 export async function removeStoredMealQuantityAction(input: unknown) {
   const parsed = removeStoredMealQuantitySchema.safeParse(input);
   if (!parsed.success) {
-    return invalidInputMessage(parsed.error.issues[0]?.message ?? "Could not update Storage.");
+    return invalidInputMessage(parsed.error.issues[0]?.message ?? "Couldn't update storage. Try again.");
   }
   const { id: userId } = await requireUser();
   const result = await removeStoredMealQuantity(userId, parsed.data);

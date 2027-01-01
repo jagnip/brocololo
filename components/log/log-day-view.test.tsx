@@ -236,7 +236,7 @@ describe("LogDayView", () => {
       expect(screen.getByText("Planned oatmeal")).toBeInTheDocument();
     } else {
       expect(screen.queryByText("Planned oatmeal")).not.toBeInTheDocument();
-      expect(screen.getByText("There is no plan for this day.")).toBeInTheDocument();
+      expect(screen.getByText("No plan covers this day.")).toBeInTheDocument();
     }
   });
 
@@ -718,14 +718,14 @@ describe("LogDayView", () => {
         plannerPool={[]}
       />,
     );
-    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
+    expect(screen.getByText("All planned meals are logged.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
     expect(removeLogMealActionMock).toHaveBeenCalledWith({ familyMemberId: "family-self", mealId: "r1" });
 
     try {
       // Server has not answered yet: the meal is already back in Planned meals, and the Log is busy.
-      expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+      expect(screen.queryByText("All planned meals are logged.")).not.toBeInTheDocument();
       expect(screen.getByText("Oatmeal")).toBeInTheDocument();
       const busy = document.querySelector("section[aria-busy='true']");
       expect(busy).not.toBeNull();
@@ -750,7 +750,7 @@ describe("LogDayView", () => {
     await act(async () => finish({ type: "error", message: "Removal failed" }));
     expect(screen.getByRole("button", { name: "Oatmeal, 350 kcal" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toast, 350 kcal" })).toBeInTheDocument();
-    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
+    expect(screen.getByText("All planned meals are logged.")).toBeInTheDocument();
     expect(toastErrorMock).toHaveBeenCalledWith("Removal failed");
   });
 
@@ -850,11 +850,11 @@ describe("LogDayView", () => {
       kind: "RECIPE", sourceRecipeId: "new-recipe", planSlotId: "new-slot",
     }));
     expect(document.querySelector("section[aria-busy='true']")).toHaveAttribute("inert");
-    await act(async () => finish({ type: "error", message: "Could not place meal" }));
+    await act(async () => finish({ type: "error", message: "Couldn't place meal" }));
     expect(within(pool).getByText("New pancakes")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "New pancakes, 0 kcal" })).not.toBeInTheDocument();
     expect(screen.getByText("Old oatmeal")).toBeInTheDocument();
-    expect(toastErrorMock).toHaveBeenCalledWith("Could not place meal");
+    expect(toastErrorMock).toHaveBeenCalledWith("Couldn't place meal");
   });
 
   it("moves one logged meal and reports a failed move", async () => {
@@ -1305,11 +1305,11 @@ describe("LogDayView", () => {
     await user.type(amount, "75");
     saveLogMealActionMock.mockResolvedValueOnce({
       type: "error",
-      message: "Failed to update log slot",
+      message: "Couldn't update meal. Try again.",
     });
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
-      expect(toastErrorMock).toHaveBeenCalledWith("Failed to update log slot"),
+      expect(toastErrorMock).toHaveBeenCalledWith("Couldn't update meal. Try again."),
     );
     expect(screen.getByRole("spinbutton")).toHaveValue(75);
     // The button reads "Saving…" until the transition settles after the toast.
@@ -1519,7 +1519,7 @@ describe("LogDayView", () => {
     renderLogDayView(<TestLogDayView days={days} logId="log-1" person="PRIMARY" />);
     await user.click(screen.getAllByRole("button", { name: /remove day/i })[0]!);
 
-    expect(screen.getByText(/delete day and synced plan meals/i)).toBeInTheDocument();
+    expect(screen.getByText(/delete this day and its planned meals/i)).toBeInTheDocument();
     expect(removeLogDayActionMock).toHaveBeenCalledWith({ logId: "log-1", dateKey: "2026-03-17" });
 
     await user.click(screen.getByRole("button", { name: /^delete day$/i }));

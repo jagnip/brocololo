@@ -30,7 +30,7 @@ export async function getIngredientFormDependencies() {
   ]);
 
   if (!gramsUnit) {
-    throw new Error("Required unit 'g' is missing from database");
+    throw new Error("Couldn't load units. Contact support.");
   }
 
   return {

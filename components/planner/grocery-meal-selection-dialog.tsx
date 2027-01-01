@@ -89,7 +89,7 @@ export function GroceryMealSelectionDialog({
             </div>
           ) : meals.length === 0 ? (
             <p className="py-4 type-body text-muted-foreground">
-              No ingredients to buy. Add meals with ingredients to this plan.
+              Nothing to buy. Add meals with ingredients to this plan first.
             </p>
           ) : (
             <ul className="grid grid-cols-1 gap-item sm:grid-cols-2">

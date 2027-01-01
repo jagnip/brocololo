@@ -36,7 +36,7 @@ export default async function PlannerFormContainer() {
   if (queue === null) return (
     <Alert>
       <AlertTitle>Rolling meals need migration</AlertTitle>
-      <AlertDescription>Planning is paused until your existing meals have been reviewed and migrated. Contact support, then reload this page.</AlertDescription>
+      <AlertDescription>Planning is paused until your existing meals have been reviewed and migrated. Contact support, then reload.</AlertDescription>
     </Alert>
   );
 

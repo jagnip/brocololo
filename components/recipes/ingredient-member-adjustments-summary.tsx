@@ -148,7 +148,7 @@ export function IngredientMemberAdjustmentsSummary({
 
       {lines.length === 0 ? (
         <p className="type-body text-muted-foreground">
-          No adjustments per portion for this ingredient.
+          Everyone gets the default portion.
         </p>
       ) : (
         <ul className="space-y-1">

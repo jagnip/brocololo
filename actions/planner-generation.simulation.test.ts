@@ -214,7 +214,7 @@ describe("audience recipe preferences", () => {
     if (result.type !== "success") return;
     expect(result.plan.some((slot) => slot.recipe?.id === "avoided")).toBe(false);
     expect(result.plan.flatMap((slot) => slot.alternatives).some((recipe) => recipe.id === "avoided")).toBe(false);
-    expect(result.warnings).toContain('Could not place "avoided" — no compatible slot available.');
+    expect(result.warnings).toContain('No free meal fits "avoided".');
   });
 
   it("ignores preferences from people who are not eating", async () => {

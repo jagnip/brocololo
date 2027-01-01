@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { useTopbar } from "@/components/context/topbar-context";
 import { type DateRangeValue } from "@/components/planner/date-range-picker";
 import { PlanDateRangeDialog } from "@/components/planner/plan-date-range-dialog";
@@ -244,14 +246,10 @@ export function PlannerLogSharedShell({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {isTrackTab
-                ? "Delete meal plan and tracking log?"
-                : "Delete this meal plan permanently?"}
+              Delete this meal plan?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {isTrackTab
-                ? "This will permanently delete both the plan and its tracking log."
-                : "This action cannot be undone."}
+              This can&apos;t be undone. Logged meals are kept.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -289,9 +287,8 @@ export function PlannerLogSharedShell({
           <AlertDialogHeader>
             <AlertDialogTitle>Replace existing grocery list?</AlertDialogTitle>
             <AlertDialogDescription>
-              This plan already has a shopping list. Generating again will
-              permanently replace its contents with a new list from your current
-              meals.
+              A new list from your current meals will replace this plan&apos;s
+              grocery list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -359,11 +356,16 @@ export function PlannerLogSharedShell({
           onRegisterToolbarControls={setTrackToolbarControls}
         />
       ) : (
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="type-h2">No log yet for this plan</h2>
+        <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
+          <h2 className="type-h2">This plan has no log</h2>
           <p className="type-body text-muted-foreground">
-            A log will appear automatically for newly created plans.
+            Logging now lives in Log, and works with or without a plan.
           </p>
+          <div>
+            <Button asChild>
+              <Link href={ROUTES.log}>Open Log</Link>
+            </Button>
+          </div>
         </section>
       )}
     </div>

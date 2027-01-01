@@ -198,9 +198,9 @@ describe("LogMealsPanel", () => {
     // The name is already typed, so the dialog opens on calories.
     await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Calories" })).toHaveFocus());
     await user.type(screen.getByRole("spinbutton", { name: "Calories" }), "100");
-    await user.type(screen.getByRole("spinbutton", { name: "Fats" }), "2");
+    await user.type(screen.getByRole("spinbutton", { name: "Fat" }), "2");
     await user.type(screen.getByRole("spinbutton", { name: "Carbs" }), "3");
-    await user.type(screen.getByRole("spinbutton", { name: "Proteins" }), "4");
+    await user.type(screen.getByRole("spinbutton", { name: "Protein" }), "4");
     await user.click(screen.getByRole("button", { name: "Create ingredient" }));
     expect(createLogOnly).not.toHaveBeenCalled();
     await user.type(screen.getByRole("spinbutton"), "100");

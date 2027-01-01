@@ -36,7 +36,7 @@ export function CategorySelector({
       placeholder="Select categories"
       emptyIndicator={
         <p className="text-center type-body leading-10 text-muted-foreground">
-          No results found.
+          No category found
         </p>
       }
     />

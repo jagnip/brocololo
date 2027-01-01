@@ -19,8 +19,8 @@ export const MESSAGES = {
     updated: "Shopping item updated",
   },
   planner: {
-    generated: "Empty meals filled",
-    generatePending: "Thinking…",
+    generated: "Meals suggested",
+    generatePending: "Suggesting meals…",
     saved: "Plan saved",
     savePending: "Saving plan…",
     nothingToFill: "All meals are already filled",
@@ -28,12 +28,12 @@ export const MESSAGES = {
     nothingToClear: "Nothing to clear",
     cleared: "Meals cleared",
     fillInProgress: "Wait for suggestions to finish",
-    planColumnIdleTitle: "Nothing planned yet",
-    planColumnIdleSubtitle: "Suggest meals or add them yourself",
-    generationFailedTitle: "We couldn't find recipes for your criteria",
-    generationFailedSubtitle: "Please try to adjust your settings.",
+    planColumnIdleTitle: "No meals yet",
+    planColumnIdleSubtitle: "Suggest meals, or add them yourself.",
+    generationFailedTitle: "No recipes fit these settings",
+    generationFailedSubtitle: "Try longer time limits or fewer Avoid preferences.",
     /** Toast when generatePlan cannot fill the plan. */
-    generationFailedMessage: "We couldn't find recipes for your criteria",
+    generationFailedMessage: "No recipes fit these settings",
   },
 } as const;
 

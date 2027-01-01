@@ -122,7 +122,7 @@ export function RecipeTabs({
           }}
           placeholder="Protein"
           searchPlaceholder="Search proteins…"
-          emptyLabel="No protein found."
+          emptyLabel="No protein found"
           allowClear
           clearLabel="Clear protein filter"
           className="w-full"
@@ -140,7 +140,7 @@ export function RecipeTabs({
           }}
           placeholder="Type"
           searchPlaceholder="Search recipe types…"
-          emptyLabel="No type found."
+          emptyLabel="No type found"
           allowClear
           clearLabel="Clear type filter"
           className="w-full"

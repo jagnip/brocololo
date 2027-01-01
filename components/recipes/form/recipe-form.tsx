@@ -654,7 +654,7 @@ export default function RecipeForm({
                         placeholder="Select meals"
                         emptyIndicator={
                           <p className="text-center type-body text-muted-foreground">
-                            No meal occasions found.
+                            No meal occasion found
                           </p>
                         }
                       />
@@ -676,7 +676,7 @@ export default function RecipeForm({
                         onValueChange={(next) => field.onChange(next)}
                         placeholder="Select protein"
                         searchPlaceholder="Search proteins…"
-                        emptyLabel="No protein found."
+                        emptyLabel="No protein found"
                         allowClear
                         clearLabel="Clear protein"
                       />
@@ -699,7 +699,7 @@ export default function RecipeForm({
                         onValueChange={(next) => field.onChange(next)}
                         placeholder="Select recipe type"
                         searchPlaceholder="Search recipe types…"
-                        emptyLabel="No recipe type found."
+                        emptyLabel="No recipe type found"
                         allowClear
                         clearLabel="Clear recipe type"
                       />
@@ -726,8 +726,8 @@ export default function RecipeForm({
                   <FormItem>
                     <SettingGridField
                       label="Plan for"
-                      tooltip="How many days this meal repeats in the plan by default."
-                      tooltipAriaLabel="Show plan for guidance"
+                      tooltip="How many planned meals one cook covers."
+                      tooltipAriaLabel="About Plan for"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <FormControl>
@@ -761,7 +761,7 @@ export default function RecipeForm({
                     <SettingGridField
                       label="Cooking style"
                       tooltip="Cook fresh each planned day, or cook once and use leftovers."
-                      tooltipAriaLabel="Show cooking style guidance"
+                      tooltipAriaLabel="About Cooking style"
                     >
                       <FormControl>
                         <SegmentedControl
@@ -788,7 +788,7 @@ export default function RecipeForm({
                     <SettingGridField
                       label="Planner visibility"
                       tooltip="Hidden recipes are left out of plan generation."
-                      tooltipAriaLabel="Show planner visibility guidance"
+                      tooltipAriaLabel="About Planner visibility"
                     >
                       <FormControl>
                         <SegmentedControl

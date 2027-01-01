@@ -41,8 +41,7 @@ export default async function GroceriesPlanPage({
         <section className="mx-auto max-w-lg space-y-4 rounded-xl border bg-card p-8 text-center">
           <h1 className="type-h1 text-balance">No grocery list yet</h1>
           <p className="type-body text-muted-foreground">
-            Generate a list from your meal plan: open the plan and choose
-            &quot;Generate grocery list&quot; from its actions menu.
+            Generate one from this plan&apos;s actions menu.
           </p>
           <Button asChild>
             <Link href={ROUTES.planView(planId)}>Go to plan</Link>

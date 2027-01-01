@@ -151,7 +151,7 @@ export function PlanView({
   } = useSlotBulkSelection({
     orderedKeys: orderedSlotKeys,
     onSelectionClearedByRebuild: () => {
-      toast.info("Selection cleared after date range change.");
+      toast.info("Selection cleared because the dates changed.");
     },
   });
 

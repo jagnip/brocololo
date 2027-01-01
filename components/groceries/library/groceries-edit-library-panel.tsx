@@ -370,9 +370,9 @@ export function GroceriesEditLibraryPanel({
         {lists.length === 0 ? (
           // Empty-library state: nudge the user to create their first list.
           <div className="rounded-lg border border-dashed border-border bg-card p-4 text-center">
-            <p className="type-title">No lists yet</p>
+            <p className="type-title">No saved lists yet</p>
             <p className="mt-1 type-caption text-muted-foreground">
-              Create a list to save ingredients you add often.
+              Save items you buy often, then add them to any grocery list in one go.
             </p>
             <Button
               type="button"
@@ -382,7 +382,7 @@ export function GroceriesEditLibraryPanel({
               onClick={() => setCreateDialogOpen(true)}
             >
               <Plus className="mr-1.5 h-4 w-4" aria-hidden />
-              Create your first list
+              Create list
             </Button>
           </div>
         ) : (
@@ -476,7 +476,7 @@ export function GroceriesEditLibraryPanel({
               }}
               placeholder="Add items…"
               searchPlaceholder="Search"
-              emptyLabel="No item found."
+              emptyLabel="No item found"
               allowClear={false}
               disabled={!activeList}
               renderLabel={(option) =>
@@ -502,7 +502,7 @@ export function GroceriesEditLibraryPanel({
             >
             {groupedActiveItems.length === 0 ? (
               <p className="type-caption text-muted-foreground">
-                Add items from the search above to populate this list.
+                Search above to add items.
               </p>
             ) : (
               <div className={cn(isPageChrome ? "space-y-8" : "space-y-4")}>

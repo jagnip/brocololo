@@ -66,7 +66,7 @@ export function RollingMealsSection({ meals }: { meals: PlannedStorageMeals }) {
     <h2 id="planned-meals-heading" className="type-h2">Planned, not cooked</h2>
     {!hasMeals ? <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
       <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><CookingPot /></div>
-      <div className="space-y-cozy"><p className="type-title text-foreground">No pending meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Meals you still need to cook will appear here.</p></div>
+      <div className="space-y-cozy"><p className="type-title text-foreground">No meals to cook</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Planned meals you haven&apos;t cooked yet appear here.</p></div>
     </div> : groups.filter((group) => group.rows.length > 0).map((group) => <div key={group.key} className="space-y-item">
       <h3 className="type-label text-muted-foreground">{group.title}</h3>
       <ul aria-label={group.title} className="space-y-item">{group.rows.map((meal) => <li key={`${group.key}:${meal.id}`} className="flex min-h-14 items-center gap-comfort rounded-md border border-border bg-card p-nest">

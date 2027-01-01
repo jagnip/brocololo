@@ -11,16 +11,16 @@ export function RecipeGridEmpty({
 }: RecipeGridEmptyProps) {
   const heading = archived
     ? hasFilters
-      ? "No archived recipes match these filters"
+      ? "No archived recipes match"
       : "No archived recipes"
     : hasFilters
-      ? "No recipes match these filters"
-      : "No active recipes";
+      ? "No recipes match"
+      : "No recipes yet";
   const description = hasFilters
-    ? "Try changing or clearing your filters."
+    ? "Try other filters, or clear them."
     : archived
-      ? "Recipes you archive will appear here."
-      : "Create a recipe to start your collection.";
+      ? "Recipes you archive appear here."
+      : "Create your first recipe.";
 
   return (
     <div

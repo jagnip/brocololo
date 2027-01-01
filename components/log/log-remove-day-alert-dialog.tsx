@@ -34,11 +34,11 @@ export function LogRemoveDayAlertDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete day and synced plan meals?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this day and its planned meals?</AlertDialogTitle>
           <AlertDialogDescription>
             {warning
               ? `This will remove ${warning.impactedLogMealsCount} non-empty log meals, ${warning.impactedPlanMealsCount} planned meals, and ${warning.impactedPresetConsumptionsCount} preset entries for this date.`
-              : "This action cannot be undone."}
+              : "This can't be undone."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

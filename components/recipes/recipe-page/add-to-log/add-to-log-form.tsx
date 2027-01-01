@@ -289,7 +289,7 @@ export function RecipeAddToLogForm({
         <section className="px-4 py-4 md:px-6 md:py-6 border-b flex flex-col gap-2">
           {rows.length === 0 ? (
             <p className="type-body text-muted-foreground">
-              No ingredients were prefilled for this recipe. You can add rows manually or save without ingredients.
+              This recipe has no ingredients to copy. Add them below, or save without.
             </p>
           ) : null}
           <div className="space-y-2">
@@ -357,7 +357,7 @@ export function RecipeAddToLogForm({
                       }}
                       placeholder="Select ingredient…"
                       searchPlaceholder="Search ingredient…"
-                      emptyLabel="No ingredient found."
+                      emptyLabel="No ingredient found"
                       allowClear
                       clearLabel="Clear ingredient"
                     />

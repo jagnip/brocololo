@@ -13,8 +13,8 @@ export function formatMovedMealsToast(movedCount: number): string | null {
 
 export function formatRangeChangeDialogTitle(unallocatableCount: number): string {
   return unallocatableCount === 1
-    ? "A meal cannot be kept in this range"
-    : "Some meals cannot be kept in this range";
+    ? "A meal can't be kept in this range"
+    : "Some meals can't be kept in this range";
 }
 
 export function formatRangeChangeDialogDescription(params: {
@@ -27,14 +27,14 @@ export function formatRangeChangeDialogDescription(params: {
   if (relocatedCount > 0) {
     const movedLabel = formatMealCountLabel(relocatedCount);
     if (unallocatableCount === 1) {
-      return `We moved ${movedLabel} to open slots. ${remainingLabel} still does not fit and will be removed if you continue.`;
+      return `Moved ${movedLabel} to free days. ${remainingLabel} doesn't fit and will be removed if you continue.`;
     }
-    return `We moved ${movedLabel} to open slots. ${remainingLabel} still do not fit and will be removed if you continue.`;
+    return `Moved ${movedLabel} to free days. ${remainingLabel} don't fit and will be removed if you continue.`;
   }
 
   if (unallocatableCount === 1) {
-    return `${remainingLabel} does not fit in the new date range and will be removed if you continue.`;
+    return `${remainingLabel} doesn't fit the new dates and will be removed if you continue.`;
   }
 
-  return `${remainingLabel} do not fit in the new date range and will be removed if you continue.`;
+  return `${remainingLabel} don't fit the new dates and will be removed if you continue.`;
 }

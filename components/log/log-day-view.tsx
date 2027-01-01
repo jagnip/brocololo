@@ -77,8 +77,8 @@ import {
 import { useLogExtras } from "./use-log-extras";
 import { LOG_POINTER_SENSOR_OPTIONS } from "./log-recipe-card";
 
-const MISSING_LOG_CONTEXT_MESSAGE = "Missing log context for this action";
-const SLOT_NOT_READY_MESSAGE = "This slot isn't set up for this day yet";
+const MISSING_LOG_CONTEXT_MESSAGE = "Couldn't find this day. Reload and try again.";
+const SLOT_NOT_READY_MESSAGE = "Couldn't find this meal. Reload and try again.";
 type LogViewMode = "day" | "summary";
 
 const LOG_VIEW_OPTIONS = [
@@ -606,7 +606,7 @@ export function LogDayViewController({
     recipe: LogDayData["slots"][number]["recipes"][number],
   ) => {
     if (!recipe.entryId) {
-      toast.error("Cannot edit this recipe yet");
+      toast.error("This recipe can't be edited yet.");
       return;
     }
 
@@ -692,7 +692,7 @@ export function LogDayViewController({
       return;
     }
     if (!selectedSlot) {
-      toast.error("Select a meal slot before saving");
+      toast.error("Choose a meal first.");
       return;
     }
 
@@ -979,7 +979,7 @@ export function LogDayViewController({
         } catch (error) {
           setLocalDays(previousDays);
           setSelectedSlot(previousSelectedSlot);
-          toast.error(error instanceof Error ? error.message : "Failed to move meal");
+          toast.error(error instanceof Error ? error.message : "Couldn't move meal. Try again.");
         }
       });
       return;
@@ -1014,7 +1014,7 @@ export function LogDayViewController({
       targetDay?.slots.find((slot) => slot.mealType === targetMealType) ?? null;
 
     if (!targetDay || !targetSlot || (logId && !targetSlot.entryId)) {
-      toast.error("Cannot place meal into this slot");
+      toast.error("This meal can't go here.");
       return;
     }
 
@@ -1145,7 +1145,7 @@ export function LogDayViewController({
         );
         router.refresh();
       } catch {
-        rollback("Failed to place meal");
+        rollback("Couldn't add meal. Try again.");
       }
     });
   };
@@ -1278,7 +1278,7 @@ export function LogDayViewController({
         setLocalPlannerPool(previousPlannerPool);
         setSelectedDayKey(previousSelectedDayKey);
         setSelectedSlot(previousSelectedSlot);
-        toast.error("Failed to remove meal");
+        toast.error("Couldn't remove meal. Try again.");
       }
     });
   };
@@ -1287,7 +1287,7 @@ export function LogDayViewController({
     recipe: LogDayData["slots"][number]["recipes"][number],
   ) => {
     if (!recipe.entryId) {
-      toast.error("Missing source entry for duplication");
+      toast.error("Couldn't find this meal. Reload and try again.");
       return;
     }
 
@@ -1683,9 +1683,9 @@ export function LogDayViewController({
         className="rounded-lg border border-border bg-card p-6 space-y-3 data-[pending=true]:animate-pulse"
         data-pending={isContentPending}
       >
-        <h2 className="type-title">No log entries in selected range</h2>
+        <h2 className="type-title">Nothing logged for these dates</h2>
         <p className="type-body text-muted-foreground">
-          Adjust the shared date range or switch family member.
+          Pick other dates or another person.
         </p>
       </section>
     );

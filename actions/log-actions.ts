@@ -62,7 +62,7 @@ function revalidateLog(logId: string) {
 
 export async function saveLogMealAction(input: SaveLogMealInput) {
   const parsed = saveLogMealSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const { id } = await requireUser();
     const result = await saveLogMeal(id, parsed.data);
@@ -71,13 +71,13 @@ export async function saveLogMealAction(input: SaveLogMealInput) {
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error saving meal", error);
-    return { type: "error" as const, message: "Failed to save meal" };
+    return { type: "error" as const, message: "Couldn't save meal. Try again." };
   }
 }
 
 export async function removeLogMealAction(input: RemoveLogMealInput) {
   const parsed = removeLogMealSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const { id } = await requireUser();
     const result = await removeLogMeal(id, parsed.data);
@@ -86,13 +86,13 @@ export async function removeLogMealAction(input: RemoveLogMealInput) {
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error removing meal", error);
-    return { type: "error" as const, message: "Failed to remove meal" };
+    return { type: "error" as const, message: "Couldn't remove meal. Try again." };
   }
 }
 
 export async function moveLogMealAction(input: MoveLogMealInput) {
   const parsed = moveLogMealSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const { id } = await requireUser();
     const result = await moveLogMeal(id, parsed.data);
@@ -101,13 +101,13 @@ export async function moveLogMealAction(input: MoveLogMealInput) {
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error moving meal", error);
-    return { type: "error" as const, message: "Failed to move meal" };
+    return { type: "error" as const, message: "Couldn't move meal. Try again." };
   }
 }
 
 export async function duplicateLogMealAction(input: DuplicateLogMealInput) {
   const parsed = duplicateLogMealSchema.safeParse(input);
-  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid meal" };
+  if (!parsed.success) return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   try {
     const { id } = await requireUser();
     const result = await duplicateLogMeal(id, parsed.data);
@@ -116,7 +116,7 @@ export async function duplicateLogMealAction(input: DuplicateLogMealInput) {
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error duplicating meal", error);
-    return { type: "error" as const, message: "Failed to duplicate meal" };
+    return { type: "error" as const, message: "Couldn't duplicate meal. Try again." };
   }
 }
 
@@ -127,7 +127,7 @@ export async function updateLogRecipeIngredientsAction(
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid ingredient data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -138,7 +138,7 @@ export async function updateLogRecipeIngredientsAction(
     console.error("Error updating log recipe ingredients", error);
     return {
       type: "error" as const,
-      message: "Failed to update ingredients for this recipe",
+      message: "Couldn't update ingredients. Try again.",
     };
   }
 
@@ -151,7 +151,7 @@ export async function addRecipeToLogAction(input: AddRecipeToLogInput) {
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid log data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -167,12 +167,12 @@ export async function addRecipeToLogAction(input: AddRecipeToLogInput) {
     if (error instanceof Error && error.message === "LOG_DATE_NOT_GENERATED") {
       return {
         type: "error" as const,
-        message: "Selected date is outside generated logs.",
+        message: "This date isn't in the log.",
       };
     }
     return {
       type: "error" as const,
-      message: "Failed to add recipe to log",
+      message: "Couldn't add recipe to log. Try again.",
     };
   }
 
@@ -184,7 +184,7 @@ export async function upsertLogSlotAction(input: UpsertLogSlotInput) {
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid slot data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -194,11 +194,11 @@ export async function upsertLogSlotAction(input: UpsertLogSlotInput) {
   } catch (error) {
     console.error("Error updating log slot", error);
     if (error instanceof Error && error.message === "LOG_SLOT_NOT_EMPTY") {
-      return { type: "error" as const, message: "This slot already contains a meal. Edit the meal instead." };
+      return { type: "error" as const, message: "This meal already has an entry. Edit it instead." };
     }
     return {
       type: "error" as const,
-      message: "Failed to update log slot",
+      message: "Couldn't update meal. Try again.",
     };
   }
 
@@ -209,7 +209,7 @@ export async function upsertLogSlotAction(input: UpsertLogSlotInput) {
 export async function upsertLogSlotForDateAction(input: UpsertLogSlotForDateInput) {
   const parsed = upsertLogSlotForDateSchema.safeParse(input);
   if (!parsed.success) {
-    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid slot data" };
+    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   }
   try {
     const { id: userId } = await requireUser();
@@ -219,15 +219,15 @@ export async function upsertLogSlotForDateAction(input: UpsertLogSlotForDateInpu
   } catch (error) {
     console.error("Error updating log slot", error);
     if (error instanceof Error && error.message === "LOG_SLOT_NOT_EMPTY") {
-      return { type: "error" as const, message: "This slot already contains a meal. Edit the meal instead." };
+      return { type: "error" as const, message: "This meal already has an entry. Edit it instead." };
     }
     if (error instanceof Error && error.message === "PLANLESS_LOG_REQUIRES_MIGRATION") {
-      return { type: "error" as const, message: "Logging without a plan requires a database update. Your entry was not saved." };
+      return { type: "error" as const, message: "Couldn't save this entry. Contact support." };
     }
     if (error instanceof Error && error.message === "NO_UNUSED_PLAN_SLOT") {
-      return { type: "error" as const, message: "No remaining planner slots for this meal." };
+      return { type: "error" as const, message: "Nothing left of this planned meal to log." };
     }
-    return { type: "error" as const, message: "Failed to update log slot" };
+    return { type: "error" as const, message: "Couldn't update meal. Try again." };
   }
 }
 
@@ -236,7 +236,7 @@ export async function placePlannerPoolItemAction(input: PlacePlannerPoolItemInpu
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid planner pool data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -252,12 +252,12 @@ export async function placePlannerPoolItemAction(input: PlacePlannerPoolItemInpu
     ) {
       return {
         type: "error" as const,
-        message: "No remaining planner slots for this meal.",
+        message: "Nothing left of this planned meal to log.",
       };
     }
     return {
       type: "error" as const,
-      message: "Failed to place planner item",
+      message: "Couldn't add meal. Try again.",
     };
   }
 
@@ -270,7 +270,7 @@ export async function clearLogSlotForDateAction(input: ClearLogSlotForDateInput)
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid slot data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -281,7 +281,7 @@ export async function clearLogSlotForDateAction(input: ClearLogSlotForDateInput)
     console.error("Error clearing log slot", error);
     return {
       type: "error" as const,
-      message: "Failed to clear slot assignment",
+      message: "Couldn't clear meal. Try again.",
     };
   }
 
@@ -294,7 +294,7 @@ export async function clearLogEntryAssignmentAction(input: ClearLogEntryAssignme
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid slot data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -305,7 +305,7 @@ export async function clearLogEntryAssignmentAction(input: ClearLogEntryAssignme
     console.error("Error clearing log entry assignment", error);
     return {
       type: "error" as const,
-      message: "Failed to clear slot assignment",
+      message: "Couldn't clear meal. Try again.",
     };
   }
 
@@ -318,7 +318,7 @@ export async function duplicateLogEntryAction(input: DuplicateLogEntryInput) {
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid duplicate data",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -330,12 +330,12 @@ export async function duplicateLogEntryAction(input: DuplicateLogEntryInput) {
     if (error instanceof Error && error.message === "TARGET_LOG_ENTRY_NOT_FOUND") {
       return {
         type: "error" as const,
-        message: "Selected date does not exist in this log.",
+        message: "This date isn't in the log.",
       };
     }
     return {
       type: "error" as const,
-      message: "Failed to duplicate log entry",
+      message: "Couldn't duplicate meal. Try again.",
     };
   }
 
@@ -346,7 +346,7 @@ export async function duplicateLogEntryAction(input: DuplicateLogEntryInput) {
 export async function moveLogSlotAction(input: MoveLogSlotInput) {
   const parsed = moveLogSlotSchema.safeParse(input);
   if (!parsed.success) {
-    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Invalid slot data" };
+    return { type: "error" as const, message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again." };
   }
   try {
     const { id: userId } = await requireUser();
@@ -358,7 +358,7 @@ export async function moveLogSlotAction(input: MoveLogSlotInput) {
     return { type: "success" as const, ...result };
   } catch (error) {
     console.error("Error moving log slot", error);
-    return { type: "error" as const, message: "Failed to move log slot" };
+    return { type: "error" as const, message: "Couldn't move meal. Try again." };
   }
 }
 
@@ -367,7 +367,7 @@ export async function appendNextLogDayAction(input: AppendNextLogDayInput) {
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid log day request",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -385,7 +385,7 @@ export async function appendNextLogDayAction(input: AppendNextLogDayInput) {
     console.error("Error appending next log day", error);
     return {
       type: "error" as const,
-      message: "Failed to add next day",
+      message: "Couldn't add day. Try again.",
     };
   }
 }
@@ -395,7 +395,7 @@ export async function removeLogDayAction(input: RemoveLogDayInput) {
   if (!parsed.success) {
     return {
       type: "error" as const,
-      message: parsed.error.issues[0]?.message ?? "Invalid remove day request",
+      message: parsed.error.issues[0]?.message ?? "Couldn't save. Reload and try again.",
     };
   }
 
@@ -417,7 +417,7 @@ export async function removeLogDayAction(input: RemoveLogDayInput) {
     }
     return {
       type: "error" as const,
-      message: "Failed to remove day",
+      message: "Couldn't remove day. Try again.",
     };
   }
 }
@@ -443,6 +443,6 @@ export async function deleteLogAction(
     return { type: "success", nextLogId };
   } catch (error) {
     console.error("Error deleting log", error);
-    return { type: "error", message: "Failed to delete log." };
+    return { type: "error", message: "Couldn't delete log. Try again." };
   }
 }

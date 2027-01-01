@@ -43,7 +43,7 @@ export function ShoppingItemsList({ items }: { items: ShoppingItems }) {
           </li>
         );
       })}
-      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">No shopping items found.</li> : null}
+      {items.length === 0 ? <li className="rounded-md border border-border bg-card p-nest type-body text-muted-foreground">No shopping items match. Try other filters, or clear them.</li> : null}
     </ul>
   );
 }

@@ -206,7 +206,7 @@ export function GroceriesLayoutEditDialog({
           await endLayoutMutation();
         } catch {
           cancelLayoutSync?.();
-          toast.error("Could not save grocery layout. Try again.");
+          toast.error("Couldn't save layout. Try again.");
         }
       });
     },
@@ -268,7 +268,7 @@ export function GroceriesLayoutEditDialog({
         await endLayoutMutation();
       } catch {
         if (shouldPulseList) cancelLayoutSync?.();
-        toast.error("Could not save grocery layout. Try again.");
+        toast.error("Couldn't save layout. Try again.");
       }
     });
   }, [
@@ -329,7 +329,7 @@ export function GroceriesLayoutEditDialog({
         await endLayoutMutation();
       } catch {
         cancelLayoutSync?.();
-        toast.error("Could not delete grocery layout. Try again.");
+        toast.error("Couldn't delete layout. Try again.");
       }
     });
   };
@@ -413,7 +413,7 @@ export function GroceriesLayoutEditDialog({
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete layout?</AlertDialogTitle>
-                  <AlertDialogDescription>Lists using this layout will switch to Default. This cannot be undone.</AlertDialogDescription>
+                  <AlertDialogDescription>Lists using this layout will switch to Default. This can&apos;t be undone.</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>

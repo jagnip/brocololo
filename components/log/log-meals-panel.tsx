@@ -787,7 +787,7 @@ export function LogMealsPanel({
 
   const openMeal = (slot: LogSlotData, meal: LogRecipeCardData) => {
     if (!meal.entryRecipeId) {
-      toast.error("This meal cannot be edited until its migration is complete");
+      toast.error("This meal can't be edited yet. Contact support.");
       return;
     }
     setSelection({
@@ -800,7 +800,7 @@ export function LogMealsPanel({
   const removeMeal = (slot: LogSlotData, meal: LogRecipeCardData) => {
     const mealId = meal.entryRecipeId;
     if (!mealId) {
-      toast.error("This meal cannot be removed until its migration is complete");
+      toast.error("This meal can't be removed yet. Contact support.");
       return;
     }
     if (selection?.type === "edit" && selection.draft.mealId === mealId) setSelection(null);

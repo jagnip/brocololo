@@ -200,7 +200,7 @@ export function LogIngredientsForm({
                 onValueChange={onSelectedRecipeIdChange}
                 placeholder="Select a recipe…"
                 searchPlaceholder="Search recipe…"
-                emptyLabel="No recipe found."
+                emptyLabel="No recipe found"
                 allowClear
                 clearLabel="Clear recipe"
               />

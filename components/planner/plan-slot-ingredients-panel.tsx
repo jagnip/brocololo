@@ -129,7 +129,7 @@ function RecipeIngredientList({
   if (lines.length === 0) {
     return (
       <p className="type-body text-muted-foreground">
-        No ingredients for the selected eaters.
+        No ingredients for these people.
       </p>
     );
   }
@@ -286,7 +286,7 @@ function CustomIngredientEditor({
                     }}
                     placeholder="Select ingredient…"
                     searchPlaceholder="Search ingredient…"
-                    emptyLabel="No ingredient found."
+                    emptyLabel="No ingredient found"
                     allowClear
                     clearLabel="Clear ingredient"
                   />

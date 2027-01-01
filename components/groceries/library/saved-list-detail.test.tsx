@@ -62,11 +62,11 @@ describe("SavedListDetail", () => {
     const { rerender } = render(<SavedListDetail {...props} list={list} />);
     const emptyList = { ...list, items: [] };
     rerender(<SavedListDetail {...props} list={emptyList} />);
-    expect(screen.getByText("No items in this list. Add items to get started.")).toBeInTheDocument();
+    expect(screen.getByText("This list is empty. Add items to fill it.")).toBeInTheDocument();
     rerender(<SavedListDetail {...props} list={list} />);
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeInTheDocument();
     rerender(<SavedListDetail {...props} list={{ ...emptyList, id: "other" }} />);
-    expect(screen.getByText("No items in this list. Add items to get started.")).toBeInTheDocument();
+    expect(screen.getByText("This list is empty. Add items to fill it.")).toBeInTheDocument();
   });
 
   it("preserves pending changes across refreshed props and rolls back to the latest props", async () => {

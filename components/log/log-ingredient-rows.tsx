@@ -236,7 +236,7 @@ export function LogIngredientRows({
             : undefined,
           placeholder: "Select ingredient…",
           searchPlaceholder: "Search ingredient…",
-          emptyLabel: "No ingredient found.",
+          emptyLabel: "No ingredient found",
           allowClear: true,
           clearLabel: "Clear ingredient",
           disabled,

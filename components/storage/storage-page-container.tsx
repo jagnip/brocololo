@@ -57,7 +57,7 @@ export async function StoragePageContainer() {
       {rollingMeals === null ? (
         <Alert>
           <AlertTitle>Rolling meals need migration</AlertTitle>
-          <AlertDescription>Your planned meals are unavailable until they have been reviewed and migrated. Contact support, then reload this page.</AlertDescription>
+          <AlertDescription>Your planned meals are unavailable until they have been reviewed and migrated. Contact support, then reload.</AlertDescription>
         </Alert>
       ) : null}
     </div>
