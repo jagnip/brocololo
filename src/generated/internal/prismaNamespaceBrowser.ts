@@ -60,6 +60,7 @@ export const ModelName = {
   ShoppingLayoutPreset: 'ShoppingLayoutPreset',
   ShoppingLayoutPresetCategory: 'ShoppingLayoutPresetCategory',
   ShoppingList: 'ShoppingList',
+  RecipeShare: 'RecipeShare',
   ShoppingListShare: 'ShoppingListShare',
   ShoppingListItem: 'ShoppingListItem',
   PlanSlot: 'PlanSlot',
@@ -216,6 +217,18 @@ export const ShoppingListScalarFieldEnum = {
 } as const
 
 export type ShoppingListScalarFieldEnum = (typeof ShoppingListScalarFieldEnum)[keyof typeof ShoppingListScalarFieldEnum]
+
+
+export const RecipeShareScalarFieldEnum = {
+  id: 'id',
+  recipeId: 'recipeId',
+  token: 'token',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  createdByUserId: 'createdByUserId'
+} as const
+
+export type RecipeShareScalarFieldEnum = (typeof RecipeShareScalarFieldEnum)[keyof typeof RecipeShareScalarFieldEnum]
 
 
 export const ShoppingListShareScalarFieldEnum = {

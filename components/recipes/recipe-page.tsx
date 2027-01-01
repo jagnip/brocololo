@@ -1,5 +1,5 @@
 "use client";
-import { Archive, ArchiveRestore, NotebookPen, Pencil, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, NotebookPen, Pencil, Share, Trash2 } from "lucide-react";
 
 import { Badge } from "../ui/badge";
 import { ImageGallery } from "./image-gallery";
@@ -16,6 +16,7 @@ import { IngredientsSection } from "@/components/recipes/recipe-page/ingredients
 import { CookingForStripe } from "@/components/recipes/recipe-page/cooking-for-stripe";
 import { NotesSection } from "@/components/recipes/recipe-page/notes-section";
 import { RecipeAddToLogDialogContainer } from "@/components/recipes/recipe-page/add-to-log/add-to-log-dialog-container";
+import { RecipeShareDialog } from "@/components/recipes/share/recipe-share-dialog";
 import { RecipeDeleteDialog } from "@/components/recipes/recipe-delete-dialog";
 import {
   archiveRecipeAction,
@@ -42,6 +43,7 @@ export default function RecipePage({
 }: RecipePageProps) {
   const [isAddToLogOpen, setIsAddToLogOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [isArchivePending, startArchiveTransition] = useTransition();
   const router = useRouter();
   const { recipe, ingredients, familyMembers } = useRecipePageBaseData();
@@ -52,6 +54,7 @@ export default function RecipePage({
   useEffect(() => {
     setIsAddToLogOpen(false);
     setIsDeleteOpen(false);
+    setIsShareOpen(false);
   }, [recipe.id]);
 
   const setArchived = useCallback((archived: boolean) => {
@@ -132,6 +135,16 @@ export default function RecipePage({
       overflowMenu: {
         ariaLabel: "Recipe actions",
         items: [
+          ...(isArchived
+            ? []
+            : [
+                {
+                  id: "share-recipe",
+                  label: "Share recipe",
+                  icon: <Share />,
+                  onSelect: () => setIsShareOpen(true),
+                },
+              ]),
           {
             id: "edit-recipe",
             label: "Edit recipe",
@@ -253,6 +266,7 @@ export default function RecipePage({
           ingredientFormDependencies={ingredientFormDependencies}
         />
       ) : null}
+      <RecipeShareDialog recipeId={recipe.id} open={isShareOpen} onOpenChange={setIsShareOpen} />
       <RecipeDeleteDialog
         recipeId={recipe.id}
         recipeName={recipe.name}

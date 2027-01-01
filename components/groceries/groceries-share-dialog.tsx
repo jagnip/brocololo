@@ -92,7 +92,7 @@ export function GroceriesShareDialog({
       }
       setShareUrl(null);
       setExpiresAt(null);
-      toast.success("Share link revoked.");
+      toast.success("Sharing stopped");
     });
   };
 
@@ -145,7 +145,7 @@ export function GroceriesShareDialog({
                 onClick={() => void onRevokeLink()}
                 disabled={isMutating || isLoading}
               >
-                Revoke link
+                Stop sharing
               </Button>
               <div className="flex flex-wrap gap-2">
                 <Button

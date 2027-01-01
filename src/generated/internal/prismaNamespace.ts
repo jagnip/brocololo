@@ -393,6 +393,7 @@ export const ModelName = {
   ShoppingLayoutPreset: 'ShoppingLayoutPreset',
   ShoppingLayoutPresetCategory: 'ShoppingLayoutPresetCategory',
   ShoppingList: 'ShoppingList',
+  RecipeShare: 'RecipeShare',
   ShoppingListShare: 'ShoppingListShare',
   ShoppingListItem: 'ShoppingListItem',
   PlanSlot: 'PlanSlot',
@@ -454,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "shoppingItemUserCustomization" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "logPreset" | "logPresetIngredient" | "logExtrasSelection" | "logPresetConsumption" | "ingredientList" | "ingredientListItem"
+    modelProps: "category" | "user" | "familyMember" | "plan" | "planAudienceMember" | "groceryIngredient" | "shoppingLayoutPreset" | "shoppingLayoutPresetCategory" | "shoppingList" | "recipeShare" | "shoppingListShare" | "shoppingListItem" | "planSlot" | "planSlotAudienceMember" | "planBatch" | "planBatchRemainderResolution" | "planBatchStorageRow" | "planBatchStorageRowAudienceMember" | "planSlotCustomIngredient" | "planSlotAlternative" | "recipe" | "rollingQueueState" | "rollingCapturedPlan" | "rollingMealEntry" | "rollingMealUnit" | "rollingMealPlacement" | "storedMealLot" | "storedMealLotAudienceMember" | "storedMealEvent" | "recipeAudienceMember" | "recipeMemberPreference" | "recipeMemberPortion" | "ingredient" | "ingredientUserCustomization" | "unit" | "ingredientUnit" | "recipeIngredient" | "recipeIngredientMemberTarget" | "recipeIngredientMemberAdjustment" | "recipeIngredientGroup" | "recipeInstruction" | "recipeInstructionIngredient" | "ingredientCategory" | "shoppingItem" | "shoppingItemUserCustomization" | "recipeImage" | "log" | "logEntry" | "logEntryRecipe" | "logIngredient" | "logPreset" | "logPresetIngredient" | "logExtrasSelection" | "logPresetConsumption" | "ingredientList" | "ingredientListItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1121,6 +1122,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ShoppingListCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ShoppingListCountAggregateOutputType> | number
+        }
+      }
+    }
+    RecipeShare: {
+      payload: Prisma.$RecipeSharePayload<ExtArgs>
+      fields: Prisma.RecipeShareFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecipeShareFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecipeShareFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        findFirst: {
+          args: Prisma.RecipeShareFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecipeShareFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        findMany: {
+          args: Prisma.RecipeShareFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>[]
+        }
+        create: {
+          args: Prisma.RecipeShareCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        createMany: {
+          args: Prisma.RecipeShareCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecipeShareCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>[]
+        }
+        delete: {
+          args: Prisma.RecipeShareDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        update: {
+          args: Prisma.RecipeShareUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        deleteMany: {
+          args: Prisma.RecipeShareDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecipeShareUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecipeShareUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>[]
+        }
+        upsert: {
+          args: Prisma.RecipeShareUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSharePayload>
+        }
+        aggregate: {
+          args: Prisma.RecipeShareAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecipeShare>
+        }
+        groupBy: {
+          args: Prisma.RecipeShareGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeShareGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecipeShareCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeShareCountAggregateOutputType> | number
         }
       }
     }
@@ -4661,6 +4736,18 @@ export const ShoppingListScalarFieldEnum = {
 export type ShoppingListScalarFieldEnum = (typeof ShoppingListScalarFieldEnum)[keyof typeof ShoppingListScalarFieldEnum]
 
 
+export const RecipeShareScalarFieldEnum = {
+  id: 'id',
+  recipeId: 'recipeId',
+  token: 'token',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  createdByUserId: 'createdByUserId'
+} as const
+
+export type RecipeShareScalarFieldEnum = (typeof RecipeShareScalarFieldEnum)[keyof typeof RecipeShareScalarFieldEnum]
+
+
 export const ShoppingListShareScalarFieldEnum = {
   id: 'id',
   shoppingListId: 'shoppingListId',
@@ -5574,6 +5661,7 @@ export type GlobalOmitConfig = {
   shoppingLayoutPreset?: Prisma.ShoppingLayoutPresetOmit
   shoppingLayoutPresetCategory?: Prisma.ShoppingLayoutPresetCategoryOmit
   shoppingList?: Prisma.ShoppingListOmit
+  recipeShare?: Prisma.RecipeShareOmit
   shoppingListShare?: Prisma.ShoppingListShareOmit
   shoppingListItem?: Prisma.ShoppingListItemOmit
   planSlot?: Prisma.PlanSlotOmit
