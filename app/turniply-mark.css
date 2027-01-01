@@ -65,3 +65,34 @@
   5.95% { transform: rotate(1deg); }
   7.08%, 100% { transform: none; }
 }
+
+/* Landing page: idle swing every 6s instead of 12s. Hover rules above are more specific, so hover still wins.
+   Same swing; the 850ms is the first 14.17% of a 6s cycle. */
+@media (prefers-reduced-motion: no-preference) {
+  .turniply-mark-lively .turniply-mark-leaf-l {
+    animation: turniply-leaf-idle6-l 6s cubic-bezier(0.37, 0, 0.63, 1) 3s infinite;
+  }
+  .turniply-mark-lively .turniply-mark-leaf-r {
+    animation: turniply-leaf-idle6-r 6s cubic-bezier(0.37, 0, 0.63, 1) 3.07s infinite;
+  }
+}
+
+@keyframes turniply-leaf-idle6-l {
+  0% { transform: none; }
+  1.98% { transform: rotate(-9deg) skewX(1.5deg); }
+  4.54% { transform: rotate(6deg) skewX(-1deg); }
+  7.08% { transform: rotate(-4deg) skewX(0.6deg); }
+  9.64% { transform: rotate(2deg); }
+  11.9% { transform: rotate(-1deg); }
+  14.17%, 100% { transform: none; }
+}
+
+@keyframes turniply-leaf-idle6-r {
+  0% { transform: none; }
+  1.98% { transform: rotate(9deg) skewX(-1.5deg); }
+  4.54% { transform: rotate(-6deg) skewX(1deg); }
+  7.08% { transform: rotate(4deg) skewX(-0.6deg); }
+  9.64% { transform: rotate(-2deg); }
+  11.9% { transform: rotate(1deg); }
+  14.17%, 100% { transform: none; }
+}

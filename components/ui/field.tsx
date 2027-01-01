@@ -46,16 +46,23 @@ function FieldError({ className, ...props }: AriaFieldErrorProps) {
   )
 }
 
+// Shared Entry field shell: surface, focus recipe, invalid and disabled states.
+const fieldGroupShell = [
+  "relative flex w-full items-center border border-input bg-card text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs transition-shadow",
+  /* Focus Within */
+  "data-[focus-within]:outline-none data-[focus-within]:border-primary data-[focus-within]:ring-[3px] data-[focus-within]:ring-primary/25",
+  /* Invalid (pass isInvalid) */
+  "data-[invalid]:border-destructive",
+  /* Disabled */
+  "data-[disabled]:opacity-50",
+]
+
 const fieldGroupVariants = cva("", {
   variants: {
     variant: {
-      default: [
-        "relative flex h-9 pointer-coarse:h-11 w-full items-center rounded-md border border-input bg-card px-3 py-2 text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs transition-shadow",
-        /* Focus Within */
-        "data-[focus-within]:outline-none data-[focus-within]:border-primary data-[focus-within]:ring-[3px] data-[focus-within]:ring-primary/25",
-        /* Disabled */
-        "data-[disabled]:opacity-50",
-      ],
+      default: [...fieldGroupShell, "h-9 pointer-coarse:h-11 rounded-md px-3 py-2"],
+      /* Single-field hero form with the submit Button inside the shell (landing page). */
+      hero: [...fieldGroupShell, "h-12 pointer-coarse:h-14 rounded-lg pl-4 pr-1.5"],
       ghost: "",
     },
   },

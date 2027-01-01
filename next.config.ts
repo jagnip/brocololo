@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  // The landing page reads the ingredient icon folder at request time; ship it with the function.
+  outputFileTracingIncludes: {
+    "/": ["./public/icons/ingredients/**/*"],
+  },
   logging: {
     fetches: {
       fullUrl: true,
