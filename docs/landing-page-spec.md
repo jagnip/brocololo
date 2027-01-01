@@ -28,7 +28,7 @@ The design was settled in a prototype: the Stamp trail, finger drawing on touch,
 14. As a visitor on desktop, I want a click on empty space to throw a burst of icons, so that there's a surprise to discover.
 15. As a visitor on a phone, I want dragging my finger to stamp icons, so that I get the same fun without a mouse.
 16. As a visitor on a phone, I want a tap on empty space to throw a burst, so that a single touch also does something.
-17. As a visitor, I want a short scripted wave of stamps when the page loads, so that I can see there's something to play with.
+17. As a visitor, I want a few stamps to pop up around the content when the page loads, without covering the text, so that I can see there's something to play with.
 18. As a visitor, I want icons to be drawn from the whole ingredient icon set in random order, so that every visit looks different.
 19. As a visitor who prefers reduced motion, I want the trail and entrance motion off, so that the page doesn't animate at me.
 20. As a keyboard or screen-reader user, I want the email field labelled and the status announced, so that I can request access without seeing the page.
@@ -58,7 +58,7 @@ The design was settled in a prototype: the Stamp trail, finger drawing on touch,
 - **Stamp trail.** A client component that owns one fixed, pointer-transparent, `aria-hidden` layer behind the content and animates it with a single requestAnimationFrame loop and direct DOM writes, so React never re-renders per particle. Behaviour from the prototype:
   - On pointer move (mouse, or touch while dragging), a stamp spawns every 92px of travel. Each stamp is 56–76px, randomly rotated ±25°, and lives 2600ms: it plops in with overshoot and a settling wobble, then pops by scaling up and vanishing.
   - On pointer down outside interactive elements, 14 icons are tossed radially with gravity (0.0022 px/ms²), spinning, and fade out after 2200ms or when they leave the screen.
-  - On mount, a scripted 1600ms wave crosses the middle of the viewport.
+  - On load (after 700ms), about 7 stamps pop up one by one, 170ms apart and at least 120px from each other, in the free space around the hero and the footer, never over the text. The intro doesn't depend on the pointer, so a cursor already on the page doesn't cancel it. Chosen in a prototype over the original wave (it covered the copy), an orbit frame, a logo toss and a ghost cursor.
   - The page owns touch: the page surface disables panning, text selection and the long-press callout, so finger drags draw. This is safe because the page fits one viewport.
   - Success celebration: the form dispatches a window event, and the trail answers it with two staggered rings of stamps (10 at 150px, then 14 at 260px) around the form.
   - Reduced motion: no trail, no burst and no intro. A click places one static stamp.
