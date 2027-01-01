@@ -86,8 +86,11 @@
   --spacing-sheet: 1rem;
   --spacing-card-x: 1rem;
   --spacing-card-y: 0.75rem;
+
+  /* Spacing — empty-state blocks (EmptyState). */
   --spacing-empty-x: 1.5rem;
   --spacing-empty-y: 3.5rem;
+  --spacing-empty-section-y: 2rem;
 
   /* Rose-tinted elevation shadows (NomNom mockup pattern). */
   --shadow-rose-sm: 0 1px 2px 0 color-mix(in oklch, var(--rose-100) 60%, transparent);

@@ -36,7 +36,8 @@
     "comfort": "var(--spacing-comfort)",
     "block": "var(--spacing-block)",
     "empty-x": "var(--spacing-empty-x)",
-    "empty-y": "var(--spacing-empty-y)"
+    "empty-y": "var(--spacing-empty-y)",
+    "empty-section-y": "var(--spacing-empty-section-y)"
   },
   "theme": {
     "blocks": [
@@ -138,9 +139,18 @@
               "--spacing-nest": "0.5rem",
               "--spacing-sheet": "1rem",
               "--spacing-card-x": "1rem",
-              "--spacing-card-y": "0.75rem",
+              "--spacing-card-y": "0.75rem"
+            }
+          },
+          {
+            "description": "Empty-state block padding: horizontal, page-scale vertical and section-scale vertical.",
+            "use": "EmptyState only. empty-x is the horizontal padding of the page and section blocks, empty-y the vertical padding of a page-size block, empty-section-y the vertical padding of a section-size block.",
+            "status": "documented",
+            "comment": "Spacing — empty-state blocks (EmptyState).",
+            "declarations": {
               "--spacing-empty-x": "1.5rem",
-              "--spacing-empty-y": "3.5rem"
+              "--spacing-empty-y": "3.5rem",
+              "--spacing-empty-section-y": "2rem"
             }
           },
           {
