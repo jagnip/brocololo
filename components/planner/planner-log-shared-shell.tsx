@@ -370,7 +370,7 @@ export function PlannerLogSharedShell({
           description="Record what each person ate in Log."
           action={
             <Button asChild variant="outline">
-              <Link href="/log">Open Log</Link>
+              <Link href={ROUTES.log}>Open Log</Link>
             </Button>
           }
         />

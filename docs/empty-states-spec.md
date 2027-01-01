@@ -1,6 +1,6 @@
 # Empty states spec
 
-Decided from the `/proto/empty-states` prototype (31 December 2026 – 1 January 2027). Direction: **Dashed**, with grey Lucide icons. The full inventory, with source lines, is in the "Empty states review" section of [design-system-review.md](./design-system-review.md).
+Decided from a throwaway prototype (31 December 2026 – 1 January 2027, since deleted; it is in git history before the commit that removed `app/(main)/proto/empty-states`). Direction: **Dashed**, with grey Lucide icons. The full inventory, with source lines, is in the "Empty states review" section of [design-system-review.md](./design-system-review.md).
 
 ## Problem Statement
 
@@ -216,4 +216,4 @@ Approved copy per state is the prototype's proposal content. Key changes:
 - **Open canvas** was rejected because page-level states float without an edge on wide screens. **Row** was rejected because it loses the centered "nothing here" read at page size.
 - The user preferred grey Lucide icons to the coloured ingredient illustration, for every empty state.
 - Open question carried from the review: whether first-use states should repeat the header action. This spec assumes yes, with the identical label, because the mobile header action is docked away from the content.
-- Delete the prototype at `/proto/empty-states` once this spec is implemented. The decision record lives here and in the design review.
+- The prototype has been deleted. The decision record lives here and in the design review.

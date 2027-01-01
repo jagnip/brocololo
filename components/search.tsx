@@ -38,6 +38,16 @@ export function SearchInput({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currentQueryValue = searchParams.get(queryParam) ?? "";
   const [isPending, startTransition] = useTransition();
+  //the last URL value this input produced or saw; a different URL value came from somewhere else
+  const syncedQueryRef = useRef(currentQueryValue);
+
+  useEffect(() => {
+    //follow URL changes made elsewhere (e.g. an empty state's "Clear filters"), otherwise the
+    //stale text would be pushed back into the URL by the debounce below
+    if (currentQueryValue === syncedQueryRef.current) return;
+    syncedQueryRef.current = currentQueryValue;
+    setValue(currentQueryValue);
+  }, [currentQueryValue]);
 
   useEffect(() => {
     //set a timeout to update the URL after the user stops typing for 500ms (debounceMc)
@@ -67,6 +77,7 @@ export function SearchInput({
       //from URLSearchParams object to string
       const nextQuery = params.toString();
     
+      syncedQueryRef.current = trimmed;
       startTransition(() => { 
         router.push(nextQuery ? `${targetPath}?${nextQuery}` : targetPath);
       });

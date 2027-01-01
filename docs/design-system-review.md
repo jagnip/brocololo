@@ -111,7 +111,7 @@ No screenshot pass, contrast matrix, keyboard-clear reproduction, mobile layout 
 
 ## Empty states review
 
-Reviewed 31 December 2026 against HEAD `0ac6146`. Scope is every empty collection a user can reach. Slot placeholders, absent values on filled records, and combobox no-result labels are listed separately. The source was not changed. The prototype at `/proto/empty-states` (dev only) renders every state below as shipped, plus three candidate treatments.
+Reviewed 31 December 2026 against HEAD `0ac6146`. Scope is every empty collection a user can reach. Slot placeholders, absent values on filled records, and combobox no-result labels are listed separately. The source was not changed. A dev-only prototype rendered every state below as shipped, plus three candidate treatments. It has since been deleted; the Dashed direction was implemented.
 
 | Part | Verdict | Key number |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ Out of scope: slot placeholders (planner-slot-card.tsx:254, planner-plan-column-
 
 ### Prototype
 
-`/proto/empty-states` renders all 27 states in stand-ins for their real surroundings (filter bar, section heading, side column, dialog body). Use the picker or keys 1–4 to switch views:
+The prototype rendered all 27 states in stand-ins for their real surroundings (filter bar, section heading, side column, dialog body). Use the picker or keys 1–4 to switch views:
 
 | # | View | Axis | Wins when | Cost |
 | --- | --- | --- | --- | --- |
@@ -187,7 +187,7 @@ Out of scope: slot placeholders (planner-slot-card.tsx:254, planner-plan-column-
 
 All three proposals share copy and anatomy rules: "No {things} yet" for first use, a named cause plus an outline Clear action for no-match, a confirmation plus a review action for completion, and the missing prerequisite plus a link to it for blocked.
 
-**Decision (1 January 2027): Dashed, with grey Lucide icons for every empty state. Not implemented yet. See [empty-states-spec.md](./empty-states-spec.md).**
+**Decision (1 January 2027): Dashed, with grey Lucide icons for every empty state. Implemented. See [empty-states-spec.md](./empty-states-spec.md).**
 
 ### Fix next
 
