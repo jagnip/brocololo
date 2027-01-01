@@ -160,6 +160,16 @@ export async function getRecipeBySlug(
   });
 }
 
+export async function getRecipeById(
+  userId: string,
+  recipeId: string,
+): Promise<RecipeType | null> {
+  return await prisma.recipe.findFirst({
+    where: { id: recipeId, userId },
+    include: recipeInclude,
+  });
+}
+
 export async function getRecipes(
   userId: string,
   occasion?: string,

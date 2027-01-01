@@ -63,6 +63,11 @@ export type ShoppingLayoutPresetCategory = Prisma.ShoppingLayoutPresetCategoryMo
  */
 export type ShoppingList = Prisma.ShoppingListModel
 /**
+ * Model RecipeShare
+ * 
+ */
+export type RecipeShare = Prisma.RecipeShareModel
+/**
  * Model ShoppingListShare
  * 
  */

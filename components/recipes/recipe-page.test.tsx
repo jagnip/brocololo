@@ -37,6 +37,12 @@ vi.mock("@/actions/recipe-actions", () => ({
   deleteRecipeAction: vi.fn(),
 }));
 
+vi.mock("@/actions/recipe-share-actions", () => ({
+  getActiveRecipeShareAction: vi.fn().mockResolvedValue({ type: "none" }),
+  createRecipeShareAction: vi.fn(),
+  revokeRecipeShareAction: vi.fn(),
+}));
+
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
   return {
@@ -540,6 +546,30 @@ describe("RecipePage nutrition integration", () => {
     vi.mocked(unarchiveRecipeAction).mockResolvedValue({ type: "success" });
     await chooseRecipeAction(user, "Restore recipe");
     expect(unarchiveRecipeAction).toHaveBeenCalledWith(recipe.id);
+  });
+
+  it("opens the share dialog from the recipe menu", async () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    const user = userEvent.setup();
+    renderRecipePage(recipe, ingredients);
+
+    await chooseRecipeAction(user, "Share recipe");
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Share recipe" })).toBeInTheDocument();
+    const { getActiveRecipeShareAction } = await import("@/actions/recipe-share-actions");
+    expect(getActiveRecipeShareAction).toHaveBeenCalledWith(recipe.id);
+  });
+
+  it("does not offer sharing for archived recipes", async () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    const user = userEvent.setup();
+    renderRecipePage({ ...recipe, archivedAt: new Date() }, ingredients);
+
+    await openRecipeActionsMenu(user);
+
+    expect(screen.getByRole("menuitem", { name: "Restore recipe" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Share recipe" })).not.toBeInTheDocument();
   });
 
   // Add-to-log rows use SearchableSelect without inline create; covered in log-day-view tests.

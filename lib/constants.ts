@@ -52,6 +52,7 @@ export const ROUTES = {
   // Dedicated edit page for a persisted grocery list.
   groceriesEdit: (planId: string) => `/groceries/${planId}/edit`,
   shareGroceries: (token: string) => `/share/groceries/${token}`,
+  shareRecipe: (token: string) => `/share/recipes/${token}`,
   /** URL prefix for log routes; there is no list page at this path (index redirects). */
   log: "/log",
   logCurrent: "/log/current",

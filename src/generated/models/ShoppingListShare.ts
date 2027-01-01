@@ -447,10 +447,6 @@ export type ShoppingListShareUncheckedUpdateManyWithoutShoppingListNestedInput =
   deleteMany?: Prisma.ShoppingListShareScalarWhereInput | Prisma.ShoppingListShareScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type ShoppingListShareCreateWithoutCreatedByInput = {
   id?: string
   token: string
