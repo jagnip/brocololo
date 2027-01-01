@@ -175,7 +175,8 @@ export function StampTrail({ icons }: { icons: string[] }) {
     const onPointerDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement).closest("a,button,input,label,[role=button]")) return;
       last = { x: e.clientX, y: e.clientY };
-      if (reduced) spawn("stamp", e.clientX, e.clientY);
+      // A mouse click throws a burst. A touch is the start of a drawing: one stamp, then the drag continues it.
+      if (reduced || e.pointerType !== "mouse") spawn("stamp", e.clientX, e.clientY);
       else burst(e.clientX, e.clientY);
     };
     const onPointerEnd = (e: PointerEvent) => {
