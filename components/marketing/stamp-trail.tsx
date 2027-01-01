@@ -32,7 +32,23 @@ const STAMP_SPACING = 92; // px of pointer travel between stamps
 const STAMP_LIFE = 2600;
 const TOSS_LIFE = 2200;
 const GRAVITY = 0.0022; // px/ms²
-const INTRO_MS = 1600;
+const INTRO_DELAY = 700; // let the text arrive first
+const INTRO_STAMPS = 7;
+const INTRO_STAGGER = 170;
+const INTRO_MIN_GAP = 120; // px between intro stamps
+
+/**
+ * Areas the intro must keep clear of: the hero's children and the footer, padded.
+ * Full-width wrappers (the form row) stand in for their content box.
+ */
+function blockedRects(pad: number) {
+  return [...document.querySelectorAll("[data-landing-hero] > *, [data-landing-footer] > *")].map((el) => {
+    const box =
+      el.clientWidth >= (el.parentElement?.clientWidth ?? 0) - 1 && el.firstElementChild ? el.firstElementChild : el;
+    const r = box.getBoundingClientRect();
+    return { left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad };
+  });
+}
 const PRELOAD_AHEAD = 24;
 
 const iconSrc = (name: string) => `/icons/ingredients/${name}.svg`;
@@ -121,7 +137,6 @@ export function StampTrail({ icons }: { icons: string[] }) {
 
     let last: { x: number; y: number } | null = null;
     let travelled = 0;
-    let intro = !reduced;
     const trailTo = (x: number, y: number) => {
       if (last) {
         travelled += Math.hypot(x - last.x, y - last.y);
@@ -133,14 +148,32 @@ export function StampTrail({ icons }: { icons: string[] }) {
       last = { x, y };
     };
 
+    // Intro: a few stamps pop up one by one in the empty space around the content, hinting that the
+    // page reacts. Independent of the pointer, so a cursor already on the page doesn't cancel it.
+    if (!reduced) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const blocked = blockedRects(52); // half the largest stamp rotated 25° (~95px), plus a little air
+      const isFree = (x: number, y: number) =>
+        !blocked.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom);
+      const points: { x: number; y: number }[] = [];
+      for (let tries = 0; tries < 400 && points.length < INTRO_STAMPS; tries++) {
+        const x = rand(44, w - 44);
+        const y = rand(44, h - 44);
+        if (!isFree(x, y) || points.some((p) => Math.hypot(p.x - x, p.y - y) < INTRO_MIN_GAP)) continue;
+        points.push({ x, y });
+      }
+      points.forEach((p, i) =>
+        timers.push(window.setTimeout(() => spawn("stamp", p.x, p.y), INTRO_DELAY + i * INTRO_STAGGER)),
+      );
+    }
+
     // Mouse stamps on hover; touch stamps while the finger drags (the page disables panning).
     const onPointerMove = (e: PointerEvent) => {
-      intro = false;
       if (!reduced) trailTo(e.clientX, e.clientY);
     };
     const onPointerDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement).closest("a,button,input,label,[role=button]")) return;
-      intro = false;
       last = { x: e.clientX, y: e.clientY };
       if (reduced) spawn("stamp", e.clientX, e.clientY);
       else burst(e.clientX, e.clientY);
@@ -167,23 +200,9 @@ export function StampTrail({ icons }: { icons: string[] }) {
 
     let raf = 0;
     let prev = performance.now();
-    const start = prev;
     const tick = (now: number) => {
       const dt = Math.min(48, now - prev);
       prev = now;
-
-      // Scripted wave across the middle so visitors see there's something to play with.
-      if (intro) {
-        const t = (now - start) / INTRO_MS;
-        if (t < 1) {
-          const w = window.innerWidth;
-          const h = window.innerHeight;
-          trailTo(w * (0.2 + 0.6 * t), h * 0.5 + Math.sin(t * Math.PI * 3) * h * 0.12);
-        } else {
-          intro = false;
-          last = null;
-        }
-      }
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];

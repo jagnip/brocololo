@@ -18,7 +18,7 @@ export function LandingPage({ icons }: { icons: string[] }) {
   return (
     <main className="relative flex min-h-svh touch-none flex-col overflow-hidden bg-background px-4 select-none touch-callout-none">
       <StampTrail icons={icons} />
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center py-16 text-center">
+      <div data-landing-hero className="relative z-10 flex flex-1 flex-col items-center justify-center py-16 text-center">
         <Link
           href={ROUTES.home}
           aria-label={APP_NAME}
@@ -43,7 +43,7 @@ export function LandingPage({ icons }: { icons: string[] }) {
           <AccessRequestForm />
         </div>
       </div>
-      <footer className={`${enter} relative z-10 flex justify-center pb-8`}>
+      <footer data-landing-footer className={`${enter} relative z-10 flex justify-center pb-8`}>
         <p className="type-caption text-muted-foreground">
           Already have access?{" "}
           <Link

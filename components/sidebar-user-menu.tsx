@@ -99,7 +99,7 @@ export function SidebarUserMenu() {
           Manage account
         </DropdownMenuItem>
         <DropdownMenuItem
-          onSelect={() => void clerk.signOut({ redirectUrl: ROUTES.signIn })}
+          onSelect={() => void clerk.signOut({ redirectUrl: ROUTES.home })}
         >
           <LogOut />
           Sign out
