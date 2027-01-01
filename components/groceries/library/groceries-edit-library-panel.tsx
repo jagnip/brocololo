@@ -523,6 +523,7 @@ export function GroceriesEditLibraryPanel({
                             ingredientName={ingredient.name}
                             ingredientSupermarketUrl={ingredient.supermarketUrl}
                             ingredientDescriptor={ingredient.descriptor}
+                            ingredientBrand={ingredient.brand}
                             ingredientIcon={ingredient.icon}
                             pageVariant={isPageChrome}
                             onAddToGroceries={onAddIngredientToGroceries}
