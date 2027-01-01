@@ -950,10 +950,10 @@ describe("RecipePage empty sections", () => {
     const { recipe, ingredients } = createRecipeFixture();
     renderRecipePage({ ...recipe, ingredients: [], instructions: [] }, ingredients);
 
-    const statuses = screen.getAllByRole("status");
-    expect(statuses).toHaveLength(2);
-    expect(statuses[0]).toHaveTextContent("No instructions yet");
-    expect(statuses[1]).toHaveTextContent("No ingredients yet");
+    expect(screen.getByText("No ingredients yet")).toBeInTheDocument();
+    expect(screen.getByText("No instructions yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add ingredients" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add instructions" })).toBeInTheDocument();
   });
 
   it("shows no empty state when the recipe has ingredients and instructions", () => {

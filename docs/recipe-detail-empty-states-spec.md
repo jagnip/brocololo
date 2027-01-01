@@ -1,6 +1,6 @@
 # Recipe detail empty states spec
 
-Decided from a throwaway prototype (1 January 2027) at `/proto/recipe-empty-states/[recipe]`, which renders a real recipe with its ingredients, instructions or both removed. Direction: **Section** with an outline action. Builds on [empty-states-spec.md](./empty-states-spec.md) and reuses its `EmptyState` component.
+Decided from a throwaway prototype (1 January 2027, deleted and never committed), which rendered a real recipe with its ingredients, instructions or both removed. Direction: **Section** with an outline action. Builds on [empty-states-spec.md](./empty-states-spec.md) and reuses its `EmptyState` component.
 
 ## Problem Statement
 
@@ -106,4 +106,4 @@ Each empty state says what's missing, what adding it gets you, and has one **out
 
 - Prototype directions compared: **Section** (chosen by the user), **Inline** (compact dashed row under the heading), **Quiet** (muted sentence with a link, the empty-states spec's treatment for absent values) and **Combined** (one full-width block for "neither", with no section headings).
 - The prototype first used primary actions, following the empty-states spec. The user switched to outline after seeing them.
-- Delete the prototype route once this ships. The decision record lives here.
+- The prototype route was deleted when this shipped. The decision record lives here.
