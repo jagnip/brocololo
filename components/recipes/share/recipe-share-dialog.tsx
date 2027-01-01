@@ -19,6 +19,32 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+/**
+ * `navigator.clipboard` only exists on secure pages, so it is missing over plain http (a phone
+ * opening a dev server on the local network). Fall back to selecting a hidden field and copying.
+ */
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+  field.setSelectionRange(0, text.length);
+  try {
+    if (!document.execCommand("copy")) {
+      throw new Error("copy command was refused");
+    }
+  } finally {
+    document.body.removeChild(field);
+  }
+}
+
 type RecipeShareDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -77,7 +103,7 @@ export function RecipeShareDialog({ open, onOpenChange, recipeId }: RecipeShareD
   const onCopyLink = async () => {
     if (!shareUrl) return;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await copyText(shareUrl);
       toast.success("Link copied");
       onOpenChange(false);
     } catch {

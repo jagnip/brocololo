@@ -130,6 +130,24 @@ describe("RecipeShareDialog", () => {
     expect(screen.getByDisplayValue(URL_A)).toBeInTheDocument();
   });
 
+  it("copies on pages without the clipboard API, like http over a local network on a phone", async () => {
+    const user = userEvent.setup();
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    const execCommand = vi.fn().mockReturnValue(true);
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
+    vi.mocked(getActiveRecipeShareAction).mockResolvedValue({ type: "success", url: URL_A });
+    const onOpenChange = renderDialog();
+
+    await screen.findByDisplayValue(URL_A);
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+    await waitFor(() => expect(toasts.success).toHaveBeenCalledWith("Link copied"));
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+  });
+
   it("reports a failed clipboard write without closing", async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
