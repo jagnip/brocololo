@@ -29,6 +29,13 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("RollingMealsLedger", () => {
+  it("explains which meals will appear when there are none", () => {
+    render(<RollingMealsLedger {...props} items={[]} />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("No rolling meals");
+    expect(status).toHaveTextContent("Cooked meals in storage and planned meals you haven't cooked yet will appear here.");
+  });
+
   it("supports desktop partial selection, select all, clear and Escape", async () => {
     const user = userEvent.setup();
     render(<RollingMealsLedger {...props} />);

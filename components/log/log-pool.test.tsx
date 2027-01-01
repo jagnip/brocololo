@@ -10,6 +10,16 @@ vi.mock("@/hooks/use-mobile", () => ({
 }));
 
 describe("LogPool", () => {
+  it("tells a finished day apart from a day without a plan", () => {
+    viewport.isMobile = false;
+    const { rerender } = render(<LogPool items={[]} hasPlan />);
+    expect(screen.getByRole("status")).toHaveTextContent("All planned meals logged");
+
+    rerender(<LogPool items={[]} hasPlan={false} />);
+    expect(screen.getByRole("status")).toHaveTextContent("No meals planned for this day");
+    expect(screen.queryByText(/pool/i)).not.toBeInTheDocument();
+  });
+
   beforeEach(() => {
     viewport.isMobile = true;
   });
@@ -20,15 +30,15 @@ describe("LogPool", () => {
 
     const trigger = screen.getByRole("button", { name: "Planned meals" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.queryByText("All planned meals logged")).not.toBeInTheDocument();
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
+    expect(screen.getByText("All planned meals logged")).toBeVisible();
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.queryByText("All planned meals logged")).not.toBeInTheDocument();
   });
 
   it("keeps planned meals expanded on larger screens", () => {
@@ -37,7 +47,7 @@ describe("LogPool", () => {
 
     expect(screen.getByRole("heading", { name: "Planned meals" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
+    expect(screen.getByText("All planned meals logged")).toBeVisible();
   });
 
   it("keeps the phone collapsed state when resizing to desktop and back", () => {
@@ -45,21 +55,21 @@ describe("LogPool", () => {
 
     viewport.isMobile = false;
     view.rerender(<LogPool items={[]} hasPlan />);
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
+    expect(screen.getByText("All planned meals logged")).toBeVisible();
 
     viewport.isMobile = true;
     view.rerender(<LogPool items={[]} hasPlan />);
     expect(screen.getByRole("button", { name: "Planned meals" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.queryByText("All planned meals logged")).not.toBeInTheDocument();
   });
 
   it("distinguishes a week without a plan from an exhausted pool", () => {
     viewport.isMobile = false;
     const view = render(<LogPool items={[]} hasPlan={false} />);
-    expect(screen.getByText("There is no plan for this day.")).toBeVisible();
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.getByText("No meals planned for this day")).toBeVisible();
+    expect(screen.queryByText("All planned meals logged")).not.toBeInTheDocument();
 
     view.rerender(<LogPool items={[]} hasPlan />);
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
+    expect(screen.getByText("All planned meals logged")).toBeVisible();
   });
 });

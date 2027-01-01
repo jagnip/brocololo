@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CalendarX, CheckCheck, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -51,9 +52,21 @@ export function LogPool({ items, hasPlan }: LogPlannerPoolProps) {
         <CollapsibleContent>
           {/* md–2xl: four columns (¼ width) when pool is full-width; 2xl sidebar stacks one column. */}
           {items.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border bg-card p-3 type-caption text-muted-foreground">
-              {hasPlan ? "No planner meals left in pool." : "There is no plan for this day."}
-            </div>
+            hasPlan ? (
+              <EmptyState
+                size="section"
+                icon={CheckCheck}
+                title="All planned meals logged"
+                description="Planned meals for this day appear here until you log them."
+              />
+            ) : (
+              <EmptyState
+                size="section"
+                icon={CalendarX}
+                title="No meals planned for this day"
+                description="Planned meals show up here as suggestions to log."
+              />
+            )
           ) : (
             <div className="grid gap-item sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 2xl:grid-cols-1">
               {items.map((item) => (
