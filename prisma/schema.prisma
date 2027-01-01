@@ -199,7 +199,6 @@ model ShoppingList {
   @@map("shopping_lists")
 }
 
-// Public time-limited link to collaborate on a grocery list (view, purchased, layout).
 // Public link to one recipe. No expiry: it works until the owner stops sharing or deletes the recipe.
 model RecipeShare {
   id              String    @id @default(cuid())
@@ -216,6 +215,7 @@ model RecipeShare {
   @@map("recipe_shares")
 }
 
+// Public time-limited link to collaborate on a grocery list (view, purchased, layout).
 model ShoppingListShare {
   id              String    @id @default(cuid())
   shoppingListId  String    @map("shopping_list_id")

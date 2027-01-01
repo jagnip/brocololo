@@ -266,7 +266,7 @@ export default function RecipePage({
           ingredientFormDependencies={ingredientFormDependencies}
         />
       ) : null}
-      <RecipeShareDialog recipeId={recipe.id} open={isShareOpen} onOpenChange={setIsShareOpen} />
+      <RecipeShareDialog key={recipe.id} recipeId={recipe.id} open={isShareOpen} onOpenChange={setIsShareOpen} />
       <RecipeDeleteDialog
         recipeId={recipe.id}
         recipeName={recipe.name}
