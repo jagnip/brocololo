@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SearchX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import type { getShoppingListById } from "@/lib/db/shopping-list";
 import { GroceriesAllDoneState } from "@/components/groceries/groceries-all-done-state";
 import { GroceriesPersistedItemRow } from "@/components/groceries/groceries-persisted-item-row";
@@ -270,8 +273,27 @@ export function GroceriesPersistedList({
       </header>
 
       <div className="space-y-6">
-        {showAllDone ? <GroceriesAllDoneState /> : null}
-        {noMatches ? <div role="status" className="type-body text-muted-foreground"><p className="type-title text-foreground">No items match these filters</p><p>Try changing or clearing your filters.</p></div> : null}
+        {showAllDone ? <GroceriesAllDoneState onShowBought={() => handleShowCompletedChange(true)} /> : null}
+        {noMatches ? (
+          <EmptyState
+            size="section"
+            icon={SearchX}
+            title="No items match these filters"
+            description="Try changing or clearing your filters."
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCategoryId("");
+                  setQuery("");
+                }}
+              >
+                Clear filters
+              </Button>
+            }
+          />
+        ) : null}
         {sections.map((section) => (
           <section key={section.title} className="space-y-item">
             <h2 className="type-label text-muted-foreground">
