@@ -341,6 +341,19 @@
             }
           },
           {
+            "description": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "use": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "status": "documented",
+            "comment": "Ingredient-icon palette for the logo mark (TurniplyMark), matching public/icons/ingredients.",
+            "declarations": {
+              "--icon-leaf": "oklch(0.680 0.141 134.5)",
+              "--icon-ink": "oklch(0.333 0.043 19.6)",
+              "--icon-pale": "oklch(0.927 0.019 356.4)",
+              "--icon-blush": "oklch(0.804 0.080 29.6)",
+              "--icon-highlight": "oklch(1.000 0 0)"
+            }
+          },
+          {
             "description": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
             "use": "Recipe-card protein groups — rose / green / yellow / blue pastels.",
             "status": "documented",
@@ -517,10 +530,11 @@ Forms:
 
 - The field roles and shared rules below are implemented in the field primitives themselves (Input, Textarea, Select, SearchableSelect, SearchableSelectWithAction, MultipleSelector, TextField, the search group, DatePicker and DateField). Never restyle a field per caller to reach them; if a field drifts, fix its primitive.
 - Field roles: Entry (Input, Textarea, TextField, search and stepper) and Choice (selectors, date and multi-select triggers) are 36px high with a fine pointer; Inline controls are 32px. All are 44px with a coarse pointer. Audience count remains a Button.
+- Hero Entry: `FieldGroup variant="hero"` is 48px high (56px with a coarse pointer) with `rounded-lg` and the submit Button inside the shell. Use it only for a single-field hero form, currently the landing page access request. Its invalid state is the destructive border via `isInvalid`, shared with the default variant.
 - Fields use 14px text with a fine pointer and 16px with a coarse pointer, regular foreground values, muted regular placeholders, `bg-card` and `border-input` in both themes, and no hover tint. Focus belongs to the outer box: primary border and 3px primary ring at 25% opacity. The calories active-target border is primary.
 - Field text versus button text: a control that shows a chosen value is a field, whatever it is built from. Selects, date pickers, date-range triggers and the Log person/date triggers (phone stepper button and the 768px+ combined trigger) use field text, even when composed from `Button`. Button text (14px on every pointer, medium weight, secondary foreground) is only for actions and for Tabs, SegmentedControl and filter buttons. Inside a field, separators such as the middot stay muted; the values themselves are foreground.
 - Focus is one recipe on every interactive control, not only fields: a primary edge (border, or a 1px outline where the control has no border) plus a 3px primary ring at 25% opacity. Parents must not clip it (no `overflow-hidden` around segments). The `ring` token keeps its decorative uses (outline-button hover border, active tab, checked checkbox) and is not the focus colour.
-- Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour.
+- Every field label is `Label` or `FormLabel`, which renders the eyebrow. Do not override its size, case or colour. The one exception is a Hero Entry, whose `Label` is visually hidden (`sr-only`) because the headline and an example placeholder already name the field.
 - Mark optional fields with the `optional` prop, never with "(optional)" in the text. Its sentence-case, muted caption marker is the only exception to the eyebrow.
 - Typed values, units after a control (meals, default portions, kcal) and person names use body text in foreground colour, not muted.
 - Placeholders are muted, regular weight, and only give examples ("e.g. Lidl, Tesco"). Never repeat the label ("Enter calories").
@@ -595,6 +609,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `ButtonGroup` / `ButtonGroupText`: joins outline Buttons (and non-interactive text segments) into one bordered control. SegmentedControl and the Log Usuals chips are built on it; do not hand-copy the outline Button shell.
 - Selected state (filter buttons, checkbox chips, SegmentedControl segments, active default Tabs) is the one `surface-selected` utility: ring border, accent background, accent foreground. Underlined `ViewTabs` keep their primary underline instead.
 - `AppSidebar`: shared navigation with one active peer destination and mobile dismissal on selection.
+- `TurniplyMark`: the logo, the ingredient-icon turnip (derived from `public/icons/ingredients/turnip.svg`) with a rose cap and a face, drawn in the icon set's style: flat fills, tapered `#4a2d2d` brush strokes, no outline. The cap is `--primary`; the leaves, ink, pale bulb, blush and highlights use the `--icon-leaf`, `--icon-ink`, `--icon-pale`, `--icon-blush` and `--icon-highlight` tokens, which hold the ingredient-icon palette. The leaves are 75% of the original so the face stays legible at 32–40px. In the app it is bare: sized by height (`h-*`), viewBox cropped to the drawing, no tile, background or shadow. Only the favicon (`app/icon.svg`) and the home-screen icon (`app/apple-icon.png`, 180px, full-bleed square) sit on a tile: the canvas colour (`--background`) with a `--rose-100` hairline on the favicon. These are static copies; keep them in sync with the component. Each leaf swings on its own: mirrored, the right leaf 70ms behind, sine easing, five fading swings (-9°, 6°, -4°, 2°, -1°) over 850ms with a slight skew at the first extremes. It plays every 12s (first after 3s) and on hover with a fine pointer, and not with reduced motion. Rejected for the logo: the flat "Buddy" turnip, a purple cap (reads as an ingredient, not the brand), closed happy eyes, an outline Sprout glyph in the rose tile, a turnip for the dot of the "i", a rose turnip with a check, and the CookingPot tile. Rejected tiles: white (no warmth), `--rose-50` and `--rose-100` (the pale bulb blends in), mint and cream (off-palette), and no tile (the bulb fades on dark browser tabs). Rejected for the motion: spring flick, whole-body hop, blink and continuous breeze.
 - `PlanSwitcherSelect`: existing breadcrumb or in-page plan switching.
 - `PlanEditor`: household meal arrangement and editing.
 - `PlanBatchDialog`: scheduled batch summary and destructive outlined Remove batch action, opened from batch badges in Create and Manage plan. Storage editing is available for all batch recipes except Already cooked batches. Uncooked Storage quantities contribute to batch totals, cooking links, and grocery selection; cooked batches ignore Storage quantities.
@@ -605,6 +620,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `TopbarConfigController`: contextual breadcrumbs and actions.
 - `PeopleSection`: recipe-detail household preferences and per-serving nutrition, composing `Card`, `NutritionPersonSummaryRow`, `Badge`, and `EditableCaloriesField` with the Meals to shop for card styling.
 - `Catalog`: one category-sectioned list in aisle order, mixing ingredients and shopping items with shared search and category filters. A single Create item action opens a category-led form. Category-dependent fields sit at the end to prevent layout shifts. Kind-led creation and per-section in-context creation were rejected because they add an upfront type decision or crowd the list.
+- `LandingPage`: the signed-out home page, which collects emails to notify people at launch rather than offering sign-up. A centred hero (`TurniplyMark` at `h-20` on its own, linked and labelled with the app name, with the idle wiggle every 6s via `turniply-mark-lively`, then 24px, the `type-h1` question, then 12px, the muted `type-body-relaxed` list of chores, then 20px, the foreground turn ("It's a part-time job…"), then 40px, the foreground line "It's free and almost ready.", then 12px, `AccessRequestForm`) with Sign in as a footer 32px from the bottom. `StampTrail` draws ingredient icons along the mouse or a dragging finger (the page disables panning, selection and callout), tosses a burst on click or tap, plays a short intro wave, and rings the form with stamps when a request is sent. All trail motion is off for reduced motion. Each sign-up emails the owner and never creates an account. UI copy never says "waiting list".
 - `EmptyState`: the only empty-collection treatment, composing `Button`: a dashed card with a grey Lucide icon, title, one-sentence description and at most one action, in `page`, `section` or `inline` size. Choose copy and action by kind (first use, no matches, completion, blocked) per [patterns](docs/design-system-patterns.md#empty-states). Slot placeholders, absent values, combobox no-results and print summaries do not use it. The validator rejects hand-built dashed empty blocks and `type-h1`.
 - Recipe repository lifecycle: My recipes defaults to Active and exposes an Archived peer view using the existing Tabs primitive while preserving filters. Archiving is immediate and reversible from recipe detail. Archived recipes remain viewable and editable but cannot be selected for new planning or logging. Permanent deletion is only available for archived recipes and is blocked when a plan or log references the recipe.
 
