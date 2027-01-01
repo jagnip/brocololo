@@ -85,6 +85,31 @@ describe("LogPresetsDialog", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
+  it("previews keyboard reordering without saving a preset", async () => {
+    const user = userEvent.setup();
+    const secondPreset = { ...preset, id: "preset-2", name: "Afternoon coffee" };
+    const onPresetsChange = vi.fn();
+    renderDialog({ presets: [preset, secondPreset], onPresetsChange });
+    const rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const index = this.tagName === "LI" ? [...this.parentElement!.children].indexOf(this) : 0;
+      return new DOMRect(0, index * 64, 400, 56);
+    });
+
+    try {
+      screen.getByRole("button", { name: "Reorder Morning coffee" }).focus();
+      await user.keyboard("[Space][ArrowDown]");
+      await user.keyboard("[Space]");
+
+      await waitFor(() => expect(onPresetsChange).toHaveBeenCalledWith([secondPreset, preset]));
+      expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Afternoon coffee");
+      expect(actions.updateLogPresetAction).not.toHaveBeenCalled();
+      expect(actions.createLogPresetAction).not.toHaveBeenCalled();
+      expect(actions.deleteLogPresetAction).not.toHaveBeenCalled();
+    } finally {
+      rectSpy.mockRestore();
+    }
+  });
+
   it("validates a draft before calling the create action", async () => {
     const user = userEvent.setup();
     renderDialog({ presets: [] });
