@@ -1,6 +1,9 @@
 import { useMemo } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { RotateCcw } from "lucide-react";
+import { Carrot, RotateCcw } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { ROUTES } from "@/lib/constants";
 import type { IngredientType } from "@/types/ingredient";
 import { IngredientItem } from "@/components/recipes/ingredient-item";
 import { isScaleModified } from "@/lib/recipes/helpers";
@@ -236,7 +239,24 @@ export function IngredientsSection() {
   );
 
   if (!recipe.ingredients || recipe.ingredients.length === 0) {
-    return null;
+    return (
+      <div>
+        <div className="mb-item">
+          <Subheader>Ingredients</Subheader>
+        </div>
+        <EmptyState
+          size="section"
+          icon={Carrot}
+          title="No ingredients yet"
+          description="Add ingredients to get nutrition, portions and grocery lists."
+          action={
+            <Button asChild variant="outline">
+              <Link href={ROUTES.recipeEdit(recipe.slug)}>Add ingredients</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
   }
 
   const hasUngroupedLines = cookingAggregatedUngrouped.length > 0;

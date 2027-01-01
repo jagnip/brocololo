@@ -911,3 +911,69 @@ describe("RecipePage aggregated ingredient rows", () => {
     expect(within(nelsonRow).getByText("warmed")).toBeInTheDocument();
   });
 });
+
+describe("RecipePage empty sections", () => {
+  it("shows an ingredients empty state with an edit link when there are no ingredients", () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    renderRecipePage(
+      {
+        ...recipe,
+        ingredients: [],
+        instructions: recipe.instructions.map((step) => ({ ...step, ingredients: [] })),
+      },
+      ingredients,
+    );
+
+    expect(screen.getByRole("heading", { name: "Ingredients" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No ingredients yet");
+    expect(screen.getByRole("link", { name: "Add ingredients" })).toHaveAttribute(
+      "href",
+      `/recipes/${recipe.slug}/edit`,
+    );
+    expect(screen.getByRole("heading", { name: "Instructions" })).toBeInTheDocument();
+  });
+
+  it("shows an instructions empty state with an edit link when there are no instructions", () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    renderRecipePage({ ...recipe, instructions: [] }, ingredients);
+
+    expect(screen.getByRole("heading", { name: "Instructions" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No instructions yet");
+    expect(screen.getByRole("link", { name: "Add instructions" })).toHaveAttribute(
+      "href",
+      `/recipes/${recipe.slug}/edit`,
+    );
+    expect(screen.getByRole("heading", { name: "Ingredients" })).toBeInTheDocument();
+  });
+
+  it("shows both empty states when there are neither ingredients nor instructions", () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    renderRecipePage({ ...recipe, ingredients: [], instructions: [] }, ingredients);
+
+    const statuses = screen.getAllByRole("status");
+    expect(statuses).toHaveLength(2);
+    expect(statuses[0]).toHaveTextContent("No instructions yet");
+    expect(statuses[1]).toHaveTextContent("No ingredients yet");
+  });
+
+  it("shows no empty state when the recipe has ingredients and instructions", () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    renderRecipePage(recipe, ingredients);
+
+    expect(screen.queryByText("No ingredients yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("No instructions yet")).not.toBeInTheDocument();
+  });
+
+  it("keeps the add ingredients link on archived recipes", () => {
+    const { recipe, ingredients } = createRecipeFixture();
+    renderRecipePage(
+      { ...recipe, ingredients: [], archivedAt: new Date() },
+      ingredients,
+    );
+
+    expect(screen.getByRole("link", { name: "Add ingredients" })).toHaveAttribute(
+      "href",
+      `/recipes/${recipe.slug}/edit`,
+    );
+  });
+});

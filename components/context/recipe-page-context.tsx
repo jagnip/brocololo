@@ -648,6 +648,7 @@ export function useRecipePageInstructionsSectionData() {
   }, [cookingFamilyMemberIds, familyMembers]);
 
   return {
+    recipeSlug: recipe.slug,
     instructions: recipe.instructions,
     ingredients,
     familyMembers: cookingMembers,
