@@ -10,6 +10,7 @@ describe("GroceriesEditLibraryRow", () => {
     ingredientName: "Banana",
     ingredientSupermarketUrl: null,
     ingredientDescriptor: null,
+    ingredientBrand: null,
     onAddToGroceries: vi.fn(),
     onEditIngredientRequested: vi.fn(),
     onRemoveFromList: vi.fn(),
@@ -20,6 +21,12 @@ describe("GroceriesEditLibraryRow", () => {
 
     const link = screen.getByRole("link", { name: "Banana" });
     expect(link).toHaveAttribute("href", "/catalog/ingredients/banana/edit");
+  });
+
+  it("shows description and brand below the linked name", () => {
+    render(<GroceriesEditLibraryRow {...baseProps} ingredientDescriptor="ripe" ingredientBrand="Local farm" />);
+    expect(screen.getByRole("link", { name: "Banana" })).toBeInTheDocument();
+    expect(screen.getByText("Ripe · Local farm", { exact: true })).toBeInTheDocument();
   });
 
   it("does not show a supermarket external-link icon when url is missing", () => {

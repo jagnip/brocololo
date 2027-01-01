@@ -5,6 +5,7 @@ import { IngredientSupermarketLinkButton } from "@/components/groceries/ingredie
 import { IngredientNameLink } from "@/components/ingredients/ingredient-name-link";
 import { IngredientIcon } from "@/components/ingredient-icon";
 import { Button } from "@/components/ui/button";
+import { formatIngredientDescription } from "@/lib/ingredients/format";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ type GroceriesEditLibraryRowProps = {
   ingredientName: string;
   ingredientSupermarketUrl: string | null;
   ingredientDescriptor: string | null;
+  ingredientBrand: string | null;
   ingredientIcon?: string | null;
   pageVariant?: boolean;
   isAddingToGroceries?: boolean;
@@ -36,6 +38,7 @@ export function GroceriesEditLibraryRow({
   ingredientName,
   ingredientSupermarketUrl,
   ingredientDescriptor,
+  ingredientBrand,
   ingredientIcon,
   pageVariant = false,
   isAddingToGroceries = false,
@@ -44,7 +47,7 @@ export function GroceriesEditLibraryRow({
   onEditIngredientRequested,
   onRemoveFromList,
 }: GroceriesEditLibraryRowProps) {
-  const descriptor = ingredientDescriptor?.trim() ?? "";
+  const details = formatIngredientDescription(ingredientDescriptor, ingredientBrand);
 
   return (
     <div className="flex items-center gap-2 py-1.5">
@@ -56,7 +59,7 @@ export function GroceriesEditLibraryRow({
           name={ingredientName}
           size={pageVariant ? 28 : 20}
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex min-w-0 items-center gap-1">
           <IngredientNameLink
             name={ingredientName}
@@ -68,8 +71,8 @@ export function GroceriesEditLibraryRow({
             ingredientLabel={ingredientName}
           />
         </div>
-        {descriptor ? (
-          <div className="truncate type-caption text-muted-foreground">{descriptor}</div>
+        {details ? (
+          <div className="type-body text-muted-foreground wrap-anywhere">{details}</div>
         ) : null}
         </div>
       </div>

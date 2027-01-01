@@ -14,6 +14,16 @@ export function getIngredientDisplayName(
   return `${name}${descriptorPart}${brandPart}`;
 }
 
+export function formatIngredientDescription(
+  descriptor?: string | null,
+  brand?: string | null,
+): string {
+  return [descriptor, brand]
+    .map((value) => value?.trim().replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase()))
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function getIngredientSelectorDisplay(input: {
   name: string;
   brand?: string | null;

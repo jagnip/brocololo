@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ROUTES } from "@/lib/constants";
 import type { CatalogItem, CatalogPageData } from "@/lib/db/catalog";
+import { formatIngredientDescription } from "@/lib/ingredients/format";
+import { cn } from "@/lib/utils";
 
 export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
   initialData: CatalogPageData;
@@ -85,24 +87,33 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
 function CatalogRow({ item, isAdmin, onDelete }: { item: CatalogItem; isAdmin: boolean; onDelete: () => void }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, startDeleting] = useTransition();
-  const metadata = [item.descriptor, item.brand].filter(Boolean).join(", ");
+  const metadata = formatIngredientDescription(item.descriptor, item.brand);
   return (
-    <li data-kind={item.kind} className="group/row flex min-h-14 flex-wrap items-center justify-between gap-item rounded-md border border-border bg-card p-nest">
-      <div className="flex min-w-0 flex-1 items-center gap-item">
-        <IngredientIcon icon={item.icon} name={item.name} size={28} />
-        <p className="min-w-0 truncate type-title">{item.name}{metadata ? <span className="text-muted-foreground"> ({metadata})</span> : null}</p>
-        {item.kind === "ingredient" && item.slug ? <IngredientRowActions ingredient={{ id: item.id, name: item.name, slug: item.slug, isGlobal: item.userId === null }} isAdmin={isAdmin} /> : (
-          <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto">
-            <Button asChild variant="outline" size="icon-sm"><Link href={ROUTES.shoppingItemEdit(item.id)} aria-label={`Edit ${item.name}`}><Pencil /></Link></Button>
-            {(isAdmin || item.userId !== null) && <Button variant="outline" size="icon-sm" aria-label={`Delete ${item.name}`} onClick={() => setDeleteOpen(true)}><Trash2 /></Button>}
+    <li data-kind={item.kind} className="group/row overflow-hidden rounded-md border border-border bg-card">
+      <div className={cn("flex flex-wrap items-center gap-comfort px-comfort", metadata ? "min-h-14 py-comfort" : "min-h-12 py-1")}>
+        <div className="flex min-w-0 flex-1 basis-40 items-center gap-comfort">
+          <span className="flex size-10 shrink-0 items-center justify-center">
+            <IngredientIcon icon={item.icon} name={item.name} size={28} />
+          </span>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="type-title wrap-anywhere" title={item.name}>{item.name}</p>
+            {metadata ? <p className="type-body text-muted-foreground wrap-anywhere">{metadata}</p> : null}
           </div>
-        )}
+        </div>
+        <div className="ml-auto shrink-0">
+          {item.kind === "ingredient" && item.slug ? <IngredientRowActions ingredient={{ id: item.id, name: item.name, slug: item.slug, isGlobal: item.userId === null }} isAdmin={isAdmin} /> : (
+            <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto">
+              <Button asChild variant="outline" size="icon-sm"><Link href={ROUTES.shoppingItemEdit(item.id)} aria-label={`Edit ${item.name}`}><Pencil /></Link></Button>
+              {(isAdmin || item.userId !== null) && <Button variant="outline" size="icon-sm" aria-label={`Delete ${item.name}`} onClick={() => setDeleteOpen(true)}><Trash2 /></Button>}
+            </div>
+          )}
+        </div>
       </div>
       {item.kind === "ingredient" ? (
-        <div aria-label="Nutrition per 100g" className="flex flex-wrap gap-1 tabular-nums">
+        <div aria-label="Nutrition per 100g" className="hidden flex-wrap gap-1 border-t border-border bg-muted px-comfort py-item tabular-nums md:flex">
           <Badge variant="outline">{item.calories} kcal</Badge><Badge variant="outline">{item.fats}g fat</Badge><Badge variant="outline">{item.carbs}g carbs</Badge><Badge variant="outline">{item.proteins}g protein</Badge>
         </div>
-      ) : item.defaultAmount != null ? <Badge variant="outline" className="tabular-nums">{item.defaultAmount}{item.defaultUnit ? ` ${item.defaultUnit}` : ""}</Badge> : null}
+      ) : null}
       {item.kind === "shoppingItem" && <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -1,16 +1,18 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { ArrowRightLeft, CircleAlert } from "lucide-react";
+import { useId, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { ArrowRightLeft, CircleAlert, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { setShoppingListItemPurchasedByShareAction } from "@/actions/shopping-list-share-actions";
 import { setShoppingListItemPurchasedAction } from "@/actions/shopping-list-actions";
-import { IngredientSupermarketLinkButton } from "@/components/groceries/ingredient-supermarket-link-button";
 import { useReportSaving } from "@/components/context/topbar-context";
 import { IngredientIcon } from "@/components/ingredient-icon";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatGroceryViewAmountLabel } from "@/lib/groceries/helpers";
+import { formatIngredientDescription, getIngredientDisplayName } from "@/lib/ingredients/format";
 import { cn } from "@/lib/utils";
 
 type GroceriesPersistedItemRowProps = {
@@ -28,9 +30,17 @@ type GroceriesPersistedItemRowProps = {
     } | null;
     groceryIngredient: {
       ingredient: {
+        name: string;
+        descriptor: string | null;
+        brand: string | null;
         icon: string | null;
         supermarketUrl: string | null;
       } | null;
+    } | null;
+    shoppingItem: {
+      name: string;
+      descriptor: string | null;
+      brand: string | null;
     } | null;
     // Comma-joined recipe names from list generation; shown as secondary badges.
     recipeAttribution: string | null;
@@ -58,9 +68,16 @@ export function GroceriesPersistedItemRow({
 }: GroceriesPersistedItemRowProps & { shareToken?: string }) {
   const [isPending, startTransition] = useTransition();
   const [isPurchased, setIsPurchased] = useState(row.purchased);
+  const checkboxId = useId();
   useReportSaving(`grocery-item:${row.id}`, isPending);
 
   const ing = row.groceryIngredient?.ingredient;
+  const source = ing ?? row.shoppingItem;
+  const title = source && row.displayLabel === getIngredientDisplayName(source.name, source.brand, source.descriptor)
+    ? source.name
+    : row.displayLabel;
+  const description = formatIngredientDescription(source?.descriptor, source?.brand);
+  const supermarketUrl = ing?.supermarketUrl?.trim();
   const recipeNames = useMemo(
     () => parseRecipeNames(row.recipeAttribution),
     [row.recipeAttribution],
@@ -108,98 +125,56 @@ export function GroceriesPersistedItemRow({
       )}
     >
       <div className="min-h-0 overflow-hidden">
-        <div className="rounded-md border border-border bg-card transition-colors duration-200 hover:bg-muted/40">
-          <div
-            className={cn(
-              "flex min-h-14 items-center justify-between gap-item p-nest",
-              !isPending && "cursor-pointer",
-            )}
-            role="button"
-            tabIndex={0}
-            aria-label={`Toggle bought for ${row.displayLabel}`}
-            aria-pressed={isPurchased}
-            onClick={() => {
-              if (isPending) return;
-              onTogglePurchased(!isPurchased);
-            }}
-            onKeyDown={(event) => {
-              if (isPending) return;
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onTogglePurchased(!isPurchased);
-              }
-            }}
-          >
-            <div className="flex min-w-0 flex-1 items-start gap-item">
-              <div className="shrink-0" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+        <div className="group/row overflow-hidden rounded-md border border-border bg-card transition-colors duration-200 hover:bg-muted/40">
+          <div className={cn("flex flex-wrap items-center gap-comfort px-comfort", description ? "min-h-14 py-comfort" : "min-h-12 py-1")}>
+            <label htmlFor={checkboxId} className={cn("flex min-h-11 min-w-0 flex-1 basis-40 items-center gap-comfort", !isPending && "cursor-pointer")}>
+              <span className="flex size-10 shrink-0 items-center justify-center">
+                <IngredientIcon icon={ing?.icon ?? null} name={row.displayLabel} size={28} />
+              </span>
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className={cn("block type-title wrap-anywhere", showPurchasedStyle ? "text-muted-foreground line-through" : "text-foreground")}>
+                  {title}
+                </span>
+                {description ? <span className="block type-body text-muted-foreground wrap-anywhere">{description}</span> : null}
+              </span>
+            </label>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              {supermarketUrl ? (
+                <span className="inline-flex shrink-0 opacity-0 pointer-events-none group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto">
+                  <Button asChild variant="outline" size="icon-sm">
+                    <Link href={supermarketUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${row.displayLabel} in supermarket`}><ExternalLink aria-hidden="true" /></Link>
+                  </Button>
+                </span>
+              ) : null}
+              <label className={cn("flex size-11 items-center justify-center", !isPending && "cursor-pointer")}>
                 <Checkbox
+                  id={checkboxId}
                   checked={isPurchased}
                   onCheckedChange={(checked) => onTogglePurchased(checked === true)}
                   disabled={isPending}
                   aria-label={`Mark ${row.displayLabel} as bought`}
                 />
-              </div>
-              <div className="shrink-0">
-                <IngredientIcon icon={ing?.icon ?? null} name={row.displayLabel} size={28} />
-              </div>
-              <div className="min-w-0 space-y-1">
-                {/* Supermarket link sits beside the name so shoppers can open the product while ordering. */}
-                <div
-                  className={cn(
-                    "flex min-w-0 items-center gap-1",
-                    showPurchasedStyle && "text-muted-foreground line-through",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "min-w-0 truncate type-title",
-                      showPurchasedStyle ? "text-muted-foreground" : "text-foreground",
-                    )}
-                  >
-                    {row.displayLabel}
-                  </span>
-                  {ing?.supermarketUrl ? (
-                    <span
-                      className="inline-flex shrink-0"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <IngredientSupermarketLinkButton
-                        href={ing.supermarketUrl}
-                        ingredientLabel={row.displayLabel}
-                      />
-                    </span>
-                  ) : null}
-                </div>
-                <div
-                  className={cn(
-                    "flex flex-wrap items-center gap-x-2 gap-y-1 type-body text-muted-foreground",
-                    showPurchasedStyle && "line-through",
-                  )}
-                >
-                  {amountLabel ? (
-                    <span className="shrink-0">{amountLabel}</span>
-                  ) : null}
-                  {recipeNames.length > 0 ? (
-                    <span
-                      className="flex min-w-0 flex-wrap items-center gap-1.5"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      {recipeNames.map((name) => (
-                        <Badge
-                          key={name}
-                          variant="secondary"
-                          className="max-w-full sm:max-w-48"
-                          title={name}
-                        >
-                          <span className="min-w-0 truncate">{name}</span>
-                        </Badge>
-                      ))}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+              </label>
             </div>
           </div>
+
+          {amountLabel || recipeNames.length > 0 ? (
+            <label htmlFor={checkboxId} className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border bg-muted px-comfort py-item type-body text-muted-foreground", !isPending && "cursor-pointer", showPurchasedStyle && "line-through")}>
+              {amountLabel ? <span className="shrink-0">{amountLabel}</span> : null}
+              {recipeNames.length > 0 ? (
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}>
+                  {recipeNames.map((name) => (
+                    <Badge key={name} variant="secondary" className="max-w-full sm:max-w-48" title={name}>
+                      <span className="min-w-0 truncate">{name}</span>
+                    </Badge>
+                  ))}
+                </span>
+              ) : null}
+            </label>
+          ) : null}
 
           {hasMeta ? (
             <div className="space-y-1 border-t border-border bg-card px-nest py-2 type-body">
