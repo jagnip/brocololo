@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SearchIcon, XIcon } from "lucide-react";
+import { ChefHat, SearchIcon, SearchX, XIcon } from "lucide-react";
 import type { RecipeType } from "@/types/recipe";
 import { RecipeCardBody } from "@/components/recipes/recipe-card-body";
-import { RecipeGridEmpty } from "@/components/recipes/grid-empty";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldGroup } from "@/components/ui/field";
 import {
@@ -64,6 +65,14 @@ export function PlanSlotRecipePicker({
       }),
     [occasion, recipes, search, time],
   );
+
+  const hasActiveFilters = Boolean(search.trim() || occasion || time);
+
+  function clearFilters() {
+    setSearch("");
+    setOccasion("");
+    setTime("");
+  }
 
   // Reset scroll to top whenever filters change so new results are visible.
   useEffect(() => {
@@ -132,7 +141,26 @@ export function PlanSlotRecipePicker({
         className="flex-1 min-h-0 overflow-y-auto px-4 py-4 md:px-6"
       >
         {filteredRecipes.length === 0 ? (
-          <RecipeGridEmpty />
+          hasActiveFilters ? (
+            <EmptyState
+              size="section"
+              icon={SearchX}
+              title="No recipes match your search"
+              description="Try another name or clear the filters."
+              action={
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              size="section"
+              icon={ChefHat}
+              title="No recipes yet"
+              description="Create a recipe to start your collection."
+            />
+          )
         ) : (
           <div className="grid grid-cols-1 gap-item sm:grid-cols-2 2xl:grid-cols-3">
             {filteredRecipes.map((recipe) => {

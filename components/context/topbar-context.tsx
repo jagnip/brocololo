@@ -29,7 +29,8 @@ export type TopbarOverflowMenuItem = {
   onSelect?: () => void;
   disabled?: boolean;
   destructive?: boolean;
-  icon?: ReactNode;
+  /** Required: every menu action shows a leading icon (Plus add/create, Pencil edit/rename, Trash2 delete). */
+  icon: ReactNode;
 };
 
 export type TopbarOverflowMenuConfig = {

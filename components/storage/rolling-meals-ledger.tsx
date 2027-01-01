@@ -1,9 +1,10 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Pencil, Refrigerator, Trash2, X } from "lucide-react";
 import { RecipeImagePlaceholder } from "@/components/recipes/recipe-image-placeholder";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -148,7 +149,7 @@ function Ledger({ items, recipeInfo, unitAudience, household }: Props) {
     };
   }
 
-  if (!items.length) return <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center"><p className="type-title text-foreground">No rolling meals</p><p className="max-w-sm type-body-relaxed text-muted-foreground">Leftovers and meals you haven&apos;t cooked yet appear here.</p></div>;
+  if (!items.length) return <EmptyState size="page" icon={Refrigerator} title="No rolling meals" description="Cooked meals in storage and planned meals you haven't cooked yet will appear here." />;
 
   return <>
     <div role="toolbar" aria-label="Meal selection" className="mb-item hidden min-h-11 items-center gap-item md:flex">

@@ -103,7 +103,7 @@ function DialogBody({ target, deps, maxHeight, pending, onClose, onSubmitCatalog
       <DialogClose asChild><Button type="button" variant="ghost" size="icon-sm" className="-my-2 -mr-2 shrink-0"><XIcon /><span className="sr-only">Close</span></Button></DialogClose>
     </DialogHeader>
     <div ref={scrollerRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
-      {target.mode !== "catalog-edit" ? <label htmlFor="log-save-to-catalog" className="flex cursor-pointer items-start gap-3 text-foreground select-none">
+      {target.mode !== "catalog-edit" ? <label htmlFor="log-save-to-catalog" className="flex cursor-pointer items-start gap-item text-foreground select-none pointer-coarse:min-h-11">
         <Checkbox id="log-save-to-catalog" className="mt-0.5 size-5 shrink-0" checked={saveToCatalog} onCheckedChange={(checked) => { if (checked === true && !catalogSeed) setCatalogSeed(form.getValues()); setSaveToCatalog(checked === true); }} />
         <span className="min-w-0 flex-1 space-y-1"><span className="block type-body font-medium">Save to Catalog</span><span className="block type-caption text-muted-foreground">{saveToCatalog ? "Available in search, recipes and Usuals." : "Only in this meal. It won't appear in search."}</span></span>
       </label> : null}

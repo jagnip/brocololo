@@ -41,7 +41,8 @@ describe("GroceriesEditLibraryShell", () => {
       "aria-expanded",
       "true",
     );
-    expect(screen.getByText("No saved lists yet")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No saved lists yet");
+    expect(screen.getByRole("button", { name: "New list" })).toBeInTheDocument();
   });
 
   it("renders outlined chevron beside Lists in the sidebar on lg+", async () => {

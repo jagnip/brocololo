@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ShoppingBasket } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { PlanHistoryList } from "@/components/planner/plan-history-list";
 import { TopbarConfigController } from "@/components/topbar-config";
@@ -29,19 +31,17 @@ export default async function PastGroceryListsPage() {
           </span>
         )}
         empty={
-          <section className="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-xs" aria-labelledby="past-lists-empty">
-            <div className="flex flex-col gap-3">
-              <h2 id="past-lists-empty" className="type-title">No grocery lists yet</h2>
-              <p className="type-body text-muted-foreground">
-                Lists you generate from a meal plan appear here.
-              </p>
-              <div>
-                <Button asChild variant="outline">
-                  <Link href={ROUTES.planCurrent}>Go to meal plan</Link>
-                </Button>
-              </div>
-            </div>
-          </section>
+          <EmptyState
+            size="page"
+            icon={ShoppingBasket}
+            title="No past grocery lists"
+            description="Open a meal plan and choose Generate grocery list from its actions menu."
+            action={
+              <Button asChild variant="outline">
+                <Link href={ROUTES.planCurrent}>Go to meal plan</Link>
+              </Button>
+            }
+          />
         }
       />
     </div>

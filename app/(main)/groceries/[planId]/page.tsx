@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ShoppingBasket } from "lucide-react";
 import { notFound } from "next/navigation";
+import { EmptyState } from "@/components/empty-state";
 import { GroceriesViewShell } from "@/components/groceries/groceries-view-shell";
 import { getPlanDateRangeById } from "@/lib/db/planner";
 import { getShoppingListByPlanId } from "@/lib/db/shopping-list";
@@ -38,15 +40,17 @@ export default async function GroceriesPlanPage({
           }))}
         />
       ) : (
-        <section className="mx-auto max-w-lg space-y-4 rounded-xl border bg-card p-8 text-center">
-          <h1 className="type-h1 text-balance">No grocery list yet</h1>
-          <p className="type-body text-muted-foreground">
-            Generate one from this plan&apos;s actions menu.
-          </p>
-          <Button asChild>
-            <Link href={ROUTES.planView(planId)}>Go to plan</Link>
-          </Button>
-        </section>
+        <EmptyState
+          size="page"
+          icon={ShoppingBasket}
+          title="No grocery list for this plan"
+          description="Open the plan and choose Generate grocery list from its actions menu."
+          action={
+            <Button asChild>
+              <Link href={ROUTES.planView(planId)}>Go to plan</Link>
+            </Button>
+          }
+        />
       )}
     </div>
   );

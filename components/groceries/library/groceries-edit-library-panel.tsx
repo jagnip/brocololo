@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Carrot, List, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   addIngredientToListAction,
@@ -23,6 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -368,23 +369,17 @@ export function GroceriesEditLibraryPanel({
         ) : null}
 
         {lists.length === 0 ? (
-          // Empty-library state: nudge the user to create their first list.
-          <div className="rounded-lg border border-dashed border-border bg-card p-4 text-center">
-            <p className="type-title">No saved lists yet</p>
-            <p className="mt-1 type-caption text-muted-foreground">
-              Save items you buy often, then add them to any grocery list in one go.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-3"
-              onClick={() => setCreateDialogOpen(true)}
-            >
-              <Plus className="mr-1.5 h-4 w-4" aria-hidden />
-              Create list
-            </Button>
-          </div>
+          <EmptyState
+            size="section"
+            icon={List}
+            title="No saved lists yet"
+            description="Create a list to keep items you buy often."
+            action={
+              <Button type="button" variant="outline" size="sm" onClick={() => setCreateDialogOpen(true)}>
+                New list
+              </Button>
+            }
+          />
         ) : (
           <>
             {/* Switcher + active-list management buttons. Page chrome moves these to the top bar. */}
@@ -501,9 +496,12 @@ export function GroceriesEditLibraryPanel({
               data-testid="ingredient-list-items"
             >
             {groupedActiveItems.length === 0 ? (
-              <p className="type-caption text-muted-foreground">
-                Search above to add items.
-              </p>
+              <EmptyState
+                size="inline"
+                icon={Carrot}
+                title="No items in this list"
+                description="Add items from the search above."
+              />
             ) : (
               <div className={cn(isPageChrome ? "space-y-8" : "space-y-4")}>
                 {groupedActiveItems.map((section) => (
@@ -523,6 +521,7 @@ export function GroceriesEditLibraryPanel({
                             ingredientName={ingredient.name}
                             ingredientSupermarketUrl={ingredient.supermarketUrl}
                             ingredientDescriptor={ingredient.descriptor}
+                            ingredientBrand={ingredient.brand}
                             ingredientIcon={ingredient.icon}
                             pageVariant={isPageChrome}
                             onAddToGroceries={onAddIngredientToGroceries}

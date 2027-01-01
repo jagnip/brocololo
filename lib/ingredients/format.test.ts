@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getIngredientDisplayName, getIngredientTitleParts } from "./format";
+import { formatIngredientDescription, getIngredientDisplayName, getIngredientTitleParts } from "./format";
 
 describe("getIngredientDisplayName", () => {
   it("returns name with brand in parentheses", () => {
@@ -31,5 +31,20 @@ describe("getIngredientDisplayName", () => {
       descriptor: "(skinless)",
       brand: null,
     });
+  });
+});
+
+describe("formatIngredientDescription", () => {
+  it.each([
+    ["fresh", "milbona", "Fresh · Milbona"],
+    ["  low-fat, smoked  ", "  Lidl  ", "Low-fat, smoked · Lidl"],
+    [null, "ikea", "Ikea"],
+    ["fresh", null, "Fresh"],
+    ["émincé", "PROTEIN", "Émincé · PROTEIN"],
+    ["0% fat", "iKEA", "0% Fat · IKEA"],
+    [null, null, ""],
+    ["   ", "\t", ""],
+  ])("formats %s and %s for display", (descriptor, brand, expected) => {
+    expect(formatIngredientDescription(descriptor, brand)).toBe(expected);
   });
 });

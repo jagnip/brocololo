@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SavedListsManager } from "./saved-lists-manager";
 
@@ -9,7 +9,9 @@ vi.mock("@/actions/ingredient-list-actions", () => ({ createIngredientListAction
 describe("SavedListsManager", () => {
   it("shows a first-use empty state", () => {
     render(<SavedListsManager lists={[]} />);
-    expect(screen.getByText("No saved lists yet")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No saved lists yet");
+    fireEvent.click(screen.getByRole("button", { name: "New list" }));
+    expect(screen.getByRole("dialog", { name: "New list" })).toBeInTheDocument();
   });
 
   it("filters list names and distinguishes no matches", () => {
@@ -18,6 +20,8 @@ describe("SavedListsManager", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "cafe" } });
     expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "missing" } });
-    expect(screen.getByText("No lists match")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No lists match your search");
+    fireEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Clear search" }));
+    expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
   });
 });

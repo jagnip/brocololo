@@ -735,7 +735,7 @@ export default function RecipeForm({
                             {...field}
                             type="number"
                             min={1}
-                            className="h-9 w-14 shrink-0 px-2 text-center font-semibold tabular-nums"
+                            className="w-14 shrink-0 px-2 text-center tabular-nums"
                             value={(field.value as number | undefined) ?? ""}
                             onChange={(event) =>
                               handleNumericFieldChange(field.onChange, event)

@@ -1,11 +1,24 @@
-/** Shown when every item is bought and hidden (Show completed is off). */
-export function GroceriesAllDoneState() {
+import { CheckCheck } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
+
+type GroceriesAllDoneStateProps = {
+  onShowBought: () => void;
+};
+
+/** Shown when every item is bought and hidden (Show bought is off). */
+export function GroceriesAllDoneState({ onShowBought }: GroceriesAllDoneStateProps) {
   return (
-    <section className="mx-auto max-w-md space-y-2 rounded-xl border border-border bg-card p-8 text-center">
-      <h2 className="type-h2 text-balance">Everything&apos;s bought</h2>
-      <p className="type-body text-muted-foreground">
-        Turn on Show bought to see them.
-      </p>
-    </section>
+    <EmptyState
+      size="page"
+      icon={CheckCheck}
+      title="Everything's bought"
+      description="Every item on this list is checked off. Show bought items to review them."
+      action={
+        <Button type="button" variant="outline" onClick={onShowBought}>
+          Show bought
+        </Button>
+      }
+    />
   );
 }

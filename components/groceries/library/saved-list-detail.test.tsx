@@ -19,12 +19,75 @@ const categories = [{ id: "produce", name: "Produce" }] as Props["categories"];
 beforeEach(() => vi.clearAllMocks());
 
 describe("SavedListDetail", () => {
+  it.each([
+    { kind: "ingredient", retained: false },
+    { kind: "shopping-item", retained: false },
+    { kind: "ingredient", retained: true },
+    { kind: "shopping-item", retained: true },
+  ])("shows descriptor and brand in saved and browse cards for $kind (retained: $retained)", ({ kind, retained }) => {
+    const source = { id: "item", name: "Item", descriptor: "  Product details  ", brand: "  Brand  ", icon: null, categoryId: "produce" };
+    const savedList = {
+      ...list,
+      items: [{
+        ingredientId: kind === "ingredient" ? source.id : null,
+        shoppingItemId: kind === "shopping-item" ? source.id : null,
+        ingredient: kind === "ingredient" ? { ...source, descriptor: "Retained details", brand: "Retained brand" } : null,
+        shoppingItem: kind === "shopping-item" ? { ...source, descriptor: "Retained details", brand: "Retained brand" } : null,
+      }],
+    } as Props["list"];
+    render(<SavedListDetail
+      list={savedList}
+      ingredients={(!retained && kind === "ingredient" ? [source] : []) as Props["ingredients"]}
+      shoppingItems={(!retained && kind === "shopping-item" ? [source] : []) as Props["shoppingItems"]}
+      categories={categories}
+    />);
+    const description = retained ? "Retained details · Retained brand" : "Product details · Brand";
+    const savedRow = screen.getByRole("listitem");
+    expect(within(savedRow).getByText("Item", { exact: true }).tagName).toBe("P");
+    expect(within(savedRow).getByText(description).tagName).toBe("P");
+    expect(within(savedRow).getByRole("button", { name: "Remove Item from list" })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add items" }));
+    const panel = within(screen.getByRole("dialog", { name: "Browse items" }));
+    const browseCard = panel.getByRole("button", { name: "Remove Item from list" });
+    expect(browseCard).toHaveAttribute("aria-pressed", "true");
+    expect(within(browseCard).getByText("Item", { exact: true }).tagName).toBe("SPAN");
+    expect(within(browseCard).getByText(description).tagName).toBe("SPAN");
+  });
+
+  it.each([
+    { descriptor: "fresh", brand: "local farm", description: "Fresh · Local farm" },
+    { descriptor: "  Details  ", brand: null, description: "Details" },
+    { descriptor: "  ", brand: "  Brand  ", description: "Brand" },
+    { descriptor: null, brand: null, description: null },
+    { descriptor: "  ", brand: "\t", description: null },
+  ])("formats optional details in saved and browse cards: $descriptor / $brand", ({ descriptor, brand, description }) => {
+    const savedList = {
+      ...list,
+      items: [{ ...list.items[0], ingredient: { ...list.items[0].ingredient, descriptor, brand } }],
+    } as Props["list"];
+    render(<SavedListDetail list={savedList} ingredients={ingredients} shoppingItems={[]} categories={categories} />);
+    const savedRow = screen.getByRole("listitem");
+    if (description) expect(within(savedRow).getByText(description)).toBeInTheDocument();
+    expect(savedRow.querySelectorAll("p")).toHaveLength(description ? 2 : 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add items" }));
+    const panel = within(screen.getByRole("dialog", { name: "Browse items" }));
+    const browseCard = panel.getByRole("button", { name: "Remove Orphan from list" });
+    const title = within(browseCard).getByText("Orphan", { exact: true });
+    if (description) expect(within(browseCard).getByText(description)).toBeInTheDocument();
+    expect(title.parentElement?.children).toHaveLength(description ? 2 : 1);
+  });
+
   it("shows and filters saved items without a category even when absent from the catalog", () => {
     render(<SavedListDetail list={list} ingredients={ingredients} shoppingItems={[]} categories={categories} />);
     expect(screen.getByRole("heading", { name: "Uncategorized (1)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeEnabled();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "missing" } });
-    expect(screen.getByRole("status")).toHaveTextContent("No items match");
+    expect(screen.getByRole("status")).toHaveTextContent("No items match these filters");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("Orphan")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "missing" } });
     fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "orphan" } });
     expect(screen.getByText("Orphan")).toBeInTheDocument();
   });
@@ -62,11 +125,11 @@ describe("SavedListDetail", () => {
     const { rerender } = render(<SavedListDetail {...props} list={list} />);
     const emptyList = { ...list, items: [] };
     rerender(<SavedListDetail {...props} list={emptyList} />);
-    expect(screen.getByText("This list is empty. Add items to fill it.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No items in this list");
     rerender(<SavedListDetail {...props} list={list} />);
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeInTheDocument();
     rerender(<SavedListDetail {...props} list={{ ...emptyList, id: "other" }} />);
-    expect(screen.getByText("This list is empty. Add items to fill it.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No items in this list");
   });
 
   it("preserves pending changes across refreshed props and rolls back to the latest props", async () => {

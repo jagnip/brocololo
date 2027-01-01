@@ -1,43 +1,69 @@
-import { IngredientIcon } from "@/components/ingredient-icon";
+import Link from "next/link";
+import { Archive, ChefHat, SearchX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/constants";
 
 type RecipeGridEmptyProps = {
   archived?: boolean;
   hasFilters?: boolean;
+  /** Clears filters in place; without it, Clear filters links to the unfiltered list. */
+  onClearFilters?: () => void;
 };
 
 export function RecipeGridEmpty({
   archived = false,
   hasFilters = false,
+  onClearFilters,
 }: RecipeGridEmptyProps) {
-  const heading = archived
-    ? hasFilters
-      ? "No archived recipes match"
-      : "No archived recipes"
-    : hasFilters
-      ? "No recipes match"
-      : "No recipes yet";
-  const description = hasFilters
-    ? "Try other filters, or clear them."
-    : archived
-      ? "Recipes you archive appear here."
-      : "Create your first recipe.";
+  if (hasFilters) {
+    const unfilteredHref = archived ? `${ROUTES.recipes}?view=archived` : ROUTES.recipes;
+    return (
+      <EmptyState
+        grid
+        size="page"
+        icon={SearchX}
+        title={archived ? "No archived recipes match these filters" : "No recipes match these filters"}
+        description="Try changing or clearing your filters."
+        action={
+          onClearFilters ? (
+            <Button variant="outline" onClick={onClearFilters}>
+              Clear filters
+            </Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link href={unfilteredHref}>Clear filters</Link>
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  if (archived) {
+    return (
+      <EmptyState
+        grid
+        size="page"
+        icon={Archive}
+        title="No archived recipes"
+        description="Recipes you archive will appear here."
+      />
+    );
+  }
 
   return (
-    <div
-      className="col-span-full flex min-h-[min(320px,50vh)] flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center"
-      role="status"
-      aria-live="polite"
-    >
-      <div
-        className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
-        aria-hidden
-      >
-        <IngredientIcon icon="sausage.svg" name="" size={28} />
-      </div>
-      <div className="space-y-cozy">
-        <p className="type-title text-foreground">{heading}</p>
-        <p className="max-w-sm type-body-relaxed text-muted-foreground">{description}</p>
-      </div>
-    </div>
+    <EmptyState
+      grid
+      size="page"
+      icon={ChefHat}
+      title="No recipes yet"
+      description="Create a recipe to start your collection."
+      action={
+        <Button asChild>
+          <Link href={ROUTES.recipeCreate}>Create recipe</Link>
+        </Button>
+      }
+    />
   );
 }

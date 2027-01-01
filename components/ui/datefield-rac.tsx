@@ -1,5 +1,6 @@
 "use client";
 
+import { I18nProvider } from "react-aria-components";
 import { cn } from "@/lib/utils";
 import {
   DateFieldProps,
@@ -21,12 +22,14 @@ const DateField = <T extends DateValueRac>({
   ...props
 }: DateFieldProps<T>) => {
   return (
-    <DateFieldRac
-      className={composeRenderProps(className, (className) => cn("space-y-2", className))}
-      {...props}
-    >
-      {children}
-    </DateFieldRac>
+    <I18nProvider locale="en-GB">
+      <DateFieldRac
+        className={composeRenderProps(className, (className) => cn("space-y-2", className))}
+        {...props}
+      >
+        {children}
+      </DateFieldRac>
+    </I18nProvider>
   );
 };
 

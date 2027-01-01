@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Store } from "lucide-react";
+import { Pencil, Plus, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -84,10 +84,16 @@ export function GroceriesLayoutSwitcher({
           {onEditLayout || onAddLayout ? <SelectSeparator /> : null}
           {onEditLayout ? (
             <SelectItem value="__edit_layout__" disabled={presets.find((preset) => preset.id === safeActiveId)?.isBuiltIn !== false}>
+              <Pencil aria-hidden />
               Edit aisle order
             </SelectItem>
           ) : null}
-          {onAddLayout ? <SelectItem value="__new_layout__">New layout</SelectItem> : null}
+          {onAddLayout ? (
+            <SelectItem value="__new_layout__">
+              <Plus aria-hidden />
+              New layout
+            </SelectItem>
+          ) : null}
         </SelectContent>
       </Select>
       {onAddLayout && !onEditLayout ? (

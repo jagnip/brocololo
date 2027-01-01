@@ -67,7 +67,7 @@ export function LogPlanSummary({
         </div>
 
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-rose-sm">
-          <label className="flex min-h-11 cursor-pointer gap-3 border-b border-border px-4 py-3 type-body text-foreground select-none print:hidden">
+          <label className="flex min-h-11 cursor-pointer gap-item border-b border-border px-4 py-3 type-body text-foreground select-none print:hidden">
             <Checkbox
               aria-label="Select all days"
               disabled={disabled || days.length === 0}
@@ -107,7 +107,7 @@ export function LogPlanSummary({
                 data-log-summary-row
                 data-selected={!excludedDayKeys.has(day.day.dateKey)}
               >
-                <label className="col-span-2 flex cursor-pointer gap-3 type-body font-medium text-foreground select-none sm:col-span-1">
+                <label className="col-span-2 flex cursor-pointer gap-item type-body font-medium text-foreground select-none pointer-coarse:min-h-11 sm:col-span-1">
                   <Checkbox
                     className="print:hidden"
                     aria-label={`Include ${formatReportDate(day.day.date)}`}

@@ -24,7 +24,7 @@ import { describe, expect, it, vi } from "vitest";
 
 function formatDatePickerLabel(isoDateKey: string): string {
   const [year, month, day] = isoDateKey.split("-").map(Number);
-  return format(new Date(year, (month ?? 1) - 1, day ?? 1), "PPP");
+  return format(new Date(year, (month ?? 1) - 1, day ?? 1), "d MMM yyyy");
 }
 
 vi.mock("@/actions/log-actions", () => ({

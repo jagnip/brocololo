@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { NotebookPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTopbar } from "@/components/context/topbar-context";
 import { type DateRangeValue } from "@/components/planner/date-range-picker";
 import { PlanDateRangeDialog } from "@/components/planner/plan-date-range-dialog";
@@ -356,17 +358,17 @@ export function PlannerLogSharedShell({
           onRegisterToolbarControls={setTrackToolbarControls}
         />
       ) : (
-        <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
-          <h2 className="type-h2">This plan has no log</h2>
-          <p className="type-body text-muted-foreground">
-            Logging now lives in Log, and works with or without a plan.
-          </p>
-          <div>
-            <Button asChild>
+        <EmptyState
+          size="page"
+          icon={NotebookPen}
+          title="No log for this plan"
+          description="Record what each person ate in Log."
+          action={
+            <Button asChild variant="outline">
               <Link href={ROUTES.log}>Open Log</Link>
             </Button>
-          </div>
-        </section>
+          }
+        />
       )}
     </div>
   );

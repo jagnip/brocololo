@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Coffee, Plus, Pencil, Trash2, XIcon } from "lucide-react";
 import {
   createLogPresetAction,
   deleteLogPresetAction,
@@ -25,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -176,20 +178,34 @@ export function LogPresetsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="flex max-h-[min(92vh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
-          <DialogHeader className="shrink-0 border-b p-4 pr-12 text-left sm:p-6">
+        <DialogContent className="flex max-h-[min(92vh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl" showCloseButton={false}>
+          {/* Close sits in the header row so it centres on the title (same as LogIngredientDialog). */}
+          <DialogHeader className="shrink-0 flex-row items-center justify-between gap-item border-b p-4 text-left sm:p-6">
             <DialogTitle>{isList ? "Manage usuals" : editor.kind === "create" ? "New usual" : "Edit usual"}</DialogTitle>
+            <DialogClose asChild>
+              <Button type="button" variant="ghost" size="icon-sm" className="-my-2 -mr-2 shrink-0">
+                <XIcon />
+                <span className="sr-only">Close</span>
+              </Button>
+            </DialogClose>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
-            {isList ? (
+            {isList && presets.length === 0 ? (
+              <EmptyState
+                size="inline"
+                icon={Coffee}
+                title="No usuals yet"
+                description="Add drinks, snacks or supplements you have most days."
+              />
+            ) : isList ? (
               <ul className="flex flex-col gap-item">
                 {presets.map((preset) => (
-                  <li key={preset.id} className="group/row flex min-h-14 items-center justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors hover:bg-muted/40 focus-within:bg-muted/40">
+                  <li key={preset.id} className="group/row flex min-h-14 items-center justify-between gap-item rounded-md border border-border bg-card p-nest transition-colors pointer-fine:hover:bg-muted/40 has-[:focus-visible]:bg-muted/40">
                     <div className="min-w-0">
                       <p className="type-title">{preset.name}</p>
                       <p className="type-caption text-muted-foreground">{summarizeLogPreset(preset, ingredientOptions)}</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-focus-within/row:opacity-100 group-focus-within/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
+                    <div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 max-md:opacity-100 max-md:pointer-events-auto group-hover/row:opacity-100 group-hover/row:pointer-events-auto group-has-[:focus-visible]/row:opacity-100 group-has-[:focus-visible]/row:pointer-events-auto">
                       <Button type="button" variant="outline" size="icon-sm" aria-label={`Edit ${preset.name}`} title="Edit usual" onClick={() => openEdit(preset)} disabled={isPending}>
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -199,7 +215,6 @@ export function LogPresetsDialog({
                     </div>
                   </li>
                 ))}
-                {presets.length === 0 ? <p className="type-body text-muted-foreground">No usuals yet. Add drinks, snacks or supplements you have most days.</p> : null}
               </ul>
             ) : (
               <div className="space-y-5">

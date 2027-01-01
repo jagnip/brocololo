@@ -188,7 +188,7 @@ export function PlannerRollingRecipesSection({
               </span>
               </div>
                {entry.kind !== "custom" && recipe?.isBatchRecipe ? (
-                <label className="flex items-center gap-2 type-body">
+                <label className="flex cursor-pointer items-center gap-item type-body text-foreground select-none pointer-coarse:min-h-11">
                   <Checkbox
                      aria-label={`Already cooked ${recipe.name}`}
                      checked={entry.alreadyCooked ?? false}

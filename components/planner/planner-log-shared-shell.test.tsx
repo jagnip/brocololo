@@ -105,7 +105,7 @@ describe("separate planning and logging surfaces", () => {
   it("explains a missing log", () => {
     render(<PlannerLogSharedShell {...props} initialTab="log" logData={null} />);
 
-    expect(screen.getByRole("heading", { name: "This plan has no log" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No log for this plan");
     expect(screen.getByRole("link", { name: "Open Log" })).toHaveAttribute("href", "/log");
     expect(planEditor).not.toHaveBeenCalled();
   });
@@ -122,7 +122,7 @@ describe("separate planning and logging surfaces", () => {
     });
 
     expect(getGroceryGenerationMealOptions).toHaveBeenCalledWith("plan-1");
-    expect(screen.getByText(/Nothing to buy/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No ingredients to buy");
     expect(screen.getByRole("button", { name: "Generate list" })).toBeDisabled();
     expect(screen.queryByText("Replace existing grocery list?")).not.toBeInTheDocument();
     expect(generateGroceryListFromPlan).not.toHaveBeenCalled();

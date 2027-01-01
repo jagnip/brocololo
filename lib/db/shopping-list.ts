@@ -447,6 +447,9 @@ export async function getShoppingListById(shoppingListId: string) {
                     select: {
                       id: true,
                       userId: true,
+                      name: true,
+                      descriptor: true,
+                      brand: true,
                       icon: true,
                       supermarketUrl: true,
                     },
