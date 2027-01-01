@@ -9,7 +9,9 @@ vi.mock("@/actions/ingredient-list-actions", () => ({ createIngredientListAction
 describe("SavedListsManager", () => {
   it("shows a first-use empty state", () => {
     render(<SavedListsManager lists={[]} />);
-    expect(screen.getByText("No saved lists")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No saved lists yet");
+    fireEvent.click(screen.getByRole("button", { name: "New list" }));
+    expect(screen.getByRole("dialog", { name: "New list" })).toBeInTheDocument();
   });
 
   it("filters list names and distinguishes no matches", () => {
@@ -18,6 +20,8 @@ describe("SavedListsManager", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "cafe" } });
     expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search list names" }), { target: { value: "missing" } });
-    expect(screen.getByText("No lists match your search")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No lists match your search");
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByRole("link", { name: /Café/ })).toBeInTheDocument();
   });
 });
