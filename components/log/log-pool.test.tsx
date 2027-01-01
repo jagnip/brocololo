@@ -33,12 +33,12 @@ describe("LogPool", () => {
     expect(screen.getByText("x2")).toBeVisible();
   });
 
-  it("distinguishes a week without a plan from an exhausted pool", () => {
-    const view = render(<LogPool items={[]} hasPlan={false} />);
-    expect(screen.getByText("There is no plan for this day.")).toBeVisible();
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+  it("tells a finished day apart from a day without a plan", () => {
+    const view = render(<LogPool items={[]} hasPlan />);
+    expect(screen.getByRole("status")).toHaveTextContent("All planned meals logged");
 
-    view.rerender(<LogPool items={[]} hasPlan />);
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
+    view.rerender(<LogPool items={[]} hasPlan={false} />);
+    expect(screen.getByRole("status")).toHaveTextContent("No meals planned for this day");
+    expect(screen.queryByText(/pool/i)).not.toBeInTheDocument();
   });
 });

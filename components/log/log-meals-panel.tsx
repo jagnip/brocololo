@@ -1,11 +1,12 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Copy, CookingPot, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { duplicateLogMealAction, removeLogMealAction, saveLogMealAction } from "@/actions/log-actions";
 import {
@@ -578,7 +579,14 @@ function MealEditor({
               onEditIngredient={ingredientForm ? openIngredientEdit : undefined}
             />
           ) : (
-            <p className="mb-4 type-caption text-muted-foreground">No ingredients yet.</p>
+            <div className="mb-4">
+              <EmptyState
+                size="inline"
+                icon={CookingPot}
+                title="No ingredients yet"
+                description="Add what went into this meal to count its nutrition."
+              />
+            </div>
           )}
           {pinActions ? null : actions}
         </section>

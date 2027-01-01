@@ -88,7 +88,7 @@ describe("LogExtras", () => {
   it("explains presets and offers to create one when none exist", async () => {
     const user = userEvent.setup();
     const props = setup({ presets: [], chips: [], selection: new Set() });
-    expect(screen.getByText(/haven.t added a usual yet/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No usuals yet");
     await user.click(screen.getByRole("button", { name: "Manage usuals" }));
     expect(props.onManage).toHaveBeenCalledTimes(1);
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, useCallback, type ReactNode } from "react";
 import {
   DndContext,
@@ -16,7 +17,7 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ViewTabs } from "@/components/view-tabs";
-import { Printer } from "lucide-react";
+import { CalendarSearch, Printer } from "lucide-react";
 import { useReportSaving, useTopbar } from "@/components/context/topbar-context";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
@@ -1691,15 +1692,14 @@ export function LogDayViewController({
 
   if (visibleDays.length === 0) {
     return (
-      <section
-        className="rounded-lg border border-border bg-card p-6 space-y-3 data-[pending=true]:animate-pulse"
-        data-pending={isContentPending}
-      >
-        <h2 className="type-title">No log entries in selected range</h2>
-        <p className="type-body text-muted-foreground">
-          Adjust the shared date range or switch family member.
-        </p>
-      </section>
+      <div className="data-[pending=true]:animate-pulse" data-pending={isContentPending}>
+        <EmptyState
+          size="page"
+          icon={CalendarSearch}
+          title="No entries in this range"
+          description="Pick another date range or person."
+        />
+      </div>
     );
   }
 

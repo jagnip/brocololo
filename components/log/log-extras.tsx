@@ -1,6 +1,7 @@
 "use client";
 
-import { Minus, Pencil, Plus, SlidersHorizontal } from "lucide-react";
+import { Coffee, Minus, Pencil, Plus, SlidersHorizontal } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import {
@@ -69,14 +70,17 @@ export function LogExtras({
         <Subheader>
           <span id="log-extras-heading">Usuals</span>
         </Subheader>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4">
-          <p className="type-body text-muted-foreground">
-            You haven&apos;t added a usual yet. Add drinks, snacks or supplements you have most days.
-          </p>
-          <Button type="button" variant="outline" onClick={onManage}>
-            Manage usuals
-          </Button>
-        </div>
+        <EmptyState
+          size="section"
+          icon={Coffee}
+          title="No usuals yet"
+          description="Add drinks, snacks or supplements you have most days."
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={onManage}>
+              Manage usuals
+            </Button>
+          }
+        />
       </section>
     );
   }

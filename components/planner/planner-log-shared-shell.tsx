@@ -1,5 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
+import Link from "next/link";
+import { NotebookPen } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTopbar } from "@/components/context/topbar-context";
@@ -359,12 +363,17 @@ export function PlannerLogSharedShell({
           onRegisterToolbarControls={setTrackToolbarControls}
         />
       ) : (
-        <section className="rounded-lg border border-border bg-card p-6">
-          <h2 className="type-h2">No log yet for this plan</h2>
-          <p className="type-body text-muted-foreground">
-            A log will appear automatically for newly created plans.
-          </p>
-        </section>
+        <EmptyState
+          size="page"
+          icon={NotebookPen}
+          title="No log for this plan"
+          description="Record what each person ate in Log."
+          action={
+            <Button asChild variant="outline">
+              <Link href={ROUTES.log}>Open Log</Link>
+            </Button>
+          }
+        />
       )}
     </div>
   );

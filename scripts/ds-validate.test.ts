@@ -78,6 +78,28 @@ describe("static contracts", () => {
     const source = { ...design, deprecatedTokens: { "--primary": "--foreground" } };
     expect(inspectSource("app/a.tsx", `// var(--not-a-token)\nconst color = 'var(--primary)';`, source).findings.map(f => f.rule)).toEqual(["ds/deprecated-token"]);
   });
+  it("flags a hand-built dashed empty block and names EmptyState as the fix", () => {
+    const dashed = `const x = <div className="rounded-xl border border-dashed border-border px-empty-x py-empty-y" />;`;
+    const [found] = inspect(dashed);
+    expect(found.rule).toBe("ds/empty-state");
+    expect(found.message).toContain("EmptyState");
+    expect(inspect(`const x = <div className={cn("border-dashed", open && "py-empty-section-y")} />;`).map(f => f.rule)).toEqual(["ds/empty-state"]);
+  });
+  it("leaves dashed borders and empty padding alone when they are not combined, and exempts EmptyState itself", () => {
+    expect(inspect(`const x = <div className="border-dashed p-nest" />;`)).toEqual([]);
+    expect(inspect(`const x = <div className="py-empty-y" />;`)).toEqual([]);
+    expect(inspectSource("components/empty-state.tsx", `const x = <div className="border-dashed py-empty-y" />;`, design).findings).toEqual([]);
+  });
+  it("reads the empty padding tokens from DESIGN.md, not a private list", () => {
+    const renamed = { ...design, theme: { ...design.theme, blocks: [{ ...design.theme.blocks[0], groups: [{ ...design.theme.blocks[0].groups[0], declarations: { "--spacing-empty-gap-y": "1rem" } }] }] } };
+    expect(inspectSource("app/a.tsx", `const x = <div className="border-dashed py-empty-gap-y" />;`, renamed).findings.map(f => f.rule)).toEqual(["ds/empty-state"]);
+  });
+  it("rejects type-h1 and names the replacements", () => {
+    const [found] = inspect(`const x = <h1 className="type-h1 max-w-2xl" />;`);
+    expect(found.rule).toBe("ds/no-type-h1");
+    expect(found.message).toMatch(/type-h2.*type-title/);
+    expect(inspect(`const x = <h1 className="type-h2" />;`)).toEqual([]);
+  });
   it("catches raw colors in CSS and helper strings", () => {
     expect(inspectSource("app/a.css", ".x { color: #123456; }", design).findings[0].rule).toBe("shadcn/no-raw-colors");
     expect(inspect(`const color = () => 'oklch(0.4 0.2 30)';`).map(f => f.rule)).toEqual(["shadcn/no-raw-colors"]);

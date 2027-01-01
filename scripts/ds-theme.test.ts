@@ -35,10 +35,10 @@ describe("design theme source", () => {
       }));
 
     expect(blocks.map((block) => [block.selector, block.declarations.length])).toEqual([
-      ["@theme inline", 89], [":root", 111], [".dark", 63],
+      ["@theme inline", 90], [":root", 111], [".dark", 63],
     ]);
     // Fingerprint captured from the full original globals.css, not another token registry.
-    expect(digest(JSON.stringify(blocks))).toBe("e73e624f4103fd6bc0dfee72a26e6124e9a0f29957aa0b020aa3ac76e4d4472c");
+    expect(digest(JSON.stringify(blocks))).toBe("961e0fa0c4b4e76ac8ad018acb68d61fcb3e59ebc2c85bc5931c6504c751cb2f");
   });
 
   it("leaves every non-token CSS rule unchanged and imports the generated theme", async () => {

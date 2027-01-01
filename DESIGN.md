@@ -36,7 +36,8 @@
     "comfort": "var(--spacing-comfort)",
     "block": "var(--spacing-block)",
     "empty-x": "var(--spacing-empty-x)",
-    "empty-y": "var(--spacing-empty-y)"
+    "empty-y": "var(--spacing-empty-y)",
+    "empty-section-y": "var(--spacing-empty-section-y)"
   },
   "theme": {
     "blocks": [
@@ -138,9 +139,18 @@
               "--spacing-nest": "0.5rem",
               "--spacing-sheet": "1rem",
               "--spacing-card-x": "1rem",
-              "--spacing-card-y": "0.75rem",
+              "--spacing-card-y": "0.75rem"
+            }
+          },
+          {
+            "description": "Empty-state block padding: horizontal, page-scale vertical and section-scale vertical.",
+            "use": "EmptyState only. empty-x is the horizontal padding of the page and section blocks, empty-y the vertical padding of a page-size block, empty-section-y the vertical padding of a section-size block.",
+            "status": "documented",
+            "comment": "Spacing — empty-state blocks (EmptyState).",
+            "declarations": {
               "--spacing-empty-x": "1.5rem",
-              "--spacing-empty-y": "3.5rem"
+              "--spacing-empty-y": "3.5rem",
+              "--spacing-empty-section-y": "2rem"
             }
           },
           {
@@ -595,6 +605,7 @@ Use existing radius tokens and primitive defaults. Cards and dialogs use the exi
 - `TopbarConfigController`: contextual breadcrumbs and actions.
 - `PeopleSection`: recipe-detail household preferences and per-serving nutrition, composing `Card`, `NutritionPersonSummaryRow`, `Badge`, and `EditableCaloriesField` with the Meals to shop for card styling.
 - `Catalog`: one category-sectioned list in aisle order, mixing ingredients and shopping items with shared search and category filters. A single Create item action opens a category-led form. Category-dependent fields sit at the end to prevent layout shifts. Kind-led creation and per-section in-context creation were rejected because they add an upfront type decision or crowd the list.
+- `EmptyState`: the only empty-collection treatment, composing `Button`: a dashed card with a grey Lucide icon, title, one-sentence description and at most one action, in `page`, `section` or `inline` size. Choose copy and action by kind (first use, no matches, completion, blocked) per [patterns](docs/design-system-patterns.md#empty-states). Slot placeholders, absent values, combobox no-results and print summaries do not use it. The validator rejects hand-built dashed empty blocks and `type-h1`.
 - Recipe repository lifecycle: My recipes defaults to Active and exposes an Archived peer view using the existing Tabs primitive while preserving filters. Archiving is immediate and reversible from recipe detail. Archived recipes remain viewable and editable but cannot be selected for new planning or logging. Permanent deletion is only available for archived recipes and is blocked when a plan or log references the recipe.
 
 Reuse these components; compose primitives rather than modifying `components/ui/`. Preserve their hover, focus, disabled, loading, and error patterns. Display saving feedback next to the page task. Background saves with no Save button (Meal Plan, Log, ticking grocery items, Saved lists) show `TopbarSaveStatus` in the header beside the page actions: a reserved 20px slot with a spinner while saving and a check for 1.5s after, plus "Saving…" / "Saved" text on desktop. Pages opt in with `TopbarConfig.autosave`. Never insert an in-flow status line, which shifts the page. Lists loading new results pulse in place, and explicit Save buttons change their own label to "Saving…".

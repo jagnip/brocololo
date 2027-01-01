@@ -1,5 +1,7 @@
 "use client";
 
+import { CalendarX, CheckCheck } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import type { PlannerPoolGroupedCardData } from "@/lib/log/view-model";
 import { cn } from "@/lib/utils";
 import { LogPlannerPoolCard } from "./log-planner-pool-card";
@@ -16,9 +18,21 @@ export function LogPool({ items, hasPlan }: LogPlannerPoolProps) {
     <section className="space-y-2">
       <Subheader>Planned meals</Subheader>
       {items.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border bg-card p-3 type-caption text-muted-foreground">
-          {hasPlan ? "No planner meals left in pool." : "There is no plan for this day."}
-        </div>
+        hasPlan ? (
+          <EmptyState
+            size="section"
+            icon={CheckCheck}
+            title="All planned meals logged"
+            description="Planned meals for this day appear here until you log them."
+          />
+        ) : (
+          <EmptyState
+            size="section"
+            icon={CalendarX}
+            title="No meals planned for this day"
+            description="Planned meals show up here as suggestions to log."
+          />
+        )
       ) : (
         // Phones: one row of fixed-width cards that scrolls sideways (hold a card to drag it).
         // md–2xl: four columns (¼ width) when pool is full-width; 2xl sidebar stacks one column.

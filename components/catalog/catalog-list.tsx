@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Pencil, SearchX, Trash2 } from "lucide-react";
+import { Package, Pencil, SearchX, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { deleteShoppingItemAction } from "@/actions/shopping-item-actions";
+import { EmptyState } from "@/components/empty-state";
 import { IngredientIcon } from "@/components/ingredient-icon";
 import { IngredientRowActions } from "@/components/ingredients/ingredient-row-actions";
 import { Badge } from "@/components/ui/badge";
@@ -62,11 +63,23 @@ export function CatalogList({ initialData, isAdmin, q, categorySlug }: {
   return (
     <div className="group-has-[[data-pending='true']]:animate-pulse">
       {data.items.length === 0 ? (
-        <div role="status" className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center">
-          <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true"><SearchX /></div>
-          <div className="space-y-cozy"><p className="type-title text-foreground">Nothing matches</p><p className="type-body-relaxed text-muted-foreground">Try changing or clearing your filters.</p></div>
-          <Button variant="outline" onClick={() => router.push(ROUTES.catalog)}>Clear filters</Button>
-        </div>
+        q || categorySlug ? (
+          <EmptyState
+            size="page"
+            icon={SearchX}
+            title="No items match these filters"
+            description="Try changing or clearing your filters."
+            action={<Button variant="outline" onClick={() => router.push(ROUTES.catalog)}>Clear filters</Button>}
+          />
+        ) : (
+          <EmptyState
+            size="page"
+            icon={Package}
+            title="No items yet"
+            description="Add ingredients and shopping items to build your catalog."
+            action={<Button asChild><Link href={ROUTES.catalogCreate}>Create item</Link></Button>}
+          />
+        )
       ) : [...sections].map(([id, section]) => (
         <section key={id} className="mb-block">
           <h2 className="type-label text-muted-foreground">{section.name} ({data.counts[id] ?? 0})</h2>

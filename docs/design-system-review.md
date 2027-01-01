@@ -108,3 +108,89 @@ No screenshot pass, contrast matrix, keyboard-clear reproduction, mobile layout 
 1. Reconcile DESIGN.md with app/globals.css, the implemented shell and this pattern inventory; confirm token ownership before generating any theme.
 2. Add approved component metadata and examples, then enforce the approved restyle rules with an existing-debt baseline.
 3. Wire a system-driven validator into supported agent edit hooks and CI, then run isolated policy probes and the same fresh-agent drift task before/after setup.
+
+## Empty states review
+
+Reviewed 31 December 2026 against HEAD `0ac6146`. Scope is every empty collection a user can reach. Slot placeholders, absent values on filled records, and combobox no-result labels are listed separately. The source was not changed. A dev-only prototype rendered every state below as shipped, plus three candidate treatments. It has since been deleted; the Dashed direction was implemented.
+
+| Part | Verdict | Key number |
+| --- | --- | --- |
+| 1. One source of truth | Partial | `empty-x`/`empty-y` exist but are used by 8 of 27 states; neither token has its own Use line |
+| 2. Components with taste | Missing | No EmptyState component; the documented composition is copy-pasted into 4 live files (6 with dead code) |
+| 3. Verifiable styles | Missing | Nothing to restrict: no component, no props, any surface passes |
+| 4. A validator | Partial | Hook, CI and baseline exist; `design:check --ci` gives 0 findings across 9 treatments, including the one `type-h1` |
+
+Drift test: not run. The fixed drift prompt (notification settings) doesn't exercise empty states. A render test of the prototype was run instead: 27 of 27 specimens render in all 4 views with 0 console errors, and only 10 of 27 current states carry `role="status"`.
+
+### Inventory
+
+27 live empty states use 9 distinct treatments and 4 title styles (`type-h1` ×1, `type-h2` ×4, `type-title`, none).
+
+| State | Source | Kind | Treatment |
+| --- | --- | --- | --- |
+| Meal plan · no plans | components/planner/plan-current-empty.tsx:21 | First use | Solid shadow-xs card, inline icon, h1 `type-h2` |
+| Groceries · no plans | components/planner/plan-current-empty.tsx:21 | Blocked | Same as above, Meal plan copy word for word |
+| All plans · none | app/(main)/plan/all/page.tsx:37 | First use | Solid p-6 card, no icon, `type-title` |
+| Past grocery lists · none | app/(main)/groceries/past/page.tsx:32 | Blocked | Solid p-6 card, no icon |
+| Grocery list · not generated | app/(main)/groceries/[planId]/page.tsx:41 | Blocked | Solid rounded-xl p-8 centered, `type-h1` |
+| My recipes · Active / Archived / no matches | components/recipes/grid-empty.tsx:26 | First use, no match | Documented dashed block |
+| Catalog · no matches | components/catalog/catalog-list.tsx:63 | No match | Documented dashed block + Clear filters |
+| Saved lists · none / no matches | components/groceries/library/saved-lists-manager.tsx:33 | First use, no match | Documented dashed block, no action |
+| Rolling meals · none | components/storage/rolling-meals-ledger.tsx:151 | First use | Dashed block without icon circle |
+| Grocery list · everything bought | components/groceries/groceries-all-done-state.tsx:4 | Completion | Solid rounded-xl p-8, `type-h2`, "You're all done!" |
+| Grocery list · no matches | components/groceries/groceries-persisted-list.tsx:274 | No match | Plain text |
+| Saved list · no items | components/groceries/library/saved-list-detail.tsx:99 | First use / no match | Plain text, both meanings in one ternary |
+| Log Summary · no entries | components/log/log-day-view.tsx:1682 | No match | Solid p-6 card, "shared date range" copy |
+| Plan log · none | components/planner/planner-log-shared-shell.tsx:362 | Blocked | Solid p-6 card, `type-h2` |
+| Plan slot · recipe search | components/planner/plan-slot-recipe-picker.tsx:135 | No match | Documented dashed block at page size inside a panel |
+| Log · Planned meals (2 states) | components/log/log-pool.tsx:54 | Completion, blocked | Dashed rounded-md p-3 caption |
+| Edit groceries · no saved lists | components/groceries/library/groceries-edit-library-panel.tsx:372 | First use | Dashed rounded-lg p-4, `mt-*` spacing |
+| Edit groceries · list has no items | components/groceries/library/groceries-edit-library-panel.tsx:504 | First use | Caption text |
+| Batch dialog · Storage | components/planner/plan-batch-dialog.tsx:85 | First use | Body text |
+| Generate grocery list · no meals | components/planner/grocery-meal-selection-dialog.tsx:91 | Blocked | Body text |
+| Usuals · none | components/log/log-presets-dialog.tsx:202 | First use | Body text inside `<ul>` |
+| Add to log · no ingredients | components/recipes/recipe-page/add-to-log/add-to-log-form.tsx:291 | First use | Body text |
+| Log meal editor · no ingredients | components/log/log-meals-panel.tsx:581 | First use | Caption text, `mb-4` |
+
+Dead (unreachable, delete rather than migrate): components/log/log-current-empty.tsx:6, the `tab=log` branch at components/planner/plan-current-empty.tsx:29, components/storage/storage-list.tsx:66, components/storage/rolling-meals-section.tsx:67 and components/catalog/shopping-items-list.tsx:46.
+
+Out of scope: slot placeholders (planner-slot-card.tsx:254, planner-plan-column-empty.tsx:24, log-slots.tsx:38, log-meals-panel.tsx:296) already share one size-7 circle + Plus anatomy. Absent values (ingredient-note-panel.tsx:46, ingredient-member-adjustments-summary.tsx:150, log-plan-summary.tsx:208/231) stay as muted body text. The 24 combobox no-result labels mix trailing periods: 18 end in a period, 6 don't.
+
+### Findings
+
+- 🔴 bug: components/planner/plan-slot-recipe-picker.tsx:135 calls `<RecipeGridEmpty />` without `hasFilters`. A search with no results reads "No active recipes · Create a recipe to start your collection."
+- 🟡 risk: components/planner/plan-current-empty.tsx:28 shows "No plans yet / Create your first plan to start scheduling meals." on /groceries/current. Groceries never says that lists come from a plan.
+- 🟡 risk: components/log/log-presets-dialog.tsx:202 renders a `<p>` as a direct child of `<ul>`.
+- 🟡 risk: no-match states disagree on the action. Catalog offers Clear filters; Recipes, Saved lists and Grocery list offer nothing.
+- 🟡 risk: first-use states disagree on repeating the header action. All plans repeats it with a different label ("Create new plan" vs "Create plan"); Recipes and Saved lists don't repeat it.
+- 🔵 nit: app/(main)/groceries/[planId]/page.tsx:42 is the only `type-h1` in the app, and DESIGN.md's typography roles don't include it.
+- 🔵 nit: components/catalog/catalog-list.tsx:65 "Nothing matches" is the only no-match title that doesn't name what's missing.
+- 🔵 nit: components/recipes/grid-empty.tsx:27 `min-h-[min(320px,50vh)]` is the only arbitrary value in any empty state.
+
+### What Solid looks like here
+
+1. Source of truth: `empty-x`/`empty-y` get their own Use lines, and the section scale gets a named value instead of an ad-hoc `py-8`.
+2. Components: one `components/empty-state.tsx` composing `Button`, with `size: "page" | "section" | "inline"`, an icon, a title, a one-sentence description and at most one action. It goes in the DESIGN.md component index with a when-not-to-use line pointing slot placeholders and absent values elsewhere.
+3. Styles: the component takes no `className`. `col-span-full` comes from a `grid` prop or the caller's wrapper.
+4. Validator: a rule flags `border-dashed` + `py-empty-y` outside `components/empty-state.tsx`, plus any `type-h1`. The existing baseline absorbs current call sites until they migrate.
+
+### Prototype
+
+The prototype rendered all 27 states in stand-ins for their real surroundings (filter bar, section heading, side column, dialog body). Use the picker or keys 1–4 to switch views:
+
+| # | View | Axis | Wins when | Cost |
+| --- | --- | --- | --- | --- |
+| 1 | Current | As shipped | Baseline | 9 treatments |
+| 2 | Dashed | Documented dashed block at three scales | You want the least change: 8 states already use it | Dashed boxes stack up in dialogs and side columns |
+| 3 | Open canvas | No container; icon only at page size | Daily-use tool where empties shouldn't shout | Page states float without an edge on large screens |
+| 4 | Row | Solid, left-aligned card in the list-row language | Empties sit where rows will appear | Loses the centered "nothing here" read at page size |
+
+All three proposals share copy and anatomy rules: "No {things} yet" for first use, a named cause plus an outline Clear action for no-match, a confirmation plus a review action for completion, and the missing prerequisite plus a link to it for blocked.
+
+**Decision (1 January 2027): Dashed, with grey Lucide icons for every empty state. Implemented. See [empty-states-spec.md](./empty-states-spec.md).**
+
+### Fix next
+
+1. Part 1: add Use lines for `empty-x`/`empty-y` and a section-scale value to DESIGN.md frontmatter, then `npm run design:theme`. Touches DESIGN.md, app/theme.generated.css.
+2. Part 2: after a direction is picked, add `components/empty-state.tsx`, list it in the DESIGN.md Components section and docs/design-system-patterns.md (replacing the copy-paste snippet), migrate the 23 inventory rows, delete the 5 dead states and fix the slot-picker bug.
+3. Part 4: add the dashed-block and `type-h1` rules to scripts/ds-validate.ts / design-system/policy.ts, then re-baseline with `npm run design:baseline`.

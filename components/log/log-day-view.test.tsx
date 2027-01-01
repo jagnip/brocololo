@@ -236,7 +236,7 @@ describe("LogDayView", () => {
       expect(screen.getByText("Planned oatmeal")).toBeInTheDocument();
     } else {
       expect(screen.queryByText("Planned oatmeal")).not.toBeInTheDocument();
-      expect(screen.getByText("There is no plan for this day.")).toBeInTheDocument();
+      expect(screen.getByText("No meals planned for this day")).toBeInTheDocument();
     }
   });
 
@@ -709,14 +709,14 @@ describe("LogDayView", () => {
         plannerPool={[]}
       />,
     );
-    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
+    expect(screen.getByText("All planned meals logged")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Remove Oatmeal" }));
     expect(removeLogMealActionMock).toHaveBeenCalledWith({ familyMemberId: "family-self", mealId: "r1" });
 
     try {
       // Server has not answered yet: the meal is already back in Planned meals, and the Log is busy.
-      expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+      expect(screen.queryByText("All planned meals logged")).not.toBeInTheDocument();
       expect(screen.getByText("Oatmeal")).toBeInTheDocument();
       const busy = document.querySelector("section[aria-busy='true']");
       expect(busy).not.toBeNull();
@@ -741,7 +741,7 @@ describe("LogDayView", () => {
     await act(async () => finish({ type: "error", message: "Removal failed" }));
     expect(screen.getByRole("button", { name: "Oatmeal, 350 kcal" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toast, 350 kcal" })).toBeInTheDocument();
-    expect(screen.getByText("No planner meals left in pool.")).toBeInTheDocument();
+    expect(screen.getByText("All planned meals logged")).toBeInTheDocument();
     expect(toastErrorMock).toHaveBeenCalledWith("Removal failed");
   });
 

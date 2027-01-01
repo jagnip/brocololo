@@ -73,6 +73,19 @@ Approved exceptions and boundaries:
 
 Other observed restyles are not automatically approved exceptions. For example, ViewTabs owns a header-specific underline composition, and Sidebar/complete picker primitives style their internals. Reuse those complete compositions. Generalizing their selectors to every caller would weaken the layout-only boundary.
 
+## EmptyState
+
+`components/empty-state.tsx` is a product composition (not one of the 43 primitive modules, so it has no `design-system/*.meta.ts`). It composes `Button` and takes `size: "page" | "section" | "inline"`, a grey Lucide `icon`, `title`, a one-sentence `description`, an optional `action` node and `grid` to span a grid. It has no `className` or `style` passthrough. The root is `role="status"` and exposes `data-size`. Kinds, titles and actions: see [patterns](design-system-patterns.md#empty-states).
+
+Enforcement: `ds/empty-state` flags `border-dashed` combined with an empty-state vertical padding token (read from DESIGN.md's `--spacing-empty*-y`) outside `components/empty-state.tsx`; `ds/no-type-h1` flags `type-h1`. Both name the fix.
+
+| When not to use | Why | Instead |
+| --- | --- | --- |
+| Slot placeholders and drop targets (empty planner or log slots, "Drag to add") | A separate, already-consistent pattern | Keep the size-7 circle with Plus |
+| An absent value on a filled record (no note, no adjustments) | Not an empty collection | Muted `type-body` text |
+| Combobox or Command no-results | The primitive owns its empty slot | The primitive's empty label, worded "No {things} found" |
+| Print summaries | Print output is not an interactive surface | Plain text |
+
 ## Module Index
 
 `components/task-panel.tsx` is the shared responsive task-panel composition, built from Drawer and Sheet; it is not a primitive module and is not part of the primitive metadata array.

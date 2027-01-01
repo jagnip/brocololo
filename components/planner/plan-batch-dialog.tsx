@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Refrigerator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MealCombinationRow } from "@/components/recipes/recipe-page/meal-combination-row";
 import type { PlanBatchInput } from "@/types/planner";
@@ -82,7 +83,7 @@ export function PlanBatchDialog({
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            {storageRows.length === 0 ? <p className="type-body text-muted-foreground">No meals in storage.</p> : null}
+            {storageRows.length === 0 ? <EmptyState size="inline" icon={Refrigerator} title="No meals in storage" description="Add storage meals to keep part of this batch for later." /> : null}
             {storageRows.map((row, index) => (
               <MealCombinationRow
                 key={index}

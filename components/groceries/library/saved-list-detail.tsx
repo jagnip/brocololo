@@ -2,12 +2,13 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { Carrot, Check, Pencil, Plus, SearchX, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { addIngredientToListAction, addShoppingItemToListAction, deleteIngredientListAction, removeIngredientFromListAction, removeShoppingItemFromListAction, renameIngredientListAction } from "@/actions/ingredient-list-actions";
 import { useReportSaving } from "@/components/context/topbar-context";
 import type { GroceriesEditCategoryOption, GroceriesEditIngredientOption, GroceriesEditShoppingItemOption } from "@/components/groceries/groceries-edit-types";
 import { SavedListNameDialog } from "@/components/groceries/library/saved-list-name-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { IngredientIcon } from "@/components/ingredient-icon";
 import { TaskPanel } from "@/components/task-panel";
 import { TopbarConfigController } from "@/components/topbar-config";
@@ -98,7 +99,12 @@ function SavedListDetailContent({ list, ingredients, shoppingItems, categories }
     const activeCategory = browse ? browseCategory : category;
     const activeQuery = browse ? browseQuery : query;
     const filtered = items.filter((item) => (browse || selected.has(item.key)) && (!activeCategory || item.categoryId === activeCategory) && matchesGroceryName(item.name, activeQuery));
-    if (!filtered.length) return <p role="status" className="type-body text-muted-foreground">{!browse && selected.size === 0 && !activeQuery && !activeCategory ? "No items in this list. Add items to get started." : "No items match these filters. Try changing or clearing them."}</p>;
+    if (!filtered.length) {
+      if (!browse && selected.size === 0 && !activeQuery && !activeCategory) {
+        return <EmptyState size="page" icon={Carrot} title="No items in this list" description="Add ingredients and shopping items you buy together." action={<Button type="button" onClick={openPanel}>Add items</Button>} />;
+      }
+      return <EmptyState size={browse ? "section" : "page"} icon={SearchX} title="No items match these filters" description="Try changing or clearing them." action={<Button type="button" variant="outline" onClick={() => { if (browse) { setBrowseQuery(""); setBrowseCategory(""); } else { setQuery(""); setCategory(""); } }}>Clear filters</Button>} />;
+    }
     const categoryIds = new Set(categories.map((group) => group.id));
     return <div className="space-y-6">{[...categories, { id: null, name: "Uncategorized" }].map((group) => {
       const rows = filtered.filter((item) => group.id === null ? item.categoryId === null || !categoryIds.has(item.categoryId) : item.categoryId === group.id).sort((a, b) => a.name.localeCompare(b.name));

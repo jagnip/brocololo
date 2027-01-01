@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { useEffect, useId, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShoppingBasket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -88,9 +89,12 @@ export function GroceryMealSelectionDialog({
               Loading meals…
             </div>
           ) : meals.length === 0 ? (
-            <p className="py-4 type-body text-muted-foreground">
-              No ingredients to buy. Add meals with ingredients to this plan.
-            </p>
+            <EmptyState
+              size="inline"
+              icon={ShoppingBasket}
+              title="No ingredients to buy"
+              description="Add meals with ingredients to this plan first."
+            />
           ) : (
             <ul className="grid grid-cols-1 gap-item sm:grid-cols-2">
               {meals.map((meal) => {

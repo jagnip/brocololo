@@ -84,7 +84,10 @@ describe("SavedListDetail", () => {
     expect(screen.getByRole("heading", { name: "Uncategorized (1)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeEnabled();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "missing" } });
-    expect(screen.getByRole("status")).toHaveTextContent("No items match");
+    expect(screen.getByRole("status")).toHaveTextContent("No items match these filters");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("Orphan")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "missing" } });
     fireEvent.change(screen.getByRole("searchbox", { name: "Search items" }), { target: { value: "orphan" } });
     expect(screen.getByText("Orphan")).toBeInTheDocument();
   });
@@ -122,11 +125,11 @@ describe("SavedListDetail", () => {
     const { rerender } = render(<SavedListDetail {...props} list={list} />);
     const emptyList = { ...list, items: [] };
     rerender(<SavedListDetail {...props} list={emptyList} />);
-    expect(screen.getByText("No items in this list. Add items to get started.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No items in this list");
     rerender(<SavedListDetail {...props} list={list} />);
     expect(screen.getByRole("button", { name: "Remove Orphan from list" })).toBeInTheDocument();
     rerender(<SavedListDetail {...props} list={{ ...emptyList, id: "other" }} />);
-    expect(screen.getByText("No items in this list. Add items to get started.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No items in this list");
   });
 
   it("preserves pending changes across refreshed props and rolls back to the latest props", async () => {
