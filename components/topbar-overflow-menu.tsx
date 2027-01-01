@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -35,6 +35,9 @@ export function TopbarOverflowMenu({ config, title }: TopbarOverflowMenuProps) {
   return <TopbarOverflowDropdown config={config} />;
 }
 
+/** Vaul's close animation is 0.5s. */
+const DRAWER_CLOSE_MS = 500;
+
 /** Sheet actions are Buttons (44px on touch, button text), full-width and left-aligned, with 20px icons. */
 const SHEET_BUTTON_CLASS = "h-11 w-full justify-start gap-3 px-4 [&_svg:not([class*='size-'])]:size-5";
 
@@ -46,6 +49,17 @@ function TopbarOverflowDrawer({ config, title }: TopbarOverflowMenuProps) {
   const [open, setOpen] = useState(false);
   // Run the chosen action after the sheet finishes closing, so dialogs it opens don't fight the drawer's focus trap.
   const pendingAction = useRef<(() => void) | null>(null);
+  // Vaul reports the end of its close animation only for closes it starts itself (drag, overlay),
+  // not when we set `open` to false, so wait out the animation here.
+  useEffect(() => {
+    if (open || !pendingAction.current) return;
+    const timer = setTimeout(() => {
+      const action = pendingAction.current;
+      pendingAction.current = null;
+      action?.();
+    }, DRAWER_CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
   const safeItems = config.items.filter((item) => !item.destructive);
   const destructiveItems = config.items.filter((item) => item.destructive);
 
@@ -91,12 +105,6 @@ function TopbarOverflowDrawer({ config, title }: TopbarOverflowMenuProps) {
     <Drawer
       open={open}
       onOpenChange={setOpen}
-      onAnimationEnd={(isOpen) => {
-        if (isOpen || !pendingAction.current) return;
-        const action = pendingAction.current;
-        pendingAction.current = null;
-        action();
-      }}
     >
       <Button
         type="button"

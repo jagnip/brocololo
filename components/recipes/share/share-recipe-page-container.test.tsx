@@ -1,6 +1,6 @@
 import { isValidElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ShareRecipePageContainer } from "./share-recipe-page-container";
+import { ShareRecipePageContainer, getShareRecipeMetadata } from "./share-recipe-page-container";
 import { ShareRecipePage } from "./share-recipe-page";
 import {
   createMockIngredient,
@@ -108,5 +108,56 @@ describe("ShareRecipePageContainer", () => {
 
     const { ingredients } = (element as React.ReactElement<React.ComponentProps<typeof ShareRecipePage>>).props;
     expect(ingredients.map((ingredient) => ingredient.id)).toEqual(["ing-used"]);
+  });
+
+  describe("link preview", () => {
+    it("names the recipe and describes it", async () => {
+      vi.mocked(getRecipeById).mockResolvedValue({
+        ...householdRecipe(),
+        name: "Lemon chicken",
+        handsOnTime: 20,
+        totalTime: 45,
+        images: [
+          { id: "i1", recipeId: "recipe-1", url: "https://img.example/a.jpg", isCover: false, createdAt: new Date() },
+          { id: "i2", recipeId: "recipe-1", url: "https://img.example/cover.jpg", isCover: true, createdAt: new Date() },
+        ],
+      });
+
+      const metadata = await getShareRecipeMetadata("tok");
+
+      expect(metadata.title).toBe("Lemon chicken");
+      expect(metadata.description).toBe("Hands-on 20 min · Total 45 min");
+      expect(metadata.openGraph).toMatchObject({
+        title: "Lemon chicken",
+        siteName: "Turniply",
+        images: [{ url: "https://img.example/cover.jpg" }],
+      });
+    });
+
+    it("leaves out the image when the recipe has none", async () => {
+      vi.mocked(getRecipeById).mockResolvedValue({ ...householdRecipe(), images: [] });
+
+      const metadata = await getShareRecipeMetadata("tok");
+
+      expect(metadata.openGraph).not.toHaveProperty("images");
+    });
+
+    it("stays empty and hidden for a stopped or unknown link", async () => {
+      vi.mocked(resolveRecipeShare).mockResolvedValue(null);
+
+      const metadata = await getShareRecipeMetadata("gone");
+
+      expect(metadata.title).toBeUndefined();
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+      expect(getRecipeById).not.toHaveBeenCalled();
+    });
+
+    it("never puts household details in the preview", async () => {
+      const metadata = await getShareRecipeMetadata("tok");
+
+      const text = JSON.stringify(metadata);
+      expect(text).not.toContain("family-member-1");
+      expect(text).not.toContain("owner-1");
+    });
   });
 });
