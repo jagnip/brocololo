@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, useCallback, type ReactNode } from "react";
 import {
   DndContext,
+  DragOverlay,
   type DragEndEvent,
+  type DragStartEvent,
   KeyboardSensor,
   MouseSensor,
   PointerSensor,
@@ -25,7 +27,9 @@ import {
   LOG_MEAL_LABELS,
   type LogDayData,
   type PlannerPoolCardData,
+  type PlannerPoolGroupedCardData,
 } from "@/lib/log/view-model";
+import { LogPlannerPoolCardView } from "./log-planner-pool-card";
 import {
   type EditableIngredientRow,
   type LogIngredientOption,
@@ -846,7 +850,15 @@ export function LogDayViewController({
     });
   };
 
+  // Planned meal being dragged, for the DragOverlay: the phone pool scrolls sideways and clips its cards.
+  const [draggedPoolItem, setDraggedPoolItem] = useState<PlannerPoolGroupedCardData | null>(null);
+  const handleDragStart = (event: DragStartEvent) => {
+    const data = event.active.data.current;
+    setDraggedPoolItem(data?.type === "planner-pool-item" ? (data.item as PlannerPoolGroupedCardData) : null);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    setDraggedPoolItem(null);
     const activeData = event.active.data.current;
     const overData = event.over?.data.current;
     if (!activeData || !overData) return;
@@ -1692,7 +1704,14 @@ export function LogDayViewController({
   }
 
   return (
-    <DndContext sensors={selectedFamilyMemberId ? mealSensors : sensors} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={selectedFamilyMemberId ? mealSensors : sensors}
+      // Vertical auto-scroll only: sideways would scroll the phone pool under the finger mid-drag.
+      autoScroll={{ threshold: { x: 0, y: 0.2 } }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => setDraggedPoolItem(null)}
+    >
       <div className="space-y-8">
       {/* Outside the busy region below: the arrows stay tappable and still while the next day loads. */}
       {calendarNavigation && toolbarControls && !onRegisterToolbarControls ? (
@@ -1795,6 +1814,11 @@ export function LogDayViewController({
         </div>
       </section>
       </div>
+      <DragOverlay dropAnimation={null}>
+        {draggedPoolItem ? (
+          <LogPlannerPoolCardView item={draggedPoolItem} className="cursor-grabbing" />
+        ) : null}
+      </DragOverlay>
     </DndContext>
   );
 }

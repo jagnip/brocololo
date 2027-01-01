@@ -1,60 +1,39 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { DndContext } from "@dnd-kit/core";
+import { LogMealType } from "@/src/generated/enums";
+import type { PlannerPoolGroupedCardData } from "@/lib/log/view-model";
 import { LogPool } from "./log-pool";
 
-const viewport = vi.hoisted(() => ({ isMobile: true }));
-
-vi.mock("@/hooks/use-mobile", () => ({
-  useIsMobile: () => viewport.isMobile,
-}));
+const item: PlannerPoolGroupedCardData = {
+  id: "recipe:oats",
+  planSlotId: "slot-1",
+  date: new Date("2026-03-17T00:00:00.000Z"),
+  dateKey: "2026-03-17",
+  mealType: LogMealType.BREAKFAST,
+  mealLabel: "Breakfast",
+  title: "Overnight oats",
+  sourceRecipeId: "oats",
+  imageUrl: null,
+  ingredients: [],
+  count: 2,
+};
 
 describe("LogPool", () => {
-  beforeEach(() => {
-    viewport.isMobile = true;
-  });
-
-  it("starts collapsed on phones and can expand and collapse", async () => {
-    const user = userEvent.setup();
-    render(<LogPool items={[]} hasPlan />);
-
-    const trigger = screen.getByRole("button", { name: "Planned meals" });
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
-  });
-
-  it("keeps planned meals expanded on larger screens", () => {
-    viewport.isMobile = false;
-    render(<LogPool items={[]} hasPlan />);
+  it("shows the heading and cards without a fold", () => {
+    render(
+      <DndContext>
+        <LogPool items={[item]} hasPlan />
+      </DndContext>,
+    );
 
     expect(screen.getByRole("heading", { name: "Planned meals" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Planned meals" })).not.toBeInTheDocument();
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
-  });
-
-  it("keeps the phone collapsed state when resizing to desktop and back", () => {
-    const view = render(<LogPool items={[]} hasPlan />);
-
-    viewport.isMobile = false;
-    view.rerender(<LogPool items={[]} hasPlan />);
-    expect(screen.getByText("No planner meals left in pool.")).toBeVisible();
-
-    viewport.isMobile = true;
-    view.rerender(<LogPool items={[]} hasPlan />);
-    expect(screen.getByRole("button", { name: "Planned meals" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
+    expect(screen.getByText("Overnight oats")).toBeVisible();
+    expect(screen.getByText("x2")).toBeVisible();
   });
 
   it("distinguishes a week without a plan from an exhausted pool", () => {
-    viewport.isMobile = false;
     const view = render(<LogPool items={[]} hasPlan={false} />);
     expect(screen.getByText("There is no plan for this day.")).toBeVisible();
     expect(screen.queryByText("No planner meals left in pool.")).not.toBeInTheDocument();
