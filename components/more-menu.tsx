@@ -58,7 +58,7 @@ export function MoreMenu() {
             <button
               type="button"
               className={cn(ROW_CLASS, "[&_span]:text-destructive")}
-              onClick={() => void clerk.signOut({ redirectUrl: ROUTES.signIn })}
+              onClick={() => void clerk.signOut({ redirectUrl: ROUTES.home })}
             >
               <RowContent icon={<LogOut />} title="Sign out" />
             </button>
