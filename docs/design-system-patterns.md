@@ -64,38 +64,24 @@ Badges keep shared typography, semantic variants, muted details and tabular nume
 | Form overlays | Existing feature dialogs plus `components/ui/dialog.tsx`, `sheet.tsx`, `drawer.tsx` | Keep feature-specific titles, close/focus handling and existing state APIs. Reuse complete features where possible. | Universal Dialog/Sheet/Drawer choice is unresolved, not enforced. |
 | Autosave feedback | `components/topbar-save-status.tsx`, `components/context/topbar-context.tsx` | Existing reserved header feedback slot beside page actions; no in-flow status row that shifts content. Explicit Save buttons change their own label while saving. | Placement documented; success/error outcome contract remains unresolved, not certified. |
 | Loading | Feature `*-skeleton.tsx` files and `components/ui/skeleton.tsx` | Initial feature-shaped skeletons, in-place list pulses on updates and existing append spinner behavior. Skeleton geometry is not permission to restyle loaded controls. | Documented. |
-| Empty states | `components/planner/plan-current-empty.tsx`, `components/recipes/grid-empty.tsx`, `components/storage/storage-list.tsx` | Preserve the difference between first use, no matches, completion and unavailable data; actions must match the task. Log remains usable without a plan. List and grid empty states use the composition below. | Documented rule and composition; no shared component exists yet, so the markup is repeated per feature. The legacy log-context branch in PlanCurrentEmpty is not a recommended new dependency. |
+| Empty states | `components/empty-state.tsx` | One `EmptyState` per empty collection, chosen by kind (see Empty States below); actions must match the task. Log remains usable without a plan. | Documented; enforced by `ds/empty-state` and `ds/no-type-h1`. |
 | Inline errors | `components/catalog/shopping-item-form.tsx`, `components/ui/alert.tsx` | Existing destructive Alert with task-specific title and error description; field errors remain associated with controls. | Documented. |
 | Toasts | `app/layout.tsx`, `components/ui/sonner.tsx` | Existing themed Toaster; toast calls from external sonner remain external API usage. | Documented host; no new duration/count/position rules. |
 
-### Empty-State Composition
+### Empty States
 
-`RecipeGridEmpty` and the Storage empty state use this composition. Copy it rather than designing a variant:
+Use `EmptyState` from `components/empty-state.tsx` (props, sizes and when not to use it are in [component contracts](design-system-components.md#emptystate)). Do not copy its markup. Pick the kind first; it sets the title, icon and action:
 
-```tsx
-<div
-  role="status"
-  aria-live="polite"
-  className="flex flex-col items-center justify-center gap-comfort rounded-xl border border-dashed border-border bg-card px-empty-x py-empty-y text-center"
->
-  <div
-    className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
-    aria-hidden="true"
-  >
-    {/* Lucide icon or IngredientIcon related to the content */}
-  </div>
-  <div className="space-y-cozy">
-    <p className="type-title text-foreground">{title}</p>
-    <p className="max-w-sm type-body-relaxed text-muted-foreground">{description}</p>
-  </div>
-  {/* Optional action: a Button or Button asChild + Link */}
-</div>
-```
+| Kind | Title | Icon | Action |
+| --- | --- | --- | --- |
+| First use | "No {things} yet" | Subject icon | Primary; creates the thing, same label as the header action |
+| No matches | "No {things} match these filters" / "…your search" | SearchX | Outline "Clear filters" / "Clear search" |
+| Completion | What finished ("Everything's bought") | CheckCheck | Optional outline review action |
+| Blocked | The missing thing ("No grocery list for this plan") | Subject icon | Goes to the prerequisite |
 
-- The title says what's missing ("No archived recipes"). No-match titles name the cause ("No recipes match these filters").
-- The description is one sentence: what will appear here, or how to get past it ("Try changing or clearing your filters.").
-- An action is optional. When present, it matches the state, as the Empty states row above requires.
-- Add `col-span-full` inside grids. Don't change the surface, radius, border or icon circle per feature.
+- Descriptions are one sentence in sentence case, ending with a period. No exclamation marks.
+- A first-use state with no action is right when the user can't create the thing from that screen (Archived recipes, Rolling meals).
+- Size follows the surroundings: `page` for a whole view, `section` inside a card or column, `inline` in a dialog or list.
 
 ## Unresolved Boundaries
 

@@ -528,7 +528,6 @@
   "[\"components/recipes/form/ingredient-selector.tsx\",\"shadcn/no-arbitrary-values\",\"@3xl/ingredient-form-row:[min-width:auto]\"]": 2,
   "[\"components/recipes/form/ingredient-selector.tsx\",\"shadcn/no-restyle\",\"tabular-nums\"]": 1,
   "[\"components/recipes/form/recipe-form.tsx\",\"shadcn/no-arbitrary-values\",\"grid-cols-[minmax(0,1fr)_auto]\"]": 1,
-  "[\"components/recipes/grid-empty.tsx\",\"shadcn/no-arbitrary-values\",\"min-h-[min(320px,50vh)]\"]": 1,
   "[\"components/recipes/image-gallery.tsx\",\"shadcn/no-arbitrary-values\",\"lg:max-w-[22rem]\"]": 1,
   "[\"components/recipes/ingredient-item.tsx\",\"shadcn/no-arbitrary-values\",\"md:grid-cols-[auto_minmax(0,1fr)_auto]\"]": 1,
   "[\"components/recipes/ingredient-item.tsx\",\"shadcn/no-arbitrary-values\",\"md:grid-rows-[auto_auto]\"]": 1,
@@ -560,5 +559,8 @@
   "[\"components/sidebar-user-menu.tsx\",\"shadcn/no-arbitrary-values\",\"transition-[width,height,padding,colors]\"]": 1,
   "[\"components/storage/rolling-meals-ledger.tsx\",\"shadcn/no-arbitrary-values\",\"pt-[env(safe-area-inset-top)]\"]": 1,
   "[\"components/storage/rolling-meals-ledger.tsx\",\"shadcn/no-arbitrary-values\",\"top-[calc(env(safe-area-inset-top)+4rem)]\"]": 1,
-  "[\"components/view-tabs.tsx\",\"shadcn/no-arbitrary-values\",\"group-data-[orientation=horizontal]/tabs:after:bottom-[-1px]\"]": 1
+  "[\"components/view-tabs.tsx\",\"shadcn/no-arbitrary-values\",\"group-data-[orientation=horizontal]/tabs:after:bottom-[-1px]\"]": 1,
+  "[\"components/log/log-plan-summary.tsx\",\"ds/no-type-h1\",\"type-h1\"]": 1,
+  "[\"components/marketing/landing-page.tsx\",\"ds/no-type-h1\",\"type-h1\"]": 1,
+  "[\"components/page-header.tsx\",\"ds/no-type-h1\",\"type-h1\"]": 1
 }

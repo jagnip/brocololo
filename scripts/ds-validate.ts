@@ -55,6 +55,7 @@ export function inspectSource(file: string, text: string, design: DesignSource, 
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const add = (rule: string, value: string, start: number, end: number, message: string) => findings.push({ file, line: text.slice(0, start).split("\n").length, rule, text: value, start, end, message });
   const tokens = new Set(design.theme.blocks.flatMap(b => b.groups.flatMap(g => Object.keys(g.declarations))));
+  const emptyY = new Set([...tokens].filter(t => /^--spacing-empty(?:-[a-z]+)*-y$/.test(t)).map(t => t.slice("--spacing-".length)));
   const rawDesign = design as DesignSource & { deprecatedTokens?: Record<string, string> };
   const deprecated = rawDesign.deprecatedTokens ?? {};
   const bindings = new Map<string, ts.Expression>();
@@ -114,6 +115,13 @@ export function inspectSource(file: string, text: string, design: DesignSource, 
   }
   function visit(node: ts.Node) {
     if (ts.isJsxAttribute(node) && node.name.getText(source) === "className" && node.initializer) for (const value of values(node.initializer)) for (const cls of value.text.split(/\s+/).filter(Boolean)) classValues.push({ text: cls, start: node.getStart(source), end: node.end });
+    if (ts.isJsxAttribute(node) && node.name.getText(source) === "className" && node.initializer) {
+      const classes = values(node.initializer).flatMap(v => v.text.split(/\s+/).filter(Boolean));
+      const start = node.getStart(source);
+      if (classes.includes("type-h1")) add("ds/no-type-h1", "type-h1", start, node.end, "type-h1 is retired: pages are named by the header, so use type-h2 for a section heading or type-title for a card, row or empty-state title.");
+      const emptyPadding = classes.find(c => /^(?:[^:]*:)*p[ty]-/.test(c) && emptyY.has(c.replace(/^(?:[^:]*:)*p[ty]-/, "")));
+      if (emptyPadding && classes.some(c => /(?:^|:)border-dashed$/.test(c)) && file !== "components/empty-state.tsx") add("ds/empty-state", "border-dashed+" + emptyPadding, start, node.end, "A dashed border with empty-state padding is a hand-built empty state; use EmptyState from components/empty-state.tsx (size page, section or inline). See docs/design-system-components.md.");
+    }
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const match = imported.get(node.tagName.getText(source));
       if (match) {
