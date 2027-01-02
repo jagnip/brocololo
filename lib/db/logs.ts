@@ -68,8 +68,11 @@ export async function saveLogMeal(userId: string, input: SaveLogMealInput) {
     const { logId, entryId } = await resolveWritableLogEntryTx({ tx, userId, familyMemberId: input.familyMemberId, date, mealType: input.mealType, legacySchema });
     const existing = input.mealId ? await getOwnedMeal(tx, userId, { mealId: input.mealId, familyMemberId: input.familyMemberId }) : null;
     if (existing && existing.entryId !== entryId) throw new Error("MEAL_NOT_FOUND");
-    if (existing && (existing.kind !== input.kind || existing.sourceRecipeId !== input.sourceRecipeId || existing.planSlotId !== input.planSlotId)) throw new Error("MEAL_IDENTITY_CHANGED");
-    if (!existing && input.kind === "RECIPE") {
+    // Switching recipe, or between recipe and custom, edits the meal in place: it keeps its id and
+    // position, and leaves the plan ("used" is derived from the link). A changed plan link on its own is refused.
+    const identityChanged = existing != null && (existing.kind !== input.kind || existing.sourceRecipeId !== input.sourceRecipeId);
+    if (existing && !identityChanged && existing.planSlotId !== input.planSlotId) throw new Error("MEAL_IDENTITY_CHANGED");
+    if ((!existing || identityChanged) && input.kind === "RECIPE") {
       if (!input.sourceRecipeId) throw new Error("RECIPE_NOT_FOUND");
       await assertOwnedRecipe(tx, userId, input.sourceRecipeId);
     }
@@ -110,7 +113,12 @@ export async function saveLogMeal(userId: string, input: SaveLogMealInput) {
       const position = (await tx.logEntryRecipe.aggregate({ where: { entryId }, _max: { position: true } }))._max.position;
       mealId = (await tx.logEntryRecipe.create({ data: { entryId, kind: input.kind, sourceRecipeId: input.sourceRecipeId, planSlotId, customName: input.customName, position: (position ?? -1) + 1 }, select: { id: true } })).id;
     } else {
-      await tx.logEntryRecipe.update({ where: { id: mealId }, data: { customName: input.customName } });
+      await tx.logEntryRecipe.update({
+        where: { id: mealId },
+        data: identityChanged
+          ? { kind: input.kind, sourceRecipeId: input.sourceRecipeId, planSlotId: null, customName: input.customName }
+          : { customName: input.customName },
+      });
       await tx.logIngredient.deleteMany({ where: { entryRecipeId: mealId } });
     }
     if (input.ingredients.length) await tx.logIngredient.createMany({ data: input.ingredients.map((row) => ({ ...row, ingredientId: draftIds.get(row.ingredientId) ?? row.ingredientId, entryId, entryRecipeId: mealId })) });

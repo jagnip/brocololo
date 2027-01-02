@@ -147,6 +147,57 @@ describe("meal writes", () => {
     expect(tx.logEntryRecipe.create).not.toHaveBeenCalled();
   });
 
+  describe("changing a saved meal's identity", () => {
+    const saved = (overrides: Record<string, unknown>) => ({ id: "meal", entryId: "entry", kind: "RECIPE", sourceRecipeId: "recipe", planSlotId: "slot", ingredients: [], ...overrides });
+    const txFor = (meal: Record<string, unknown>, recipeFound = true) => ({
+      $queryRaw: vi.fn(),
+      familyMember: { findFirst: vi.fn().mockResolvedValue({ id: "member" }) },
+      logEntry: { findMany: vi.fn().mockResolvedValue([{ logId: "log" }]), upsert: vi.fn().mockResolvedValue({ id: "entry" }) },
+      recipe: { findFirst: vi.fn().mockResolvedValue(recipeFound ? { id: "other" } : null) },
+      ingredient: { findMany: vi.fn().mockResolvedValue([{ id: "food", logOnly: false, logIngredients: [], unitConversions: [{ unitId: "g" }] }]), deleteMany: vi.fn() },
+      logEntryRecipe: { findFirst: vi.fn().mockResolvedValue(meal), update: vi.fn(), create: vi.fn() },
+      logIngredient: { deleteMany: vi.fn(), createMany: vi.fn() },
+    });
+    const run = (tx: ReturnType<typeof txFor>, change: Record<string, unknown>) => {
+      vi.mocked(prisma.$transaction).mockImplementationOnce(async (callback) => (callback as (tx: unknown) => Promise<unknown>)(tx));
+      return saveLogMeal("user", { ...input, mealId: "meal", ingredients: [{ ingredientId: "food", unitId: "g", amount: 50 }], ...change });
+    };
+
+    it("switches a recipe meal to another recipe in place and unlinks it from the plan", async () => {
+      const tx = txFor(saved({}));
+      await expect(run(tx, { kind: "RECIPE", sourceRecipeId: "other" })).resolves.toEqual({ logId: "log", entryId: "entry", mealId: "meal" });
+      expect(tx.recipe.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "other", userId: "user" }) }));
+      expect(tx.logEntryRecipe.update).toHaveBeenCalledWith({ where: { id: "meal" }, data: { kind: "RECIPE", sourceRecipeId: "other", planSlotId: null, customName: null } });
+      expect(tx.logEntryRecipe.create).not.toHaveBeenCalled();
+      expect(tx.logIngredient.deleteMany).toHaveBeenCalledWith({ where: { entryRecipeId: "meal" } });
+      expect(tx.logIngredient.createMany).toHaveBeenCalledWith({ data: [{ entryId: "entry", entryRecipeId: "meal", ingredientId: "food", unitId: "g", amount: 50 }] });
+    });
+
+    it("turns a recipe meal into a custom meal in place, keeping its name and dropping the plan link", async () => {
+      const tx = txFor(saved({}));
+      await run(tx, { kind: "CUSTOM", sourceRecipeId: null, customName: "Skyr with honey" });
+      expect(tx.logEntryRecipe.update).toHaveBeenCalledWith({ where: { id: "meal" }, data: { kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, customName: "Skyr with honey" } });
+    });
+
+    it("turns a custom meal into a recipe meal in place and clears its name", async () => {
+      const tx = txFor(saved({ kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, customName: "Old name" }));
+      await run(tx, { kind: "RECIPE", sourceRecipeId: "other" });
+      expect(tx.logEntryRecipe.update).toHaveBeenCalledWith({ where: { id: "meal" }, data: { kind: "RECIPE", sourceRecipeId: "other", planSlotId: null, customName: null } });
+    });
+
+    it("still refuses a recipe the user does not own", async () => {
+      const tx = txFor(saved({}), false);
+      await expect(run(tx, { kind: "RECIPE", sourceRecipeId: "other" })).rejects.toThrow("RECIPE_NOT_FOUND");
+      expect(tx.logEntryRecipe.update).not.toHaveBeenCalled();
+    });
+
+    it("keeps the plan link when the recipe and kind are unchanged", async () => {
+      const tx = txFor(saved({}));
+      await run(tx, { kind: "RECIPE", sourceRecipeId: "recipe", planSlotId: "slot" });
+      expect(tx.logEntryRecipe.update).toHaveBeenCalledWith({ where: { id: "meal" }, data: { customName: null } });
+    });
+  });
+
   it("removes only an owned meal and cleans up its unreferenced log-only ingredients", async () => {
     const tx = {
       $queryRaw: vi.fn(),
