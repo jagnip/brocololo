@@ -1,11 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 export type TaskPanelProps = {
   open: boolean;
@@ -58,5 +59,27 @@ export function TaskPanel({ open, onOpenChange, title, description, footer, mobi
         {footer != null && <SheetFooter className="border-t border-border p-sheet">{footer}</SheetFooter>}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/**
+ * Padded content block for a TaskPanel body. Uses the same `p-sheet` as the header and footer so
+ * everything lines up; `separated` adds a full-width rule below it.
+ */
+export function TaskPanelSection({
+  separated = false,
+  className,
+  children,
+  ...props
+}: ComponentProps<"section"> & { separated?: boolean }) {
+  return (
+    <section
+      data-slot="task-panel-section"
+      data-separated={separated ? "true" : undefined}
+      className={cn("p-sheet", separated && "border-b border-border", className)}
+      {...props}
+    >
+      {children}
+    </section>
   );
 }

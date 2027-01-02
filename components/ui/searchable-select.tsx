@@ -47,6 +47,8 @@ type SearchableSelectProps = {
   triggerIcon?: React.ReactNode;
   size?: "default" | "sm";
   className?: string;
+  /** Shows the destructive border, like Input and Select. */
+  "aria-invalid"?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -148,6 +150,7 @@ export function SearchableSelect({
   triggerIcon,
   size = "default",
   className,
+  "aria-invalid": ariaInvalid,
   open: openProp,
   onOpenChange,
 }: SearchableSelectProps) {
@@ -272,10 +275,11 @@ export function SearchableSelect({
           <div
             role="combobox"
             aria-expanded={open}
+            aria-invalid={ariaInvalid || undefined}
             data-field-role={fieldRole}
             className={cn(
               // Focus belongs to the outer box: primary border + 3px primary ring at 25%.
-              "flex w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-card font-normal text-foreground shadow-xs transition-[color,box-shadow] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25",
+              "flex w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-card font-normal text-foreground shadow-xs transition-[color,box-shadow] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25 aria-invalid:border-destructive",
               triggerSizeClass,
               disabled && "cursor-not-allowed opacity-50",
               className,
@@ -326,6 +330,7 @@ export function SearchableSelect({
             size={size === "sm" ? "sm" : "default"}
             role="combobox"
             aria-expanded={open}
+            aria-invalid={ariaInvalid || undefined}
             disabled={disabled}
             placeholder={!selectedOption}
             leading={
