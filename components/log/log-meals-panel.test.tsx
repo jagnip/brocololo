@@ -57,14 +57,19 @@ describe("LogMealsPanel", () => {
     }
   });
 
-  it("opens and closes the add task panel", async () => {
+  it("opens the editor straight away, with no pick step", async () => {
     const user = userEvent.setup();
     const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
     render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
 
     await user.click(screen.getByRole("button", { name: "Add to lunch" }));
-    expect(screen.getByRole("dialog", { name: "Add to lunch" })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search recipes or name a meal")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Add to lunch", description: "Choose a recipe or add ingredients." });
+    expect(within(dialog).getByText("Meal")).toBeInTheDocument();
+    expect(within(dialog).getByText("Custom lunch")).toBeInTheDocument();
+    expect(within(dialog).getByText("Pick a recipe to replace ingredients below.")).toBeInTheDocument();
+    expect(screen.queryByText(/New custom meal/)).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Add to lunch" })).toBeEnabled();
     await user.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
@@ -86,7 +91,6 @@ describe("LogMealsPanel", () => {
       await user.click(screen.getByRole("button", { name: "Edit ingredient" }));
     } else {
       await user.click(screen.getByRole("button", { name: "Add to lunch" }));
-      await user.click(screen.getByText("New custom meal (Custom lunch)"));
       await user.click(screen.getByRole("button", { name: "Add ingredient" }));
       expect(screen.getByPlaceholderText("Search ingredient…")).toHaveFocus();
       await user.type(screen.getByPlaceholderText("Search ingredient…"), "Pho");
@@ -125,58 +129,174 @@ describe("LogMealsPanel", () => {
     expect(within(lunch).getByText("0 kcal")).toBeInTheDocument();
     expect(within(dinner).getByText("200 kcal")).toBeInTheDocument();
     expect(within(dinner).getByText("4.0g fat")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Update meal" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ mealId: "meal", mealType: LogMealType.DINNER, ingredients: [{ ingredientId: "one", unitId: "g", amount: 200 }] })));
   });
 
-  it("adds a selected recipe in one tap and opens its editor", async () => {
-    const user = userEvent.setup();
-    save.mockClear();
-    refresh.mockClear();
-    save.mockResolvedValue({ type: "success", mealId: "recipe-meal" });
-    const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
-    const ingredients = [{ ingredientId: "flour", unitId: "g", amount: 100 }];
-    render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[{ id: "recipe:pancakes", name: "Pancakes", kind: "repository", initialRows: ingredients }]} ingredientOptions={[]} /></DndContext>);
+  describe("adding a meal", () => {
+    const pancakes = { id: "recipe:pancakes", name: "Pancakes", kind: "repository" as const, initialRows: [{ ingredientId: "flour", unitId: "g", amount: 100 }] };
+    const flourOptions = [{ id: "flour", name: "Flour", brand: null, defaultUnitId: "g", calories: 364, fats: 1, carbs: 76, proteins: 10, unitConversions: [{ unitId: "g", unitName: "g", unitNamePlural: null, gramsPerUnit: 1 }] }];
+    const lunchDay: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
+    const renderPanel = () => render(<DndContext><LogMealsPanel day={lunchDay} days={[lunchDay]} familyMemberId="person" recipeOptions={[pancakes]} ingredientOptions={flourOptions} /></DndContext>);
+    const pickPancakes = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.click(await screen.findByRole("option", { name: /Pancakes/ }));
+    };
 
-    await user.click(screen.getByRole("button", { name: "Add to lunch" }));
-    await user.click(screen.getByText("Pancakes"));
-
-    await waitFor(() => expect(save).toHaveBeenCalledWith({ familyMemberId: "person", dateKey: "2026-12-28", mealType: LogMealType.LUNCH, kind: "RECIPE", sourceRecipeId: "pancakes", planSlotId: null, customName: null, ingredients }));
-    expect(refresh).toHaveBeenCalled();
-    expect(save).toHaveBeenCalledTimes(1);
-    // The editor opens on the logged recipe; Save waits for the refreshed day (plan link unknown).
-    expect(await screen.findByRole("button", { name: "Save" })).toBeDisabled();
-    expect(screen.getByText("Lunch", { selector: "h3" }).closest("[data-slot='card']")).not.toHaveAttribute("data-active");
-  });
-
-  it("focuses a proxy synchronously when opening Add on mobile", () => {
-    const width = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
-    render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
-    const focus = vi.spyOn(HTMLInputElement.prototype, "focus");
-    act(() => {
-      screen.getByRole("button", { name: "Add to lunch" }).click();
-      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    it("fills the rows from a picked recipe without logging anything", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      renderPanel();
+      await pickPancakes(user);
+      expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveValue(100);
+      expect(save).not.toHaveBeenCalled();
     });
-    focus.mockRestore();
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+
+    it.each(["Cancel", "Close", "Escape"])("adds nothing to the log when you press %s", async (how) => {
+      const user = userEvent.setup();
+      save.mockClear();
+      renderPanel();
+      await pickPancakes(user);
+      await user.click(screen.getByRole("button", { name: "Add ingredient" }));
+      if (how === "Escape") {
+        // The first Escape closes the ingredient search that Add ingredient opened; the second closes the panel.
+        await user.keyboard("{Escape}");
+        await user.keyboard("{Escape}");
+      } else await user.click(screen.getByRole("button", { name: how }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(save).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "Add lunch entry" })).toBeInTheDocument();
+    });
+
+    it("logs the recipe once, and closes, when you add it", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      refresh.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "recipe-meal" });
+      renderPanel();
+      await pickPancakes(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+
+      await waitFor(() => expect(save).toHaveBeenCalledWith({ familyMemberId: "person", dateKey: "2026-12-28", mealType: LogMealType.LUNCH, kind: "RECIPE", sourceRecipeId: "pancakes", planSlotId: null, customName: null, ingredients: [{ ingredientId: "flour", unitId: "g", amount: 100 }], mealId: undefined }));
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(refresh).toHaveBeenCalled();
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("keeps the rows as a custom meal when you clear the recipe", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "new-meal" });
+      renderPanel();
+      await pickPancakes(user);
+      await user.click(screen.getByRole("button", { name: "Clear meal" }));
+      expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveValue(100);
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ kind: "CUSTOM", sourceRecipeId: null, customName: null, ingredients: [{ ingredientId: "flour", unitId: "g", amount: 100 }] })));
+    });
+
+    it("names a custom meal from the Meal field", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "new-meal" });
+      renderPanel();
+      await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.type(screen.getByPlaceholderText("Search recipes or type a name…"), "Pho");
+      await user.click(await screen.findByText('Name it "Pho"'));
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith({ familyMemberId: "person", dateKey: "2026-12-28", mealType: LogMealType.LUNCH, kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, customName: "Pho", ingredients: [], mealId: undefined }));
+    });
+
+    it("outlines what is missing in a row only after you press add, then follows your fixes", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      renderPanel();
+      await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+      await user.click(screen.getByRole("button", { name: "Add ingredient" }));
+      await user.keyboard("{Escape}");
+      const dialog = screen.getByRole("dialog");
+      expect(screen.queryByText("Select an ingredient and an amount")).not.toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole("button", { name: "Add to lunch" }));
+      expect(await screen.findByText("Select an ingredient and an amount")).toBeInTheDocument();
+      expect(save).not.toHaveBeenCalled();
+      expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveAttribute("aria-invalid", "true");
+
+      await user.click(screen.getByText("Select ingredient…"));
+      await user.click(await screen.findByRole("option", { name: /Flour/ }));
+      expect(await screen.findByText("Enter an amount greater than 0")).toBeInTheDocument();
+      expect(screen.queryByText("Select an ingredient and an amount")).not.toBeInTheDocument();
+    });
   });
-  it("saves a named custom meal without replacing a slot", async () => {
-    const user = userEvent.setup();
-    save.mockResolvedValue({ type: "success", mealId: "new-meal" });
-    const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [] }] };
-    render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} /></DndContext>);
 
-    await user.click(screen.getByRole("button", { name: "Add to lunch" }));
-    await user.type(screen.getByPlaceholderText("Search recipes or name a meal"), "Pho");
-    await user.click(screen.getByText('New custom meal "Pho"'));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+  describe("editing a logged meal", () => {
+    const soup = { id: "meal", entryRecipeId: "meal", sourceRecipeId: "soup", planSlotId: "plan-slot", mealLabel: "Lunch" as const, cardKind: "recipe" as const, title: "Soup", slug: "soup", imageUrl: null, calories: 100, fats: 0, carbs: 0, proteins: 0, ingredients: [{ ingredientId: "one", ingredientName: "Onion", source: "catalog" as const, unitId: "g", unitName: "g", amount: 100 }] };
+    const day: LogDayData = { date: new Date("2026-12-28"), dateKey: "2026-12-28", slots: [{ mealType: LogMealType.LUNCH, label: "Lunch", recipes: [soup] }] };
+    const recipes = [
+      { id: "recipe:soup", name: "Soup", kind: "repository" as const, initialRows: [{ ingredientId: "one", unitId: "g", amount: 100 }] },
+      { id: "recipe:stew", name: "Stew", kind: "repository" as const, initialRows: [{ ingredientId: "one", unitId: "g", amount: 300 }] },
+    ];
+    const ingredientOptions = [{ id: "one", name: "Onion", brand: null, defaultUnitId: "g", calories: 40, fats: 0, carbs: 9, proteins: 1, unitConversions: [{ unitId: "g", unitName: "g", unitNamePlural: null, gramsPerUnit: 1 }] }];
+    const open = async (user: ReturnType<typeof userEvent.setup>) => {
+      render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={recipes} ingredientOptions={ingredientOptions} /></DndContext>);
+      screen.getByRole("button", { name: "Soup, 100 kcal" }).focus();
+      await user.keyboard("{Enter}");
+    };
 
-    await waitFor(() => expect(save).toHaveBeenCalledWith({ familyMemberId: "person", dateKey: "2026-12-28", mealType: LogMealType.LUNCH, kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, customName: "Pho", ingredients: [], mealId: undefined }));
-    expect(refresh).toHaveBeenCalled();
+    it("is titled Edit lunch, shows its recipe, and waits for a change before Update meal", async () => {
+      const user = userEvent.setup();
+      await open(user);
+      const dialog = screen.getByRole("dialog", { name: "Edit lunch", description: "Choose a recipe or add ingredients." });
+      expect(within(dialog).getByRole("combobox", { name: "Meal" })).toHaveTextContent("Soup");
+      expect(within(dialog).getByRole("button", { name: "Update meal" })).toBeDisabled();
+    });
+
+    it("switches to another recipe in place and drops the plan link", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "meal" });
+      await open(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.click(await screen.findByRole("option", { name: /Stew/ }));
+      await user.click(screen.getByRole("button", { name: "Update meal" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ mealId: "meal", kind: "RECIPE", sourceRecipeId: "stew", planSlotId: null, customName: null, ingredients: [{ ingredientId: "one", unitId: "g", amount: 300 }] })));
+    });
+
+    it("turns into a custom meal with the same rows when you clear the recipe", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "meal" });
+      await open(user);
+      await user.click(screen.getByRole("button", { name: "Clear meal" }));
+      await user.click(screen.getByRole("button", { name: "Update meal" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ mealId: "meal", kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, customName: null, ingredients: [{ ingredientId: "one", unitId: "g", amount: 100 }] })));
+    });
+
+    it("keeps the plan link when you switch away and back to the same recipe", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "meal" });
+      await open(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.click(await screen.findByRole("option", { name: /Stew/ }));
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.click(await screen.findByRole("option", { name: /Soup/ }));
+      await user.type(screen.getByRole("spinbutton", { name: "Amount" }), "5");
+      await user.click(screen.getByRole("button", { name: "Update meal" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ sourceRecipeId: "soup", planSlotId: "plan-slot" })));
+    });
+
+    it("leaves the saved meal untouched when you cancel", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      await open(user);
+      await user.click(screen.getByRole("button", { name: "Clear meal" }));
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(save).not.toHaveBeenCalled();
+    });
   });
 
   it("stages a log-only ingredient until the meal is saved", async () => {
@@ -189,7 +309,6 @@ describe("LogMealsPanel", () => {
     render(<DndContext><LogMealsPanel day={day} days={[day]} familyMemberId="person" recipeOptions={[]} ingredientOptions={[]} ingredientForm={ingredientForm} /></DndContext>);
 
     await user.click(screen.getByRole("button", { name: "Add to lunch" }));
-    await user.click(screen.getByText("New custom meal (Custom lunch)"));
     await user.click(screen.getByRole("button", { name: "Add ingredient" }));
     expect(screen.getByPlaceholderText("Search ingredient…")).toHaveFocus();
     await user.type(screen.getByPlaceholderText("Search ingredient…"), "Pho");
@@ -203,14 +322,16 @@ describe("LogMealsPanel", () => {
     await user.type(screen.getByRole("spinbutton", { name: "Protein" }), "4");
     await user.click(screen.getByRole("button", { name: "Create ingredient" }));
     expect(createLogOnly).not.toHaveBeenCalled();
-    await user.type(screen.getByRole("spinbutton"), "100");
+    // The Create dialog is still closing, so the amount field is hidden for a moment.
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Create ingredient" })).not.toBeInTheDocument(), { timeout: 5000 });
+    await user.type(await screen.findByRole("spinbutton", { name: "Amount" }, { timeout: 5000 }), "100");
     const slot = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
     if (!slot) throw new Error("Lunch slot not found");
     expect(within(slot).getByText("100 kcal")).toBeInTheDocument();
     expect(within(slot).getByText("2.0g fat")).toBeInTheDocument();
     expect(within(slot).getByText("3.0g carbs")).toBeInTheDocument();
     expect(within(slot).getByText("4.0g protein")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Add to lunch" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({
       ingredients: [{ ingredientId: expect.stringMatching(/^draft-/), unitId: "g", amount: 100 }],
       draftIngredients: [{ id: expect.stringMatching(/^draft-/), values: { name: "Pho", calories: 100, fats: 2, carbs: 3, proteins: 4 } }],
@@ -237,8 +358,8 @@ describe("LogMealsPanel", () => {
     await user.click(screen.getByRole("checkbox", { name: /Save to Catalog/ }));
     await user.click(screen.getByRole("button", { name: "Submit catalog" }));
     await waitFor(() => expect(promote).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Update meal" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Update meal" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ ingredients: [{ ingredientId: "one", unitId: "g", amount: expectedAmount }, { ingredientId: "one", unitId: "g", amount: 50 }] })));
   });
 
@@ -260,8 +381,8 @@ describe("LogMealsPanel", () => {
     await user.type(screen.getAllByRole("spinbutton", { name: "Amount" })[0], "2");
     await user.click(screen.getAllByRole("button", { name: "Edit ingredient" })[0]);
     await user.click(await screen.findByRole("button", { name: "Submit catalog" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Update meal" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Update meal" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ ingredients: [{ ingredientId: "one", unitId: "g", amount: 500 }, { ingredientId: "one", unitId: "g", amount: 50 }] })));
     updatedIngredient.current = null;
   });

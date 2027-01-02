@@ -641,7 +641,7 @@ describe("LogDayView", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
-    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
+    const dialog = screen.getByRole("dialog", { name: "Edit breakfast" });
     expect(within(dialog).getByRole("spinbutton")).toHaveValue(60);
     await user.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -1178,7 +1178,7 @@ describe("LogDayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
+    const dialog = screen.getByRole("dialog", { name: "Edit breakfast" });
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
     expect(within(dialog).getByRole("button", { name: /add ingredient/i })).toBeInTheDocument();
 
@@ -1197,7 +1197,7 @@ describe("LogDayView", () => {
         }]}
       />,
     );
-    expect(within(screen.getByRole("dialog", { name: "Oatmeal" })).getByRole("spinbutton")).toHaveValue(75);
+    expect(within(screen.getByRole("dialog", { name: "Edit breakfast" })).getByRole("spinbutton")).toHaveValue(75);
   });
 
   it("keeps the draft and reports the error when saving fails", async () => {
@@ -1287,7 +1287,7 @@ describe("LogDayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Oatmeal, 350 kcal" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Oatmeal" });
+    const dialog = screen.getByRole("dialog", { name: "Edit breakfast" });
     expect(screen.getAllByText("Breakfast").length).toBeGreaterThan(0);
     expect(within(dialog).getByRole("button", { name: /add ingredient/i })).toBeInTheDocument();
 
@@ -1298,13 +1298,13 @@ describe("LogDayView", () => {
       type: "error",
       message: "Couldn't update meal. Try again.",
     });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Update meal" }));
     await waitFor(() =>
       expect(toastErrorMock).toHaveBeenCalledWith("Couldn't update meal. Try again."),
     );
     expect(screen.getByRole("spinbutton")).toHaveValue(75);
-    // The button reads "Saving…" until the transition settles after the toast.
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+    // The button reads "Updating…" until the transition settles after the toast.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Update meal" })).toBeEnabled());
   });
 
   it("adds next day and navigates to new day tab URL", async () => {
@@ -1620,7 +1620,7 @@ describe("LogDayView", () => {
     ).toBe(1);
   });
 
-  it("opens the meal picker in a modal when an empty slot card is clicked", async () => {
+  it("opens the add panel with the Meal field when an empty slot card is clicked", async () => {
     const user = userEvent.setup();
     const days: LogDayData[] = [
       {
@@ -1675,8 +1675,9 @@ describe("LogDayView", () => {
     await user.click(screen.getByRole("button", { name: /add to snack/i }));
 
     const dialog = screen.getByRole("dialog", { name: "Add to snack" });
-    expect(within(dialog).getByText("New custom meal (Custom snack)")).toBeInTheDocument();
-    expect(within(dialog).getByText("Banana pancakes")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/New custom meal/)).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("combobox", { name: "Meal" }));
+    expect(await screen.findByRole("option", { name: "Banana pancakes" })).toBeInTheDocument();
   });
 
   it('does not show Create "..." when creation is unavailable', async () => {
@@ -1743,7 +1744,6 @@ describe("LogDayView", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /add to snack/i }));
-    await user.click(screen.getByText("New custom meal (Custom snack)"));
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );
@@ -1803,7 +1803,6 @@ describe("LogDayView", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /add to snack/i }));
-    await user.click(screen.getByText("New custom meal (Custom snack)"));
     await user.click(
       screen.getAllByRole("button", { name: /add ingredient/i })[0]!,
     );

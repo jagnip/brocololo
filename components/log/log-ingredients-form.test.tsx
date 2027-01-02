@@ -104,9 +104,9 @@ describe("LogIngredientsForm", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByText("Select an ingredient")).toBeInTheDocument();
+    expect(screen.getByText("Select an ingredient and an amount")).toBeInTheDocument();
     expect(screen.getByRole("spinbutton", { name: "Amount" })).toHaveAccessibleDescription(
-      "Select an ingredient",
+      "Select an ingredient and an amount",
     );
   });
 });

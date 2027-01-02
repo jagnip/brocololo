@@ -49,6 +49,8 @@ type SearchableSelectProps = {
   className?: string;
   /** Shows the destructive border, like Input and Select. */
   "aria-invalid"?: boolean;
+  /** A combobox takes its name from a label, not its content; set this when no visible label points at it. */
+  "aria-label"?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -151,6 +153,7 @@ export function SearchableSelect({
   size = "default",
   className,
   "aria-invalid": ariaInvalid,
+  "aria-label": ariaLabel,
   open: openProp,
   onOpenChange,
 }: SearchableSelectProps) {
@@ -276,6 +279,7 @@ export function SearchableSelect({
             role="combobox"
             aria-expanded={open}
             aria-invalid={ariaInvalid || undefined}
+            aria-label={ariaLabel}
             data-field-role={fieldRole}
             className={cn(
               // Focus belongs to the outer box: primary border + 3px primary ring at 25%.
@@ -331,6 +335,7 @@ export function SearchableSelect({
             role="combobox"
             aria-expanded={open}
             aria-invalid={ariaInvalid || undefined}
+            aria-label={ariaLabel}
             disabled={disabled}
             placeholder={!selectedOption}
             leading={

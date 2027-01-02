@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { SearchableSelect } from "./searchable-select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 const props = {
   options: [{ value: "a", label: "Apple" }],

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
+  getLogIngredientRowError,
   LogIngredientRows,
   type EditableIngredientRow,
   type LogIngredientEditorRow,
@@ -29,18 +30,6 @@ type DailyLogIngredientsFormProps = {
   onCancel?: () => void;
   onSave: (rows: EditableIngredientRow[]) => Promise<void>;
 };
-
-function isPositiveAmount(amount: number | null) {
-  return amount != null && amount > 0;
-}
-
-/** First missing field in a row, phrased like the recipe form's field messages. */
-function getRowError(row: EditableIngredientRow): string | null {
-  if (!row.ingredientId) return "Select an ingredient";
-  if (!row.unitId) return "Select a unit";
-  if (!isPositiveAmount(row.amount)) return "Enter an amount greater than 0";
-  return null;
-}
 
 function toRowKey() {
   if (
@@ -174,7 +163,7 @@ export function LogIngredientsForm({
       amount: row.amount,
     }));
 
-    if (normalizedRows.some((row) => getRowError(row) != null)) {
+    if (normalizedRows.some((row) => getLogIngredientRowError(row) != null)) {
       setShowRowErrors(true);
       return;
     }
@@ -233,7 +222,7 @@ export function LogIngredientsForm({
               <LogIngredientRows
                 rows={rows}
                 ingredientOptions={ingredientOptions}
-                rowError={showRowErrors ? getRowError : undefined}
+                rowError={showRowErrors ? getLogIngredientRowError : undefined}
                 onChange={setRows}
               />
             ) : null}
