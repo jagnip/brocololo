@@ -51,6 +51,8 @@ type SearchableSelectProps = {
   "aria-invalid"?: boolean;
   /** A combobox takes its name from a label, not its content; set this when no visible label points at it. */
   "aria-label"?: string;
+  /** Id of the error message for an invalid field. */
+  "aria-describedby"?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -154,6 +156,7 @@ export function SearchableSelect({
   className,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   open: openProp,
   onOpenChange,
 }: SearchableSelectProps) {
@@ -280,6 +283,7 @@ export function SearchableSelect({
             aria-expanded={open}
             aria-invalid={ariaInvalid || undefined}
             aria-label={ariaLabel}
+            aria-describedby={ariaDescribedBy}
             data-field-role={fieldRole}
             className={cn(
               // Focus belongs to the outer box: primary border + 3px primary ring at 25%.
@@ -336,6 +340,7 @@ export function SearchableSelect({
             aria-expanded={open}
             aria-invalid={ariaInvalid || undefined}
             aria-label={ariaLabel}
+            aria-describedby={ariaDescribedBy}
             disabled={disabled}
             placeholder={!selectedOption}
             leading={

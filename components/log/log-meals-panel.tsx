@@ -807,17 +807,21 @@ export function LogMealsPanel({
   };
 
   /** Add opens the editor on an empty custom meal; nothing is logged until its primary action. */
-  const openAdd = (slot: LogSlotData) =>
+  const openAdd = (slot: LogSlotData) => {
+    setEditorStatus({ blocked: false });
     setSelection({
       slot,
       draft: { kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, name: "", title: defaultCustomName(slot.label), rows: [] },
     });
+  };
 
   const openMeal = (slot: LogSlotData, meal: LogRecipeCardData) => {
     if (!meal.entryRecipeId) {
       toast.error("This meal can't be edited yet. Contact support.");
       return;
     }
+    // A logged meal waits for a change before Update meal; the editor confirms this once it mounts.
+    setEditorStatus({ blocked: true });
     setSelection({ slot, draft: draftFromMeal(slot, meal as LogRecipeCardData & { entryRecipeId: string }) });
   };
 

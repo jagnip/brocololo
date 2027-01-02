@@ -322,9 +322,9 @@ describe("LogMealsPanel", () => {
     await user.type(screen.getByRole("spinbutton", { name: "Protein" }), "4");
     await user.click(screen.getByRole("button", { name: "Create ingredient" }));
     expect(createLogOnly).not.toHaveBeenCalled();
-    // The Create dialog is still closing, so the amount field is hidden for a moment.
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Create ingredient" })).not.toBeInTheDocument(), { timeout: 5000 });
-    await user.type(await screen.findByRole("spinbutton", { name: "Amount" }, { timeout: 5000 }), "100");
+    // The Create dialog finishes closing a moment after the click; until then the amount field is hidden.
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    await user.type(await screen.findByRole("spinbutton", { name: "Amount" }), "100");
     const slot = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
     if (!slot) throw new Error("Lunch slot not found");
     expect(within(slot).getByText("100 kcal")).toBeInTheDocument();

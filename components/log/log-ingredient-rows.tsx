@@ -79,7 +79,9 @@ export function getLogIngredientRowError(row: EditableIngredientRow): LogIngredi
 
 /** Shows at most two decimals while the field is idle, so 66.666666 doesn't overflow; the stored value is untouched. */
 function roundedAmount(amount: number | null) {
-  return amount == null ? "" : Math.round(amount * 100) / 100;
+  if (amount == null) return "";
+  // A small positive amount must never read as 0, which is what rounding would show.
+  return amount > 0 && amount < 0.01 ? amount : Math.round(amount * 100) / 100;
 }
 
 type LogIngredientRowsProps = {
@@ -297,6 +299,7 @@ export function LogIngredientRows({
           clearLabel: "Clear ingredient",
           disabled,
           "aria-invalid": error?.fields.includes("ingredient") || undefined,
+          "aria-describedby": error?.fields.includes("ingredient") ? errorId : undefined,
         };
 
         return (

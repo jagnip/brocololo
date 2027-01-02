@@ -174,6 +174,13 @@ describe("row errors", () => {
     }
   });
 
+  it("links the message to each invalid field, including the ingredient", () => {
+    renderWithErrors(blank);
+    const message = screen.getByText("Select an ingredient and an amount");
+    expect(screen.getAllByRole("combobox")[0]).toHaveAttribute("aria-describedby", message.id);
+    expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-describedby", message.id);
+  });
+
   it("shows no error for a complete row", () => {
     expect(getLogIngredientRowError({ ...blank, ingredientId: "oats", unitId: "g", amount: 5 })).toBeNull();
   });
@@ -193,6 +200,11 @@ describe("row display", () => {
     expect(amount).toHaveValue(66.67);
     await user.click(amount);
     expect(amount).toHaveValue(66.666666);
+  });
+
+  it("never displays a small positive amount as zero", () => {
+    render(<LogIngredientRows rows={[{ key: "a", ingredientId: "oats", unitId: "g", amount: 0.004 }]} ingredientOptions={ingredientOptions} onChange={vi.fn()} />);
+    expect(screen.getByRole("spinbutton")).toHaveValue(0.004);
   });
 
   it("does not use a zero placeholder that looks like a value", () => {
