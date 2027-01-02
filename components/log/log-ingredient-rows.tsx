@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -57,12 +58,38 @@ export type EditableIngredientRow = {
 
 export type LogIngredientEditorRow = EditableIngredientRow & { key: string };
 
+export type LogIngredientRowField = "ingredient" | "unit" | "amount";
+/** What is wrong with a row: the fields to outline, and one message naming all of it. */
+export type LogIngredientRowError = { fields: LogIngredientRowField[]; message: string };
+
+export function getLogIngredientRowError(row: EditableIngredientRow): LogIngredientRowError | null {
+  const amountMissing = row.amount == null || row.amount <= 0;
+  if (!row.ingredientId) {
+    return amountMissing
+      ? { fields: ["ingredient", "amount"], message: "Select an ingredient and an amount" }
+      : { fields: ["ingredient"], message: "Select an ingredient" };
+  }
+  if (!row.unitId) {
+    return amountMissing
+      ? { fields: ["unit", "amount"], message: "Select a unit and an amount" }
+      : { fields: ["unit"], message: "Select a unit" };
+  }
+  return amountMissing ? { fields: ["amount"], message: "Enter an amount greater than 0" } : null;
+}
+
+/** Shows at most two decimals while the field is idle, so 66.666666 doesn't overflow; the stored value is untouched. */
+function roundedAmount(amount: number | null) {
+  if (amount == null) return "";
+  // A small positive amount must never read as 0, which is what rounding would show.
+  return amount > 0 && amount < 0.01 ? amount : Math.round(amount * 100) / 100;
+}
+
 type LogIngredientRowsProps = {
   rows: LogIngredientEditorRow[];
   ingredientOptions: LogIngredientOption[];
   disabled?: boolean;
   /** First problem with a row, shown under it (after a failed save attempt). */
-  rowError?: (row: LogIngredientEditorRow) => string | null;
+  rowError?: (row: LogIngredientEditorRow) => LogIngredientRowError | null;
   onChange: (rows: LogIngredientEditorRow[]) => void;
   /** Adds `Create "X"` to the ingredient search; the parent creates it and assigns it to the row. */
   onCreateIngredient?: (rowKey: string, typedName: string) => void;
@@ -88,6 +115,37 @@ function scrollIntoScroller(element: HTMLElement) {
   const top = scroller.scrollTop + (target.top - box.top) - (box.height - target.height) / 2;
   scroller.scrollTo({ top: Math.max(0, top), behavior: "auto" });
 }
+
+const AmountInput = forwardRef<
+  HTMLInputElement,
+  {
+    amount: number | null;
+    invalid: boolean;
+    describedBy?: string;
+    disabled: boolean;
+    onAmountChange: (amount: number | null) => void;
+  }
+>(function AmountInput({ amount, invalid, describedBy, disabled, onAmountChange }, ref) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <Input
+      ref={ref}
+      type="number"
+      inputMode="decimal"
+      aria-label="Amount"
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={invalid ? describedBy : undefined}
+      min={0}
+      step="any"
+      className="w-20 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+      value={focused ? (amount ?? "") : roundedAmount(amount)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onChange={(event) => onAmountChange(event.target.value === "" ? null : Number(event.target.value))}
+      disabled={disabled}
+    />
+  );
+});
 
 export function LogIngredientRows({
   rows,
@@ -158,7 +216,7 @@ export function LogIngredientRows({
   );
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-item">
       {rows.map((row) => {
         const selectedIngredient = row.ingredientId
           ? ingredientById.get(row.ingredientId)
@@ -240,15 +298,14 @@ export function LogIngredientRows({
           allowClear: true,
           clearLabel: "Clear ingredient",
           disabled,
+          "aria-invalid": error?.fields.includes("ingredient") || undefined,
+          "aria-describedby": error?.fields.includes("ingredient") ? errorId : undefined,
         };
 
         return (
-          <div
-            key={row.key}
-            // Mobile-only row framing mirrors recipe-page ingredient cards.
-            className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 rounded-md border border-border p-2 sm:rounded-none sm:border-0 sm:p-0 sm:gap-2 sm:grid-cols-[minmax(0,1fr)_96px_128px_auto] lg:grid-cols-[minmax(0,32rem)_96px_128px_auto]"
-          >
-            <div className="min-w-0 col-span-3 sm:col-span-1">
+          // Two lines: the ingredient gets the full width; amount and unit join on the line below.
+          <div key={row.key} className="flex flex-col gap-item rounded-md border border-border bg-card p-nest">
+            <div className="min-w-0">
               {onEditIngredient ? (
                 <SearchableSelectWithAction
                   {...selectProps}
@@ -267,82 +324,73 @@ export function LogIngredientRows({
               )}
             </div>
 
-            <Input
-              ref={(input) => {
-                if (input) {
-                  amountInputs.current.set(row.key, input);
-                } else {
-                  amountInputs.current.delete(row.key);
-                }
-              }}
-              type="number"
-              aria-label="Amount"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
-              min={0}
-              step="any"
-              placeholder="0"
-              className="w-full sm:w-24 sm:min-w-24 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-              value={row.amount == null ? "" : row.amount}
-              onChange={(event) => {
-                const amount =
-                  event.target.value === "" ? null : Number(event.target.value);
-                onChange(
-                  rows.map((item) =>
-                    item.key === row.key ? { ...item, amount } : item,
-                  ),
-                );
-              }}
-              disabled={disabled}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-item">
+              <ButtonGroup className="shrink-0">
+                <AmountInput
+                  ref={(input) => {
+                    if (input) {
+                      amountInputs.current.set(row.key, input);
+                    } else {
+                      amountInputs.current.delete(row.key);
+                    }
+                  }}
+                  amount={row.amount}
+                  invalid={error?.fields.includes("amount") ?? false}
+                  describedBy={error ? errorId : undefined}
+                  disabled={disabled}
+                  onAmountChange={(amount) =>
+                    onChange(rows.map((item) => (item.key === row.key ? { ...item, amount } : item)))
+                  }
+                />
+                <Select
+                  value={row.unitId ?? ""}
+                  allowInlineClear={false}
+                  onValueChange={(nextUnitId) => {
+                    onChange(
+                      rows.map((item) =>
+                        item.key === row.key ? { ...item, unitId: nextUnitId } : item,
+                      ),
+                    );
+                  }}
+                  disabled={disabled || !selectedIngredient}
+                >
+                  <SelectTrigger
+                    aria-label="Unit"
+                    aria-invalid={error?.fields.includes("unit") || undefined}
+                    aria-describedby={error?.fields.includes("unit") ? errorId : undefined}
+                    className="w-28 min-w-0"
+                  >
+                    <SelectValue placeholder="Unit" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableUnits.map((unit) => (
+                      <SelectItem key={unit.unitId} value={unit.unitId}>
+                        {getUnitDisplayName({
+                          amount: row.amount,
+                          unitName: unit.unitName,
+                          unitNamePlural: unit.unitNamePlural,
+                        })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </ButtonGroup>
 
-            <div className="min-w-0">
-              <Select
-                value={row.unitId ?? ""}
-                onValueChange={(nextUnitId) => {
-                  onChange(
-                    rows.map((item) =>
-                      item.key === row.key
-                        ? { ...item, unitId: nextUnitId }
-                        : item,
-                    ),
-                  );
-                }}
-                disabled={disabled || !selectedIngredient}
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                aria-label="Remove ingredient row"
+                onClick={() => onChange(rows.filter((item) => item.key !== row.key))}
+                disabled={disabled}
               >
-                <SelectTrigger className="min-w-0 w-full sm:w-32 sm:min-w-32">
-                  <SelectValue placeholder="Unit" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableUnits.map((unit) => (
-                    <SelectItem key={unit.unitId} value={unit.unitId}>
-                      {getUnitDisplayName({
-                        amount: row.amount,
-                        unitName: unit.unitName,
-                        unitNamePlural: unit.unitNamePlural,
-                      })}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="justify-self-start"
-              aria-label="Remove ingredient row"
-              onClick={() =>
-                onChange(rows.filter((item) => item.key !== row.key))
-              }
-              disabled={disabled}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
             {error ? (
-              <p id={errorId} className="type-caption col-span-full text-destructive">
-                {error}
+              <p id={errorId} className="type-caption text-destructive">
+                {error.message}
               </p>
             ) : null}
           </div>

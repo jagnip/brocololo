@@ -9,7 +9,10 @@ vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
 vi.mock("@/actions/ingredient-list-actions", () => ({ addIngredientToListAction: mocks.add, removeIngredientFromListAction: mocks.remove, addShoppingItemToListAction: vi.fn(), removeShoppingItemFromListAction: vi.fn(), deleteIngredientListAction: vi.fn(), renameIngredientListAction: vi.fn() }));
 vi.mock("@/components/context/topbar-context", () => ({ useReportSaving: vi.fn() }));
 vi.mock("@/components/topbar-config", () => ({ TopbarConfigController: ({ config }: { config: { actions: { label: string; onClick: () => void }[] } }) => <button onClick={config.actions[0].onClick}>{config.actions[0].label}</button> }));
-vi.mock("@/components/task-panel", () => ({ TaskPanel: ({ open, children, footer }: { open: boolean; children: ReactNode; footer: ReactNode }) => open ? <div role="dialog" aria-label="Browse items">{children}{footer}</div> : null }));
+vi.mock("@/components/task-panel", () => ({
+  TaskPanel: ({ open, children, footer }: { open: boolean; children: ReactNode; footer: ReactNode }) => open ? <div role="dialog" aria-label="Browse items">{children}{footer}</div> : null,
+  TaskPanelSection: ({ children }: { children: ReactNode }) => <section>{children}</section>,
+}));
 
 type Props = ComponentProps<typeof SavedListDetail>;
 const list = { id: "list", name: "Weekly", items: [{ ingredientId: "orphan", shoppingItemId: null, ingredient: { id: "orphan", name: "Orphan", icon: null, categoryId: null }, shoppingItem: null }] } as Props["list"];

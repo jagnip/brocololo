@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  getLogIngredientRowError,
   LogIngredientRows,
   type LogIngredientEditorRow,
   type LogIngredientOption,
@@ -138,5 +139,81 @@ describe("LogIngredientRows", () => {
     expect(onChange).toHaveBeenLastCalledWith([
       { key: "first", ingredientId: "oats", unitId: "g", amount: 15 },
     ]);
+  });
+});
+
+describe("row errors", () => {
+  const blank: LogIngredientEditorRow = { key: "a", ingredientId: null, unitId: null, amount: null };
+  const renderWithErrors = (row: LogIngredientEditorRow) =>
+    render(
+      <LogIngredientRows
+        rows={[row]}
+        ingredientOptions={ingredientOptions}
+        onChange={vi.fn()}
+        rowError={getLogIngredientRowError}
+      />,
+    );
+
+  it.each([
+    { name: "no ingredient and no amount", row: blank, invalid: ["ingredient", "amount"], message: "Select an ingredient and an amount" },
+    { name: "no ingredient, valid amount", row: { ...blank, amount: 5 }, invalid: ["ingredient"], message: "Select an ingredient" },
+    { name: "ingredient and a zero amount", row: { ...blank, ingredientId: "oats", unitId: "g", amount: 0 }, invalid: ["amount"], message: "Enter an amount greater than 0" },
+    { name: "ingredient and no unit", row: { ...blank, ingredientId: "oats", amount: 5 }, invalid: ["unit"], message: "Select a unit" },
+    { name: "ingredient, no unit and no amount", row: { ...blank, ingredientId: "oats" }, invalid: ["unit", "amount"], message: "Select a unit and an amount" },
+  ])("outlines only the invalid fields for $name", ({ row, invalid, message }) => {
+    renderWithErrors(row);
+    expect(screen.getByText(message)).toBeInTheDocument();
+    const fields = {
+      ingredient: screen.getAllByRole("combobox")[0]!,
+      amount: screen.getByRole("spinbutton"),
+      unit: screen.getByRole("combobox", { name: "Unit" }),
+    };
+    for (const [name, element] of Object.entries(fields)) {
+      if (invalid.includes(name)) expect(element).toHaveAttribute("aria-invalid", "true");
+      else expect(element).not.toHaveAttribute("aria-invalid");
+    }
+  });
+
+  it("links the message to each invalid field, including the ingredient", () => {
+    renderWithErrors(blank);
+    const message = screen.getByText("Select an ingredient and an amount");
+    expect(screen.getAllByRole("combobox")[0]).toHaveAttribute("aria-describedby", message.id);
+    expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-describedby", message.id);
+  });
+
+  it("shows no error for a complete row", () => {
+    expect(getLogIngredientRowError({ ...blank, ingredientId: "oats", unitId: "g", amount: 5 })).toBeNull();
+  });
+});
+
+describe("row display", () => {
+  it("shows an unusually precise amount rounded, and the full value while typing", async () => {
+    const user = userEvent.setup();
+    render(
+      <LogIngredientRows
+        rows={[{ key: "a", ingredientId: "oats", unitId: "g", amount: 66.666666 }]}
+        ingredientOptions={ingredientOptions}
+        onChange={vi.fn()}
+      />,
+    );
+    const amount = screen.getByRole("spinbutton");
+    expect(amount).toHaveValue(66.67);
+    await user.click(amount);
+    expect(amount).toHaveValue(66.666666);
+  });
+
+  it("never displays a small positive amount as zero", () => {
+    render(<LogIngredientRows rows={[{ key: "a", ingredientId: "oats", unitId: "g", amount: 0.004 }]} ingredientOptions={ingredientOptions} onChange={vi.fn()} />);
+    expect(screen.getByRole("spinbutton")).toHaveValue(0.004);
+  });
+
+  it("does not use a zero placeholder that looks like a value", () => {
+    render(<LogIngredientRows rows={[{ key: "a", ingredientId: null, unitId: null, amount: null }]} ingredientOptions={ingredientOptions} onChange={vi.fn()} />);
+    expect(screen.getByRole("spinbutton")).not.toHaveAttribute("placeholder", "0");
+  });
+
+  it("names a long ingredient in full on hover", () => {
+    render(<LogIngredientRows rows={[{ key: "a", ingredientId: "oats", unitId: "g", amount: 50 }]} ingredientOptions={ingredientOptions} onChange={vi.fn()} />);
+    expect(screen.getByTitle("Organic extra-long rolled oats")).toBeInTheDocument();
   });
 });

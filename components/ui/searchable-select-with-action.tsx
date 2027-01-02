@@ -40,7 +40,7 @@ export function SearchableSelectWithAction({
         // Same outer height as every other field; children stretch inside the border.
         size === "sm" ? "h-8 pointer-coarse:h-11" : "h-9 pointer-coarse:h-11",
         // Single focus ring for the whole control (select or action).
-        "focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25",
+        "focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25 has-[[aria-invalid=true]]:border-destructive",
         className,
       )}
     >

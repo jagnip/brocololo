@@ -95,10 +95,14 @@ export function renderIngredientSearchTriggerLabel(
   const descriptor = ing?.descriptor?.trim();
   const linkable = options?.linkable ?? true;
   return (
-    <span className="flex min-w-0 max-w-full items-baseline gap-x-1.5 truncate text-left">
+    <span
+      title={descriptor ? `${option.label} · ${descriptor}` : option.label}
+      className="flex min-w-0 max-w-full items-baseline gap-x-1.5 truncate text-left"
+    >
       <span
         className={cn(
-          "shrink-0 font-normal text-foreground",
+          // The name keeps its width ahead of the descriptor, but ends in an ellipsis once it alone is too long.
+          "max-w-full shrink-0 truncate font-normal text-foreground",
           linkable &&
             "group-hover/trigger:underline group-focus-visible/trigger:underline underline-offset-2",
         )}

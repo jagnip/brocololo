@@ -18,19 +18,18 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TaskPanel } from "@/components/task-panel";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { TaskPanel, TaskPanelSection } from "@/components/task-panel";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { RecipeImagePlaceholder } from "@/components/recipes/recipe-image-placeholder";
 import { ingredientsToLogIngredientOptions } from "@/lib/ingredients/to-log-ingredient-options";
 import type { LogOnlyIngredientFormValues } from "@/lib/validations/ingredient";
 import type { LogDayData, LogRecipeCardData, LogSlotData } from "@/lib/log/view-model";
-import { parseMealOptionId, type LogMealSelectorOption } from "@/lib/log/meal-selector-options";
+import { parseMealOptionId, toRepositoryMealOptionId, type LogMealSelectorOption } from "@/lib/log/meal-selector-options";
 import { cn } from "@/lib/utils";
 import { LogDuplicateEntryDialog } from "./log-duplicate-entry-dialog";
-import { LogIngredientRows, type LogIngredientEditorRow, type LogIngredientOption } from "./log-ingredient-rows";
-import { LogMealPicker } from "./log-meal-picker";
+import { getLogIngredientRowError, LogIngredientRows, type LogIngredientEditorRow, type LogIngredientOption } from "./log-ingredient-rows";
 import { LogSlotDropZone } from "./log-slot-drop-zone";
 import {
   LogIngredientDialog,
@@ -48,15 +47,26 @@ type Draft = {
   name: string;
   title: string;
   rows: LogIngredientEditorRow[];
-  /** Saved, but the refreshed day hasn't arrived yet: its plan link is unknown, so Save waits. */
-  provisional?: boolean;
 };
 
-type Selection =
-  | { type: "pick"; slot: LogSlotData }
-  | { type: "edit"; slot: LogSlotData; draft: Draft }
-  | null;
+/** The open panel: a new meal (no `draft.mealId`) or a logged one, always the same editor. */
+type Selection = { slot: LogSlotData; draft: Draft } | null;
+
+/** Value of the Meal field's option for a custom meal's own name. */
+const CUSTOM_NAME_VALUE = "custom-name";
+
+type EditorSave = {
+  kind: Draft["kind"];
+  sourceRecipeId: string | null;
+  name: string;
+  rows: LogIngredientEditorRow[];
+  staged: Map<string, IngredientDraft>;
+  /** What the logged card shows, so it can appear before the refreshed data arrives. */
+  preview: { macros: Macros; ingredients: NonNullable<LogRecipeCardData["ingredients"]> };
+};
+type EditorStatus = { blocked: boolean };
 type Macros = { calories: number; fats: number; carbs: number; proteins: number };
+type PendingMeal = { mealType: LogSlotData["mealType"]; meal: LogRecipeCardData };
 
 const MACRO_KEYS = [
   ["calories", "kcal"],
@@ -86,13 +96,6 @@ function comparableRows(rows: LogIngredientEditorRow[]) {
   return JSON.stringify(rows.map(({ ingredientId, unitId, amount }) => ({ ingredientId, unitId, amount })));
 }
 
-function getRowError(row: LogIngredientEditorRow): string | null {
-  if (!row.ingredientId) return "Select an ingredient";
-  if (!row.unitId) return "Select a unit";
-  if (row.amount == null || row.amount <= 0) return "Enter an amount greater than 0";
-  return null;
-}
-
 function draftFromMeal(slot: LogSlotData, meal: LogRecipeCardData & { entryRecipeId: string }): Draft {
   return {
     mealId: meal.entryRecipeId,
@@ -107,6 +110,25 @@ function draftFromMeal(slot: LogSlotData, meal: LogRecipeCardData & { entryRecip
       unitId: row.unitId,
       amount: row.amount,
     })),
+  };
+}
+
+/** The day with just-saved meals laid over it: replaces a meal of the same id, or appends to its slot. */
+function withPendingMeals(day: LogDayData, pending: PendingMeal[]): LogDayData {
+  if (pending.length === 0) return day;
+  return {
+    ...day,
+    slots: day.slots.map((slot) => {
+      const kept = slot.recipes.flatMap((meal) => {
+        const saved = pending.find((item) => item.meal.entryRecipeId === meal.entryRecipeId);
+        if (!saved) return [meal];
+        return saved.mealType === slot.mealType ? [saved.meal] : [];
+      });
+      const added = pending
+        .filter((item) => item.mealType === slot.mealType && !slot.recipes.some((meal) => meal.entryRecipeId === item.meal.entryRecipeId))
+        .map((item) => item.meal);
+      return { ...slot, recipes: [...kept, ...added] };
+    }),
   };
 }
 
@@ -316,27 +338,32 @@ function SlotCard({
 function MealEditor({
   draft,
   label,
+  recipeOptions,
   options,
   excludedIds,
   ingredientForm,
   viewport,
-  pinActions,
-  saving,
+  touch,
+  saveRef,
+  onStatusChange,
   onSave,
-  onMacrosChange,
 }: {
   draft: Draft;
   label: string;
+  recipeOptions: LogMealSelectorOption[];
   options: LogIngredientOption[];
   excludedIds: ReadonlySet<string>;
   ingredientForm?: IngredientFormDeps;
   viewport?: { height: number; bottomInset: number } | null;
-  /** In the sheet, keep the action row visible above the keyboard. */
-  pinActions: boolean;
-  saving: boolean;
-  onSave: (name: string, rows: LogIngredientEditorRow[], staged: Map<string, IngredientDraft>) => void;
-  onMacrosChange: (value: { draft: Draft; macros: Macros }) => void;
+  /** Phone: the keyboard only follows focus that starts inside a tap, so some taps focus a hidden input first. */
+  touch: boolean;
+  /** Set to the editor's save, for the panel footer's primary action. */
+  saveRef: { current: (() => void) | null };
+  onStatusChange: (status: EditorStatus) => void;
+  onSave: (value: EditorSave) => void;
 }) {
+  const [kind, setKind] = useState(draft.kind);
+  const [recipeId, setRecipeId] = useState(draft.sourceRecipeId);
   const [name, setName] = useState(draft.name);
   const [rows, setRows] = useState(draft.rows);
   const [showErrors, setShowErrors] = useState(false);
@@ -348,24 +375,31 @@ function MealEditor({
   const [promotedIds, setPromotedIds] = useState(new Set<string>());
   const [ingredientSaving, startIngredientSaving] = useTransition();
   const router = useRouter();
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const previousRowCount = useRef(rows.length);
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  // A newly added row lands below the fold; scroll the editor's own scroller to the end (not on first
-  // render). scrollIntoView walks every scrolling ancestor and iOS Safari drops it inside the fixed
-  // sheet, so scroll the one container directly, after the new row has laid out.
+  // Adding a row, or picking its ingredient, lands below the fold: scroll the panel body to the end so
+  // Add ingredient stays in view for the next one. Not on first render. scrollIntoView walks every
+  // scrolling ancestor and iOS Safari drops it inside the fixed sheet, so scroll the one container.
+  const filledCount = rows.filter((row) => row.ingredientId).length;
+  const previousCounts = useRef({ rows: rows.length, filled: filledCount });
   useEffect(() => {
-    if (rows.length > previousRowCount.current) {
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const frame = requestAnimationFrame(() => {
-        const scroller = scrollerRef.current;
-        scroller?.scrollTo({ top: scroller.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
-      });
-      previousRowCount.current = rows.length;
-      return () => cancelAnimationFrame(frame);
-    }
-    previousRowCount.current = rows.length;
-  }, [rows.length]);
+    const previous = previousCounts.current;
+    previousCounts.current = { rows: rows.length, filled: filledCount };
+    if (rows.length <= previous.rows && filledCount <= previous.filled) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrollToEnd = () => {
+      let scroller = rootRef.current?.parentElement ?? null;
+      while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+      scroller?.scrollTo({ top: scroller.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    const frame = requestAnimationFrame(scrollToEnd);
+    // The keyboard resizes the visible area after focus, so scroll again once it settles.
+    const settled = window.setTimeout(scrollToEnd, 350);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settled);
+    };
+  }, [rows.length, filledCount]);
 
   const allOptions = [
     ...options.filter((option) => !extraOptions.some((extra) => extra.id === option.id)),
@@ -449,24 +483,69 @@ function MealEditor({
     { calories: 0, fats: 0, carbs: 0, proteins: 0 },
   );
 
-  useEffect(() => {
-    onMacrosChange({
-      draft,
-      macros: { calories: macros.calories, fats: macros.fats, carbs: macros.carbs, proteins: macros.proteins },
-    });
-  }, [draft, onMacrosChange, macros.calories, macros.fats, macros.carbs, macros.proteins]);
-
   const changed =
-    !draft.mealId || name.trim() !== draft.name.trim() || comparableRows(rows) !== comparableRows(draft.rows);
+    !draft.mealId ||
+    kind !== draft.kind ||
+    recipeId !== draft.sourceRecipeId ||
+    name.trim() !== draft.name.trim() ||
+    comparableRows(rows) !== comparableRows(draft.rows);
 
   const handleSave = () => {
-    if (rows.some((row) => getRowError(row) != null)) {
+    if (rows.some((row) => getLogIngredientRowError(row) != null)) {
       setShowErrors(true);
       return;
     }
     setShowErrors(false);
-    onSave(name, rows, staged);
+    const ingredients = rows.flatMap((row) => {
+      const ingredient = allOptions.find((item) => item.id === row.ingredientId);
+      const unit = ingredient?.unitConversions.find((item) => item.unitId === row.unitId);
+      if (!ingredient || !unit || row.amount == null || row.amount <= 0) return [];
+      return [{
+        ingredientId: ingredient.id,
+        ingredientName: ingredient.name,
+        source: ingredient.logOnly || staged.has(ingredient.id) ? ("log-only" as const) : ("catalog" as const),
+        unitId: unit.unitId,
+        unitName: unit.unitName,
+        amount: row.amount,
+      }];
+    });
+    onSave({ kind, sourceRecipeId: recipeId, name, rows, staged, preview: { macros, ingredients } });
   };
+
+  // The footer's primary action calls the latest save, and needs to know when it must wait.
+  useEffect(() => {
+    saveRef.current = handleSave;
+  });
+  const blocked = ingredientSaving || !changed;
+  useEffect(() => {
+    onStatusChange({ blocked });
+  }, [blocked, onStatusChange]);
+
+  // Picking a recipe replaces the rows; clearing the field keeps them as an unnamed custom meal.
+  const applyRecipe = (option: LogMealSelectorOption) => {
+    const parsed = parseMealOptionId(option.id);
+    if (parsed?.kind !== "repository") return;
+    setKind("RECIPE");
+    setRecipeId(parsed.recipeId);
+    setName("");
+    setRows(option.initialRows.map((row) => ({ key: rowKey(), ...row })));
+  };
+  const nameMeal = (typedName: string) => {
+    setKind("CUSTOM");
+    setRecipeId(null);
+    setName(typedName.trim());
+  };
+
+  const repositoryRecipes = recipeOptions.filter((option) => option.kind === "repository");
+  const currentRecipeValue = kind === "RECIPE" && recipeId ? toRepositoryMealOptionId(recipeId) : null;
+  const mealFieldOptions = [
+    ...repositoryRecipes.map((option) => ({ value: option.id, label: option.name })),
+    // A logged recipe that is no longer offered (archived) still shows by its saved title.
+    ...(currentRecipeValue && !repositoryRecipes.some((option) => option.id === currentRecipeValue)
+      ? [{ value: currentRecipeValue, label: draft.title }]
+      : []),
+    ...(kind === "CUSTOM" && name.trim() ? [{ value: CUSTOM_NAME_VALUE, label: name.trim(), detailsText: "Custom meal" }] : []),
+  ];
 
   /**
    * The new row's ingredient search opens and takes focus, ready to type. iOS only raises the keyboard
@@ -474,34 +553,10 @@ function MealEditor({
    */
   const addIngredientRow = () => {
     const key = rowKey();
-    if (pinActions) focusProxyRef.current?.focus({ preventScroll: true });
+    if (touch) focusProxyRef.current?.focus({ preventScroll: true });
     setRows((current) => [...current, { key, ingredientId: null, unitId: null, amount: null }]);
     setAutoOpenRowKey(key);
   };
-
-  const saveDisabled = saving || ingredientSaving || draft.provisional === true || !changed;
-
-  // Sheet (phone): two full-width buttons stacked. Duplicate and Remove already sit on every meal row,
-  // and the corner ✕ closes. Editor column (desktop): inline [Add ingredient][Save].
-  const actions = pinActions ? (
-    <div className="flex w-full min-w-0 flex-col gap-item">
-      <Button type="button" variant="outline" className="w-full" onClick={addIngredientRow}>
-        Add ingredient
-      </Button>
-      <Button type="button" className="w-full" onClick={handleSave} disabled={saveDisabled}>
-        {saving ? "Saving…" : "Save"}
-      </Button>
-    </div>
-  ) : (
-    <div className="flex w-full min-w-0 flex-col gap-item sm:flex-row sm:items-center sm:justify-start">
-      <Button type="button" variant="outline" className="w-full sm:w-auto sm:self-start" onClick={addIngredientRow}>
-        Add ingredient
-      </Button>
-      <Button type="button" className="w-full sm:w-auto" onClick={handleSave} disabled={saveDisabled}>
-        {saving ? "Saving…" : "Save"}
-      </Button>
-    </div>
-  );
 
   const openIngredientEdit = (id: string) => {
     const option = allOptions.find((item) => item.id === id);
@@ -522,77 +577,84 @@ function MealEditor({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="space-y-2 border-b px-4 py-4 text-left md:px-6 md:py-6">
-          {draft.kind === "CUSTOM" ? (
-            <>
-              <Label htmlFor="log-meal-name" optional>Meal name</Label>
-              <Input
-                id="log-meal-name"
-                value={name}
-                placeholder={defaultCustomName(label)}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </>
-          ) : (
-            <>
-              <Label>Recipe</Label>
-              <p className="truncate type-body font-medium" title={draft.title}>
-                {draft.title}
-              </p>
-            </>
-          )}
+    <div ref={rootRef}>
+      <TaskPanelSection separated className="space-y-2 text-left">
+        <Label optional>Meal</Label>
+        <SearchableSelect
+          className="w-full"
+          aria-label="Meal"
+          options={mealFieldOptions}
+          value={currentRecipeValue ?? (kind === "CUSTOM" && name.trim() ? CUSTOM_NAME_VALUE : null)}
+          placeholder={defaultCustomName(label)}
+          searchPlaceholder="Search recipes or type a name…"
+          emptyLabel="No recipe found"
+          clearLabel="Clear meal"
+          createOptionLabel={(term) => `Name it "${term}"`}
+          onCreateOption={nameMeal}
+          onValueChange={(value) => {
+            if (value === CUSTOM_NAME_VALUE || value === currentRecipeValue) return;
+            if (!value) {
+              setKind("CUSTOM");
+              setRecipeId(null);
+              setName("");
+              return;
+            }
+            const picked = repositoryRecipes.find((option) => option.id === value);
+            if (picked) applyRecipe(picked);
+          }}
+        />
+        <p className="type-caption text-muted-foreground">Pick a recipe to replace ingredients below.</p>
+      </TaskPanelSection>
+
+      <TaskPanelSection separated>
+        <div className="flex flex-wrap gap-item">
+          {MACRO_KEYS.map(([key, unit]) => (
+            <Badge key={key} variant="default">
+              {formatMacro(key, macros[key])}
+              {key === "calories" ? " " : ""}
+              {unit}
+            </Badge>
+          ))}
         </div>
+      </TaskPanelSection>
 
-        <section className="border-b px-4 py-4 md:px-6 md:py-6">
-          <div className="flex flex-wrap gap-item">
-            {MACRO_KEYS.map(([key, unit]) => (
-              <Badge key={key} variant="default">
-                {formatMacro(key, macros[key])}
-                {key === "calories" ? " " : ""}
-                {unit}
-              </Badge>
-            ))}
-          </div>
-        </section>
-
-        <section className={cn("flex flex-col px-4 py-4 md:px-6 md:py-6", rows.length > 0 && "gap-4")}>
-          {rows.length > 0 ? (
-            <LogIngredientRows
-              rows={rows}
-              ingredientOptions={allOptions}
-              autoOpenRowKey={autoOpenRowKey}
-              searchExcludedIds={hiddenIds}
-              onChange={setRows}
-              rowError={showErrors ? getRowError : undefined}
-              onCreateIngredient={
-                ingredientForm
-                  ? (key, typedName) => {
-                      // Tapping Create opens a dialog that focuses calories; on iOS the keyboard only follows
-                      // focus that starts inside the tap, so focus the hidden input now and let the dialog take over.
-                      if (pinActions) focusProxyRef.current?.focus({ preventScroll: true });
-                      setDialog({ rowKey: key, target: { mode: "create", initialName: typedName } });
-                    }
-                  : undefined
-              }
-              onEditIngredient={ingredientForm ? openIngredientEdit : undefined}
+      <TaskPanelSection className={cn("flex flex-col", rows.length > 0 && "gap-block")}>
+        {rows.length > 0 ? (
+          <LogIngredientRows
+            rows={rows}
+            ingredientOptions={allOptions}
+            autoOpenRowKey={autoOpenRowKey}
+            searchExcludedIds={hiddenIds}
+            onChange={setRows}
+            rowError={showErrors ? getLogIngredientRowError : undefined}
+            onCreateIngredient={
+              ingredientForm
+                ? (key, typedName) => {
+                    // Tapping Create opens a dialog that focuses calories; on iOS the keyboard only follows
+                    // focus that starts inside the tap, so focus the hidden input now and let the dialog take over.
+                    if (touch) focusProxyRef.current?.focus({ preventScroll: true });
+                    setDialog({ rowKey: key, target: { mode: "create", initialName: typedName } });
+                  }
+                : undefined
+            }
+            onEditIngredient={ingredientForm ? openIngredientEdit : undefined}
+          />
+        ) : (
+          <div className="mb-4">
+            <EmptyState
+              size="inline"
+              icon={CookingPot}
+              title="No ingredients yet"
+              description="Add what went into this meal to count its nutrition."
             />
-          ) : (
-            <div className="mb-4">
-              <EmptyState
-                size="inline"
-                icon={CookingPot}
-                title="No ingredients yet"
-                description="Add what went into this meal to count its nutrition."
-              />
-            </div>
-          )}
-          {pinActions ? null : actions}
-        </section>
-      </div>
+          </div>
+        )}
+        {/* Adding to the content stays in the body; the primary action is in the panel footer. */}
+        <Button type="button" variant="outline" className="w-full sm:w-auto sm:self-start" onClick={addIngredientRow}>
+          Add ingredient
+        </Button>
+      </TaskPanelSection>
 
-      {pinActions ? <div className="shrink-0 border-t px-4 py-3">{actions}</div> : null}
       <input
         ref={focusProxyRef}
         aria-hidden
@@ -699,7 +761,7 @@ function MealEditor({
 }
 
 export function LogMealsPanel({
-  day,
+  day: serverDay,
   days,
   familyMemberId,
   recipeOptions,
@@ -717,31 +779,29 @@ export function LogMealsPanel({
 }) {
   const router = useRouter();
   const [storedSelection, setSelection] = useState<Selection>(null);
-  const [liveMacros, setLiveMacros] = useState<{ draft: Draft; macros: Macros } | null>(null);
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
-  /** A meal just saved on desktop: reopen it from the refreshed day so the editor shows saved data. */
-  const [reopenMealId, setReopenMealId] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
-  const focusProxyRef = useRef<HTMLInputElement>(null);
+  const [editorStatus, setEditorStatus] = useState<EditorStatus>({ blocked: false });
+  // Saved meals shown until the refreshed day arrives, which takes a few seconds.
+  const [pending, setPending] = useState<PendingMeal[]>([]);
+  const editorSaveRef = useRef<(() => void) | null>(null);
   const viewport = useLogVisualViewport();
   const belowSm = useIsMobile();
 
   useEffect(() => {
     setSelection(null);
-    setReopenMealId(null);
-  }, [day.dateKey, familyMemberId]);
+  }, [serverDay.dateKey, familyMemberId]);
 
+  // New data from the server replaces what was shown in the meantime.
   useEffect(() => {
-    if (!reopenMealId) return;
-    const found = findMeal(day, reopenMealId);
-    if (!found) return;
-    setSelection({ type: "edit", slot: found.slot, draft: draftFromMeal(found.slot, found.meal) });
-    setReopenMealId(null);
-  }, [day, reopenMealId]);
+    setPending([]);
+  }, [serverDay]);
+
+  const day = withPendingMeals(serverDay, pending);
 
   // A selected meal follows its refreshed slot (e.g. after a drag), keeping the open draft.
   const selection: Selection =
-    storedSelection?.type === "edit" && storedSelection.draft.mealId
+    storedSelection?.draft.mealId
       ? {
           ...storedSelection,
           slot: findMeal(day, storedSelection.draft.mealId)?.slot ?? storedSelection.slot,
@@ -759,38 +819,23 @@ export function LogMealsPanel({
     ),
   ]);
 
-  const selectedMealId = selection?.type === "edit" ? (selection.draft.mealId ?? null) : null;
-  const activeMealType =
-    selection?.type === "pick" || (selection?.type === "edit" && !selection.draft.mealId)
-      ? selection.slot.mealType
-      : null;
+  const selectedMealId = selection?.draft.mealId ?? null;
+  const activeMealType = selection && !selection.draft.mealId ? selection.slot.mealType : null;
 
-  /** Slot totals with the open editor's live macros in place of its saved meal. */
+  /** What is logged in a slot. An open draft doesn't count until its primary action. */
   const slotTotals = (slot: LogSlotData): Macros => {
-    const live =
-      selection?.type === "edit" && liveMacros?.draft === selection.draft && selection.slot.mealType === slot.mealType
-        ? liveMacros.macros
-        : null;
     const totals = { calories: 0, fats: 0, carbs: 0, proteins: 0 };
-    for (const [key] of MACRO_KEYS) {
-      totals[key] = slot.recipes.reduce(
-        (sum, meal) =>
-          sum + (live && selection?.type === "edit" && meal.entryRecipeId === selection.draft.mealId ? live[key] : meal[key]),
-        0,
-      );
-      if (live && selection?.type === "edit" && !selection.draft.mealId) totals[key] += live[key];
-    }
+    for (const [key] of MACRO_KEYS) totals[key] = slot.recipes.reduce((sum, meal) => sum + meal[key], 0);
     return totals;
   };
 
-  /**
-   * Add opens the search with the keyboard already up. iOS only shows the keyboard when focus
-   * happens inside the tap itself, and the sheet mounts a frame later, so focus a hidden input
-   * now; moving focus into the search input afterwards keeps the keyboard open.
-   */
+  /** Add opens the editor on an empty custom meal; nothing is logged until its primary action. */
   const openAdd = (slot: LogSlotData) => {
-    if (belowSm) focusProxyRef.current?.focus({ preventScroll: true });
-    setSelection({ type: "pick", slot });
+    setEditorStatus({ blocked: false });
+    setSelection({
+      slot,
+      draft: { kind: "CUSTOM", sourceRecipeId: null, planSlotId: null, name: "", title: defaultCustomName(slot.label), rows: [] },
+    });
   };
 
   const openMeal = (slot: LogSlotData, meal: LogRecipeCardData) => {
@@ -798,11 +843,9 @@ export function LogMealsPanel({
       toast.error("This meal can't be edited yet. Contact support.");
       return;
     }
-    setSelection({
-      type: "edit",
-      slot,
-      draft: draftFromMeal(slot, meal as LogRecipeCardData & { entryRecipeId: string }),
-    });
+    // A logged meal waits for a change before Update meal; the editor confirms this once it mounts.
+    setEditorStatus({ blocked: true });
+    setSelection({ slot, draft: draftFromMeal(slot, meal as LogRecipeCardData & { entryRecipeId: string }) });
   };
 
   const removeMeal = (slot: LogSlotData, meal: LogRecipeCardData) => {
@@ -811,7 +854,7 @@ export function LogMealsPanel({
       toast.error("This meal can't be removed yet. Contact support.");
       return;
     }
-    if (selection?.type === "edit" && selection.draft.mealId === mealId) setSelection(null);
+    if (selection?.draft.mealId === mealId) setSelection(null);
     if (onMealRemove) {
       onMealRemove(slot, meal);
       return;
@@ -823,55 +866,7 @@ export function LogMealsPanel({
     });
   };
 
-  const pickRecipe = (slot: LogSlotData, option: LogMealSelectorOption) => {
-    const parsed = parseMealOptionId(option.id);
-    if (parsed?.kind !== "repository" || saving) return;
-    startSaving(async () => {
-      try {
-        const result = await saveLogMealAction({
-          familyMemberId,
-          dateKey: day.dateKey,
-          mealType: slot.mealType,
-          kind: "RECIPE",
-          sourceRecipeId: parsed.recipeId,
-          planSlotId: null,
-          customName: null,
-          ingredients: option.initialRows,
-        });
-        if (result.type === "error") {
-          toast.error(result.message);
-          return;
-        }
-        // The recipe is logged in one tap; its editor opens so the portion can be adjusted.
-        setSelection({
-          type: "edit",
-          slot,
-          draft: {
-            mealId: result.mealId,
-            kind: "RECIPE",
-            sourceRecipeId: parsed.recipeId,
-            planSlotId: null,
-            name: "",
-            title: option.name,
-            rows: option.initialRows.map((row) => ({ key: rowKey(), ...row })),
-            provisional: true,
-          },
-        });
-        setReopenMealId(result.mealId);
-        router.refresh();
-      } catch {
-        toast.error("Couldn't save meal. Try again.");
-      }
-    });
-  };
-
-  const saveMeal = (
-    slot: LogSlotData,
-    draft: Draft,
-    name: string,
-    rows: LogIngredientEditorRow[],
-    staged: Map<string, IngredientDraft>,
-  ) =>
+  const saveMeal = (slot: LogSlotData, draft: Draft, { kind, sourceRecipeId, name, rows, staged, preview }: EditorSave) =>
     startSaving(async () => {
       try {
         const ingredients = rows.flatMap((row) =>
@@ -891,15 +886,17 @@ export function LogMealsPanel({
               proteins: Number(values.proteins),
             },
           }));
+        // A changed recipe or kind leaves the plan; switching back to the saved recipe keeps its link.
+        const sameMeal = kind === draft.kind && sourceRecipeId === draft.sourceRecipeId;
         const result = await saveLogMealAction({
           familyMemberId,
           dateKey: day.dateKey,
           mealType: slot.mealType,
           mealId: draft.mealId,
-          kind: draft.kind,
-          sourceRecipeId: draft.sourceRecipeId,
-          planSlotId: draft.planSlotId,
-          customName: draft.kind === "CUSTOM" ? name.trim() || null : null,
+          kind,
+          sourceRecipeId,
+          planSlotId: sameMeal ? draft.planSlotId : null,
+          customName: kind === "CUSTOM" ? name.trim() || null : null,
           ingredients,
           ...(draftIngredients.length ? { draftIngredients } : {}),
         });
@@ -907,65 +904,77 @@ export function LogMealsPanel({
           toast.error(result.message);
           return;
         }
-        // Phone: the sheet closes after Save. Desktop: the editor keeps the saved meal open.
-        setLiveMacros(null);
-        if (belowSm) setSelection(null);
-        else setReopenMealId(result.mealId);
+        const recipe = kind === "RECIPE" && sourceRecipeId ? recipeOptions.find((option) => option.id === toRepositoryMealOptionId(sourceRecipeId)) : null;
+        const mealId = result.mealId ?? draft.mealId;
+        if (mealId) {
+          const title = kind === "RECIPE" ? (recipe?.name ?? draft.title) : name.trim() || defaultCustomName(slot.label);
+          const previous = draft.mealId ? findMeal(day, draft.mealId)?.meal : null;
+          const kept = kind === draft.kind && sourceRecipeId === draft.sourceRecipeId;
+          setPending((current) => [
+            ...current.filter((item) => item.meal.entryRecipeId !== mealId),
+            {
+              mealType: slot.mealType,
+              meal: {
+                id: mealId,
+                entryId: previous?.entryId ?? slot.entryId,
+                entryRecipeId: mealId,
+                planSlotId: sameMeal ? draft.planSlotId : null,
+                sourceRecipeId,
+                mealLabel: slot.label,
+                cardKind: kind === "RECIPE" ? "recipe" : "custom",
+                title,
+                slug: kind === "RECIPE" ? (recipe?.slug ?? (kept ? previous?.slug : null) ?? null) : null,
+                imageUrl: kind === "RECIPE" ? (recipe?.imageUrl ?? (kept ? previous?.imageUrl : null) ?? null) : null,
+                ...preview.macros,
+                ingredients: preview.ingredients,
+              },
+            },
+          ]);
+        }
+        setSelection(null);
         router.refresh();
-        toast.success("Ingredients updated");
+        toast.success(draft.mealId ? "Meal updated" : `Added to ${slot.label.toLowerCase()}`);
       } catch {
         toast.error("Couldn't save meal. Try again.");
       }
     });
 
-  const editorBody =
-    selection?.type === "pick" ? (
-      <LogMealPicker
-        label={selection.slot.label}
-        recipeOptions={recipeOptions}
-        onNewCustomMeal={(name) =>
-          setSelection({
-            type: "edit",
-            slot: selection.slot,
-            draft: {
-              kind: "CUSTOM",
-              sourceRecipeId: null,
-              planSlotId: null,
-              name: name ?? "",
-              title: name ?? defaultCustomName(selection.slot.label),
-              rows: [],
-            },
-          })
-        }
-        onPickRecipe={(option) => pickRecipe(selection.slot, option)}
-      />
-    ) : selection?.type === "edit" ? (
-      <MealEditor
-        key={selection.draft.mealId ?? `${selection.slot.mealType}-${selection.draft.title}`}
-        draft={selection.draft}
-        label={selection.slot.label}
-        options={ingredientOptions}
-        excludedIds={excludedIds}
-        ingredientForm={ingredientForm}
-        viewport={viewport}
-        pinActions={belowSm}
-        saving={saving}
-        onMacrosChange={setLiveMacros}
-        onSave={(name, rows, staged) => saveMeal(selection.slot, selection.draft, name, rows, staged)}
-      />
-    ) : null;
+  const slotLabel = selection?.slot.label.toLowerCase() ?? "";
+  const isNewMeal = selection != null && !selection.draft.mealId;
+  const editor = selection ? (
+    <MealEditor
+      key={selection.draft.mealId ?? `${selection.slot.mealType}-new`}
+      draft={selection.draft}
+      label={selection.slot.label}
+      recipeOptions={recipeOptions}
+      options={ingredientOptions}
+      excludedIds={excludedIds}
+      ingredientForm={ingredientForm}
+      viewport={viewport}
+      touch={belowSm}
+      saveRef={editorSaveRef}
+      onStatusChange={setEditorStatus}
+      onSave={(value) => saveMeal(selection.slot, selection.draft, value)}
+    />
+  ) : null;
 
-  const sheetTitle =
-    selection?.type === "pick"
-      ? `Add to ${selection.slot.label.toLowerCase()}`
-      : selection?.type === "edit"
-        ? selection.draft.title
-        : "";
+  // The primary action stays in the footer while the rows scroll: full width on the phone drawer,
+  // regular buttons at the trailing edge on the desktop sheet. Cancel sits before it.
+  const footer = selection ? (
+    <div className={belowSm ? "grid grid-cols-2 gap-item" : "flex justify-end gap-item"}>
+      <Button type="button" variant="outline" onClick={() => setSelection(null)}>
+        Cancel
+      </Button>
+      <Button type="button" onClick={() => editorSaveRef.current?.()} disabled={saving || editorStatus.blocked}>
+        {saving ? (isNewMeal ? "Adding…" : "Updating…") : isNewMeal ? `Add to ${slotLabel}` : "Update meal"}
+      </Button>
+    </div>
+  ) : null;
 
   return (
     <div className="flex min-h-0 flex-col gap-item">
       <div>
-        <div className="grid items-stretch gap-item sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-item sm:grid-cols-2">
           {day.slots.map((slot) => (
             <LogSlotDropZone key={slot.mealType} dateKey={day.dateKey} mealType={slot.mealType} entryId={slot.entryId}>
               {(isOver) => (
@@ -992,19 +1001,13 @@ export function LogMealsPanel({
         onOpenChange={(open) => {
           if (!open) setSelection(null);
         }}
-        title={sheetTitle}
-        description={selection?.type === "pick" ? "Choose a recipe or create a custom meal." : "Edit the meal and its ingredients."}
+        title={selection ? `${isNewMeal ? "Add to" : "Edit"} ${slotLabel}` : ""}
+        description="Choose a recipe or add ingredients."
+        footer={footer}
         mobileViewport={viewport}
       >
-        {editorBody}
+        {editor}
       </TaskPanel>
-
-      <input
-        ref={focusProxyRef}
-        aria-hidden
-        tabIndex={-1}
-        className="pointer-events-none fixed left-0 top-0 size-px text-base opacity-0"
-      />
 
       <LogDuplicateEntryDialog
         open={duplicateId != null}

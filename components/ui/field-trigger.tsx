@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * Shared so SelectTrigger can use the same rule without being a Button.
  */
 export const fieldTriggerClassName =
-  "border-input bg-card px-3 text-left text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs hover:border-input hover:bg-card hover:text-foreground focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/25 data-[placeholder=true]:text-muted-foreground";
+  "border-input bg-card px-3 text-left text-sm pointer-coarse:text-base font-normal text-foreground shadow-xs hover:border-input hover:bg-card hover:text-foreground focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/25 aria-invalid:border-destructive data-[placeholder=true]:text-muted-foreground";
 
 type FieldTriggerProps = Omit<ComponentProps<typeof Button>, "variant" | "size"> & {
   /** `sm` is the 32px Inline role; default is the 36px Choice role (both 44px on touch). */

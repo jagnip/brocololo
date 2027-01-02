@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { TaskPanel } from "./task-panel";
+import { TaskPanel, TaskPanelSection } from "./task-panel";
 
 const viewport = vi.hoisted(() => ({ mobile: false }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => viewport.mobile }));
@@ -36,4 +36,22 @@ it("applies viewport positioning only to the mobile drawer", () => {
   rerender(<TaskPanel {...props} />);
   expect(screen.getByRole("dialog", { name: "Edit items" }).style.bottom).toBe("");
   expect(screen.getByRole("dialog", { name: "Edit items" }).style.height).toBe("");
+});
+
+describe.each([false, true])("TaskPanelSection mobile=%s", (mobile) => {
+  it("renders its content inside the panel body", () => {
+    viewport.mobile = mobile;
+    render(
+      <TaskPanel open onOpenChange={vi.fn()} title="Add to snack" description="Choose a recipe or add ingredients.">
+        <TaskPanelSection>Meal field</TaskPanelSection>
+        <TaskPanelSection separated>Ingredients</TaskPanelSection>
+      </TaskPanel>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Add to snack" });
+    const sections = dialog.querySelectorAll('[data-slot="task-panel-section"]');
+    expect(sections).toHaveLength(2);
+    expect(sections[0]).toHaveTextContent("Meal field");
+    expect(sections[0]).not.toHaveAttribute("data-separated");
+    expect(sections[1]).toHaveAttribute("data-separated", "true");
+  });
 });
