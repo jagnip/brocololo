@@ -304,7 +304,7 @@ export function LogIngredientRows({
 
         return (
           // Two lines: the ingredient gets the full width; amount and unit join on the line below.
-          <div key={row.key} className="flex flex-col gap-item rounded-md border border-border p-nest">
+          <div key={row.key} className="flex flex-col gap-item rounded-md border border-border bg-card p-nest">
             <div className="min-w-0">
               {onEditIngredient ? (
                 <SearchableSelectWithAction
