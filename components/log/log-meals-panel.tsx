@@ -61,9 +61,12 @@ type EditorSave = {
   name: string;
   rows: LogIngredientEditorRow[];
   staged: Map<string, IngredientDraft>;
+  /** What the logged card shows, so it can appear before the refreshed data arrives. */
+  preview: { macros: Macros; ingredients: NonNullable<LogRecipeCardData["ingredients"]> };
 };
 type EditorStatus = { blocked: boolean };
 type Macros = { calories: number; fats: number; carbs: number; proteins: number };
+type PendingMeal = { mealType: LogSlotData["mealType"]; meal: LogRecipeCardData };
 
 const MACRO_KEYS = [
   ["calories", "kcal"],
@@ -107,6 +110,25 @@ function draftFromMeal(slot: LogSlotData, meal: LogRecipeCardData & { entryRecip
       unitId: row.unitId,
       amount: row.amount,
     })),
+  };
+}
+
+/** The day with just-saved meals laid over it: replaces a meal of the same id, or appends to its slot. */
+function withPendingMeals(day: LogDayData, pending: PendingMeal[]): LogDayData {
+  if (pending.length === 0) return day;
+  return {
+    ...day,
+    slots: day.slots.map((slot) => {
+      const kept = slot.recipes.flatMap((meal) => {
+        const saved = pending.find((item) => item.meal.entryRecipeId === meal.entryRecipeId);
+        if (!saved) return [meal];
+        return saved.mealType === slot.mealType ? [saved.meal] : [];
+      });
+      const added = pending
+        .filter((item) => item.mealType === slot.mealType && !slot.recipes.some((meal) => meal.entryRecipeId === item.meal.entryRecipeId))
+        .map((item) => item.meal);
+      return { ...slot, recipes: [...kept, ...added] };
+    }),
   };
 }
 
@@ -474,7 +496,20 @@ function MealEditor({
       return;
     }
     setShowErrors(false);
-    onSave({ kind, sourceRecipeId: recipeId, name, rows, staged });
+    const ingredients = rows.flatMap((row) => {
+      const ingredient = allOptions.find((item) => item.id === row.ingredientId);
+      const unit = ingredient?.unitConversions.find((item) => item.unitId === row.unitId);
+      if (!ingredient || !unit || row.amount == null || row.amount <= 0) return [];
+      return [{
+        ingredientId: ingredient.id,
+        ingredientName: ingredient.name,
+        source: ingredient.logOnly || staged.has(ingredient.id) ? ("log-only" as const) : ("catalog" as const),
+        unitId: unit.unitId,
+        unitName: unit.unitName,
+        amount: row.amount,
+      }];
+    });
+    onSave({ kind, sourceRecipeId: recipeId, name, rows, staged, preview: { macros, ingredients } });
   };
 
   // The footer's primary action calls the latest save, and needs to know when it must wait.
@@ -726,7 +761,7 @@ function MealEditor({
 }
 
 export function LogMealsPanel({
-  day,
+  day: serverDay,
   days,
   familyMemberId,
   recipeOptions,
@@ -747,13 +782,22 @@ export function LogMealsPanel({
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [editorStatus, setEditorStatus] = useState<EditorStatus>({ blocked: false });
+  // Saved meals shown until the refreshed day arrives, which takes a few seconds.
+  const [pending, setPending] = useState<PendingMeal[]>([]);
   const editorSaveRef = useRef<(() => void) | null>(null);
   const viewport = useLogVisualViewport();
   const belowSm = useIsMobile();
 
   useEffect(() => {
     setSelection(null);
-  }, [day.dateKey, familyMemberId]);
+  }, [serverDay.dateKey, familyMemberId]);
+
+  // New data from the server replaces what was shown in the meantime.
+  useEffect(() => {
+    setPending([]);
+  }, [serverDay]);
+
+  const day = withPendingMeals(serverDay, pending);
 
   // A selected meal follows its refreshed slot (e.g. after a drag), keeping the open draft.
   const selection: Selection =
@@ -822,7 +866,7 @@ export function LogMealsPanel({
     });
   };
 
-  const saveMeal = (slot: LogSlotData, draft: Draft, { kind, sourceRecipeId, name, rows, staged }: EditorSave) =>
+  const saveMeal = (slot: LogSlotData, draft: Draft, { kind, sourceRecipeId, name, rows, staged, preview }: EditorSave) =>
     startSaving(async () => {
       try {
         const ingredients = rows.flatMap((row) =>
@@ -859,6 +903,33 @@ export function LogMealsPanel({
         if (result.type === "error") {
           toast.error(result.message);
           return;
+        }
+        const recipe = kind === "RECIPE" && sourceRecipeId ? recipeOptions.find((option) => option.id === toRepositoryMealOptionId(sourceRecipeId)) : null;
+        const mealId = result.mealId ?? draft.mealId;
+        if (mealId) {
+          const title = kind === "RECIPE" ? (recipe?.name ?? draft.title) : name.trim() || defaultCustomName(slot.label);
+          const previous = draft.mealId ? findMeal(day, draft.mealId)?.meal : null;
+          const kept = kind === draft.kind && sourceRecipeId === draft.sourceRecipeId;
+          setPending((current) => [
+            ...current.filter((item) => item.meal.entryRecipeId !== mealId),
+            {
+              mealType: slot.mealType,
+              meal: {
+                id: mealId,
+                entryId: previous?.entryId ?? slot.entryId,
+                entryRecipeId: mealId,
+                planSlotId: sameMeal ? draft.planSlotId : null,
+                sourceRecipeId,
+                mealLabel: slot.label,
+                cardKind: kind === "RECIPE" ? "recipe" : "custom",
+                title,
+                slug: kind === "RECIPE" ? (recipe?.slug ?? (kept ? previous?.slug : null) ?? null) : null,
+                imageUrl: kind === "RECIPE" ? (recipe?.imageUrl ?? (kept ? previous?.imageUrl : null) ?? null) : null,
+                ...preview.macros,
+                ingredients: preview.ingredients,
+              },
+            },
+          ]);
         }
         setSelection(null);
         router.refresh();

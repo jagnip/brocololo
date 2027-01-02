@@ -185,6 +185,59 @@ describe("LogMealsPanel", () => {
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     });
 
+    it("shows the new meal card and totals as soon as the panel closes, before the refreshed data arrives", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "recipe-meal" });
+      renderPanel();
+      await pickPancakes(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+
+      expect(await screen.findByRole("button", { name: "Pancakes, 364 kcal" })).toBeInTheDocument();
+      const lunch = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
+      if (!lunch) throw new Error("Lunch slot not found");
+      expect(within(lunch).getAllByText("364 kcal").length).toBeGreaterThan(0);
+    });
+
+    it("shows an unnamed custom meal as Custom lunch straight away", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "custom-meal" });
+      renderPanel();
+      await user.click(screen.getByRole("button", { name: "Add to lunch" }));
+      await user.click(screen.getByRole("button", { name: "Add ingredient" }));
+      await user.click(await screen.findByRole("option", { name: /Flour/ }));
+      await user.type(screen.getByRole("spinbutton", { name: "Amount" }), "50");
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+      expect(await screen.findByRole("button", { name: "Custom lunch, 182 kcal" })).toBeInTheDocument();
+    });
+
+    it("adds no card when saving fails", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "error", message: "Couldn't save meal. Try again." });
+      renderPanel();
+      await pickPancakes(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+      await waitFor(() => expect(save).toHaveBeenCalled());
+      expect(screen.queryByRole("button", { name: "Pancakes, 364 kcal" })).not.toBeInTheDocument();
+    });
+
+    it("hands over to the refreshed meal without showing it twice", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "recipe-meal" });
+      const panel = (data: LogDayData) => <DndContext><LogMealsPanel day={data} days={[data]} familyMemberId="person" recipeOptions={[pancakes]} ingredientOptions={flourOptions} /></DndContext>;
+      const { rerender } = render(panel(lunchDay));
+      await pickPancakes(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add to lunch" }));
+      await screen.findByRole("button", { name: "Pancakes, 364 kcal" });
+
+      const saved = { id: "recipe-meal", entryRecipeId: "recipe-meal", sourceRecipeId: "pancakes", mealLabel: "Lunch" as const, cardKind: "recipe" as const, title: "Pancakes", slug: null, imageUrl: null, calories: 364, fats: 1, carbs: 76, proteins: 10, ingredients: [] };
+      rerender(panel({ ...lunchDay, slots: [{ ...lunchDay.slots[0], recipes: [saved] }] }));
+      expect(screen.getAllByRole("button", { name: "Pancakes, 364 kcal" })).toHaveLength(1);
+    });
+
     it("keeps the rows as a custom meal when you clear the recipe", async () => {
       const user = userEvent.setup();
       save.mockClear();
@@ -265,6 +318,18 @@ describe("LogMealsPanel", () => {
       await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ mealId: "meal", kind: "RECIPE", sourceRecipeId: "stew", planSlotId: null, customName: null, ingredients: [{ ingredientId: "one", unitId: "g", amount: 300 }] })));
     });
 
+    it("shows the updated meal right away, in the same place", async () => {
+      const user = userEvent.setup();
+      save.mockClear();
+      save.mockResolvedValue({ type: "success", mealId: "meal" });
+      await open(user);
+      await user.click(within(screen.getByRole("dialog")).getByRole("combobox", { name: "Meal" }));
+      await user.click(await screen.findByRole("option", { name: /Stew/ }));
+      await user.click(screen.getByRole("button", { name: "Update meal" }));
+      expect(await screen.findByRole("button", { name: "Stew, 120 kcal" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Soup, 100 kcal" })).not.toBeInTheDocument();
+    });
+
     it("turns into a custom meal with the same rows when you clear the recipe", async () => {
       const user = userEvent.setup();
       save.mockClear();
@@ -339,7 +404,8 @@ describe("LogMealsPanel", () => {
       draftIngredients: [{ id: expect.stringMatching(/^draft-/), values: { name: "Pho", calories: 100, fats: 2, carbs: 3, proteins: 4 } }],
     })));
     expect(createLogOnly).not.toHaveBeenCalled();
-    await waitFor(() => expect(within(slot).getByText("0 kcal")).toBeInTheDocument());
+    // Once added, the slot counts the meal without waiting for the refreshed day.
+    await waitFor(() => expect(within(slot).getByText("100 kcal")).toBeInTheDocument());
   });
 
   it.each([[1, 125], [2, 250]])("converts unsupported units to grams before saving an open meal after promotion (factor %s)", async (factor, expectedAmount) => {
