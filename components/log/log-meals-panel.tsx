@@ -324,7 +324,6 @@ function MealEditor({
   touch,
   saveRef,
   onStatusChange,
-  onMacrosChange,
   onSave,
 }: {
   draft: Draft;
@@ -339,7 +338,6 @@ function MealEditor({
   /** Set to the editor's save, for the panel footer's primary action. */
   saveRef: { current: (() => void) | null };
   onStatusChange: (status: EditorStatus) => void;
-  onMacrosChange: (value: { draft: Draft; macros: Macros }) => void;
   onSave: (value: EditorSave) => void;
 }) {
   const [kind, setKind] = useState(draft.kind);
@@ -462,13 +460,6 @@ function MealEditor({
     },
     { calories: 0, fats: 0, carbs: 0, proteins: 0 },
   );
-
-  useEffect(() => {
-    onMacrosChange({
-      draft,
-      macros: { calories: macros.calories, fats: macros.fats, carbs: macros.carbs, proteins: macros.proteins },
-    });
-  }, [draft, onMacrosChange, macros.calories, macros.fats, macros.carbs, macros.proteins]);
 
   const changed =
     !draft.mealId ||
@@ -753,7 +744,6 @@ export function LogMealsPanel({
 }) {
   const router = useRouter();
   const [storedSelection, setSelection] = useState<Selection>(null);
-  const [liveMacros, setLiveMacros] = useState<{ draft: Draft; macros: Macros } | null>(null);
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [editorStatus, setEditorStatus] = useState<EditorStatus>({ blocked: false });
@@ -788,21 +778,10 @@ export function LogMealsPanel({
   const selectedMealId = selection?.draft.mealId ?? null;
   const activeMealType = selection && !selection.draft.mealId ? selection.slot.mealType : null;
 
-  /** Slot totals with the open editor's live macros in place of its saved meal. */
+  /** What is logged in a slot. An open draft doesn't count until its primary action. */
   const slotTotals = (slot: LogSlotData): Macros => {
-    const live =
-      selection && liveMacros?.draft === selection.draft && selection.slot.mealType === slot.mealType
-        ? liveMacros.macros
-        : null;
     const totals = { calories: 0, fats: 0, carbs: 0, proteins: 0 };
-    for (const [key] of MACRO_KEYS) {
-      totals[key] = slot.recipes.reduce(
-        (sum, meal) =>
-          sum + (live && selection && meal.entryRecipeId === selection.draft.mealId ? live[key] : meal[key]),
-        0,
-      );
-      if (live && selection && !selection.draft.mealId) totals[key] += live[key];
-    }
+    for (const [key] of MACRO_KEYS) totals[key] = slot.recipes.reduce((sum, meal) => sum + meal[key], 0);
     return totals;
   };
 
@@ -881,7 +860,6 @@ export function LogMealsPanel({
           toast.error(result.message);
           return;
         }
-        setLiveMacros(null);
         setSelection(null);
         router.refresh();
         toast.success(draft.mealId ? "Meal updated" : `Added to ${slot.label.toLowerCase()}`);
@@ -905,7 +883,6 @@ export function LogMealsPanel({
       touch={belowSm}
       saveRef={editorSaveRef}
       onStatusChange={setEditorStatus}
-      onMacrosChange={setLiveMacros}
       onSave={(value) => saveMeal(selection.slot, selection.draft, value)}
     />
   ) : null;

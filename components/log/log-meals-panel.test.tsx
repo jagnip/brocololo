@@ -105,7 +105,7 @@ describe("LogMealsPanel", () => {
     await act(async () => finish({ type: "error", message: "Try again" }));
     await waitFor(() => expect(submit).toBeEnabled());
   });
-  it("preserves edits and moves live totals and save location with a refreshed meal", async () => {
+  it("preserves edits and moves the saved totals and save location with a refreshed meal", async () => {
     const user = userEvent.setup();
     save.mockClear();
     save.mockResolvedValue({ type: "success" });
@@ -126,9 +126,10 @@ describe("LogMealsPanel", () => {
     const lunch = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
     const dinner = screen.getByText("Dinner", { selector: "h3" }).parentElement?.parentElement;
     if (!lunch || !dinner) throw new Error("Meal slots not found");
+    // Totals show what is logged, not the draft: the meal still counts 100 kcal until it is updated.
     expect(within(lunch).getByText("0 kcal")).toBeInTheDocument();
-    expect(within(dinner).getByText("200 kcal")).toBeInTheDocument();
-    expect(within(dinner).getByText("4.0g fat")).toBeInTheDocument();
+    expect(within(dinner).getByText("100 kcal")).toBeInTheDocument();
+    expect(within(dinner).getByText("2.0g fat")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Update meal" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ mealId: "meal", mealType: LogMealType.DINNER, ingredients: [{ ingredientId: "one", unitId: "g", amount: 200 }] })));
   });
@@ -327,10 +328,11 @@ describe("LogMealsPanel", () => {
     await user.type(await screen.findByRole("spinbutton", { name: "Amount" }), "100");
     const slot = screen.getByText("Lunch", { selector: "h3" }).parentElement?.parentElement;
     if (!slot) throw new Error("Lunch slot not found");
-    expect(within(slot).getByText("100 kcal")).toBeInTheDocument();
-    expect(within(slot).getByText("2.0g fat")).toBeInTheDocument();
-    expect(within(slot).getByText("3.0g carbs")).toBeInTheDocument();
-    expect(within(slot).getByText("4.0g protein")).toBeInTheDocument();
+    // The slot's totals stay at what is logged while you build the meal; the panel's own badges show the draft.
+    expect(within(slot).getByText("0 kcal")).toBeInTheDocument();
+    expect(within(slot).getByText("0.0g fat")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("100 kcal")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("2.0g fat")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add to lunch" }));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({
       ingredients: [{ ingredientId: expect.stringMatching(/^draft-/), unitId: "g", amount: 100 }],

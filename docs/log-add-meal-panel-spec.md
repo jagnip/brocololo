@@ -89,6 +89,7 @@ Two design-system fixes ship with this work:
 35. As a desktop user, I want Cancel and the primary action as regular buttons at the trailing edge of the footer, so that the panel looks like the other task panels.
 36. As a person logging a meal, I want nothing added to the log until I press the primary action, including after picking a recipe, so that I can back out at any time.
 37. As a person backing out, I want Cancel, ✕ and Escape to discard the draft without a confirmation, so that closing is one step.
+37a. As a person building a meal, I want the meal card's totals to stay as logged until I press the primary action, so that the numbers always describe what is in my log. (The panel's own badges show the draft.)
 38. As a person adding a meal, I want the new meal to appear at the end of its meal card with updated totals after saving, so that I can see it was logged.
 39. As a phone user typing an amount, I want the footer to stay above the keyboard, so that I can save without dismissing the keyboard.
 40. As a person saving, I want the button to show a pending label and ignore extra presses, so that I don't log the same meal twice.
