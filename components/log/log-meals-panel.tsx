@@ -974,7 +974,7 @@ export function LogMealsPanel({
   return (
     <div className="flex min-h-0 flex-col gap-item">
       <div>
-        <div className="grid items-stretch gap-item sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-item sm:grid-cols-2">
           {day.slots.map((slot) => (
             <LogSlotDropZone key={slot.mealType} dateKey={day.dateKey} mealType={slot.mealType} entryId={slot.entryId}>
               {(isOver) => (
