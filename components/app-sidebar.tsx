@@ -75,6 +75,15 @@ export function AppSidebar() {
           <nav aria-label="Main">
             <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:items-center">
               <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isRecipes} tooltip="My recipes">
+                  <Link href={ROUTES.recipes} onClick={closeMobileSidebar} aria-current={isRecipes ? "page" : undefined}>
+                    <CookingPot />
+                    <span>My recipes</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isPlanCurrent} tooltip="Meal plan">
                   <Link href={ROUTES.planCurrent} onClick={closeMobileSidebar} aria-current={isPlanCurrent ? "page" : undefined}>
                     <UtensilsCrossed />
@@ -107,15 +116,6 @@ export function AppSidebar() {
                   <SubLink href={ROUTES.groceriesPast} isActive={isGroceriesPast} onClick={closeMobileSidebar}>Past lists</SubLink>
                   <SubLink href={ROUTES.savedLists} isActive={isSavedLists} onClick={closeMobileSidebar}>Saved lists</SubLink>
                 </SidebarMenuSub>
-              </SidebarMenuItem>
-
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isRecipes} tooltip="My recipes">
-                  <Link href={ROUTES.recipes} onClick={closeMobileSidebar} aria-current={isRecipes ? "page" : undefined}>
-                    <CookingPot />
-                    <span>My recipes</span>
-                  </Link>
-                </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
 
